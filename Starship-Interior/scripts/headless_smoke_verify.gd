@@ -17,6 +17,10 @@ func run() -> void:
 		await audit_branding(save_path)
 		finish();return
 	await new_game()
+	if "--diagnostics-only" in OS.get_cmdline_user_args() or ResourceLoader.exists("res://src/render_diagnostics.gd"):
+		await load("res://scripts/render_diagnostics_verify.gd").new().run(self)
+	if "--diagnostics-only" in OS.get_cmdline_user_args():
+		finish();return
 	await load("res://scripts/seam_seal_verify.gd").new().run(self)
 	if "--seams-only" in OS.get_cmdline_user_args():
 		finish();return

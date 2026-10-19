@@ -10,6 +10,8 @@ const MissionProps = preload("res://src/mission_props.gd")
 const MissionUI = preload("res://src/mission_ui.gd")
 const Flight = preload("res://src/flight.gd")
 const FlightUI = preload("res://src/flight_ui.gd")
+const RenderDiagnostics = preload("res://src/render_diagnostics.gd")
+var render_diagnostics_busy := false
 var flight: Node3D
 var flight_ui: Control
 var cargo_handling: Node3D
@@ -146,7 +148,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact") and player.active:
 		interact()
 	if event is InputEventKey and event.pressed and event.physical_keycode == KEY_F12:
-		capture_user()
+		if render_diagnostics_busy: return
+		if event.shift_pressed: capture_render_diagnostics()
+		else: capture_user()
+		get_viewport().set_input_as_handled()
 
 func _process(delta: float) -> void:
 	message_time = maxf(0,message_time-delta)
@@ -260,6 +265,14 @@ func capture_user() -> void:
 	var path := dir+"/wayfarer-"+str(Time.get_unix_time_from_system())+".png"
 	var err := get_viewport().get_texture().get_image().save_png(path)
 	notify("截图已保存至："+path if err==OK else "截图保存失败")
+
+func capture_render_diagnostics() -> void:
+	if render_diagnostics_busy or auto_mode: return
+	render_diagnostics_busy = true
+	var result: Dictionary = await RenderDiagnostics.new().capture(self)
+	render_diagnostics_busy = false
+	if result.get("ok",false): notify("画面对比已保存，显示已恢复："+str(result.get("path","")))
+	else: notify("画面对比未完成："+str(result.get("error","未知错误")))
 
 func perform_commerce(kind: String, payload: Variant) -> Dictionary:
 	if not dock_access(true) and mission_props.nearby(player.position)!="contracts":
