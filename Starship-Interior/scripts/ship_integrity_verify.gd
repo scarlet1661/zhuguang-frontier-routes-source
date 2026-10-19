@@ -116,6 +116,32 @@ func old_candidates(sampled: Dictionary) -> void:
 	check("confirmed aft seam neighbourhoods remain physically reachable",aft_reliable==45,"reliable="+str(aft_reliable))
 	check("actual local aft wall closes original seam rays without furniture",aft_reliable==45 and aft_closed)
 
+func canopy_physics_neighbourhoods() -> void:
+	output.canopy_physics=[]
+	var clear:=true
+	var player: CharacterBody3D=t.game.player
+	var direction:=Vector3(0,.342020154,-.939692616).normalized()
+	for x in [-1.25,-.75,-.25,.25,.75,1.25]:
+		var origin:=Vector3(x,1.64199996,-5.75)
+		var rays: Array=[]
+		for dx in [-.002,0.0,.002]:
+			for dy in [-.002,0.0,.002]:
+				var eye: Vector3=origin+Vector3(dx,dy,0)
+				var row:=classify(eye,direction,"closed")
+				rays.append(row);clear=clear and row.physics_first.hit
+		var center: Vector3=origin-Vector3(0,.76,0)
+		var initial: Array=ship.get_world_3d().direct_space_state.intersect_shape(actual_capsule(center),4)
+		var occupied: Array=[]
+		for hit in initial:occupied.append(str(hit.collider.get_path()))
+		var collision:=KinematicCollision3D.new()
+		var transform:=Transform3D(ship.global_basis,ship.to_global(origin-Vector3(0,1.68,0)))
+		var motion: Vector3=ship.global_basis*direction*4.0
+		var blocked: bool=player.test_move(transform,motion,collision)
+		output.canopy_physics.append({"origin":xyz(origin),"neighbourhood_metres":.002,"rays":rays,"capsule_initial_colliders":occupied,"actual_capsule_blocked":blocked,"capsule_collider":str(collision.get_collider().get_path()) if blocked else "","capsule_contact":xyz(ship.to_local(collision.get_position())) if blocked else [],"capsule_travel":xyz(ship.global_basis.inverse()*collision.get_travel()) if blocked else []})
+	# Keep all six original failed rays and their neighbourhoods as hard coverage.
+	# Capsule evidence is diagnostic: another panel can block a human despite a thin ray hole.
+	check("front canopy physics closes original rays and 2mm neighbours",clear)
+
 func leaf_gap(door: Node3D) -> float:
 	var bounds: Array=[]
 	for leaf in door.panels:
@@ -166,9 +192,21 @@ func lift_states() -> void:
 		if mesh.get_meta("lift_deck",false):platform_mesh=mesh;break
 	check("lift bridge references actual deck meshes",platform_mesh!=null)
 	if platform_mesh==null:return
+	# begin() normally binds these. This isolated fixture must use the same live
+	# dependencies without starting an economic transaction or touching a real save.
+	h.lift=freight.platform;h.transfer_gate=freight.gate
+	check("lift timeline binds real production platform and gate",is_instance_valid(h.lift) and h.lift==freight.platform and is_instance_valid(h.transfer_gate) and h.transfer_gate==freight.gate)
+	var expectations: Dictionary={4.5:Vector2(-1.635,0),5.5:Vector2(-.8175,0),6.1:Vector2(0,0),6.65:Vector2(0,1.3),7.4:Vector2(0,1.3),8.25:Vector2(-.8175,0),8.5:Vector2(-1.635,0)}
+	var observed_floor:=false;var observed_middle:=false;var observed_aligned:=false;var observed_open_gate:=false
 	for time in [4.5,5.5,6.1,6.65,7.4,8.25,8.5]:
 		h.machinery_pose(time);await t.physics_frame
 		var height: float=freight.platform.position.y
+		var expected: Vector2=expectations[time]
+		var pose_matches: bool=absf(height-expected.x)<.002 and absf(freight.gate.position.y-expected.y)<.002
+		observed_floor=observed_floor or absf(height+1.635)<.002
+		observed_middle=observed_middle or (height<-.10 and height> -1.5)
+		observed_aligned=observed_aligned or absf(height)<.002
+		observed_open_gate=observed_open_gate or freight.gate.position.y>1.2
 		var support:=physical_ray(Vector3(6.44,height+.15,0),Vector3(6.44,height-.15,0))
 		var supported_y: float=support.point[1] if support.hit else height
 		var center:=Vector3(6.44,supported_y+.892,0)
@@ -183,8 +221,8 @@ func lift_states() -> void:
 		var clear: bool=cast.size()==2 and cast[0]>=.999
 		# This is a cargo lift, with no established passenger-lift contract. Keep full
 		# human clearance evidence, but do not silently introduce a new access feature.
-		var ok: bool=support.hit and (gate_open or not clear)
-		var row: Dictionary={"timeline":time,"platform_height":height,"gate_height":freight.gate.position.y,"support":support,"capsule_colliders":paths,"cargo_bridge_aligned":gate_open,"human_capsule_clear":clear,"human_clearance_passed":overlap.is_empty() and clear,"human_access_status":"diagnostic; cargo-only existing mechanism, passenger access not assumed","bridge_fraction":cast[0] if cast.size()==2 else -1,"passed":ok}
+		var ok: bool=pose_matches and support.hit and (gate_open or not clear)
+		var row: Dictionary={"timeline":time,"platform_height":height,"gate_height":freight.gate.position.y,"expected_platform_height":expected.x,"expected_gate_height":expected.y,"actual_pose_matches":pose_matches,"support":support,"capsule_colliders":paths,"cargo_bridge_aligned":gate_open,"human_capsule_clear":clear,"human_clearance_passed":overlap.is_empty() and clear,"human_access_status":"diagnostic; cargo-only existing mechanism, passenger access not assumed","bridge_fraction":cast[0] if cast.size()==2 else -1,"passed":ok}
 		if gate_open:
 			var supports: Array=[]
 			for x in [3.3,3.6,4.0,4.4,4.8,5.2,5.45,5.55,5.65,6.1,6.5]:
@@ -233,6 +271,7 @@ func lift_states() -> void:
 			row.actual_wheel_support=wheel_rows;row.passed=ok and wheels_ok;ok=row.passed
 		output.lift.append(row)
 		check("lift support gate and bridge / "+str(time),ok,JSON.stringify(row))
+	check("lift actually exercises floor intermediate aligned and open gate states",observed_floor and observed_middle and observed_aligned and observed_open_gate)
 
 func boarding_states() -> void:
 	var boarding=ship.get_node("ShipBoarding")
@@ -260,7 +299,7 @@ func run(harness: SceneTree) -> void:
 		check("approved isolated headless context",false);return
 	if p.seated or g.orbit.external or g.flight.dock.is_empty():check("requires docked walking fixture",false);return
 	var data: Dictionary=g.mission.data.duplicate(true);var token: String=g.mission.disk_token()
-	var saved: Dictionary={"transform":p.transform,"camera":p.camera.transform,"active":p.active,"testing":p.testing,"direction":p.test_direction,"velocity":p.velocity,"phase":p.phase,"physics":p.is_physics_processing(),"cargo_process":g.cargo_handling.is_processing(),"cargo_physics":g.cargo_handling.is_physics_processing(),"aligning":g.cargo_handling.aligning,"flight_process":g.flight.is_processing(),"flight_physics":g.flight.is_physics_processing()}
+	var saved: Dictionary={"transform":p.transform,"camera":p.camera.transform,"active":p.active,"testing":p.testing,"direction":p.test_direction,"velocity":p.velocity,"phase":p.phase,"physics":p.is_physics_processing(),"cargo_process":g.cargo_handling.is_processing(),"cargo_physics":g.cargo_handling.is_physics_processing(),"aligning":g.cargo_handling.aligning,"cargo_lift":g.cargo_handling.lift,"cargo_gate":g.cargo_handling.transfer_gate,"flight_process":g.flight.is_processing(),"flight_physics":g.flight.is_physics_processing()}
 	var door_saved: Array=[]
 	for door in ship.doors:
 		var poses: Array=[]
@@ -290,7 +329,7 @@ func run(harness: SceneTree) -> void:
 	structural.set_doors(false);await t.physics_frame;await t.physics_frame
 	var built: bool=structural.collect(false) and collect(false)
 	check("structural and all-visible real-cull BVHs build",built and structural.issues.is_empty() and issues.is_empty(),JSON.stringify({"structural":structural.issues,"visible":issues}))
-	if built:full_scan(sampled);old_candidates(sampled)
+	if built:full_scan(sampled);old_candidates(sampled);canopy_physics_neighbourhoods()
 	await door_states()
 	# Walk the real character through all four rooms; no system input or save changes.
 	p.set_physics_process(true);p.testing=true;p.active=true
@@ -311,6 +350,7 @@ func run(harness: SceneTree) -> void:
 		door.set_physics_process(item.processing)
 	p.transform=saved.transform;p.camera.transform=saved.camera;p.active=saved.active;p.testing=saved.testing;p.test_direction=saved.direction;p.velocity=saved.velocity;p.phase=saved.phase;p.set_physics_process(saved.physics)
 	g.cargo_handling.aligning=saved.aligning;g.cargo_handling.set_process(saved.cargo_process);g.cargo_handling.set_physics_process(saved.cargo_physics)
+	g.cargo_handling.lift=saved.cargo_lift;g.cargo_handling.transfer_gate=saved.cargo_gate
 	g.flight.set_process(saved.flight_process);g.flight.set_physics_process(saved.flight_physics)
 	output.skipped_visual_materials=skipped_materials
 	check("inspection preserves synthetic campaign and save",g.mission.data==data and g.mission.disk_token()==token)
