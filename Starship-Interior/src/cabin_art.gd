@@ -401,21 +401,31 @@ func cockpit_console_bridge() -> void:
 	for j in range(rings.size()-1):
 		for i in 8:
 			var k: int=(i+1)%8
-			tri(st,rings[j][i],rings[j+1][i],rings[j+1][k])
-			tri(st,rings[j][i],rings[j+1][k],rings[j][k])
+			cockpit_console_tri(st,rings[j][i],rings[j+1][i],rings[j+1][k])
+			cockpit_console_tri(st,rings[j][i],rings[j+1][k],rings[j][k])
 	for j in [0,rings.size()-1]:
 		var center:=Vector3.ZERO
 		for p in rings[j]:center+=p
 		center/=8.0
 		for i in 8:
 			var k: int=(i+1)%8
-			if j==0:tri(st,center,rings[j][i],rings[j][k])
-			else:tri(st,center,rings[j][k],rings[j][i])
+			if j==0:cockpit_console_tri(st,center,rings[j][i],rings[j][k])
+			else:cockpit_console_tri(st,center,rings[j][k],rings[j][i])
 	st.generate_tangents()
 	var beam:=MeshInstance3D.new();beam.mesh=st.commit();beam.material_override=ship.materials.cabin_slate
 	beam.name="ConsoleBridge";beam.set_meta("cockpit_structure","console_bridge")
 	beam.set_meta("cockpit_junction","console_bridge")
 	add_child(beam);ship.finish_mesh(beam)
+
+func cockpit_console_tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> void:
+	# Dominant-plane UVs keep the 45-degree rear lip from collapsing under y+z projection.
+	# This is local to the console; positions, winding and flat outward normals match tri().
+	var normal: Vector3=(b-a).cross(c-a).normalized()
+	if normal.length_squared()<.5:return
+	var axis: int=normal.abs().max_axis_index()
+	for p in [a,c,b]:
+		var uv: Vector2=Vector2(p.y,p.z) if axis==0 else (Vector2(p.x,p.z) if axis==1 else Vector2(p.x,p.y))
+		st.set_normal(normal);st.set_uv(uv);st.add_vertex(p)
 
 func living() -> void:
 	collision(Vector3(-2.45,.3,-2.15),Vector3(1.25,.6,2.5))
