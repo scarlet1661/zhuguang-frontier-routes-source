@@ -32,9 +32,8 @@ if(Test-Path -LiteralPath $targetPath){throw 'Use a fresh artifact folder; never
 New-Item -ItemType Directory -Path (Join-Path $targetPath 'scripts'),(Join-Path $targetPath 'artifacts') -Force | Out-Null
 Copy-Item -LiteralPath (Join-Path $project $Pack) -Destination (Join-Path $targetPath 'Wayfarer.pck')
 Copy-Item -Path (Join-Path $project 'scripts/*.gd') -Destination (Join-Path $targetPath 'scripts')
-if(Test-Path -LiteralPath (Join-Path $project 'artifacts/meadow-v52/legacy-player-save.json')) {
- Copy-Item -LiteralPath (Join-Path $project 'artifacts/meadow-v52/legacy-player-save.json') -Destination (Join-Path $targetPath 'artifacts/legacy-player-save.json')
-}
+# meadow_verify builds a documented synthetic v7 campaign inside this fresh test
+# directory. Normal runs must not depend on, read or copy a historical player save.
 if($BrandingOnly){
  if(-not $LogicOnly -or $Tests.Count -ne 1 -or $Tests[0] -ne 'smoke:headless_smoke_verify.gd'){throw 'Branding checks require the true headless smoke entry'}
  Copy-Item -LiteralPath (Join-Path $env:APPDATA 'Godot/app_userdata/逐光 · 舰内漫游/border_relief.json') -Destination (Join-Path $targetPath 'artifacts/smoke-save.json')

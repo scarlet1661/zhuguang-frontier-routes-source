@@ -37,10 +37,23 @@ func migrations() -> void:
 		var m=M.new(path)
 		check("read v%d without writing; preserve original envelope" % version,not m.read_only and FileAccess.get_sha256(path)==hash and m.data.economy.has("frontier"))
 		check("v%d first write creates exact permanent backup and reloads" % version,m.persist(m.data) and FileAccess.get_sha256(path+".pre-frontier-v%d" % version)==hash and not M.new(path).read_only)
-	var source:="res://artifacts/legacy-player-save.json"
-	check("isolated player fixture is present",FileAccess.file_exists(source))
+	# A nontrivial synthetic old campaign replaces the private player-file dependency.
+	# Purchases and upgrades use the existing ledger schema; no APPDATA file is read.
+	var synthetic:=M.new(base+"unused-synthetic").initial()
+	synthetic.credits=5050;synthetic.paid=["BR-000","SYN-001","SYN-002","SYN-003","SYN-004"]
+	synthetic.economy=E.initial(5050,synthetic.paid,false)
+	E.enable_market(synthetic.economy,"haven")
+	for purchase in [["water",4],["food",3],["medicine",2]]:
+		E.apply_trade(synthetic,E.quote(synthetic,purchase[0],purchase[1],true))
+	for upgrade in [["hold",900],["insulation",700]]:
+		synthetic.credits-=upgrade[1]
+		synthetic.economy.ledger.append({"kind":"upgrade","key":upgrade[0],"level":1,"delta":-upgrade[1],"port":"haven"})
+	synthetic.economy.hold.medicine.quality=62.0;synthetic.voyage.prepared=true
+	var source:=base+"synthetic-legacy-v7.json"
+	envelope(source,synthetic,7)
+	check("isolated synthetic v7 fixture is generated with cargo and upgrades",FileAccess.file_exists(source) and synthetic.credits>0 and synthetic.economy.ledger.size()==6 and E.valid(synthetic))
 	if FileAccess.file_exists(source):
-		var path:=base+"player-copy.json"
+		var path:=base+"synthetic-copy.json"
 		DirAccess.copy_absolute(ProjectSettings.globalize_path(source),ProjectSettings.globalize_path(path))
 		var hash:=FileAccess.get_sha256(path)
 		var before: Dictionary=JSON.parse_string(JSON.parse_string(FileAccess.get_file_as_string(path)).payload)
@@ -49,8 +62,8 @@ func migrations() -> void:
 		for key in ["credits","paid","receipt","flight","stage","destination","order_key"]:preserved=preserved and m.data[key]==before[key]
 		for good in E.BASE_GOODS:preserved=preserved and m.data.economy.hold[good]==before.economy.hold[good]
 		preserved=preserved and m.data.economy.ledger.slice(0,before.economy.ledger.size())==before.economy.ledger
-		check("actual player's isolated v7 copy keeps money, cargo, upgrades, contract and location",preserved)
-		check("actual player copy migrates, backs up and reloads",m.persist(m.data) and FileAccess.get_sha256(path+".pre-frontier-v7")==hash and equivalent(M.new(path).data.economy,m.data.economy))
+		check("synthetic v7 preserves money, mixed cargo, quality, upgrades, contract and location",preserved)
+		check("synthetic v7 migrates, backs up and reloads",m.persist(m.data) and FileAccess.get_sha256(path+".pre-frontier-v7")==hash and equivalent(M.new(path).data.economy,m.data.economy))
 	var active:=M.new(base+"unused").initial()
 	active.paid=["BR-000"];active.credits=1010
 	active.economy=E.initial(1010,active.paid,false);E.enable_market(active.economy,"haven")

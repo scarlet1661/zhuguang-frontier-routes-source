@@ -308,7 +308,7 @@ static func body(s: Node3D) -> void:
 	var jets: Node3D=maneuver.finish();jets.name="ManeuverBanks"
 	# The continuous shell carries this transition; no protruding rubber hoop between sections.
 	# The cargo shell's own crown defines the side profile; no continuous add-on spine.
-	tube(s,[Vector3(-1.2,3.45,-2.4),Vector3(-1.2,3.85,-2.25),Vector3(-1.2,4.1,-2.1)],.025,"exterior_alloy")
+	tube(s,[Vector3(-1.2,3.28,-2.4),Vector3(-1.2,3.85,-2.25),Vector3(-1.2,4.1,-2.1)],.025,"exterior_alloy")
 	s.sign_text("KESTREL",Vector3(0,.34,-10.705),15,Color("a7b9be"),PI)
 
 static func stern_cradle(skin: RefCounted, side: int) -> void:

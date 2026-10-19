@@ -125,7 +125,7 @@ func refresh() -> void:
 	if mode=="ledger": summary.text+="\n自营货物成本 %d CR · 账户 %d CR" % [Economy.basis(e),int(d.credits)]
 	if d.flight.dock.is_empty(): summary.text+="\n航行中 · 只读行情（显示出发站价格）"
 	if mode=="market":
-		summary.text+="\n%s → %s · 紧缺%s" % [Economy.PORT_NAMES[port],Economy.PORT_NAMES[peer],Economy.NAMES[Economy.focus(Economy.projected_market(e,peer),peer)]]
+		summary.text+="\n%s → %s（参考目的地）· 预计紧缺%s" % [Economy.PORT_NAMES[port],Economy.PORT_NAMES[peer],Economy.NAMES[Economy.focus(Economy.projected_market(e,peer),peer)]]
 		summary.tooltip_text="本站"+Economy.market_note(e,port)+"\n下站首单位参考差价："+Economy.route_margins(port,e,peer)+"\n已计到站供需，未扣货损与维修；批量成交价格会变化。\n"+Economy.Greenhouse.note(e)
 	for node in market_nodes: node.visible=mode=="market"
 	ledger.visible=mode=="ledger"
@@ -142,6 +142,7 @@ func refresh() -> void:
 		ledger.text="运输净收入 %d CR · 已实现贸易利润 %+d CR\n期初余额 %d CR\n\n最近交易（新 → 旧）\n" % [freight,profit,int(e.opening)]
 		if maintenance>0: ledger.text="自由航次维护支出 %d CR · 经营净收益 %+d CR\n" % [maintenance,freight+profit-maintenance]+ledger.text
 		if investment>0: ledger.text="船舶改装投入 %d CR\n" % investment+ledger.text
+		ledger.text="利润已扣购货成本；维修另计，在船货物尚未兑现。\n"+ledger.text
 		if e.ledger.is_empty(): ledger.text+="尚无交易。先接取无需垫资的委托，赚取第一笔本金。"
 		for i in range(e.ledger.size()-1,maxi(-1,e.ledger.size()-21),-1):
 			var item: Dictionary=e.ledger[i]
@@ -165,24 +166,39 @@ func refresh() -> void:
 	buy_button.disabled=terminal.game.mission.read_only or d.flight.dock.is_empty()
 	sell_button.disabled=buy_button.disabled
 	confirm_button.disabled=not quote_data.get("ok",false)
+	preview.tooltip_text="批量成交价格会变化，总价以报价为准。到站更新供需，等待和读档不刷新。"
 	if quote_data.is_empty():
-		preview.tooltip_text="批量成交价格会变化，总价以报价为准。到站更新供需，等待和读档不刷新。"
 		preview.text="%s · %s首单位预计收购 %d CR / U" % [Economy.NAMES[selected],Economy.PORT_NAMES[peer],Economy.unit_price(Economy.projected_market(e,peer),peer,selected,false)]
-		if selected=="medicine": preview.text+="\n在船药品品质 %.1f%% · 当前实际收购 %.1f CR / 单位" % [float(e.hold.medicine.quality),Economy.sell_price(d,port,selected)]
+		preview.text+="\n整批价格请先预览 · 参考价按完好品质计算"
+		if selected=="medicine":
+			preview.text+="\n冷藏 2–8°C · 超温会折价"
+			preview.tooltip_text+="\n首单位参考价不是整批均价。已损品质不可恢复；混装低品质存货会降低整批品质。"
+			if int(e.hold.medicine.units)>0: preview.text+="\n在船品质 %.1f%% · %s现价 %.1f CR / U" % [float(e.hold.medicine.quality),Economy.PORT_NAMES[port],Economy.sell_price(d,port,selected)]
 		confirm_button.text="先预览报价"
 	elif not quote_data.ok:
 		preview.text=quote_data.message
 		confirm_button.text="条件不满足"
 	else:
 		var q:=quote_data
-		preview.text="%s %d 单位%s · %s %d CR\n" % ["买入" if q.buying else "卖出",q.qty,Economy.NAMES[q.good],"支出" if q.buying else "收入",q.total]
-		if q.good=="medicine": preview.text="冷藏药品 %.1f%% · %s %d 单位 · %s %d CR\n" % [float(q.quality),"买入" if q.buying else "卖出",q.qty,"支出" if q.buying else "收入",q.total]
-		preview.text+=("到站预计差价 %+d CR" if q.buying else "本次利润 %+d CR") % int(q.profit)
-		preview.text+="\n均价 %.1f CR / U" % (float(q.total)/int(q.qty))
+		preview.text="%s %d U %s · %s %d CR" % ["买入" if q.buying else "卖出",q.qty,Economy.NAMES[q.good],"共付" if q.buying else "共收",q.total]
+		preview.tooltip_text+="\n本批均价 %.1f CR / U。" % (float(q.total)/int(q.qty))
+		if q.buying:
+			preview.text+="\n%s · 预计差价 %+d CR" % [Economy.PORT_NAMES[peer],int(q.profit)]
+			preview.text+="\n未扣货损与维修 · 收益随行情变化"
+			preview.tooltip_text+="\n预计差价已计到站供需与整批价格，按完好品质计算，不是保证收益。"
+		else:
+			preview.text+="\n%s · 成交后利润 %+d CR" % [Economy.PORT_NAMES[q.port],int(q.profit)]
+			preview.text+="\n已扣购货成本 · 未扣维修"
+			preview.tooltip_text+="\n本批购货成本 %d CR；部分出售按持货成本分摊。利润在确认成交后入账。" % int(q.cost)
 		if q.good=="medicine" and q.buying:
+			preview.text+="\n冷藏 2–8°C · 超温或混装会折价"
 			var threshold:=Economy.break_even(Economy.projected_market(e,peer),peer,int(q.qty),int(q.total))
-			preview.text+=("\n保本品质 %.1f%% · 未计维修费" % threshold) if threshold>=0 else "\n当前预计亏损，即使品质完好。"
-		preview.text+="\n成交后余额 %d CR · 剩余货位 %d" % [int(d.credits)+(-int(q.total) if q.buying else int(q.total)),Economy.capacity(e)-reserved-own+(-int(q.qty) if q.buying else int(q.qty))]
+			preview.text+=("\n预计回本品质 %.1f%% · 换泵另计 120 CR" % threshold) if threshold>=0 else "\n完好品质也预计亏损 · 换泵另计 120 CR"
+			preview.tooltip_text+="\n按新货 100% 品质预计；混装低品质存货会拉低整批品质。回本品质仅覆盖本批购货成本，未计维修。"
+		elif q.good=="medicine":
+			preview.text+="\n品质 %.1f%% · 冷藏 2–8°C，超温折价" % float(q.quality)
+		if q.good=="medicine": preview.tooltip_text+="\n已损品质不可恢复；卖出报价已按当前品质折价。"
+		preview.text+="\n成交后余额 %d CR · 余舱 %d U" % [int(d.credits)+(-int(q.total) if q.buying else int(q.total)),Economy.capacity(e)-reserved-own+(-int(q.qty) if q.buying else int(q.qty))]
 		confirm_button.text="确认%s · %s%d CR" % ["买入" if q.buying else "卖出","−" if q.buying else "+",q.total]
 
 func make_quote(buying: bool) -> void:
