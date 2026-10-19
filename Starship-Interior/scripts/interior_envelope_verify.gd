@@ -312,6 +312,69 @@ func directions(view: Dictionary) -> Array:
 					if delta.length()>.1:result.append(delta.normalized())
 	return result
 
+func audit_known_cavities() -> Dictionary:
+	# Fixed observations from v69 baseline2, not the repair's mesh control points.
+	# Distance limits stop at the original cabin boundary, before the recorded
+	# remote hull/backing. A distant wall cannot rescue a missing local lining.
+	var families: Array=[
+		{"name":"below front glazing","limit":2.30,"rays":[[Vector3(0,1.87,-7.25),Vector3(0,-.342020154,-.939692616)],[Vector3(0,1.87,-7.25),Vector3(-.243210346,-.342020154,-.907673359)],[Vector3(0,1.87,-7.25),Vector3(.243210346,-.342020154,-.907673359)]]},
+		{"name":"side window return","limit":1.83,"rays":[[Vector3(-1.25,1.642,-7.25),Vector3(-.965925813,0,-.258819044)],[Vector3(1.25,1.642,-7.25),Vector3(.965925813,0,-.258819044)]]},
+		{"name":"lower side lining","limit":3.10,"rays":[[Vector3(-1.25,1.642,-7.25),Vector3(-.54167521,-.642787635,.54167521)],[Vector3(1.25,1.642,-7.25),Vector3(.54167521,-.642787635,.54167521)]]},
+		{"name":"upper window return","limit":2.06,"rays":[[Vector3(0,1.87,-7.25),Vector3(.907673359,.342020154,-.243210346)],[Vector3(0,1.87,-7.25),Vector3(-.907673359,.342020154,-.243210346)]]},
+		{"name":"rear roof centre seam neighborhood","limit":1.0,"rays":[]}
+	]
+	# The original edge ray alone is numerically ambiguous. Three nearby rays
+	# 2 mm forward exposed a real wedge to the y=2.9 habitat ceiling in candidate1.
+	for x in [-.252,-.25,-.248]:families.back().rays.append([Vector3(x,1.642,-4.752),Vector3(.299048156,.937216818,.17942901)])
+	var report: Dictionary={}
+	for family in families:
+		var ok:=true;var evidence: Array=[]
+		for ray in family.rays:
+			var direction: Vector3=ray[1].normalized()
+			var hit:=exact_visible(ray[0],direction,range(records.size()),false)
+			var passed: bool=not hit.is_empty() and hit.role!="shell" and hit.distance<=family.limit
+			ok=ok and passed
+			evidence.append({"origin":xyz(ray[0]),"direction":xyz(direction),"max_distance":family.limit,"passed":passed,"first_surface":hit})
+		report[family.name]=evidence
+		check("confirmed cavity closes locally / "+family.name,ok,JSON.stringify(evidence))
+	return report
+
+func audit_new_surface_arrays() -> Dictionary:
+	var evidence: Array=[]
+	for mesh in ship.find_children("*","MeshInstance3D",true,false):
+		if not mesh.get_meta("interior_envelope",false) or mesh.mesh==null:continue
+		var finite:=true;var uv_ok:=true;var normals_ok:=true;var tangents_ok:=true;var count:=0
+		for surface in mesh.mesh.get_surface_count():
+			var arrays: Array=mesh.mesh.surface_get_arrays(surface)
+			var vertices: PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
+			var uv: PackedVector2Array=arrays[Mesh.ARRAY_TEX_UV] if arrays[Mesh.ARRAY_TEX_UV]!=null else PackedVector2Array()
+			var normals: PackedVector3Array=arrays[Mesh.ARRAY_NORMAL] if arrays[Mesh.ARRAY_NORMAL]!=null else PackedVector3Array()
+			var tangents: PackedFloat32Array=arrays[Mesh.ARRAY_TANGENT] if arrays[Mesh.ARRAY_TANGENT]!=null else PackedFloat32Array()
+			var ids: PackedInt32Array=arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX]!=null else PackedInt32Array()
+			uv_ok=uv_ok and uv.size()==vertices.size();normals_ok=normals_ok and normals.size()==vertices.size()
+			tangents_ok=tangents_ok and tangents.size()==vertices.size()*4
+			for point in vertices:finite=finite and point.is_finite()
+			for point in uv:uv_ok=uv_ok and point.is_finite()
+			for normal in normals:normals_ok=normals_ok and normal.is_finite() and absf(normal.length()-1)<.01
+			for value in tangents:tangents_ok=tangents_ok and is_finite(value)
+			for i in vertices.size():
+				if tangents.size()!=vertices.size()*4 or normals.size()!=vertices.size():break
+				var tangent:=Vector3(tangents[i*4],tangents[i*4+1],tangents[i*4+2])
+				tangents_ok=tangents_ok and absf(tangent.length()-1)<.02 and absf(tangent.dot(normals[i]))<.02 and absf(absf(tangents[i*4+3])-1)<.001
+			for i in range(0,vertices.size() if ids.is_empty() else ids.size(),3):
+				var a: int=i if ids.is_empty() else ids[i];var b: int=i+1 if ids.is_empty() else ids[i+1];var c: int=i+2 if ids.is_empty() else ids[i+2]
+				var cross: Vector3=(vertices[b]-vertices[a]).cross(vertices[c]-vertices[a])
+				finite=finite and cross.is_finite() and cross.length_squared()>1e-12
+				if uv.size()==vertices.size():uv_ok=uv_ok and absf((uv[b]-uv[a]).cross(uv[c]-uv[a]))>1e-10
+				if normals.size()==vertices.size():
+					for id in [a,b,c]:normals_ok=normals_ok and normals[id].dot(-cross.normalized())>.99
+				count+=1
+		var row: Dictionary={"path":str(mesh.get_path()),"triangles":count,"finite_vertices":finite,"finite_nondegenerate_uv":uv_ok,"normals_match_clockwise_front":normals_ok,"finite_orthogonal_tangents":tangents_ok}
+		evidence.append(row)
+		check("new lining arrays / "+str(mesh.name),count>0 and finite and uv_ok and normals_ok and tangents_ok,JSON.stringify(row))
+	# Baseline has no new skin: record absence without manufacturing a passing test.
+	return {"status":"no new lining in baseline" if evidence.is_empty() else "inspected actual arrays","meshes":evidence}
+
 func audit_state(state: String, sampled: Dictionary) -> Dictionary:
 	var rows: Array=[];var summary: Dictionary={}
 	for room in ["cockpit","habitat","cargo","service"]:summary[room]={"views":0,"rays":0,"misses":0,"exposed_shell":0,"glazing":0,"legal_exit":0,"iteration_limit":0,"lining_gap_candidates":0}
@@ -363,7 +426,11 @@ func run(harness: SceneTree) -> void:
 		set_doors(state=="open");await t.frames(2)
 		var built:=collect(state=="closed")
 		check(state+" structural BVHs and supported materials",built and issues.is_empty(),JSON.stringify(issues))
-		if built:output.states[state]=audit_state(state,sampled)
+		if built:
+			output.states[state]=audit_state(state,sampled)
+			if state=="closed":
+				output.confirmed_cavities=audit_known_cavities()
+				output.new_surface_arrays=audit_new_surface_arrays()
 	write_json("interior-envelope-rays.json",output)
 	for saved in doors:
 		var door: Node3D=saved.node
