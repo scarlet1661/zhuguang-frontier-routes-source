@@ -1,0 +1,9 @@
+.godot/
+tools/
+artifacts/*.log
+artifacts/*stderr*
+build/
+# Local keys and machine-specific review setup; never include in exports.
+.local-secrets/
+collaboration/local.json
+artifacts/collaboration/

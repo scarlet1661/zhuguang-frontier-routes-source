@@ -1,0 +1,66 @@
+extends "res://scripts/delivery_state_verify.gd"
+
+func undocked(port: String) -> Dictionary:
+	return {"dock":"","pos":[0,0,-6000 if port=="relay" else 0],"yaw":0,"pitch":0}
+
+func _initialize() -> void:
+	folder="res://artifacts/free-trade-state-"+str(Time.get_unix_time_from_system()).replace(".","-")
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
+	var m=Mission.new(folder+"/empty.json")
+	check("current station and unknown route rejected",not m.depart_free(undocked("haven"),"haven") and not m.depart_free(undocked("haven"),"unknown"))
+	check("empty reposition needs no money or contract",m.depart_free(undocked("haven"),"relay") and m.data.credits==0 and m.data.stage=="available")
+	check("repeated departure cannot reroll route",not m.depart_free(undocked("haven"),"relay"))
+	check("midflight trading and acceptance rejected",not m.act("accept").ok and not Economy.quote(m.data,"water",1,true).ok and not m.act("deliver").ok)
+	check("empty arrival persists without paying",m.save_flight({"dock":"relay","pos":[0,0,-6000],"yaw":0,"pitch":0}) and m.data.credits==0)
+	check("new order destination derives from current station",m.act("accept").ok and m.data.destination=="haven")
+	check("loading order cannot be bypassed",not m.depart_free(undocked("relay"),"haven"))
+	check("ready order cannot be bypassed",m.act("load").ok and not m.depart_free(undocked("relay"),"haven"))
+	m=arrived_fixture("paid","bulk")
+	check("unpaid arrival cannot be bypassed",not m.depart_free(undocked("relay"),"haven"))
+	check("settle once and buy medicine",m.act("deliver").ok and m.trade(Economy.quote(m.data,"medicine",4,true)).ok)
+	# 1630 - 1320 = 310, enough for one pump. No fake wallet assignment.
+	var v4_payload:=JSON.stringify(m.data)
+	var v4:=JSON.stringify({"version":4,"payload":v4_payload,"sha256":v4_payload.sha256_text()})
+	var file:=FileAccess.open(m.path,FileAccess.WRITE); file.store_string(v4); file.close()
+	m=Mission.new(m.path)
+	check("v4 read preserves exact source and old account",not m.read_only and m.data.credits==310 and FileAccess.get_file_as_string(m.path)==v4)
+	check("settled to free departure retains ledger and cargo",m.depart_free(undocked("relay"),"haven") and m.data.serial==2 and m.data.economy.hold.medicine.units==4 and m.data.paid.size()==1 and m.data.loaded==0)
+	check("first write preserves permanent v4 backup",FileAccess.get_file_as_string(m.path+".pre-free-trade-v4")==v4 and m.parse_json(FileAccess.get_file_as_string(m.path)).version==5)
+	m.data.voyage.plan="pump"; m.data.voyage.trigger_at=1
+	check("controlled own medicine fixture valid",m.persist(m.data))
+	m.advance_voyage(80)
+	check("own medicine degrades without contract",m.data.economy.hold.medicine.quality<100 and m.data.voyage.event=="pump")
+	check("free repair steps available",m.act("diagnose").ok and m.act("isolate").ok and m.act("spare").ok)
+	var competing=Mission.new(m.path)
+	check("competing saved revision",competing.commit(competing.data.duplicate(true),"Independent test write").ok)
+	check("repair save conflict cannot spend money or spare",not m.act("replace").ok and m.data.credits==310 and m.data.spare and m.data.voyage.step==2)
+	m=Mission.new(m.path)
+	check("repair expense atomically saved",m.act("replace").ok and m.data.credits==190 and m.data.economy.ledger[-1].kind=="maintenance" and not m.data.spare)
+	check("repair payment cannot repeat",not m.act("replace").ok and Mission.new(m.path).data.credits==190)
+	var bad: Dictionary=m.data.duplicate(true)
+	bad.economy.ledger[-1].delta=-1; bad.credits+=119
+	check("invalid maintenance price rejected",not m.valid(bad))
+	check("retest and dock",m.act("retest").ok and m.save_flight({"dock":"haven","pos":[0,0,0],"yaw":0,"pitch":0}))
+	var damaged: float=m.data.economy.hold.medicine.quality
+	check("arrival never heals quality",damaged<100 and m.data.voyage.temperature==4)
+	check("subsequent contract retains goods and resets billed parts",m.act("accept").ok and m.data.voyage.parts==0 and m.data.voyage.plan=="none" and m.data.economy.hold.medicine.quality==damaged)
+	check("permanent migration backup stays unchanged",FileAccess.get_file_as_string(m.path+".pre-free-trade-v4")==v4)
+	# A cash-poor operator may still travel, cool cargo or dock; no negative wallet.
+	m=arrived_fixture("cash-poor","medical"); check("cash-poor capital",m.act("deliver").ok)
+	check("buy consumes most cash",m.trade(Economy.quote(m.data,"medicine",2,true)).ok and m.trade(Economy.quote(m.data,"food",1,true)).ok and m.data.credits==5)
+	check("cash-poor free departure",m.depart_free(undocked("relay"),"haven"))
+	m.data.voyage.plan="pump"; m.data.voyage.trigger_at=1; m.advance_voyage(2)
+	check("cash-poor diagnostics and spare",m.act("diagnose").ok and m.act("isolate").ok and m.act("spare").ok)
+	check("insufficient balance blocks only paid replacement",not m.act("replace").ok and m.data.credits==5 and m.data.spare and m.data.voyage.step==2 and m.act("backup").ok)
+	check("cash-poor arrival and sale remain usable",m.save_flight({"dock":"haven","pos":[0,0,0],"yaw":0,"pitch":0}) and m.trade(Economy.quote(m.data,"medicine",2,false)).ok)
+	m=Mission.new(folder+"/conflict.json")
+	check("departure baseline saved",m.persist(m.data))
+	competing=Mission.new(m.path)
+	check("competing route baseline",competing.select_order("bulk").ok)
+	check("departure conflict preserves origin",not m.depart_free(undocked("haven"),"relay") and m.data.flight.dock=="haven" and Mission.new(m.path).data.order_key=="bulk")
+	m.read_only=true
+	check("protected save cannot depart",not m.depart_free(undocked("haven"),"relay"))
+	var result:=FileAccess.open(folder+"/results.json",FileAccess.WRITE)
+	result.store_string(JSON.stringify({"passed":not failed,"checks":checks},"\t")); result.close()
+	print("FREE_TRADE_STATE_COMPLETE ",not failed," path=",folder)
+	quit(1 if failed else 0)

@@ -1,0 +1,50 @@
+extends "res://scripts/starter_verify.gd"
+
+func run() -> void:
+	var save_path:=""
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--mission-save=") and arg.contains("artifacts/"): save_path=arg.trim_prefix("--mission-save=")
+		if arg.begins_with("--capture-output="): output_dir=arg.trim_prefix("--capture-output=")
+	if save_path.is_empty() or output_dir.is_empty() or FileAccess.file_exists(save_path): quit(2); return
+	output_dir=ProjectSettings.globalize_path(output_dir)
+	DirAccess.make_dir_recursive_absolute(output_dir)
+	var source:="res://artifacts/starter-v8/packed-full.json"
+	var source_hash:=FileAccess.get_sha256(source)
+	var fixture=preload("res://src/mission.gd").new(save_path)
+	fixture.data=preload("res://src/mission.gd").new(source).data.duplicate(true)
+	fixture.data.stage="handover"
+	check("old mixed cargo progress fixture valid",fixture.save_flight({"dock":"haven","pos":[0,0,0],"yaw":0,"pitch":0}))
+	viewport=SubViewport.new(); viewport.size=Vector2i(1024,720)
+	viewport.own_world_3d=true; viewport.render_target_update_mode=SubViewport.UPDATE_ALWAYS
+	viewport.msaa_3d=Viewport.MSAA_2X; root.add_child(viewport)
+	await new_game()
+	check("loaded old handover remains unpaid",game.mission.data.stage=="handover" and game.mission.data.credits==530)
+	check("remote terminal operation rejected",not game.perform_mission_action("cargo","deliver").ok)
+	check("interior walking does not invoke flight button",not game.perform_delivery().ok)
+	if not await route([Vector3(0,0,0),game.ship.PILOT_ACCESS],"reach cockpit from old handover"): return finish()
+	key(KEY_E); await frames()
+	check("seated arrival offers one click delivery",game.player.seated and game.flight_ui.delivery.visible and not game.flight_ui.delivery.disabled)
+	check("seated delivery fits 720p",Rect2(0,0,1024,720).encloses(game.flight_ui.panel.get_global_rect()))
+	key(KEY_ESCAPE); await frames()
+	check("paused flight panel cannot submit",not game.perform_delivery().ok and game.mission.data.credits==530)
+	key(KEY_ESCAPE); await frames()
+	await shot("01-seated-ready-to-deliver")
+	click(game.flight_ui.delivery); await frames()
+	check("one cockpit click settles old handover",game.mission.data.stage=="settled" and game.mission.data.credits==2160 and game.player.seated)
+	check("only contract racks and restraints disappear",not game.ship.cargo_crates[0].visible and not game.ship.cargo_crates[1].visible and not game.ship.cargo_crates[2].visible and game.ship.cargo_crates[3].visible and game.ship.workbay.restraints[3].is_visible_in_tree())
+	check("own ore and its cost survive unloading",game.mission.data.economy.hold.ore==fixture.data.economy.hold.ore)
+	await shot("02-seated-settled")
+	click(game.flight_ui.delivery); await frames()
+	check("double click cannot duplicate credit",game.mission.data.credits==2160 and game.flight_ui.delivery.disabled)
+	key(KEY_E); await frames()
+	if not await visit("cargo"): return finish()
+	check("cargo terminal no longer asks to unload",not game.mission_ui.action_buttons.has("handover") and not game.mission_ui.action_buttons.has("deliver"))
+	await close_station()
+	game.player.face(Vector3(-2,0,4.2))
+	await shot("03-empty-contract-racks-own-cargo-remains")
+	await new_game()
+	check("restart retains single payment and own cargo",game.mission.data.stage=="settled" and game.mission.data.credits==2160 and game.mission.data.economy.hold.ore.units==4)
+	key(KEY_V); await frames()
+	check("reloaded settlement button stays disabled",game.flight_ui.delivery.visible and game.flight_ui.delivery.disabled and game.flight_ui.delivery.text.contains("1630"))
+	check("original historical fixture unchanged",FileAccess.get_sha256(source)==source_hash)
+	finish()
