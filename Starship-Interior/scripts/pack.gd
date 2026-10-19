@@ -51,6 +51,7 @@ func _initialize() -> void:
 	files.append("src/canopy_finish.gd")
 	files.append("src/cockpit_finish.gd")
 	files.append("src/hull_form.gd")
+	files.append("src/hull_collision.gd")
 	files.append("src/ship_finish.gd")
 	files.append("src/typography.gd")
 	for asset in DirAccess.get_files_at("res://assets/fonts"):
