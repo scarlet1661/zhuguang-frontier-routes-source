@@ -23,6 +23,7 @@ anti_aliasing/quality/msaa_3d=1
 environment/defaults/default_clear_color=Color(0.008, 0.014, 0.03, 1)
 
 [physics]
+3d/physics_engine="Jolt Physics"
 common/physics_ticks_per_second=60
 
 [audio]
