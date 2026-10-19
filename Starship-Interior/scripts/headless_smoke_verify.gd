@@ -52,6 +52,8 @@ func run() -> void:
 	export_cockpit_geometry()
 	preload("res://scripts/hull_fields_verify.gd").new().run(self)
 	await preload("res://scripts/cockpit_door_verify.gd").new().run(self)
+	preload("res://scripts/cockpit_form_verify.gd").new().run(self)
+	await preload("res://scripts/cockpit_use_verify.gd").new().run(self)
 	if "--baseline" in OS.get_cmdline_user_args():
 		audit_formed_shell();audit_compartment_envelope();finish();return
 	check("game test mode does not change system mouse capture",game.auto_mode)
@@ -265,11 +267,21 @@ func audit_cockpit_finish() -> void:
 	var eye: Vector3=to_ship*game.player.camera.global_position
 	check("instrument audit uses the actual seated player camera",game.player.seated and eye.distance_to(Vector3(0,1.87,-7.25))<.001,str(eye))
 	var geometry: Array=[]
+	# Long cabin parts can cross a sightline while their centres lie outside it.
+	# Bound the actual rays, then intersect transformed mesh bounds before ray tests.
+	var sight_region:=AABB(eye,Vector3.ZERO)
+	for id in ["helm","cargo"]:
+		var display_face: MeshInstance3D=game.ship.cabin.displays[id].face
+		var display_t: Transform3D=to_ship*display_face.global_transform
+		for x in [-.49,.49]:
+			for y in [-.49,.49]:
+				sight_region=sight_region.expand(display_t*Vector3(x*display_face.mesh.size.x,y*display_face.mesh.size.y,0))
+	sight_region=sight_region.grow(.004)
 	for mesh in game.ship.find_children("*","MeshInstance3D",true,false):
 		if not mesh.is_visible_in_tree() or not mesh.mesh:continue
 		var t: Transform3D=to_ship*mesh.global_transform
 		var c: Vector3=t*mesh.mesh.get_aabb().get_center()
-		if c.z< -9.3 or c.z> -7.25 or absf(c.x)>2.4 or c.y>2.2:continue
+		if not sight_region.intersects(t*mesh.mesh.get_aabb()):continue
 		var faces: PackedVector3Array=mesh.mesh.get_faces()
 		for i in range(0,faces.size(),3):geometry.append([t*faces[i],t*faces[i+1],t*faces[i+2],str(mesh.get_path()),str(c)])
 	for id in ["helm","cargo"]:
