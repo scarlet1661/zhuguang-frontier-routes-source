@@ -266,7 +266,7 @@ func cockpit() -> void:
 		for dx in [-.22,0,.22]:
 			ship.cylinder(Vector3(x+dx,1.1,-8.3),.046,.07,"cabin_edge")
 			ship.box(Vector3(x+dx,1.137,-8.3),Vector3(.006,.004,.034),"ivory",false)
-		form(Vector3(side*2.03,0,-6.4),[[.06,.45,2.03,0,.16],[.18,.55,2.2,0,.19],[.9,.52,2.16,0,.18],[1.07,.44,2.0,0,.16]],"cabin_slate")
+		form(Vector3(side*2.03,0,-6.4),[[.06,.45,2.03,0,.16],[.18,.55,2.2,0,.19],[.9,.52,2.16,0,.18],[1.07,.44,2.0,0,.16]],"cabin_slate").set_meta("cockpit_enclosure_support",side)
 		# Broad returns seat on the existing side cabinets, outside the crew passage.
 		var shoulder:=form(Vector3(side*1.91,0,-7.48),[[.68,.30,.30,-.08,.05],[.86,.50,.48,-.05,.06],[1.05,.48,.47,0,.06],[1.07,.40,.43,.02,.05]],"cabin_slate")
 		shoulder.name="ConsoleReturnLeft" if side<0 else "ConsoleReturnRight"
@@ -283,31 +283,71 @@ func cockpit() -> void:
 	screen("cargo",Vector3(-1.28,1.27,-8.43),.67,.34,Vector3(-.45,.23,0))
 	for i in 6: ship.box(Vector3(.88+i*.13,1.07,-8.16),Vector3(.06,.012,.18),"cabin_seal",false)
 	label("驾驶舱 / FLIGHT",Vector3(0,2.32,-7.7),PI,.0028)
-	# A fitted headliner and small overhead service cassette replace the bare dark roof.
-	slab(Vector3(0,2.48,-6.05),Vector2(3.5,2.9),.07,.24,"cabin_seal")
+	# Formed wall returns carry the headliner; the front corners follow the canopy opening.
+	cockpit_enclosure()
 	for side in [-1,1]:
-		# Two continuous formed ceiling liners, with service latches only at their ends.
-		slab(Vector3(side*.84,2.443,-6.05),Vector2(1.62,2.84),.035,.12,"cabin_panel").set_meta("cockpit_headliner",true)
-		for z in [-7.17,-4.93]:
+		for z in [-6.98,-4.93]:
 			var latch: MeshInstance3D=ship.cylinder(Vector3(side*1.46,2.42,z),.024,.012,"cabin_edge")
 			ship.box(latch.position-Vector3(0,.008,0),Vector3(.026,.003,.004),"cabin_seal",false)
 	slab(Vector3(0,2.425,-5.4),Vector2(.8,.85),.05,.12,"cabin_seal")
 	for side in [-1,1]:
-		slab(Vector3(side*1.25,2.424,-6.05),Vector2(.05,1.9),.025,.02,"warm_light")
+		slab(Vector3(side*1.25,2.424,-6.05),Vector2(.05,1.9),.025,.02,"warm_light").set_meta("cockpit_enclosure_diffuser",true)
 		for z in [-5.65,-5.4,-5.15]: ship.box(Vector3(side*.23,2.387,z),Vector3(.2,.024,.045),"cabin_edge",false)
 	ship.point_light(Vector3(0,2.3,-6.6),Color("c5d9d8"),.6,4)
 	ship.point_light(Vector3(0,1.45,-8.4),Color("8cbbc6"),.13,1.8)
 	for side in [-1,1]:
-		# Recessed lower coaming and clipped-in trim hide the raw outer shell beside the seat.
-		var rot:=Vector3(0,0,side*PI*.5)
-		slab(Vector3(side*2.275,1.55,-6.25),Vector2(.8,2.94),.06,.12,"cabin_insert",rot)
-		slab(Vector3(side*2.232,1.55,-6.25),Vector2(.65,2.84),.04,.09,"cabin_slate",rot).set_meta("cockpit_side_liner",true)
 		# Seat each 8 mm latch shank 1 mm into the inner liner face at |x|=2.212.
 		fasteners(Vector3(side*2.209,1.55,-6.25),Vector2(.65,2.84))
 	label("MANEUVER / AUX",Vector3(1.3,1.105,-7.55),0,.0014).rotation.x=-PI*.5
 	label("COMMS / SYSTEMS",Vector3(-1.3,1.105,-7.55),0,.0014).rotation.x=-PI*.5
 	flight_controls()
 	upholstery()
+
+func cockpit_enclosure() -> void:
+	# Each wall is one thin formed lining: cabinet landing, vertical service face, roof cove.
+	# [inner/outer X, Y, front Z]. The rear edge stays ahead of the moving door pocket.
+	var section: Array=[[2.075,1.045,-7.55],[2.075,1.11,-7.55],[2.212,1.27,-7.55],[2.212,1.87,-7.40],[1.99,2.19,-7.13],[1.64,2.4255,-7.05],[1.64,2.49,-7.05],[2.055,2.245,-7.13],[2.29,1.91,-7.40],[2.29,1.22,-7.55],[2.25,1.045,-7.55]]
+	for side in [-1,1]:
+		var outline_xy:=PackedVector2Array();var front: Array=[];var rear: Array=[]
+		for p in section:
+			outline_xy.append(Vector2(p[0],p[1]))
+			front.append(Vector3(side*p[0],p[1],p[2]));rear.append(Vector3(side*p[0],p[1],-4.60))
+		var wall:=cockpit_enclosure_solid("CockpitWallReturnLeft" if side<0 else "CockpitWallReturnRight",outline_xy,front,rear,"cabin_slate")
+		wall.set_meta("cockpit_side_liner",true)
+		var footprint:=PackedVector2Array([Vector2(.03,-7.47),Vector2(1.10,-7.47),Vector2(1.66,-7.05),Vector2(1.66,-4.60),Vector2(.03,-4.60)])
+		var lower: Array=[];var upper: Array=[]
+		for p in footprint:
+			lower.append(Vector3(side*p.x,2.4255,p.y));upper.append(Vector3(side*p.x,2.4605,p.y))
+		var roof:=cockpit_enclosure_solid("CockpitRoofLeft" if side<0 else "CockpitRoofRight",footprint,lower,upper,"cabin_panel")
+		roof.set_meta("cockpit_headliner",true)
+	# A continuous backing seats both headliners without bridging the clipped front corners.
+	var edge:=PackedVector2Array([Vector2(-1.75,-4.60),Vector2(-1.75,-7.0),Vector2(-1.12,-7.5),Vector2(1.12,-7.5),Vector2(1.75,-7.0),Vector2(1.75,-4.60)])
+	var lower: Array=[];var upper: Array=[]
+	for p in edge:
+		lower.append(Vector3(p.x,2.458,p.y));upper.append(Vector3(p.x,2.515,p.y))
+	cockpit_enclosure_solid("CockpitRoofBacking",edge,lower,upper,"cabin_seal")
+
+func cockpit_enclosure_solid(id: String, polygon: PackedVector2Array, a: Array, b: Array, mat: String) -> MeshInstance3D:
+	# Dedicated enclosure loft: closed caps and shared perimeter, including concave returns.
+	if Geometry2D.is_polygon_clockwise(polygon):
+		polygon.reverse();a.reverse();b.reverse()
+	var indices:=Geometry2D.triangulate_polygon(polygon)
+	var faces: Array=[]
+	for j in range(0,indices.size(),3):
+		var i: int=indices[j];var k: int=indices[j+1];var l: int=indices[j+2]
+		faces.append([a[i],a[l],a[k]]);faces.append([b[i],b[k],b[l]])
+	for i in a.size():
+		var j: int=(i+1)%a.size()
+		faces.append([a[i],a[j],b[j]]);faces.append([a[i],b[j],b[i]])
+	var reverse: bool=(a[indices[1]]-a[indices[0]]).cross(a[indices[2]]-a[indices[0]]).dot(b[0]-a[0])<0
+	var st:=SurfaceTool.new();st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for f in faces:
+		tri(st,f[0],f[2],f[1]) if reverse else tri(st,f[0],f[1],f[2])
+	st.generate_tangents()
+	var mesh:=MeshInstance3D.new();mesh.name=id;mesh.mesh=st.commit();mesh.material_override=ship.materials[mat]
+	mesh.set_meta("cockpit_enclosure",true)
+	add_child(mesh);ship.finish_mesh(mesh)
+	return mesh
 
 func cockpit_console_bridge() -> void:
 	# Original folded cross-beam: a low central glare zone sweeps into both control wings.
