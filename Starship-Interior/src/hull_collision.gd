@@ -1,7 +1,9 @@
 extends Node3D
 ## Fixed, hollow collision skin from the final authored shell, never a convex room volume.
 ## Build after boarding_bay has cut the fixed source meshes and moved the covers out.
-const PAINT_STREAMS: Array[String]=["Finish_blue","Finish_blue_dark","Finish_chalk","Finish_orange","Finish_transition"]
+# The continuous bonded canopy seal closes the gap between pane and painted frame.
+# Cosmetic gasket/edge/steel streams remain excluded.
+const SKIN_STREAMS: Array[String]=["Finish_blue","Finish_blue_dark","Finish_chalk","Finish_orange","Finish_transition","Finish_canopy_seal"]
 var _ship: Node3D
 var _sources: Array[Dictionary]=[]
 var _built:=false
@@ -19,7 +21,7 @@ func _collect(node: Node, inherited_role: String) -> void:
 		var mesh: MeshInstance3D=node
 		if mesh.get_meta("pressure_shell_surface",false):_sources.append({"mesh":mesh,"role":"shell"})
 		elif mesh.get_meta("canopy_glass",false):_sources.append({"mesh":mesh,"role":"glazing"})
-		elif mesh.has_meta("hull_collision_role") or (not role.is_empty() and str(mesh.name) in PAINT_STREAMS):
+		elif mesh.has_meta("hull_collision_role") or (not role.is_empty() and str(mesh.name) in SKIN_STREAMS):
 			_sources.append({"mesh":mesh,"role":role})
 	for child in node.get_children():_collect(child,role)
 
