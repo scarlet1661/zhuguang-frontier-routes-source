@@ -49,8 +49,8 @@ func setup(ship: Node3D) -> void:
 			var guide:=H.block(a,Vector3(0,.55,z),Vector3(.10-stage*.015,1.1,.10-stage*.015),"dark" if stage==0 else "trim",true)
 			guide.set_meta("stage",stage);guides.append(guide)
 	a.root=self
-	# A continuous threshold overlaps the landing and raised lift, under the same gate.
-	gate_base=H.block(a,Vector3(5.54,-.015,0),Vector3(.26,.03,2.16),"dark",true)
+	# A load-bearing threshold spans the gap with 2 mm joints clear of both moving decks.
+	gate_base=H.block(a,Vector3(5.535,-.015,0),Vector3(.166,.03,2.16),"dark",true)
 	# Fixed fore/aft tracks stay attached to the ship; their carriage positions never float.
 	a.root=get_parent()
 	for x in [.65,1.95]:
