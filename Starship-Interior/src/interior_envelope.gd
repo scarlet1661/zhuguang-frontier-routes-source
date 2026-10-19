@@ -59,6 +59,9 @@ static func apply(s: Node3D, material: ShaderMaterial) -> void:
 		var c:=Vector3(b.x,b.y+.0745*clampf((b.y-1.87)/.5555,0,1),-4.50)
 		var d:=Vector3(a.x,a.y+.0745*clampf((a.y-1.87)/.5555,0,1),-4.50)
 		face(collar,[a,b,c,d],Vector3(-((a+b)*.5).x,1.3-((a+b)*.5).y,0))
+	# The 60 mm center seam is backed 32.5 mm above the headliner undersides.
+	# Close its aft end vertically so the raised backing also meets this rear collar.
+	face(collar,[Vector3(-.03,2.4255,-4.60),Vector3(.03,2.4255,-4.60),Vector3(.03,2.46,-4.60),Vector3(-.03,2.46,-4.60)],Vector3.FORWARD)
 	finish(s,collar,material,"CockpitRearPressureReturn","rear_static_return")
 
 static func aperture_edge(pane: MeshInstance3D, front: bool) -> Array:
