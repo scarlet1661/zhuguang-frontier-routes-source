@@ -13,8 +13,11 @@ func triangles(region: AABB, glass_only: bool=false) -> Array:
 	var result: Array=[]
 	var ship=t.game.ship
 	var to_ship: Transform3D=ship.global_transform.affine_inverse()
+	var visible_layers: int=t.game.player.camera.cull_mask
 	for mesh in ship.find_children("*","MeshInstance3D",true,false):
-		if not mesh.is_visible_in_tree() or not mesh.mesh or not mesh.layers&1:continue
+		# The real canopy is on exterior layer 2; use the camera for both endpoints
+		# and opaque obstacles, including any visible exterior structure ahead.
+		if not mesh.is_visible_in_tree() or not mesh.mesh or (mesh.layers&visible_layers)==0:continue
 		var glass: bool=mesh.get_meta("canopy_glass",false)
 		if glass!=glass_only:continue
 		var pose: Transform3D=to_ship*mesh.global_transform
@@ -72,11 +75,13 @@ func forward_view() -> void:
 	for horizontal in [-.25,0.0,.25]:
 		var direction:=Vector3(horizontal,0,-1).normalized()
 		var distance:=INF
+		var pane_path: String=""
 		for tri in glazing:
 			var point=Geometry3D.ray_intersects_triangle(eye,direction,tri[0],tri[1],tri[2])
-			if point is Vector3:distance=minf(distance,eye.distance_to(point))
+			if point is Vector3 and eye.distance_to(point)<distance:
+				distance=eye.distance_to(point);pane_path=tri[3]
 		var reaches_glass: bool=is_finite(distance) and distance>.06 and distance<8
-		check("forward probe reaches actual glazing / "+str(horizontal),reaches_glass)
+		check("forward probe reaches actual glazing / "+str(horizontal),reaches_glass,JSON.stringify({"eye":str(eye),"camera_mask":t.game.player.camera.cull_mask,"glass_triangles":glazing.size(),"distance":str(distance),"pane":pane_path}))
 		if not reaches_glass:clear=false;continue
 		# Stop before the expected glass; the glass itself is not an obstruction.
 		clear=not hit_segment(eye,eye+direction*(distance-.003),opaque,hits) and clear
