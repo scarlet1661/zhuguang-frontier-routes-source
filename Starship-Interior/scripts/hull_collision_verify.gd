@@ -76,18 +76,36 @@ func probe(family: String, a: Vector3, b: Vector3, expected_role: String="") -> 
 	# or station walls cannot pass just because the long guide ray eventually hits them.
 	var start: Vector3=point-direction*.65;var finish: Vector3=point+direction*.65
 	var hit:=physics_ray(start,finish)
+	var fixed_hit:=physics_ray(start,finish,true)
 	var delta: float=absf(float(hit.get("distance",99))-.65)
+	var fixed_delta: float=absf(float(fixed_hit.get("distance",99))-.65)
 	var role_ok: bool=expected_role.is_empty() or meta.role==expected_role
-	var result: Dictionary={"family":family,"from":xyz(a),"to":xyz(b),"reference":true,"visual":meta,"surface":xyz(point),"physics":hit,"surface_error":delta,"passed":role_ok and hit.hit and delta<=.16}
+	var result: Dictionary={"family":family,"from":xyz(a),"to":xyz(b),"reference":true,"visual":meta,"surface":xyz(point),"physics":hit,"fixed_physics":fixed_hit,"surface_error":delta,"fixed_surface_error":fixed_delta,"passed":role_ok and hit.hit and delta<=.16 and fixed_hit.hit and fixed_delta<=.16}
 	# The full player capsule is swept through the surface, using the real player shape.
 	# Concave triangles do not enclose a volume; checking overlap alone is insufficient.
-	var q:=capsule_query(point-direction*1.50,direction*3.0)
+	var approach:=1.50
+	var q:=capsule_query(point-direction*approach,direction*(approach+1.50))
 	var initial: Array=space.intersect_shape(q,4)
+	var attempts: Array=[]
+	var outward_clear:=false
+	while true:
+		var occupied: Array=[]
+		for overlap in initial:occupied.append(str(overlap.collider.get_path()))
+		var center: Vector3=point-direction*approach
+		var outward_hit: Dictionary=bvh.intersect_segment(center,center-direction*32)
+		outward_clear=outward_hit.is_empty()
+		attempts.append({"distance":approach,"center":xyz(center),"initial_colliders":occupied,"outward_visual_clear":outward_clear})
+		if (initial.is_empty() and outward_clear) or approach>=4.50:break
+		# A vertical human capsule may meet a neighbouring sloping panel before its
+		# centre ray. Retreat on the same line, never exclude that real obstacle.
+		approach+=.50;q=capsule_query(point-direction*approach,direction*(approach+1.50))
+		initial=space.intersect_shape(q,4)
 	var cast: PackedFloat32Array=space.cast_motion(q)
-	var shape_ok: bool=initial.is_empty() and cast.size()==2 and cast[0]<.60
+	var target_fraction: float=approach/(approach+1.50)
+	var shape_ok: bool=initial.is_empty() and outward_clear and cast.size()==2 and cast[0]<target_fraction
 	var initial_paths: Array=[]
 	for overlap in initial:initial_paths.append(str(overlap.collider.get_path()))
-	report.capsules.append({"family":family,"surface":xyz(point),"initial_overlap":not initial.is_empty(),"initial_colliders":initial_paths,"safe_fraction":cast[0] if cast.size()==2 else -1,"unsafe_fraction":cast[1] if cast.size()==2 else -1,"passed":shape_ok})
+	report.capsules.append({"family":family,"surface":xyz(point),"initial_overlap":not initial.is_empty(),"initial_colliders":initial_paths,"outward_visual_clear":outward_clear,"start_attempts":attempts,"target_fraction":target_fraction,"safe_fraction":cast[0] if cast.size()==2 else -1,"unsafe_fraction":cast[1] if cast.size()==2 else -1,"passed":shape_ok})
 	result.capsule_passed=shape_ok
 	return result
 
@@ -144,11 +162,37 @@ func surface_tests() -> void:
 			var box:=AABB(lo,hi-lo);bounds=box if first else bounds.merge(box);first=false
 		var guides: Array=[];var center:=bounds.get_center()
 		for offset in [-.20,.20]:
+			# The inboard X start used to lie inside the main hull. Only outboard
+			# approaches are externally reachable; top/bottom can first meet fairing.
+			var outer_side: float=signf(center.x)
+			guides.append([Vector3(center.x+outer_side*(bounds.size.x*.5+1),center.y,center.z+offset),Vector3(center.x,center.y,center.z+offset)])
 			for side in [-1,1]:
-				guides.append([Vector3(center.x+side*(bounds.size.x*.5+1),center.y,center.z+offset),Vector3(center.x,center.y,center.z+offset)])
 				guides.append([Vector3(center.x,center.y+side*(bounds.size.y*.5+1),center.z+offset),Vector3(center.x,center.y,center.z+offset)])
 		check("actual engine visual inventory / "+name,assembly!=null and not first)
-		surface_family(name,guides,name)
+		surface_family(name,guides)
+		var direct:=0
+		for row in report.surfaces:
+			if row.family==name and row.get("visual",{}).get("role","")==name:direct+=1
+		check("external engine approaches include direct drive skin / "+name,direct>=2,"direct="+str(direct))
+
+func closest_surface(point: Vector3) -> Dictionary:
+	var best:=INF;var result: Dictionary={}
+	for i in visual_meta.size():
+		var a: Vector3=visual_faces[i*3];var b: Vector3=visual_faces[i*3+1];var c: Vector3=visual_faces[i*3+2]
+		var ab:=b-a;var ac:=c-a;var normal:=ab.cross(ac)
+		var projected: Vector3=point-normal*normal.dot(point-a)/normal.length_squared()
+		var inside: bool=normal.dot(ab.cross(projected-a))>=-1e-8 and normal.dot((c-b).cross(projected-b))>=-1e-8 and normal.dot((a-c).cross(projected-c))>=-1e-8
+		var candidates: Array=[]
+		if inside:candidates.append(projected)
+		else:
+			for edge in [[a,b],[b,c],[c,a]]:
+				var span: Vector3=edge[1]-edge[0]
+				candidates.append(edge[0]+span*clampf((point-edge[0]).dot(span)/span.length_squared(),0,1))
+		for nearest in candidates:
+			var distance: float=point.distance_to(nearest)
+			if distance<best:
+				best=distance;result={"distance":distance,"point":xyz(nearest),"visual":visual_meta[i]}
+	return result
 
 func actual_player_tests() -> void:
 	var p: CharacterBody3D=t.game.player
@@ -164,12 +208,16 @@ func actual_player_tests() -> void:
 		var collision: KinematicCollision3D=p.move_and_collide(ship.global_basis*direction*2.5)
 		var after: Vector3=ship.to_local(p.global_position)
 		var contact_error: float=INF
+		var contact: Dictionary={}
 		var collider_path: String=""
 		if collision!=null:
-			contact_error=ship.to_local(collision.get_position()).distance_to(point)
+			var actual_contact: Vector3=ship.to_local(collision.get_position())
+			contact=closest_surface(actual_contact);contact.actual_point=xyz(actual_contact)
+			contact_error=contact.get("distance",INF)
 			collider_path=str(collision.get_collider().get_path())
-		var passed: bool=collision!=null and (after-before).dot(direction)<1.25 and contact_error<.35
-		var row: Dictionary={"side":side,"from":xyz(before),"to":xyz(after),"surface":xyz(point),"contact_error":contact_error if is_finite(contact_error) else -1,"collider":collider_path,"passed":passed}
+		var outside_distance: float=(point-(after+Vector3(0,.92,0))).dot(direction)
+		var passed: bool=collision!=null and (after-before).dot(direction)<1.25 and outside_distance>.20 and contact_error<=.16
+		var row: Dictionary={"side":side,"from":xyz(before),"to":xyz(after),"surface":xyz(point),"contact_error":contact_error if is_finite(contact_error) else -1,"contact":contact,"outside_distance":outside_distance,"collider":collider_path,"passed":passed}
 		report.movement.append(row);check("actual player move_and_collide stops at outer side / "+str(side),passed,JSON.stringify(row))
 
 func openings() -> void:
