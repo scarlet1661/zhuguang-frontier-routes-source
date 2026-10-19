@@ -268,15 +268,12 @@ func cockpit() -> void:
 			ship.box(Vector3(x+dx,1.137,-8.3),Vector3(.006,.004,.034),"ivory",false)
 		form(Vector3(side*2.03,0,-6.4),[[.06,.45,2.03,0,.16],[.18,.55,2.2,0,.19],[.9,.52,2.16,0,.18],[1.07,.44,2.0,0,.16]],"cabin_slate").set_meta("cockpit_enclosure_support",side)
 		# Broad returns seat on the existing side cabinets, outside the crew passage.
-		var shoulder:=form(Vector3(side*1.91,0,-7.48),[[.68,.30,.30,-.08,.05],[.86,.50,.48,-.05,.06],[1.05,.48,.47,0,.06],[1.07,.40,.43,.02,.05]],"cabin_slate")
-		shoulder.name="ConsoleReturnLeft" if side<0 else "ConsoleReturnRight"
-		shoulder.set_meta("cockpit_structure","console_return")
+		cockpit_junction_shoulder(side)
 		var rot:=Vector3(0,0,side*PI*.5)
 		for z in [-6.91,-5.91]:
 			slab(Vector3(side*1.755,.58,z),Vector2(.66,.94),.04,.055,"cabin_seal",rot)
 			slab(Vector3(side*1.725,.58,z),Vector2(.59,.87),.035,.045,"cabin_panel",rot).set_meta("console_service_cover",true)
 			tube([Vector3(side*1.7,.75,z-.09),Vector3(side*1.66,.75,z-.07),Vector3(side*1.66,.75,z+.07),Vector3(side*1.7,.75,z+.09)],.012,"cabin_edge")
-		tube([Vector3(side*2.1,.95,-8.9),Vector3(side*1.9,2.31,-7),Vector3(side*2.1,2.4,-4.3)],.052,"cabin_edge")
 		# Short padded grab rail behind the seat stays outside the dispatch approach.
 		tube([Vector3(side*2.18,1.35,-5.6),Vector3(side*2.08,1.45,-5.6),Vector3(side*2.08,1.9,-5.6),Vector3(side*2.18,2,-5.6)],.035,"cabin_accent")
 	# Copilot-height systems screen is small enough to keep the panoramic sight line.
@@ -285,6 +282,7 @@ func cockpit() -> void:
 	label("驾驶舱 / FLIGHT",Vector3(0,2.32,-7.7),PI,.0028)
 	# Formed wall returns carry the headliner; the front corners follow the canopy opening.
 	cockpit_enclosure()
+	for side in [-1,1]:cockpit_junction_rib(side)
 	for side in [-1,1]:
 		for z in [-6.98,-4.93]:
 			var latch: MeshInstance3D=ship.cylinder(Vector3(side*1.46,2.42,z),.024,.012,"cabin_edge")
@@ -302,6 +300,45 @@ func cockpit() -> void:
 	label("COMMS / SYSTEMS",Vector3(-1.3,1.105,-7.55),0,.0014).rotation.x=-PI*.5
 	flight_controls()
 	upholstery()
+
+func cockpit_junction_shoulder(side: int) -> void:
+	# A low continuous shoulder joins the console wing to the cabinet, with a small seated lip.
+	var stations: Array=[[1.72,-7.87,-7.60,.71,1.032],[1.82,-7.87,-7.40,.70,1.032],[2.04,-7.82,-7.30,.72,1.075],[2.25,-7.55,-7.30,.80,1.075]]
+	var rings: Array=[]
+	for p in stations:
+		var x: float=side*p[0];var front: float=p[1];var rear: float=p[2];var low: float=p[3];var top: float=p[4]
+		rings.append([Vector3(x,low+.035,front+.035),Vector3(x,low,front+.07),Vector3(x,low,rear-.07),Vector3(x,low+.05,rear),Vector3(x,top-.012,rear),Vector3(x,top,rear-.012),Vector3(x,top,front+.012),Vector3(x,top-.012,front)])
+	var st:=SurfaceTool.new();st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for j in range(rings.size()-1):
+		for i in 8:
+			var k: int=(i+1)%8
+			if side>0:
+				tri(st,rings[j][i],rings[j+1][i],rings[j+1][k]);tri(st,rings[j][i],rings[j+1][k],rings[j][k])
+			else:
+				tri(st,rings[j][i],rings[j+1][k],rings[j+1][i]);tri(st,rings[j][i],rings[j][k],rings[j+1][k])
+	for j in [0,rings.size()-1]:
+		var center:=Vector3.ZERO
+		for p in rings[j]:center+=p
+		center/=8.0
+		for i in 8:
+			var k: int=(i+1)%8
+			if (j==0)==(side>0):tri(st,center,rings[j][i],rings[j][k])
+			else:tri(st,center,rings[j][k],rings[j][i])
+	st.generate_tangents()
+	var shoulder:=MeshInstance3D.new();shoulder.mesh=st.commit();shoulder.material_override=ship.materials.cabin_slate
+	shoulder.name="ConsoleReturnLeft" if side<0 else "ConsoleReturnRight"
+	shoulder.set_meta("cockpit_structure","console_return");shoulder.set_meta("cockpit_junction","shoulder")
+	add_child(shoulder);ship.finish_mesh(shoulder)
+
+func cockpit_junction_rib(side: int) -> void:
+	# The formed edge lives on the wall/window return, not across the clear canopy.
+	# Its lower end is buried in the console shoulder; its upper end seats into the headliner.
+	var section: Array=[[2.035,1.035,-7.55],[2.035,1.125,-7.55],[2.17,1.285,-7.55],[2.17,1.856,-7.40],[1.96,2.164,-7.13],[1.62,2.397,-7.05],[1.66,2.446,-7.05],[2.02,2.214,-7.13],[2.25,1.883,-7.40],[2.25,1.255,-7.55],[2.115,1.095,-7.55],[2.115,1.035,-7.55]]
+	var polygon:=PackedVector2Array();var front: Array=[];var back: Array=[]
+	for p in section:
+		polygon.append(Vector2(p[0],p[1]));front.append(Vector3(side*p[0],p[1],p[2]-.025));back.append(Vector3(side*p[0],p[1],p[2]+.055))
+	var rib:=cockpit_enclosure_solid("CockpitJunctionRibLeft" if side<0 else "CockpitJunctionRibRight",polygon,front,back,"cabin_slate")
+	rib.remove_meta("cockpit_enclosure");rib.set_meta("cockpit_junction","rib")
 
 func cockpit_enclosure() -> void:
 	# Each wall is one thin formed lining: cabinet landing, vertical service face, roof cove.
