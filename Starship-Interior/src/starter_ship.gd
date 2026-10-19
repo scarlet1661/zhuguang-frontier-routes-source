@@ -186,7 +186,9 @@ func structure() -> void:
 		box(Vector3(3.18,1.4,z),Vector3(.07,1.9,1.15),"white",false)
 	# Keep the inner header below the sloping shoulder instead of protruding through its paint.
 	box(Vector3(3.20,2.8,0),Vector3(.25,.25,2.2),"trim")
-	box(Vector3(0,1.4,9.8),Vector3(6.6,2.8,.2),"navy")
+	# Seat the rounded aft bulkhead below the deck top; its old y=0 edge left a low slit.
+	# Top, side and forward faces retain their positions; collision follows the same solid.
+	box(Vector3(0,1.38,9.8),Vector3(6.6,2.84,.2),"navy")
 	box(Vector3(0,.5,-9),Vector3(4.5,1,.25),"navy")
 	# The final sloping canopy and shell now provide their own hollow collision skin.
 	# Legacy rectangular safety guards protruded beyond the visible glass and roof.

@@ -43,7 +43,8 @@ var cargo_secured:=true
 const DURATION:=10.9
 const RECEIVING_TIME:=2.0
 const FLOOR: float=-1.635
-const PATH: Array[Vector3]=[Vector3(28,FLOOR,0),Vector3(6.35,FLOOR,0),Vector3(6.35,0,0),Vector3(6.35,0,0),Vector3(4.55,0,0),Vector3(2,0,0),Vector3(0,0,0),Vector3(0,0,3.8),Vector3(0,.30,3.8),Vector3(2.22,.30,3.8)]
+# Centre the whole wheelbase on the lift deck, clear of the fixed transfer threshold.
+const PATH: Array[Vector3]=[Vector3(28,FLOOR,0),Vector3(6.44,FLOOR,0),Vector3(6.44,0,0),Vector3(6.44,0,0),Vector3(4.55,0,0),Vector3(2,0,0),Vector3(0,0,0),Vector3(0,0,3.8),Vector3(0,.30,3.8),Vector3(2.22,.30,3.8)]
 const TIMES: Array[float]=[.7,4.9,6.1,6.7,7.4,8.0,8.5,9.5,9.8,10.9]
 
 func setup(g: Node3D) -> void:
