@@ -277,10 +277,11 @@ func refresh() -> void:
 		var offer: Dictionary=Economy.offer(d.order_key,Economy.units(d.economy),Economy.capacity(d.economy))
 		body.tooltip_text=body.text
 		var destination_id: String=Economy.destination(d)
-		body.text=Economy.PORT_NAMES[d.flight.dock if not d.flight.dock.is_empty() else d.economy.market.last_port]+" → "+Economy.PORT_NAMES[destination_id]
-		body.text+="\n委托方供货，无需垫资 · 报酬 %d − 服务费 %d CR" % [game.mission.order().gross,game.mission.order().gross-offer.maximum]
-		body.text+="\n上限按无货损、未换泵计算；实际换泵另扣 120 CR。"
-		body.text+="\n冷藏 2–8°C；超温损品质、扣报酬，降温不恢复品质。" if offer.cold else "\n常温委托无需冷藏；搭载自营药品仍有冷链风险。"
+		body.text=Economy.PORT_NAMES[d.flight.dock if not d.flight.dock.is_empty() else d.economy.market.last_port]+" → "+Economy.PORT_NAMES[destination_id]+" · 无需垫资"
+		body.text+="\n报酬 %d · 服务费 %d CR" % [game.mission.order().gross,game.mission.order().gross-offer.maximum]
+		body.text+="\n上限未扣货损 · 换泵另扣 120 CR"
+		body.text+="\n冷藏 2–8°C · 超温扣报酬" if offer.cold else "\n常温货物 · 自营药品仍需冷藏"
+		body.tooltip_text+="\n净收入上限按无货损、未换泵计算；委托方提供货物。已损品质不可恢复。"
 		if offer.shortfall>0:body.text+="\n还需腾出 %d U 货位" % offer.shortfall
 		if not game.mission.warning.is_empty():body.text+="\n"+game.mission.warning
 	body.scroll_to_line(0)
