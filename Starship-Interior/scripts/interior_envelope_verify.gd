@@ -11,6 +11,7 @@ var all_bvh: TriangleMesh
 var inner_bvh: TriangleMesh
 var issues: Array=[]
 var portal: Dictionary={}
+var face_cells: Dictionary={}
 
 func check(title: String, ok: bool, detail: String="") -> void:
 	t.check("interior envelope / "+title,ok,detail)
@@ -41,6 +42,8 @@ func role(mesh: MeshInstance3D, bounds: AABB) -> String:
 	# No arbitrary direct-child acceptance: most furniture is also under ship.
 	if mesh.get_parent()!=ship:return ""
 	var c:=bounds.get_center();var size:=bounds.size
+	# starter_ship.structure() has a real low forward bulkhead, not furniture.
+	if c.distance_to(Vector3(0,.5,-9))<.001 and size.distance_to(Vector3(4.5,1,.25))<.001:return "forward_bulkhead"
 	if bounds.position.z< -8.81 or bounds.end.z>9.91:return ""
 	if bounds.position.x< -3.41 or bounds.end.x>3.41:return ""
 	if bounds.position.y>=-.36 and bounds.end.y<=.025 and size.x>.8 and size.z>.5:return "deck"
@@ -71,7 +74,7 @@ func material_info(material: Material, glass: bool) -> Dictionary:
 	return result
 
 func collect(export_closed: bool) -> bool:
-	faces.clear();records.clear();inner_ids.clear();issues.clear()
+	faces.clear();records.clear();inner_ids.clear();issues.clear();face_cells.clear()
 	var inventory: Array=[];var excluded: Array=[];var coincident: Dictionary={}
 	var to_ship: Transform3D=ship.global_transform.affine_inverse()
 	var camera_mask: int=t.game.player.camera.cull_mask
@@ -116,7 +119,16 @@ func collect(export_closed: bool) -> bool:
 					if old.cull==record.cull and cross.dot(old.cross)<0:old.both=true;record.both=true
 				else:coincident[key]=records.size()
 				if kind!="shell":inner_ids.append(records.size())
+				var face_id: int=records.size()
 				records.append(record);faces.append_array(PackedVector3Array(tri))
+				var box:=AABB(tri[0],Vector3.ZERO).expand(tri[1]).expand(tri[2]).grow(.00005)
+				var lo:=Vector3i((box.position*2).floor());var hi:=Vector3i((box.end*2).floor())
+				for x in range(lo.x,hi.x+1):
+					for y in range(lo.y,hi.y+1):
+						for z in range(lo.z,hi.z+1):
+							var cell:=Vector3i(x,y,z)
+							if not face_cells.has(cell):face_cells[cell]=[]
+							face_cells[cell].append(face_id)
 			item.surfaces.append(row)
 		inventory.append(item)
 	if export_closed:
@@ -131,6 +143,21 @@ func write_json(name: String, value: Variant) -> void:
 	if file==null:check("writes "+name,false);return
 	file.store_string(JSON.stringify(value));file.close()
 
+func exact_visible(origin: Vector3, direction: Vector3, ids: Array, inner: bool, ceiling: float=MAX_RAY) -> Dictionary:
+	var result: Dictionary={};var nearest: float=ceiling
+	for id in ids:
+		var record: Dictionary=records[id]
+		if inner and record.role=="shell":continue
+		var dot: float=record.cross.dot(direction)
+		if not record.both and not (dot>0 if record.cull==0 else dot<0):continue
+		var point=Geometry3D.ray_intersects_triangle(origin,direction,faces[id*3],faces[id*3+1],faces[id*3+2])
+		if not point is Vector3:continue
+		var distance: float=origin.distance_to(point)
+		if distance<t.game.player.camera.near or distance>nearest:continue
+		nearest=distance
+		result={"hit":true,"path":record.path,"role":record.role,"surface":record.surface,"triangle":record.triangle,"distance":distance,"point":xyz(point),"cull":record.cull,"limit":false,"precise_fallback":true}
+	return result
+
 func trace(origin: Vector3, direction: Vector3, inner: bool=false) -> Dictionary:
 	var bvh: TriangleMesh=inner_bvh if inner else all_bvh
 	# Each ray represents looking along that direction; do not count a surface
@@ -139,6 +166,10 @@ func trace(origin: Vector3, direction: Vector3, inner: bool=false) -> Dictionary
 	for attempt in 96:
 		var hit: Dictionary=bvh.intersect_ray(start,direction)
 		if hit.is_empty() or origin.distance_to(hit.position)>MAX_RAY:
+			# Verify a miss against original triangles: BVH stepping can skip a
+			# differently triangulated, coincident visible face. Never relax culling.
+			var precise:=exact_visible(origin,direction,inner_ids if inner else range(records.size()),inner)
+			if not precise.is_empty():precise.rejected=rejected;return precise
 			return {"hit":false,"rejected":rejected,"limit":false}
 		var id: int=inner_ids[hit.face_index] if inner else hit.face_index
 		var record: Dictionary=records[id]
@@ -149,6 +180,11 @@ func trace(origin: Vector3, direction: Vector3, inner: bool=false) -> Dictionary
 			detail.hit=true;detail.rejected=rejected;detail.limit=false;return detail
 		if rejected.size()<12:
 			detail.reason="backface culled";detail.vertices=[xyz(faces[id*3]),xyz(faces[id*3+1]),xyz(faces[id*3+2])];rejected.append(detail)
+		# Search actual local faces before stepping across the plane. Role remains
+		# intact: a visible shell counterpart cannot make an inner face double sided.
+		var cell:=Vector3i((hit.position*2).floor())
+		var coincident_hit:=exact_visible(origin,direction,face_cells.get(cell,[]),inner,origin.distance_to(hit.position)+.00005)
+		if not coincident_hit.is_empty():coincident_hit.rejected=rejected;return coincident_hit
 		start=hit.position+direction*.00001
 	return {"hit":false,"rejected":rejected,"limit":true}
 
