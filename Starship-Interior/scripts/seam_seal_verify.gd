@@ -158,6 +158,19 @@ func export_local_scene() -> void:
 				var targets: Array=[]
 				for target in [Vector3(-12,14,end*47.65),Vector3(0,16.8,end*47.2),Vector3(-4,2,end*47.65),Vector3(10,18,end*47.65)]:targets.append(xyz(ship.to_local(hangar.to_global(target))))
 				scene.hangar_ground_probes.append({"eye":xyz(feet+Vector3.UP*1.68),"nominal_eye_from_floor":xyz(ship.to_local(floor_hit.position)+Vector3.UP*1.68),"actual_floor":xyz(ship.to_local(floor_hit.position)),"floor_body":str(floor_hit.collider.get_path()),"actual_capsule_occupants":occupied,"capsule_free":occupied.is_empty(),"standing_floor_supported":true,"connectivity_to_ship_not_tested":true,"toward_actual_gate_samples":targets})
+	scene.lights=[]
+	for light in t.game.find_children("*","Light3D",true,false):
+		if not light is DirectionalLight3D and not ship.is_ancestor_of(light) and (hangar==null or not near_hall.has_point(hangar.to_local(light.global_position))):continue
+		var row: Dictionary={"path":str(light.get_path()),"class":light.get_class(),"visible":light.is_visible_in_tree(),"position":xyz(ship.to_local(light.global_position)),"basis":basis_rows(ship.global_basis.inverse()*light.global_basis),"negative_z_direction":xyz((ship.global_basis.inverse()*(-light.global_basis.z)).normalized()),"cast_shadow":light.shadow_enabled,"parameters":{}}
+		# Inspect available properties, so a backend/version-specific shadow mask
+		# is recorded when present without assuming an unavailable API member.
+		for property in light.get_property_list():
+			var key: String=property.name
+			if not (key.begins_with("shadow") or key.begins_with("directional_shadow") or key in ["light_cull_mask","light_color","light_energy","light_indirect_energy","spot_range","spot_angle","spot_attenuation","omni_range"]):continue
+			var value=light.get(key)
+			if value is Color:row.parameters[key]=[value.r,value.g,value.b,value.a]
+			elif typeof(value) in [TYPE_BOOL,TYPE_INT,TYPE_FLOAT,TYPE_STRING]:row.parameters[key]=value
+		scene.lights.append(row)
 	FileAccess.open(t.output_dir.path_join("seam-scene.json"),FileAccess.WRITE).store_string(JSON.stringify(scene))
 
 func run(harness: SceneTree) -> void:
