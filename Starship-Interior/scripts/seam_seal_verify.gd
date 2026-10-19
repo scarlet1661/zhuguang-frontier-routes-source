@@ -98,6 +98,107 @@ func station_signs() -> void:
 		check("station transit lettering presents its front toward the hall / "+str(count),facing>.99,JSON.stringify(row))
 	check("both real station transit gate signs were inspected",count==2)
 
+func lower_return_grid(sampled: Dictionary) -> void:
+	output.lower_return_grid={"diagnostic_only":true,"step_m":.005,"target_abs_x":2.65,"target_y":[1.02,1.90],"target_z":[-7.95,-7.30],"groups":[]}
+	for side in [-1,1]:
+		var selected: Array=[]
+		for view in sampled.accepted:
+			if view.kind=="actual seated camera" or (view.room=="cockpit" and view.origin.z< -7.0 and signf(view.origin.x)==side):selected.append(view)
+		for view in selected:
+			var reliable: Dictionary={"reliable":true,"reason":"actual seated camera"} if view.kind=="actual seated camera" else reachable(view.origin,sampled)
+			var group: Dictionary={"side":side,"view":view.id,"origin":xyz(view.origin),"reachability":reliable,"counts":{},"rays":0,"problem_samples":[]}
+			output.lower_return_grid.groups.append(group)
+			if not reliable.reliable:continue
+			for iy in 177:
+				for iz in 131:
+					var target:=Vector3(side*2.65,1.02+iy*.005,-7.95+iz*.005)
+					var direction: Vector3=(target-view.origin).normalized()
+					var hit: Dictionary=trace(view.origin,direction)
+					var kind: String=hit.role if hit.hit else "no_visible_hit"
+					group.counts[kind]=int(group.counts.get(kind,0))+1;group.rays+=1
+					if kind in ["shell","no_visible_hit"] and group.problem_samples.size()<64:
+						var row: Dictionary=classify(view.origin,direction,"closed")
+						row.target=xyz(target);group.problem_samples.append(row)
+
+func sun_geometry(hangar: Node3D, sun: DirectionalLight3D) -> Dictionary:
+	var cast_faces:=PackedVector3Array();var visible_faces:=PackedVector3Array()
+	var casters: Array=[];var receivers: Array=[]
+	var bounds:=AABB(Vector3(-32,-4,-60),Vector3(64,34,120))
+	var caster_mask: int=sun.get("shadow_caster_mask")
+	for root in [ship,hangar.get_parent()]:
+		for mesh in root.find_children("*","MeshInstance3D",true,false):
+			if mesh.mesh==null or not mesh.is_visible_in_tree():continue
+			if root!=ship and not bounds.intersects(hangar.global_transform.affine_inverse()*mesh.global_transform*mesh.mesh.get_aabb()):continue
+			var pose: Transform3D=ship.global_transform.affine_inverse()*mesh.global_transform
+			for surface in mesh.mesh.get_surface_count():
+				var info: Dictionary=material_info(mesh.get_active_material(surface),mesh.get_meta("canopy_glass",false))
+				# Transparent/unknown displaced surfaces cannot certify an opaque seal.
+				if info.transparent or not info.supported:continue
+				var arrays: Array=mesh.mesh.surface_get_arrays(surface)
+				var vertices: PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
+				var ids: PackedInt32Array=arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX]!=null else PackedInt32Array()
+				for i in range(0,vertices.size() if ids.is_empty() else ids.size(),3):
+					var tri:=PackedVector3Array()
+					for j in 3:tri.append(pose*vertices[i+j if ids.is_empty() else ids[i+j]])
+					var cross: Vector3=(tri[1]-tri[0]).cross(tri[2]-tri[0])
+					if cross.length_squared()<1e-12:continue
+					var record: Dictionary={"path":str(mesh.get_path()),"surface":surface,"triangle":i/3,"cross":cross,"cull":info.cull,"cast_shadow":mesh.cast_shadow,"layers":mesh.layers}
+					if mesh.cast_shadow!=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and (mesh.layers&caster_mask)!=0:casters.append(record);cast_faces.append_array(tri)
+					if mesh.cast_shadow!=GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY and (mesh.layers&t.game.player.camera.cull_mask)!=0:receivers.append(record);visible_faces.append_array(tri)
+	var shadow_bvh:=TriangleMesh.new();var visible_bvh:=TriangleMesh.new()
+	var built: bool=shadow_bvh.create_from_faces(cast_faces) and visible_bvh.create_from_faces(visible_faces)
+	return {"built":built,"shadow_bvh":shadow_bvh,"visible_bvh":visible_bvh,"casters":casters,"receivers":receivers,"reverse_shadow_cull":sun.shadow_reverse_cull_face,"caster_mask":caster_mask}
+
+func sun_trace(origin: Vector3, direction: Vector3, geometry: Dictionary, shadow: bool) -> Dictionary:
+	var bvh: TriangleMesh=geometry.shadow_bvh if shadow else geometry.visible_bvh
+	var ray_records: Array=geometry.casters if shadow else geometry.receivers
+	var start: Vector3=origin;var rejected: Array=[]
+	for attempt in 96:
+		var hit: Dictionary=bvh.intersect_ray(start,direction)
+		if hit.is_empty() or origin.distance_to(hit.position)>120:return {"hit":false,"rejected":rejected,"limit":false}
+		var record: Dictionary=ray_records[hit.face_index]
+		var dot: float=record.cross.dot(direction)*(-1 if shadow else 1)
+		if shadow and geometry.reverse_shadow_cull:dot=-dot
+		var accepted: bool=record.cull==2 or (dot>0 if record.cull==0 else dot<0)
+		if shadow and record.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED:accepted=true
+		var row: Dictionary={"path":record.path,"surface":record.surface,"triangle":record.triangle,"point":xyz(hit.position),"distance":origin.distance_to(hit.position),"cull":record.cull,"cast_shadow":record.cast_shadow,"layers":record.layers}
+		if accepted:row.hit=true;row.rejected=rejected;row.limit=false;return row
+		if rejected.size()<12:row.reason="backface for actual shadow/light viewing direction";rejected.append(row)
+		start=hit.position+direction*.00001
+	return {"hit":false,"rejected":rejected,"limit":true}
+
+func sunlight_seal() -> void:
+	var hangar: Node3D=t.game.flight.hangars.get(t.game.flight.dock)
+	var sun: DirectionalLight3D=null
+	for light in t.game.find_children("*","DirectionalLight3D",true,false):
+		if light.is_visible_in_tree() and light.shadow_enabled and (light.light_cull_mask&2)!=0:sun=light;break
+	check("closed transit gate and real shadow-casting directional light exist",hangar!=null and sun!=null and hangar.aperture<.001)
+	if hangar==null or sun==null or hangar.aperture>=.001:return # A genuinely open gate is not a pressure-seal defect.
+	var geometry: Dictionary=sun_geometry(hangar,sun)
+	check("opaque receiver and actual shadow caster geometry builds",geometry.built)
+	if not geometry.built:return
+	var toward_light: Vector3=(ship.global_basis.inverse()*sun.global_basis.z).normalized()
+	output.sunlight={"method":"actual opaque receivers, actual mesh cast_shadow/material cull/light direction; CPU occlusion model, not GPU shadow pixels","sun":str(sun.get_path()),"toward_light":xyz(toward_light),"light_cull_mask":sun.light_cull_mask,"shadow_caster_mask":geometry.caster_mask,"reverse_shadow_cull":geometry.reverse_shadow_cull,"paths":[]}
+	var sealed:=true;var valid:=true
+	# Fixed receivers from the old actual diagonal. Neighbours test a band, while
+	# +/-30cm controls hit the outer shoulder / roof in the unfixed scene.
+	for seed in [Vector2(-7.234245804,4),Vector2(-9.648491608,8),Vector2(-12.062737412,12),Vector2(-14.476983216,16),Vector2(-16.891229020,20)]:
+		for dx in [-.30,-.04,0.0,.04,.30]:
+			var origin: Vector3=ship.to_local(hangar.to_global(Vector3(seed.x+dx,seed.y,-44)))
+			var receiver: Dictionary=sun_trace(origin,(ship.global_basis.inverse()*hangar.global_basis*Vector3.FORWARD).normalized(),geometry,false)
+			var row: Dictionary={"receiver_seed_hangar":[seed.x+dx,seed.y,-44],"receiver":receiver}
+			if receiver.hit:
+				var point:=Vector3(receiver.point[0],receiver.point[1],receiver.point[2])
+				var target_local: Vector3=hangar.to_local(ship.to_global(point))
+				var is_gate: bool=str(receiver.path).begins_with(str(hangar.get_path())+"/") and target_local.z< -47.1 and (receiver.layers&sun.light_cull_mask)!=0
+				row.actual_gate_receiver=is_gate;valid=valid and is_gate
+				var blocker: Dictionary=sun_trace(point+toward_light*.003,toward_light,geometry,true)
+				row.blocker=blocker;sealed=sealed and blocker.hit and not blocker.limit
+			else:valid=false;sealed=false
+			output.sunlight.paths.append(row)
+	check("diagonal probes land on actual opaque transit gate surfaces",valid)
+	check("closed hangar shoulder blocks real sunlight diagonal and neighbours",valid and sealed)
+
 func basis_rows(value: Basis) -> Array:
 	return [xyz(value.x),xyz(value.y),xyz(value.z)]
 
@@ -205,7 +306,7 @@ func run(harness: SceneTree) -> void:
 	structural.set_doors(false);await t.physics_frame;await t.physics_frame
 	var built: bool=structural.collect(false) and collect(false)
 	check("local real-cull structural and full-visible collectors build",built and structural.issues.is_empty() and issues.is_empty())
-	if built:local_corners(sampled)
+	if built:local_corners(sampled);lower_return_grid(sampled)
 	output.ship_door=[]
 	for opened in [false,true]:
 		structural.set_doors(opened);await t.physics_frame;await t.physics_frame
@@ -214,6 +315,7 @@ func run(harness: SceneTree) -> void:
 		row.opened=opened;output.ship_door.append(row)
 		check("actual ship doorway remains a legal opening only when open / "+str(opened),row.classification=="legal_opening" if opened else row.visible_first.hit and str(row.visible_first.path).begins_with(str(ship.doors[1].get_path())+"/"))
 	station_signs()
+	sunlight_seal()
 	for item in doors:
 		var door: Node3D=item.node
 		door.progress=item.progress;door.locked=item.locked;door.opening=item.opening;door.service_open=item.service_open;door.set_physics_process(item.physics)
