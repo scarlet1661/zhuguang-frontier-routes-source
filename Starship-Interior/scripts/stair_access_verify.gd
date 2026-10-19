@@ -1,9 +1,10 @@
 extends RefCounted
-## GAME-010: real CharacterBody3D travel. One initial placement, no route teleports.
+## GAME-010: real CharacterBody3D travel. Ground start per independent case, no route teleports.
 var t: SceneTree
 var ship: Node3D
 var player: CharacterBody3D
 var frame_index:=0
+var previous_position:=Vector3.ZERO
 var output: Dictionary={"schemaVersion":1,"coordinateSpace":"ship-local","gpuValidated":false,"routes":[],"frames":[],"initial_placements":0}
 
 func check(title: String, ok: bool, detail: String="") -> void:
@@ -21,7 +22,9 @@ func record(label: String, mode: String, target: Vector3) -> void:
 		var collision: KinematicCollision3D=player.get_slide_collision(i)
 		var body: Object=collision.get_collider()
 		contacts.append({"path":str(body.get_path()) if body is Node else str(body),"point":xyz(ship.to_local(collision.get_position())),"normal":xyz((ship.global_basis.inverse()*collision.get_normal()).normalized()),"depth":collision.get_depth()})
-	output.frames.append({"frame":frame_index,"route":label,"mode":mode,"position":xyz(position()),"target":xyz(target),"requested_world_direction":xyz(player.test_direction),"velocity":xyz(player.velocity),"on_floor":player.is_on_floor(),"on_wall":player.is_on_wall(),"floor_normal":xyz(player.get_floor_normal()),"contacts":contacts})
+	var current: Vector3=position()
+	output.frames.append({"frame":frame_index,"route":label,"mode":mode,"position":xyz(current),"actual_delta_m":xyz(current-previous_position),"physics_delta_s":player.get_physics_process_delta_time(),"physics_ticks_per_second":Engine.physics_ticks_per_second,"time_scale":Engine.time_scale,"target":xyz(target),"requested_world_direction":xyz(player.test_direction),"velocity":xyz(player.velocity),"on_floor":player.is_on_floor(),"on_wall":player.is_on_wall(),"floor_normal":xyz(player.get_floor_normal()),"contacts":contacts})
+	previous_position=current
 	frame_index+=1
 
 func hold(label: String, count: int=18) -> void:
@@ -29,6 +32,19 @@ func hold(label: String, count: int=18) -> void:
 	for i in count:
 		await t.physics_frame
 		record(label,"stop",position())
+
+func begin_case(label: String, bottom: Vector3) -> void:
+	# An earlier genuine trap must not prevent a separate midpoint investigation.
+	# This is the only placement for this case, on open hangar ground, never on
+	# a stair, a failing point or a successful endpoint. Every approach is walked.
+	player.set_physics_process(false)
+	player.global_position=ship.to_global(bottom+Vector3.UP*.03)
+	player.velocity=Vector3.ZERO;player.test_direction=Vector3.ZERO
+	previous_position=position()
+	output.initial_placements+=1
+	output.initializations.append({"case":label,"frame":frame_index,"position":xyz(position()),"purpose":"independent case ground start only"})
+	player.set_physics_process(true)
+	await hold(label+" / initial floor settle")
 
 func walk(label: String, target: Vector3, mode: String="walk") -> Dictionary:
 	var window: Vector3=position();var window_frame:=0
@@ -130,26 +146,36 @@ func run(harness: SceneTree) -> void:
 	var bottom:=Vector3(center,floor_y,bounds.position.z-.75)
 	var middle:=Vector3(center,(floor_y+bounds.end.y)*.5,(bounds.position.z+bounds.end.z)*.5)
 	var upper:=Vector3(center,bounds.end.y,bounds.end.z+.50)
-	output.fixture={"player_radius":radius,"player_height":height,"walk_bounds_min":xyz(bounds.position),"walk_bounds_max":xyz(bounds.end),"time_scale":1.0,"offset_m":.25,"legacy_center_route_already_exists":true,"initial_position":xyz(bottom+Vector3.UP*.03)}
+	output.fixture={"player_radius":radius,"player_height":height,"walk_bounds_min":xyz(bounds.position),"walk_bounds_max":xyz(bounds.end),"time_scale":1.0,"physics_ticks_per_second":Engine.physics_ticks_per_second,"offset_m":.25,"legacy_center_route_already_exists":true,"initial_position":xyz(bottom+Vector3.UP*.03),"placement_policy":"one hangar ground start per independent case; no stair or endpoint teleport"}
+	output.initializations=[]
 	Engine.time_scale=1.0
 	g.flight.set_process(false);g.flight.set_physics_process(false)
 	g.cargo_handling.set_process(false);g.cargo_handling.set_physics_process(false)
-	player.set_physics_process(false);player.global_position=ship.to_global(bottom+Vector3.UP*.03)
-	output.initial_placements=1
-	player.velocity=Vector3.ZERO;player.testing=true;player.active=true;player.test_direction=Vector3.ZERO;player.set_physics_process(true)
-	await hold("initial floor settle")
+	player.testing=true;player.active=true
 	var can_continue:=true
 	for offset in [0.0,-.25,.25]:
-		if not can_continue:break
 		var shift:=Vector3(offset,0,0)
 		var lane: String="center" if offset==0 else ("left usable offset" if offset<0 else "right usable offset")
-		can_continue=await route(lane+" continuous up door and down",[bottom+shift,middle+shift,upper+shift,Vector3(center,0,0),Vector3(2.4,0,0),Vector3(center,0,0),upper+shift,middle+shift,bottom+shift,bottom],1)
-	if can_continue:
-		can_continue=await route("midpoint stop and reverse without completing ascent",[bottom+Vector3(-.25,0,0),middle+Vector3(-.25,0,0),bottom+Vector3(-.25,0,0),bottom],1)
-	if can_continue:
-		can_continue=await route("diagonal cross stair up and back",[bottom+Vector3(-.25,0,0),middle+Vector3(.25,0,0),upper+Vector3(-.25,0,0),middle+Vector3(.25,0,0),bottom+Vector3(-.25,0,0),bottom],1)
-	if can_continue:can_continue=await rail_contact("left rail diagonal contact",-1,bottom,middle)
-	if can_continue:can_continue=await rail_contact("right rail diagonal contact",1,bottom,middle)
+		await begin_case(lane,bottom)
+		var recovered: bool=await route(lane+" continuous up door and down",[bottom+shift,middle+shift,upper+shift,Vector3(center,0,0),Vector3(2.4,0,0),Vector3(center,0,0),upper+shift,middle+shift,bottom+shift,bottom],1)
+		can_continue=can_continue and recovered
+	await begin_case("midpoint stop and reverse",bottom)
+	var mid_recovered: bool=await route("midpoint stop and reverse without completing ascent",[bottom+Vector3(-.25,0,0),middle+Vector3(-.25,0,0),bottom+Vector3(-.25,0,0),bottom],1)
+	can_continue=can_continue and mid_recovered
+	await begin_case("diagonal cross stair",bottom)
+	var diagonal_recovered: bool=await route("diagonal cross stair up and back",[bottom+Vector3(-.25,0,0),middle+Vector3(.25,0,0),upper+Vector3(-.25,0,0),middle+Vector3(.25,0,0),bottom+Vector3(-.25,0,0),bottom],1)
+	can_continue=can_continue and diagonal_recovered
+	# Preserve the original near-post midpoint, and independently approach the
+	# actual upper/lower rail gap reported by ART at z~-1.82 from the ground.
+	var gap_z: float=-1.82
+	var gap:=Vector3(center,lerpf(floor_y,bounds.end.y,(gap_z-bounds.position.z)/(bounds.end.z-bounds.position.z)),gap_z)
+	output.fixture.rail_gap_target=xyz(gap)
+	for probe in [{"name":"midpoint near rail post","point":middle},{"name":"upper lower rail gap","point":gap}]:
+		for side in [-1.0,1.0]:
+			var label: String=("left " if side<0 else "right ")+probe.name
+			await begin_case(label,bottom)
+			var recovered: bool=await rail_contact(label,side,bottom,probe.point)
+			can_continue=can_continue and recovered
 	check("no unrecoverable trap prevents remaining route attempts",can_continue)
 	player.test_direction=Vector3.ZERO;player.set_physics_process(false)
 	player.transform=saved.transform;player.camera.transform=saved.camera;player.velocity=saved.velocity;player.active=saved.active;player.testing=saved.testing;player.test_direction=saved.test_direction;player.phase=saved.phase;player.set_physics_process(saved.physics)
