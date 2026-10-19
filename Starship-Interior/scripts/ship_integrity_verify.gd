@@ -26,7 +26,8 @@ func physical_ray(a: Vector3, b: Vector3) -> Dictionary:
 	query.hit_back_faces=true
 	var hit: Dictionary=ship.get_world_3d().direct_space_state.intersect_ray(query)
 	if hit.is_empty():return {"hit":false}
-	return {"hit":true,"path":str(hit.collider.get_path()),"point":xyz(ship.to_local(hit.position)),"distance":ship.to_global(a).distance_to(hit.position)}
+	var normal: Vector3=ship.global_basis.inverse()*hit.normal
+	return {"hit":true,"path":str(hit.collider.get_path()),"point":xyz(ship.to_local(hit.position)),"normal":xyz(normal.normalized()),"distance":ship.to_global(a).distance_to(hit.position)}
 
 func actual_capsule(center: Vector3, motion: Vector3=Vector3.ZERO) -> PhysicsShapeQueryParameters3D:
 	var query:=PhysicsShapeQueryParameters3D.new()
@@ -235,6 +236,7 @@ func lift_states() -> void:
 				supports.append({"x":x,"supported":supported,"safe_fraction":down[0] if down.size()==2 else -1})
 			row.human_footprint_support=supports
 			var wheel_rows: Array=[];var wheels_ok:=true
+			var bottom_contacts_ok:=true;var critical_tires:=0
 			var rover=t.game.cargo_handling.rover
 			var platform_bounds: AABB=ship.global_transform.affine_inverse()*platform_mesh.global_transform*platform_mesh.mesh.get_aabb()
 			var gap_mid: float=(landing_bounds.end.x+platform_bounds.position.x)*.5
@@ -243,7 +245,8 @@ func lift_states() -> void:
 				var wheel_offset: Vector3=ship.to_local(wheel.global_position)-ship.to_local(rover.global_position)
 				var target_x: float=gap_mid-wheel_offset.x
 				if not target_x in critical_positions:critical_positions.append(target_x)
-			row.actual_bridge_gap={"landing_edge":landing_bounds.end.x,"lift_edge":platform_bounds.position.x,"width":platform_bounds.position.x-landing_bounds.end.x,"midpoint":gap_mid}
+			var deck_step: float=absf(platform_bounds.end.y-landing_bounds.end.y)
+			row.actual_bridge_gap={"landing_edge":landing_bounds.end.x,"lift_edge":platform_bounds.position.x,"width":platform_bounds.position.x-landing_bounds.end.x,"midpoint":gap_mid,"landing_top":landing_bounds.end.y,"lift_top":platform_bounds.end.y}
 			for x in critical_positions:
 				var offset: Vector3=Vector3(x,0,0)-ship.to_local(rover.global_position)
 				var contacts: Array=[];var supported_count:=0
@@ -265,10 +268,31 @@ func lift_states() -> void:
 						var sphere:=SphereShape3D.new();sphere.radius=radius;query.shape=sphere;query.margin=.001
 						for overlap_hit in space.intersect_shape(query,8):contact_paths.append(str(overlap_hit.collider.get_path()))
 					if not contact_paths.is_empty():wheel_contacts+=1
-					contacts.append({"center":xyz(point),"actual_tire_radius":radius,"wheel_bottom":point.y-radius,"support_ray":hit,"radius_contact_colliders":contact_paths,"contact":not contact_paths.is_empty()})
+					var contact_row: Dictionary={"center":xyz(point),"actual_tire_radius":radius,"wheel_bottom":point.y-radius,"support_ray":hit,"radius_contact_colliders":contact_paths,"contact":not contact_paths.is_empty()}
+					if absf(point.x-gap_mid)<.002:
+						critical_tires+=1
+						var width: float=tire.mesh.height if tire!=null else 0.0
+						var bottom_rays: Array=[];var carried: bool=radius>0 and width>0 and deck_step<=.02
+						for dz in [-width*.3,0.0,width*.3]:
+							var bottom: Vector3=point-Vector3(0,radius,0)+Vector3(0,0,dz)
+							var floor_hit:=physical_ray(bottom+Vector3.UP*.03,bottom-Vector3.UP*.04)
+							var supported: bool=false
+							if floor_hit.hit:
+								var support_delta: float=float(floor_hit.point[1])-bottom.y
+								# Existing decks differ by 10 mm. Allow only that actual step
+								# plus 2 mm precision, and require a horizontal underside support.
+								supported=float(floor_hit.normal[1])>.90 and support_delta>=-.002 and support_delta<=deck_step+.002
+							carried=carried and supported
+							bottom_rays.append({"wheel_bottom":xyz(bottom),"physics":floor_hit,"supported":supported})
+						contact_row.critical_bridge_tire=true;contact_row.actual_tire_width=width;contact_row.bottom_support_rays=bottom_rays;contact_row.bottom_carried=carried
+						bottom_contacts_ok=bottom_contacts_ok and carried
+					contacts.append(contact_row)
 				wheels_ok=wheels_ok and supported_count>=2
 				wheel_rows.append({"rover_x":x,"supported_wheels":supported_count,"contacting_tires":wheel_contacts,"all_tires_contact":wheel_contacts==rover.wheels.size(),"contacts":contacts})
-			row.actual_wheel_support=wheel_rows;row.passed=ok and wheels_ok;ok=row.passed
+			row.actual_wheel_support=wheel_rows
+			row.critical_tire_count=critical_tires;row.critical_bottom_support_passed=critical_tires>=4 and bottom_contacts_ok
+			check("real tire bottoms have upward bridge support at critical positions / "+str(time),critical_tires>=4 and bottom_contacts_ok)
+			row.passed=ok and wheels_ok and critical_tires>=4 and bottom_contacts_ok;ok=row.passed
 		output.lift.append(row)
 		check("lift support gate and bridge / "+str(time),ok,JSON.stringify(row))
 	check("lift actually exercises floor intermediate aligned and open gate states",observed_floor and observed_middle and observed_aligned and observed_open_gate)
