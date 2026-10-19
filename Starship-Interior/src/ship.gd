@@ -261,6 +261,8 @@ func space() -> void:
 	sun.rotation_degrees = Vector3(-35,-25,0)
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 90
+	# Avoid shadow-frustum pancaking artifacts on the hangar's long roof faces.
+	sun.directional_shadow_pancake_size = 0
 	add_child(sun)
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
