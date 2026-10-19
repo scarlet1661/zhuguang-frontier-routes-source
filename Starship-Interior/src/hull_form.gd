@@ -29,6 +29,13 @@ func add(q: Array, material: String, fixed: bool=false, coat: String="blue") -> 
 		edges[key].append(Vector2i(id,i))
 
 func build(s: Node3D, finish: RefCounted) -> void:
+	# A fixed pane fixes its corner vertices in every incident face, not just the
+	# bevel width across its own edges. Otherwise adjacent folds cut behind the pane
+	# and expose the pressure lining through a crossed, non-planar corner closure.
+	var window_corners: Dictionary={}
+	for f in faces:
+		if f.material=="window":
+			for p in f.q:window_corners[point_key(p)]=true
 	for pair in edges.values():
 		if pair.size()!=2: continue # Door, nose cap and aft cap are intentional boundaries.
 		var a: Dictionary=faces[pair[0].x];var b: Dictionary=faces[pair[1].x]
@@ -51,6 +58,7 @@ func build(s: Node3D, finish: RefCounted) -> void:
 			var across_next:=width_at(f.widths[i],q[i],q[(i+1)%4])
 			var across_prev:=width_at(f.widths[(i+3)%4],q[i],q[(i+3)%4])
 			var p: Vector3=q[i]+prev.normalized()*minf(across_next,prev.length()*.22)+next.normalized()*minf(across_prev,next.length()*.22)
+			if window_corners.has(point_key(q[i])):p=q[i]
 			f.inset.append(p)
 			var key:=point_key(q[i])
 			if not corners.has(key): corners[key]={"points":[],"normal":Vector3.ZERO,"coats":[]}
