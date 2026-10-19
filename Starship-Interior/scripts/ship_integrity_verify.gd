@@ -316,6 +316,159 @@ func boarding_states() -> void:
 		var row: Dictionary={"extension":extension,"deployed":deployed,"door_locked":ship.doors[1].locked,"guard_ray":hit,"stale_walk_surfaces":stale_walk,"passed":ok}
 		output.boarding.append(row);check("inaccessible stowed or moving mechanism remains guarded / "+str(extension),ok,JSON.stringify(row))
 
+func clip_to_plane(points: Array, plane: Plane) -> Array:
+	var result: Array=[]
+	for i in points.size():
+		var a: Vector3=points[i];var b: Vector3=points[(i+1)%points.size()]
+		var da: float=plane.distance_to(a);var db: float=plane.distance_to(b)
+		if da>=0:result.append(a)
+		if da*db<0:result.append(a.lerp(b,da/(da-db)))
+	return result
+
+func threshold_shape(mesh: MeshInstance3D) -> CollisionShape3D:
+	for shape in mesh.find_children("*","CollisionShape3D",true,false):
+		if not shape.disabled and shape.shape is BoxShape3D:return shape
+	return null
+
+func threshold_visual_clearance(mesh: MeshInstance3D, base: CollisionShape3D, vertices: PackedVector3Array) -> Dictionary:
+	var relative: Transform3D=base.global_transform.affine_inverse()*mesh.global_transform
+	var half: Vector3=base.shape.size*.5
+	var planes: Array=[Plane(Vector3.RIGHT,-half.x),Plane(Vector3.LEFT,-half.x),Plane(Vector3.BACK,-half.z),Plane(Vector3.FORWARD,-half.z)]
+	var minimum:=INF;var maximum: float=-INF;var clipped_faces:=0
+	for i in range(0,vertices.size(),3):
+		var polygon: Array=[relative*vertices[i],relative*vertices[i+1],relative*vertices[i+2]]
+		for plane in planes:
+			polygon=clip_to_plane(polygon,plane)
+			if polygon.size()<3:break
+		if polygon.size()<3:continue
+		clipped_faces+=1
+		for point in polygon:
+			minimum=minf(minimum,point.y);maximum=maxf(maximum,point.y)
+	var penetrates: bool=clipped_faces>0 and minimum<half.y-.00025 and maximum> -half.y+.00025
+	return {"clipped_faces":clipped_faces,"guide_bottom_local":minimum if is_finite(minimum) else null,"base_top_local":half.y,"vertical_clearance":minimum-half.y if is_finite(minimum) else null,"penetrates_beyond_tolerance":penetrates,"tolerance_m":.00025}
+
+func guard_progress(target: float) -> float:
+	# Invert the smooth guard interval only to request a pose. Verify the observed
+	# production guard_fold below, so a no-op fixture cannot report successful coverage.
+	var low:=0.0;var high:=1.0
+	for i in 24:
+		var middle: float=(low+high)*.5
+		if smoothstep(0,1,middle)<target:low=middle
+		else:high=middle
+	return lerpf(.93,1.0,(low+high)*.5)
+
+func boarding_extension(progress: float) -> float:
+	var boarding=ship.get_node("ShipBoarding")
+	var low:=0.0;var high:=1.0
+	for i in 24:
+		var middle: float=(low+high)*.5
+		if boarding.bay.mechanism_progress(middle)<progress:low=middle
+		else:high=middle
+	return (low+high)*.5
+
+func threshold_load_width(plate: MeshInstance3D) -> Dictionary:
+	var rover=t.game.cargo_handling.rover
+	var low:=INF;var high: float=-INF;var wheels: Array=[]
+	for wheel in rover.wheels:
+		for mesh in wheel.get_children():
+			if not mesh is MeshInstance3D or not mesh.mesh is CylinderMesh:continue
+			var center: Vector3=rover.to_local(wheel.global_position)
+			var half_width: float=mesh.mesh.height*.5
+			low=minf(low,center.z-half_width);high=maxf(high,center.z+half_width)
+			wheels.append({"center_z":center.z,"actual_tire_width":mesh.mesh.height,"actual_radius":mesh.mesh.top_radius})
+	var chassis_bounds: Array=[]
+	for shape in rover.chassis.find_children("*","CollisionShape3D",true,false):
+		if not shape.shape is BoxShape3D:continue
+		var bounds: AABB=rover.global_transform.affine_inverse()*shape.global_transform*AABB(-shape.shape.size*.5,shape.shape.size)
+		low=minf(low,bounds.position.z);high=maxf(high,bounds.end.z)
+		chassis_bounds.append([bounds.position.z,bounds.end.z])
+	var visual_bounds: Array=[]
+	for mesh in rover.chassis.find_children("*","MeshInstance3D",true,false):
+		if mesh.mesh==null:continue
+		var bounds: AABB=rover.global_transform.affine_inverse()*mesh.global_transform*mesh.mesh.get_aabb()
+		low=minf(low,bounds.position.z);high=maxf(high,bounds.end.z)
+		visual_bounds.append([bounds.position.z,bounds.end.z])
+	var cargo: BoxShape3D=t.game.cargo_handling.carrier_shape.shape
+	low=minf(low,-cargo.size.z*.5);high=maxf(high,cargo.size.z*.5)
+	var bounds: AABB=ship.global_transform.affine_inverse()*plate.global_transform*plate.mesh.get_aabb()
+	return {"wheel_dimensions":wheels,"actual_chassis_z_bounds":chassis_bounds,"actual_chassis_visible_z_bounds":visual_bounds,"actual_cargo_width":cargo.size.z,"required_z":[low,high],"plate_z":[bounds.position.z,bounds.end.z],"passed":not wheels.is_empty() and bounds.position.z<=low-.002 and bounds.end.z>=high+.002}
+
+func threshold_states() -> void:
+	var boarding=ship.get_node("ShipBoarding");var freight=boarding.freight
+	var selected: MeshInstance3D=freight.gate_base
+	for property in freight.get_property_list():
+		if property.name=="threshold" and freight.get("threshold") is MeshInstance3D:selected=freight.get("threshold")
+	var meshes: Array=[freight.gate_base]
+	if selected!=freight.gate_base:meshes.append(selected)
+	var audit: Dictionary={"method":"actual guide triangles and collision shapes against original beam and selected threshold; selected threshold against all other ship/boarding/freight bodies, including original beam","selected_threshold":str(selected.get_path()),"legacy_fallback":selected==freight.gate_base,"surface_contact_tolerance_m":.00025,"states":[]}
+	output.threshold=audit
+	var all_bodies: Array=t.game.find_children("*","CollisionObject3D",true,false)
+	var targets: Array=[]
+	for mesh in meshes:
+		var shape: CollisionShape3D=threshold_shape(mesh)
+		check("threshold beam or plate has actual collision shape / "+str(mesh.get_path()),shape!=null)
+		if shape==null:return
+		var excluded: Array[RID]=[]
+		for body in all_bodies:
+			if body!=shape.get_parent():excluded.append(body.get_rid())
+		targets.append({"mesh":mesh,"shape":shape,"exclude":excluded})
+	var external_exclude: Array[RID]=[]
+	var selected_shape: CollisionShape3D=threshold_shape(selected)
+	for body in all_bodies:
+		if not ship.is_ancestor_of(body) or body==selected_shape.get_parent():external_exclude.append(body.get_rid())
+	var guides: Array=[]
+	for mesh in freight.guides:
+		var shape: CollisionShape3D=threshold_shape(mesh)
+		check("guide supplies actual box and visible triangles / "+str(mesh.get_path()),shape!=null and mesh.mesh!=null)
+		if shape!=null:guides.append({"mesh":mesh,"shape":shape,"faces":mesh.mesh.get_faces()})
+	if guides.size()!=freight.guides.size():return
+	var poses: Array=[]
+	for i in 101:poses.append({"phase":"whole_boarding_pose","extension":i/100.0,"guard_target":-1.0})
+	for i in 101:poses.append({"phase":"guard_fold","extension":boarding_extension(guard_progress(i/100.0)),"guard_target":i/100.0})
+	freight.packing=false;freight.platform.position.y=-1.635;freight.gate.position.y=0;boarding.extension=1;boarding.pose()
+	var load_width:=threshold_load_width(selected);audit.load_width=load_width
+	check("threshold spans actual tires chassis and cargo footprint",load_width.passed,JSON.stringify(load_width))
+	var physical_ok:=true;var visual_ok:=true;var actual_poses:=true;var external_ok:=true;var beam_plate_ok:=true
+	var minimum_guard:=INF;var maximum_guard: float=-INF
+	var space:=ship.get_world_3d().direct_space_state
+	for pose in poses:
+		boarding.extension=pose.extension;boarding.pose();t.game.flight.update_boarding_access();await t.physics_frame
+		var observed: float=freight.guard_fold
+		minimum_guard=minf(minimum_guard,observed);maximum_guard=maxf(maximum_guard,observed)
+		var matches: bool=pose.guard_target<0 or absf(observed-pose.guard_target)<.001
+		actual_poses=actual_poses and matches
+		var rows: Array=[]
+		for target in targets:
+			for guide in guides:
+				var query:=PhysicsShapeQueryParameters3D.new()
+				var shape: BoxShape3D=guide.shape.shape.duplicate();shape.size-=Vector3.ONE*.00050
+				query.shape=shape;query.transform=guide.shape.global_transform;query.margin=0;query.collision_mask=17;query.exclude=target.exclude
+				var hits: Array=space.intersect_shape(query,8)
+				var paths: Array=[]
+				for hit in hits:paths.append(str(hit.collider.get_path()))
+				var geometry:=threshold_visual_clearance(guide.mesh,target.shape,guide.faces)
+				physical_ok=physical_ok and hits.is_empty();visual_ok=visual_ok and not geometry.penetrates_beyond_tolerance
+				rows.append({"target":str(target.mesh.get_path()),"guide":str(guide.mesh.get_path()),"stage":guide.mesh.get_meta("stage",-1),"visible_geometry":geometry,"inset_collision_hits":paths,"physics_clear":hits.is_empty()})
+		var external: Array=[]
+		var beam_plate: Dictionary={}
+		if selected!=freight.gate_base:
+			beam_plate=threshold_visual_clearance(freight.gate_base,selected_shape,freight.gate_base.mesh.get_faces())
+			beam_plate_ok=beam_plate_ok and not beam_plate.penetrates_beyond_tolerance
+		for target in targets:
+			if target.mesh!=selected:continue
+			var query:=PhysicsShapeQueryParameters3D.new()
+			var shape: BoxShape3D=target.shape.shape.duplicate();shape.size-=Vector3.ONE*.00050
+			query.shape=shape;query.transform=target.shape.global_transform;query.margin=0;query.collision_mask=17;query.exclude=external_exclude
+			for hit in space.intersect_shape(query,16):external.append(str(hit.collider.get_path()))
+		external_ok=external_ok and external.is_empty()
+		audit.states.append({"phase":pose.phase,"boarding_extension":pose.extension,"guard_target":pose.guard_target,"guard_observed":observed,"pose_matches":matches,"guides":rows,"beam_against_plate_visible_geometry":beam_plate,"all_other_shape_hits":external})
+	audit.pose_count=poses.size();audit.guard_min=minimum_guard;audit.guard_max=maximum_guard
+	check("threshold sweep observes full production guard interval and both ends",actual_poses and minimum_guard<.001 and maximum_guard>.999,"poses="+str(poses.size()))
+	check("guide visible triangles do not pass through threshold beyond surface seating",visual_ok)
+	check("guide collision envelopes do not penetrate threshold beyond surface seating",physical_ok)
+	check("new threshold does not penetrate original beam beyond surface seating",beam_plate_ok)
+	check("selected threshold clears all other ship boarding and freight bodies across deployment",external_ok)
+
 func run(harness: SceneTree) -> void:
 	t=harness;ship=t.game.ship
 	var g=t.game;var p=g.player
@@ -331,6 +484,9 @@ func run(harness: SceneTree) -> void:
 		door_saved.append({"node":door,"progress":door.progress,"locked":door.locked,"service_open":door.service_open,"opening":door.opening,"processing":door.is_physics_processing(),"poses":poses})
 	var boarding=ship.get_node("ShipBoarding");var freight=boarding.freight
 	var saved_extension: float=boarding.extension
+	var saved_threshold: MeshInstance3D=null
+	for property in freight.get_property_list():
+		if property.name=="threshold":saved_threshold=freight.get("threshold")
 	var mechanism: Array=[]
 	for node in [boarding]+boarding.find_children("*","Node3D",true,false):mechanism.append([node,node.transform])
 	var collision_state: Array=[];var shape_state: Array=[]
@@ -343,25 +499,29 @@ func run(harness: SceneTree) -> void:
 	g.flight.set_process(false);g.flight.set_physics_process(false)
 	for body in g.find_children("*","CollisionObject3D",true,false):
 		if not ship.is_ancestor_of(body):physical_exclude.append(body.get_rid())
-	structural=Structural.new();structural.t=t;structural.ship=ship
-	structural.set_doors(true);await t.physics_frame;await t.physics_frame
-	var sampled: Dictionary=structural.views();output.rejected_views=sampled.rejected;output.connected_count=sampled.connected_count
-	output.views=[]
-	for view in sampled.accepted:
-		var row: Dictionary=view.duplicate();row.origin=xyz(view.origin);output.views.append(row)
-	check("sampling uses physically connected standing graph",sampled.seed>=0)
-	structural.set_doors(false);await t.physics_frame;await t.physics_frame
-	var built: bool=structural.collect(false) and collect(false)
-	check("structural and all-visible real-cull BVHs build",built and structural.issues.is_empty() and issues.is_empty(),JSON.stringify({"structural":structural.issues,"visible":issues}))
-	if built:full_scan(sampled);old_candidates(sampled);canopy_physics_neighbourhoods()
-	await door_states()
-	# Walk the real character through all four rooms; no system input or save changes.
-	p.set_physics_process(true);p.testing=true;p.active=true
-	var walked: bool=await t.route([Vector3(0,0,-5.7),Vector3(0,0,-3.6),Vector3(0,0,2.8),Vector3(0,0,7.8),Vector3(0,0,8.8)],"ship integrity / real character reaches four cabin cores")
-	output.real_character_route_passed=walked
-	p.set_physics_process(false);p.transform=saved.transform;p.test_direction=Vector3.ZERO;p.velocity=Vector3.ZERO
-	await boarding_states()
-	await lift_states()
+	var threshold_only: bool="--threshold-only" in OS.get_cmdline_user_args()
+	output.mode="threshold_only" if threshold_only else "full_integrity"
+	if not threshold_only:
+		structural=Structural.new();structural.t=t;structural.ship=ship
+		structural.set_doors(true);await t.physics_frame;await t.physics_frame
+		var sampled: Dictionary=structural.views();output.rejected_views=sampled.rejected;output.connected_count=sampled.connected_count
+		output.views=[]
+		for view in sampled.accepted:
+			var row: Dictionary=view.duplicate();row.origin=xyz(view.origin);output.views.append(row)
+		check("sampling uses physically connected standing graph",sampled.seed>=0)
+		structural.set_doors(false);await t.physics_frame;await t.physics_frame
+		var built: bool=structural.collect(false) and collect(false)
+		check("structural and all-visible real-cull BVHs build",built and structural.issues.is_empty() and issues.is_empty(),JSON.stringify({"structural":structural.issues,"visible":issues}))
+		if built:full_scan(sampled);old_candidates(sampled);canopy_physics_neighbourhoods()
+		await door_states()
+		# Walk the real character through all four rooms; no system input or save changes.
+		p.set_physics_process(true);p.testing=true;p.active=true
+		var walked: bool=await t.route([Vector3(0,0,-5.7),Vector3(0,0,-3.6),Vector3(0,0,2.8),Vector3(0,0,7.8),Vector3(0,0,8.8)],"ship integrity / real character reaches four cabin cores")
+		output.real_character_route_passed=walked
+		p.set_physics_process(false);p.transform=saved.transform;p.test_direction=Vector3.ZERO;p.velocity=Vector3.ZERO
+		await boarding_states()
+		await lift_states()
+	await threshold_states()
 	boarding.extension=saved_extension
 	for pair in mechanism:pair[0].transform=pair[1]
 	for key in fields:freight.set(key,fields[key])
@@ -376,6 +536,11 @@ func run(harness: SceneTree) -> void:
 	g.cargo_handling.aligning=saved.aligning;g.cargo_handling.set_process(saved.cargo_process);g.cargo_handling.set_physics_process(saved.cargo_physics)
 	g.cargo_handling.lift=saved.cargo_lift;g.cargo_handling.transfer_gate=saved.cargo_gate
 	g.flight.set_process(saved.flight_process);g.flight.set_physics_process(saved.flight_physics)
+	var restored: bool=is_equal_approx(boarding.extension,saved_extension)
+	for pair in mechanism:restored=restored and pair[0].transform.is_equal_approx(pair[1])
+	if saved_threshold!=null:restored=restored and freight.get("threshold")==saved_threshold
+	output.mechanism_restoration={"node_transforms":mechanism.size(),"threshold_reference_preserved":saved_threshold==null or freight.get("threshold")==saved_threshold,"passed":restored}
+	check("inspection restores all boarding transforms and new threshold reference",restored)
 	output.skipped_visual_materials=skipped_materials
 	check("inspection preserves synthetic campaign and save",g.mission.data==data and g.mission.disk_token()==token)
 	write_json("ship-integrity.json",output)

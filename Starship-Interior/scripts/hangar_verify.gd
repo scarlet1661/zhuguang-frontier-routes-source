@@ -5,6 +5,36 @@ var t: SceneTree
 func check(title: String, ok: bool, detail: String="") -> void:
 	t.check("hangar / "+title,ok,detail)
 
+func actual_lift_support() -> Dictionary:
+	var g=t.game;var handling=g.cargo_handling
+	var deck: MeshInstance3D=null
+	for mesh in handling.lift.find_children("*","MeshInstance3D",true,false):
+		if mesh.get_meta("lift_deck",false):deck=mesh;break
+	if deck==null:return {"passed":false,"reason":"actual lift_deck missing"}
+	var bounds: AABB=g.ship.global_transform.affine_inverse()*deck.global_transform*deck.mesh.get_aabb()
+	var carrier: Vector3=g.ship.to_local(handling.carrier.global_position)
+	var cargo: BoxShape3D=handling.carrier_shape.shape
+	var centered: bool=absf(carrier.x-bounds.get_center().x)<.001
+	var contained: bool=carrier.x-cargo.size.x*.5>=bounds.position.x and carrier.x+cargo.size.x*.5<=bounds.end.x and carrier.z-cargo.size.z*.5>=bounds.position.z and carrier.z+cargo.size.z*.5<=bounds.end.z
+	var wheels: Array=[];var supported:=true
+	for wheel in handling.rover.wheels:
+		var tire: CylinderMesh=null
+		for mesh in wheel.get_children():
+			if mesh is MeshInstance3D and mesh.mesh is CylinderMesh:tire=mesh.mesh;break
+		if tire==null:supported=false;continue
+		var bottom: Vector3=g.ship.to_local(wheel.global_position)-Vector3.UP*tire.top_radius
+		var query:=PhysicsRayQueryParameters3D.create(g.ship.to_global(bottom+Vector3.UP*.04),g.ship.to_global(bottom-Vector3.UP*.04),1)
+		var hit: Dictionary=g.get_world_3d().direct_space_state.intersect_ray(query)
+		var carries: bool=false;var path: String=""
+		if not hit.is_empty():
+			path=str(hit.collider.get_path())
+			var delta: float=g.ship.to_local(hit.position).y-bottom.y
+			var normal: Vector3=g.ship.global_basis.inverse()*hit.normal
+			carries=deck.is_ancestor_of(hit.collider) and normal.y>.90 and delta>=-.002 and delta<=bounds.size.y+.002
+		supported=supported and carries
+		wheels.append({"bottom":str(bottom),"actual_radius":tire.top_radius,"hit":path,"supported_by_actual_deck":carries})
+	return {"passed":centered and contained and supported and wheels.size()==handling.rover.wheels.size() and not wheels.is_empty(),"deck":str(deck.get_path()),"actual_deck_center_x":bounds.get_center().x,"carrier_x":carrier.x,"carrier_within_deck":contained,"wheels":wheels}
+
 func export_mesh(tag: String) -> void:
 	var rows: Array=[]
 	for m in t.game.find_children("*","MeshInstance3D",true,false):
@@ -108,7 +138,9 @@ func run(harness: SceneTree) -> void:
 	await t.frames(3)
 	check("open warehouse aperture has no leftover structural pillar",g.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(22,0,0),Vector3(29,0,0),17)).is_empty())
 	g.cargo_handling.elapsed=5.5;g.cargo_handling.pose()
-	check("cargo lift physically supports the vertical transfer",is_equal_approx(g.cargo_handling.carrier.position.x,6.35) and absf(g.cargo_handling.rover.position.y-g.cargo_handling.lift.position.y)<.001 and g.cargo_handling.lift.position.y> -1.635 and g.cargo_handling.lift.position.y<0)
+	await t.frames(2)
+	var lift_support: Dictionary=actual_lift_support()
+	check("cargo lift physically supports the vertical transfer",lift_support.passed and absf(g.cargo_handling.rover.position.y-g.cargo_handling.lift.position.y)<.001 and g.cargo_handling.lift.position.y> -1.635 and g.cargo_handling.lift.position.y<0,JSON.stringify(lift_support))
 	for i in 15:g.ship.doors[1]._physics_process(.1)
 	check("loading opens actual boarding door",g.ship.doors[1].progress>.99)
 	g.player.position=Vector3(6.35,-1.635,0)
