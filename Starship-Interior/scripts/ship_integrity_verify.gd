@@ -56,9 +56,9 @@ func reachable(origin: Vector3, sampled: Dictionary) -> Dictionary:
 	return {"reliable":cast.size()==2 and cast[0]>=.999,"reason":"actual capsule connected to reachable graph","neighbour":neighbour.id,"safe_fraction":cast[0] if cast.size()==2 else -1}
 
 func classify(origin: Vector3, direction: Vector3, state: String) -> Dictionary:
-	var first:=structural.trace(origin,direction)
+	var first: Dictionary=structural.trace(origin,direction)
 	var visible:=trace(origin,direction)
-	var crossing:=structural.exit_crossing(origin,direction) if state!="closed" else {}
+	var crossing: Dictionary=structural.exit_crossing(origin,direction) if state!="closed" else {}
 	var kind: String="inner_surface"
 	if not crossing.is_empty() and (not visible.hit or visible.distance>crossing.distance):kind="legal_opening"
 	elif not visible.hit:kind="actual_outward_miss"
@@ -159,6 +159,13 @@ func door_states() -> void:
 func lift_states() -> void:
 	var h=t.game.cargo_handling;var freight=ship.get_node("ShipBoarding/ShipFreight")
 	var space:=ship.get_world_3d().direct_space_state
+	var landing_mesh: MeshInstance3D=ship.get_node("ShipBoarding/BoardingCassette/BoardingLanding")
+	var landing_bounds: AABB=ship.global_transform.affine_inverse()*landing_mesh.global_transform*landing_mesh.mesh.get_aabb()
+	var platform_mesh: MeshInstance3D=null
+	for mesh in freight.platform.find_children("*","MeshInstance3D",true,false):
+		if mesh.get_meta("lift_deck",false):platform_mesh=mesh;break
+	check("lift bridge references actual deck meshes",platform_mesh!=null)
+	if platform_mesh==null:return
 	for time in [4.5,5.5,6.1,6.65,7.4,8.25,8.5]:
 		h.machinery_pose(time);await t.physics_frame
 		var height: float=freight.platform.position.y
@@ -191,16 +198,38 @@ func lift_states() -> void:
 			row.human_footprint_support=supports
 			var wheel_rows: Array=[];var wheels_ok:=true
 			var rover=t.game.cargo_handling.rover
-			for x in [4.8,5.2,5.55,5.9,6.3]:
+			var platform_bounds: AABB=ship.global_transform.affine_inverse()*platform_mesh.global_transform*platform_mesh.mesh.get_aabb()
+			var gap_mid: float=(landing_bounds.end.x+platform_bounds.position.x)*.5
+			var critical_positions: Array=[4.8,5.2,gap_mid,5.9,6.3]
+			for wheel in rover.wheels:
+				var wheel_offset: Vector3=ship.to_local(wheel.global_position)-ship.to_local(rover.global_position)
+				var target_x: float=gap_mid-wheel_offset.x
+				if not target_x in critical_positions:critical_positions.append(target_x)
+			row.actual_bridge_gap={"landing_edge":landing_bounds.end.x,"lift_edge":platform_bounds.position.x,"width":platform_bounds.position.x-landing_bounds.end.x,"midpoint":gap_mid}
+			for x in critical_positions:
 				var offset: Vector3=Vector3(x,0,0)-ship.to_local(rover.global_position)
 				var contacts: Array=[];var supported_count:=0
+				var wheel_contacts:=0
 				for wheel in rover.wheels:
 					var point: Vector3=ship.to_local(wheel.global_position)+offset
 					var hit:=physical_ray(Vector3(point.x,.20,point.z),Vector3(point.x,-.15,point.z))
 					if hit.hit:supported_count+=1
-					contacts.append({"wheel_xz":[point.x,point.z],"support":hit})
+					var tire: MeshInstance3D=null
+					for mesh in wheel.get_children():
+						if mesh is MeshInstance3D and mesh.mesh is CylinderMesh:tire=mesh;break
+					var radius: float=tire.mesh.top_radius if tire!=null else -1.0
+					var contact_paths: Array=[]
+					if radius>0:
+						# For a horizontal bridge, the circular wheel's vertical cross-section
+						# is the same as this radius sphere. This is contact evidence, not
+						# a claim that the cosmetic rover has simulated suspension dynamics.
+						var query:=actual_capsule(point)
+						var sphere:=SphereShape3D.new();sphere.radius=radius;query.shape=sphere;query.margin=.001
+						for overlap_hit in space.intersect_shape(query,8):contact_paths.append(str(overlap_hit.collider.get_path()))
+					if not contact_paths.is_empty():wheel_contacts+=1
+					contacts.append({"center":xyz(point),"actual_tire_radius":radius,"wheel_bottom":point.y-radius,"support_ray":hit,"radius_contact_colliders":contact_paths,"contact":not contact_paths.is_empty()})
 				wheels_ok=wheels_ok and supported_count>=2
-				wheel_rows.append({"rover_x":x,"supported_wheels":supported_count,"contacts":contacts})
+				wheel_rows.append({"rover_x":x,"supported_wheels":supported_count,"contacting_tires":wheel_contacts,"all_tires_contact":wheel_contacts==rover.wheels.size(),"contacts":contacts})
 			row.actual_wheel_support=wheel_rows;row.passed=ok and wheels_ok;ok=row.passed
 		output.lift.append(row)
 		check("lift support gate and bridge / "+str(time),ok,JSON.stringify(row))
