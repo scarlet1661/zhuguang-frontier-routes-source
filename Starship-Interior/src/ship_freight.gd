@@ -49,7 +49,8 @@ func setup(ship: Node3D) -> void:
 			var guide:=H.block(a,Vector3(0,.55,z),Vector3(.10-stage*.015,1.1,.10-stage*.015),"dark" if stage==0 else "trim",true)
 			guide.set_meta("stage",stage);guides.append(guide)
 	a.root=self
-	gate_base=H.block(a,Vector3(5.56,-.13,0),Vector3(.075,.12,2.16),"dark")
+	# A continuous threshold overlaps the landing and raised lift, under the same gate.
+	gate_base=H.block(a,Vector3(5.54,-.015,0),Vector3(.26,.03,2.16),"dark",true)
 	# Fixed fore/aft tracks stay attached to the ship; their carriage positions never float.
 	a.root=get_parent()
 	for x in [.65,1.95]:
@@ -121,7 +122,8 @@ func pose(extension: float) -> void:
 		else:pivot.rotation.z=lerpf(PI*.5,0,guard_fold)
 	gate.rotation.z=lerpf(-PI*.5,0,guard_fold)
 	gate_frame.position.y=lerpf(-.34,0,guard_fold);gate_frame.rotation.z=gate.rotation.z
-	gate_base.position.y=gate_frame.position.y-.13
+	# Keep the original packed top at -.41, then seat flush with the deployed landing.
+	gate_base.position.y=gate_frame.position.y-lerpf(.085,.015,guard_fold)
 	refresh_supports(guard_fold)
 	for body in colliders:
 		var layer: int=body.get_meta("deployed_layer")
