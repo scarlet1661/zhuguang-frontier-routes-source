@@ -231,14 +231,17 @@ func cockpit() -> void:
 	ship.cylinder(Vector3(0,.17,-7.25),.27,.3,"cabin_edge")
 	for y in [.13,.22,.31]: ship.Art.ring(ship,Vector3(0,y,-7.25),.18,.23,"cabin_seal")
 	form(Vector3(0,0,-7.2),[[.36,.62,.59,0,.16],[.45,.86,.84,.02,.2],[.58,.82,.8,.06,.18]],"cabin_slate")
-	slab(Vector3(0,.6,-7.23),Vector2(.68,.66),.16,.065,"cabin_pad").set_meta("seat_surface","fabric")
-	form(Vector3(0,0,-6.94),[[.56,.68,.2,-.1,.08],[.92,.74,.2,-.03,.08],[1.35,.86,.24,.02,.1],[1.53,.68,.23,.06,.1]],"cabin_slate")
+	slab(Vector3(0,.63,-7.23),Vector2(.68,.66),.10,.065,"cabin_pad").set_meta("seat_surface","fabric")
+	# One shaped back carries the lumbar, shoulder and head pads; no separate head block.
+	var back:=form(Vector3(0,0,-6.96),[[.45,.56,.22,-.05,.08],[.64,.72,.19,-.02,.075],[.95,.72,.19,-.02,.075],[1.23,.78,.19,-.02,.08],[1.47,.62,.19,-.02,.07],[1.54,.54,.16,.03,.065],[1.79,.52,.14,.085,.06],[1.82,.42,.10,.085,.05]],"cabin_slate")
+	back.name="PilotSeatShell";back.set_meta("cockpit_structure","seat_shell")
 	for row in [[.84,.56,.3],[1.15,.62,.27],[1.38,.53,.18]]:
-		slab(Vector3(0,row[0],-7.085),Vector2(row[1],row[2]),.09,.035,"cabin_pad",Vector3(PI*.5,0,0)).set_meta("seat_surface","fabric")
-	slab(Vector3(0,1.64,-6.95),Vector2(.52,.28),.22,.045,"cabin_pad",Vector3(PI*.5,0,0)).set_meta("seat_surface","fabric")
-	slab(Vector3(0,1.08,-6.78),Vector2(.47,.46),.04,.09,"cabin_insert",Vector3(PI*.5,0,0))
-	for y in [.96,1.02,1.08]: ship.box(Vector3(0,y,-6.752),Vector3(.32,.018,.012),"cabin_seal",false)
-	label("驾驶座 · [E] 入座\nPILOT / SEAT 01",Vector3(0,1.2,-6.75),0,.00135)
+		slab(Vector3(0,row[0],-7.1025),Vector2(row[1],row[2]),.055,.035,"cabin_pad",Vector3(PI*.5,0,0)).set_meta("seat_surface","fabric")
+	slab(Vector3(0,1.64,-7.0),Vector2(.46,.28),.12,.045,"cabin_pad",Vector3(PI*.5,0,0)).set_meta("seat_surface","fabric")
+	# A tapered rear spine follows the shell instead of a square panel pasted to its back.
+	var spine:=form(Vector3(0,0,-6.86),[[.57,.24,.065,-.015,.03],[.80,.36,.065,0,.035],[1.20,.34,.065,0,.035],[1.42,.20,.065,0,.03]],"cabin_insert")
+	spine.name="PilotSeatSpine";spine.set_meta("cockpit_structure","seat_spine")
+	label("驾驶座 · [E] 入座\nPILOT / SEAT 01",Vector3(0,1.2,-6.825),0,.00135)
 	for side in [-1,1]:
 		collision(Vector3(side*.46,.82,-7.22),Vector3(.12,.12,.66))
 		slab(Vector3(side*.46,.84,-7.22),Vector2(.16,.64),.15,.035,"cabin_pad").set_meta("seat_surface","rubber")
@@ -247,6 +250,7 @@ func cockpit() -> void:
 	slab(Vector3(0,.7,-7.15),Vector2(.11,.09),.035,.025,"cabin_edge")
 	# The command desk is a tapered pedestal with a curved wraparound control edge.
 	form(Vector3(0,0,-8.45),[[.03,1.12,.6,0,.14],[.14,1.2,.68,0,.16],[.63,.87,.47,-.12,.12],[.85,1.47,.77,0,.2]],"cabin_slate")
+	cockpit_console_bridge()
 	slab(Vector3(0,.91,-8.43),Vector2(1.65,.94),.13,.22,"cabin_seal")
 	# Keep the lower display edge above the desk's glare pad from the seated eye.
 	screen("helm",Vector3(0,1.28,-8.57),1.3,.65,Vector3(deg_to_rad(-20),0,0))
@@ -254,7 +258,6 @@ func cockpit() -> void:
 		var x: float=side*1.3
 		collision(Vector3(x,.94,-8.1),Vector3(1.05,.23,1.05))
 		collision(Vector3(side*2.03,.55,-6.4),Vector3(.55,1.1,2.2))
-		form(Vector3(x,0,-8.05),[[.61,.74,.73,0,.16],[.87,1.04,1.03,0,.2],[1.03,.96,.94,-.02,.2]],"cabin_slate")
 		slab(Vector3(x,1.047,-8.05),Vector2(.86,.83),.045,.16,"cabin_insert")
 		for z in [-7.85,-7.68]:
 			for dx in [.13,.26]:
@@ -264,6 +267,10 @@ func cockpit() -> void:
 			ship.cylinder(Vector3(x+dx,1.1,-8.3),.046,.07,"cabin_edge")
 			ship.box(Vector3(x+dx,1.137,-8.3),Vector3(.006,.004,.034),"ivory",false)
 		form(Vector3(side*2.03,0,-6.4),[[.06,.45,2.03,0,.16],[.18,.55,2.2,0,.19],[.9,.52,2.16,0,.18],[1.07,.44,2.0,0,.16]],"cabin_slate")
+		# Broad returns seat on the existing side cabinets, outside the crew passage.
+		var shoulder:=form(Vector3(side*1.91,0,-7.48),[[.68,.30,.30,-.08,.05],[.86,.50,.48,-.05,.06],[1.05,.48,.47,0,.06],[1.07,.40,.43,.02,.05]],"cabin_slate")
+		shoulder.name="ConsoleReturnLeft" if side<0 else "ConsoleReturnRight"
+		shoulder.set_meta("cockpit_structure","console_return")
 		var rot:=Vector3(0,0,side*PI*.5)
 		for z in [-6.91,-5.91]:
 			slab(Vector3(side*1.755,.58,z),Vector2(.66,.94),.04,.055,"cabin_seal",rot)
@@ -301,6 +308,33 @@ func cockpit() -> void:
 	label("COMMS / SYSTEMS",Vector3(-1.3,1.105,-7.55),0,.0014).rotation.x=-PI*.5
 	flight_controls()
 	upholstery()
+
+func cockpit_console_bridge() -> void:
+	# Original folded cross-beam: a low central glare zone sweeps into both control wings.
+	# Station: X, forward edge, aft edge, underside, top. The seated leg well stays open.
+	var stations: Array=[[-1.82,-8.42,-7.59,.68,1.03],[-1.30,-8.58,-7.59,.61,1.03],[-.82,-8.78,-7.99,.70,.94],[0,-8.92,-7.99,.78,.94],[.82,-8.78,-7.99,.70,.94],[1.30,-8.58,-7.59,.61,1.03],[1.82,-8.42,-7.59,.68,1.03]]
+	var rings: Array=[]
+	for p in stations:
+		var x: float=p[0];var front: float=p[1];var rear: float=p[2];var low: float=p[3];var top: float=p[4]
+		rings.append([Vector3(x,low+.05,front+.05),Vector3(x,low,front+.10),Vector3(x,low,rear-.10),Vector3(x,low+.08,rear),Vector3(x,top-.04,rear),Vector3(x,top,rear-.035),Vector3(x,top,front+.035),Vector3(x,top-.04,front)])
+	var st:=SurfaceTool.new();st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for j in range(rings.size()-1):
+		for i in 8:
+			var k: int=(i+1)%8
+			tri(st,rings[j][i],rings[j+1][i],rings[j+1][k])
+			tri(st,rings[j][i],rings[j+1][k],rings[j][k])
+	for j in [0,rings.size()-1]:
+		var center:=Vector3.ZERO
+		for p in rings[j]:center+=p
+		center/=8.0
+		for i in 8:
+			var k: int=(i+1)%8
+			if j==0:tri(st,center,rings[j][i],rings[j][k])
+			else:tri(st,center,rings[j][k],rings[j][i])
+	st.generate_tangents()
+	var beam:=MeshInstance3D.new();beam.mesh=st.commit();beam.material_override=ship.materials.cabin_slate
+	beam.name="ConsoleBridge";beam.set_meta("cockpit_structure","console_bridge")
+	add_child(beam);ship.finish_mesh(beam)
 
 func living() -> void:
 	collision(Vector3(-2.45,.3,-2.15),Vector3(1.25,.6,2.5))
@@ -490,7 +524,7 @@ func seat_restraint(side: float) -> void:
 
 func upholstery() -> void:
 	piping(Vector3(0,.681,-7.23),Vector2(.56,.54),.05)
-	piping(Vector3(0,1.64,-6.8385),Vector2(.41,.19),.03,Vector3(PI*.5,0,0))
+	piping(Vector3(0,1.64,-7.0615),Vector2(.37,.19),.03,Vector3(PI*.5,0,0))
 	for row in [[.84,.56,.3],[1.15,.62,.27],[1.38,.53,.18]]:
 		piping(Vector3(0,row[0],-7.1315),Vector2(row[1]-.075,row[2]-.065),.025,Vector3(PI*.5,0,0))
 	# Rubber armrests and the continuous seat shell do not need textile piping or overlays.
