@@ -1,5 +1,5 @@
 extends RefCounted
-## GAME-003 supplements existing door, centre-route and 18-point screen audits.
+## GAME-003/004 supplements existing door, centre-route and 18-point screen audits.
 ## No native input/rendering, no campaign mutation. Run through approved smoke only.
 var t: SceneTree
 
@@ -54,14 +54,18 @@ func body_clearance(start: Vector3, finish: Vector3, label: String) -> void:
 	var blocked:=false
 	# Samples stay inside the actual r=.32 / h=1.78 capsule centred at y=.92.
 	# Physical movement still uses the full capsule; these catch non-colliding art.
-	for pair in [[.20,.26],[.92,.30],[1.60,.28]]:
+	# The upper hemisphere is centred at 1.49 and ends at 1.81. Wall/roof folds
+	# without collisions can miss the old 1.60 sweep and 1.70 vertical endpoints.
+	for pair in [[.20,.26],[.92,.30],[1.60,.28],[1.78,.13],[1.805,.05]]:
 		var h: float=pair[0];var radius: float=pair[1]
 		for offset in [Vector3(0,h,0),Vector3(radius,h,0),Vector3(-radius,h,0),Vector3(0,h,radius),Vector3(0,h,-radius)]:
 			blocked=hit_segment(start+offset,finish+offset,faces,hits) or blocked
 		blocked=hit_segment(finish+Vector3(-radius,h,0),finish+Vector3(radius,h,0),faces,hits) or blocked
 		blocked=hit_segment(finish+Vector3(0,h,-radius),finish+Vector3(0,h,radius),faces,hits) or blocked
 	for offset in [Vector3.ZERO,Vector3(.20,0,0),Vector3(-.20,0,0),Vector3(0,0,.20),Vector3(0,0,-.20)]:
-		blocked=hit_segment(finish+offset+Vector3(0,.15,0),finish+offset+Vector3(0,1.70,0),faces,hits) or blocked
+		# End inside the curved capsule cap, not at a flat height beyond its sides.
+		var top: float=1.49+sqrt(.32*.32-offset.length_squared())-.005
+		blocked=hit_segment(finish+offset+Vector3(0,.15,0),finish+offset+Vector3(0,top,0),faces,hits) or blocked
 	check("visible geometry clears capsule samples / "+label,not blocked,JSON.stringify(hits))
 
 func forward_view() -> void:
