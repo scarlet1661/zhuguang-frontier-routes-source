@@ -17,6 +17,9 @@ func run() -> void:
 		await audit_branding(save_path)
 		finish();return
 	await new_game()
+	await preload("res://scripts/hull_collision_verify.gd").new().run(self)
+	if "--hull-only" in OS.get_cmdline_user_args():
+		finish();return
 	preload("res://scripts/art_wayfinding_verify.gd").new().run(self)
 	await preload("res://scripts/gameplay_decision_verify.gd").new().run(self)
 	await preload("res://scripts/upgrade_decision_verify.gd").new().run(self)
