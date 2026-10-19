@@ -28,6 +28,28 @@ func vertical_interval(faces: Array, x: float, z: float) -> Vector2:
 		if p is Vector3:low=minf(low,p.y);high=maxf(high,p.y)
 	return Vector2(low,high)
 
+func signed_volume(faces: Array) -> float:
+	# Translate near the body before summing to avoid cancellation at ship coordinates.
+	var origin: Vector3=faces[0][0];var volume:=0.0
+	for f in faces:volume+=(f[0]-origin).dot((f[1]-origin).cross(f[2]-origin))/6.0
+	return volume
+
+func normals_match_clockwise_front(mesh: MeshInstance3D) -> bool:
+	# Godot's clockwise front has the opposite geometric cross product to its outward NORMAL.
+	for s in mesh.mesh.get_surface_count():
+		var data: Array=mesh.mesh.surface_get_arrays(s)
+		var vertices: PackedVector3Array=data[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array=data[Mesh.ARRAY_NORMAL]
+		var indices: PackedInt32Array=data[Mesh.ARRAY_INDEX] if data[Mesh.ARRAY_INDEX]!=null else PackedInt32Array()
+		if normals.size()!=vertices.size():return false
+		var count: int=vertices.size() if indices.is_empty() else indices.size()
+		for i in range(0,count,3):
+			var ids: Array=[i,i+1,i+2] if indices.is_empty() else [indices[i],indices[i+1],indices[i+2]]
+			var cross: Vector3=(vertices[ids[1]]-vertices[ids[0]]).cross(vertices[ids[2]]-vertices[ids[0]]).normalized()
+			for id in ids:
+				if not normals[id].is_finite() or absf(normals[id].length()-1.0)>.001 or cross.dot(normals[id])>-.999:return false
+	return true
+
 func run(harness: SceneTree) -> void:
 	t=harness
 	if DisplayServer.get_name()!="headless" or not "--logic-only" in OS.get_cmdline_user_args():
@@ -45,6 +67,8 @@ func run(harness: SceneTree) -> void:
 		var bounds: AABB=(to_ship*mesh.global_transform)*mesh.mesh.get_aabb()
 		door_clear=door_clear and bounds.end.z<=-4.525
 		check(str(mesh.name)+" is closed and consistently wound",geometry.closed_single_shell(faces))
+		var volume:=signed_volume(faces)
+		check(str(mesh.name)+" has outward clockwise fronts and matching normals",volume<-.000001 and normals_match_clockwise_front(mesh),"signed_volume="+str(volume))
 		check(str(mesh.name)+" adds no collision",mesh.find_children("*","CollisionShape3D",true,false).is_empty())
 		var finite:=true
 		for s in mesh.mesh.get_surface_count():
@@ -52,7 +76,7 @@ func run(harness: SceneTree) -> void:
 			finite=finite and not tangents.is_empty()
 			for value in tangents:finite=finite and is_finite(value)
 		check(str(mesh.name)+" has finite surface tangents",finite)
-		evidence.append({"name":str(mesh.name),"triangles":faces.size(),"bounds_min":[bounds.position.x,bounds.position.y,bounds.position.z],"bounds_max":[bounds.end.x,bounds.end.y,bounds.end.z]})
+		evidence.append({"name":str(mesh.name),"triangles":faces.size(),"signed_volume":volume,"bounds_min":[bounds.position.x,bounds.position.y,bounds.position.z],"bounds_max":[bounds.end.x,bounds.end.y,bounds.end.z]})
 	var present: bool=parts.has("CockpitWallReturnLeft") and parts.has("CockpitWallReturnRight") and parts.has("CockpitRoofLeft") and parts.has("CockpitRoofRight") and parts.has("CockpitRoofBacking") and supports.has(-1) and supports.has(1)
 	check("wall returns and roof bearings are present",present)
 	if not present:return
