@@ -1,5 +1,5 @@
 extends RefCounted
-## GAME-003/004/006 supplements door, centre-route and 18-point screen audits.
+## GAME-003/004/006/007 supplements door, centre-route and 18-point screen audits.
 ## No native input/rendering, no campaign mutation. Run through approved smoke only.
 var t: SceneTree
 
@@ -134,11 +134,11 @@ func clip_polygon(points: Array, plane: Plane) -> Array:
 		if da*db<0:clipped.append(a.lerp(b,da/(da-db)))
 	return clipped
 
-func cargo_readable_area() -> Dictionary:
+func readable_area(id: String) -> Dictionary:
 	# Nine point rays can miss a narrow diagonal between points. Clip actual triangles
 	# to the eye/rectangle pyramid to cover the same readable area continuously.
 	var ship=t.game.ship
-	var face: MeshInstance3D=ship.cabin.displays.cargo.face
+	var face: MeshInstance3D=ship.cabin.displays[id].face
 	var pose: Transform3D=ship.global_transform.affine_inverse()*face.global_transform
 	var inverse: Transform3D=pose.affine_inverse()
 	var eye: Vector3=ship.to_local(t.game.player.camera.global_position)
@@ -150,7 +150,7 @@ func cargo_readable_area() -> Dictionary:
 		var p:=Vector3(uv.x*size.x,uv.y*size.y,0)
 		corners.append(p);region=region.expand(pose*p)
 	var valid: bool=local_eye.z>.06 and size.x>0 and size.y>0 and face.is_visible_in_tree() and (face.layers&t.game.player.camera.cull_mask)!=0
-	check("cargo area uses a visible real display face",valid,JSON.stringify({"eye_local":xyz(local_eye),"size":str(size),"face":str(face.get_path())}))
+	check(id+" area uses a visible real display face",valid,JSON.stringify({"eye_local":xyz(local_eye),"size":str(size),"face":str(face.get_path())}))
 	if not valid:return {"valid":false}
 	for i in 4:
 		var normal: Vector3=(corners[i]-local_eye).cross(corners[(i+1)%4]-local_eye).normalized()
@@ -178,11 +178,32 @@ func cargo_readable_area() -> Dictionary:
 			for point in polygon:points.append(xyz(pose*point))
 			blockers.append({"mesh":tri[3],"clipped_ship_points":points,"area_m2":area})
 	var result: Dictionary={"valid":true,"eye":xyz(eye),"face":str(face.get_path()),"readable_fraction":.98,"triangles":geometry.size(),"blocking_triangles":block_count,"blockers":blockers,"method":"conservative double-sided opaque triangles clipped to actual display rectangle and eye"}
-	check("cargo readable area is clear between original point probes",block_count==0,JSON.stringify(result))
+	check(id+" readable area is clear between original point probes",block_count==0,JSON.stringify(result))
+	return result
+
+func legwell_clearance() -> Dictionary:
+	# Preserve an observed empty core between the unchanged seat and console in v71.
+	# The existing walking/E fixture never enters this forward seated space. These
+	# samples are regression guards, not an invented avatar or continuous-volume proof.
+	var region:=AABB(Vector3(-.28,.15,-7.90),Vector3(.56,.50,.26))
+	var geometry:=triangles(region.grow(.004))
+	var segments: Array=[];var evidence: Array=[];var clear:=true
+	for y in [.15,.40,.65]:
+		for z in [-7.90,-7.77,-7.64]:segments.append([Vector3(-.28,y,z),Vector3(.28,y,z)])
+		for x in [-.28,0.0,.28]:segments.append([Vector3(x,y,-7.90),Vector3(x,y,-7.64)])
+	for x in [-.28,0.0,.28]:
+		for z in [-7.90,-7.77,-7.64]:segments.append([Vector3(x,.15,z),Vector3(x,.65,z)])
+	for pair in segments:
+		var hits: Array=[]
+		var blocked:=hit_segment(pair[0],pair[1],geometry,hits)
+		clear=clear and not blocked
+		evidence.append({"from":xyz(pair[0]),"to":xyz(pair[1]),"clear":not blocked,"hits":hits})
+	var result: Dictionary={"bounds_min":xyz(region.position),"bounds_max":xyz(region.end),"segments":evidence,"clear":clear,"method":"fixed v71 empty-core samples against camera-visible opaque triangles; not a full human volume"}
+	check("console preserves sampled seated legwell core",clear,JSON.stringify(result))
 	return result
 
 func junction_views() -> void:
-	var report: Dictionary={"side_windows":side_window_view(),"cargo_area":cargo_readable_area(),"gpu_validated":false}
+	var report: Dictionary={"side_windows":side_window_view(),"cargo_area":readable_area("cargo"),"helm_area":readable_area("helm"),"legwell":legwell_clearance(),"gpu_validated":false}
 	var file:=FileAccess.open(t.output_dir.path_join("cockpit-junction-use.json"),FileAccess.WRITE)
 	if file!=null:file.store_string(JSON.stringify(report,"\t"))
 	else:check("junction evidence file can be written",false,str(FileAccess.get_open_error()))
