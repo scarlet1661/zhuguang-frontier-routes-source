@@ -112,6 +112,79 @@ func rail_contact(label: String, side: float, bottom: Vector3, middle: Vector3) 
 	# and travel back down the same stair without jumping or shrinking the capsule.
 	return await route(label+" / withdraw and return",[middle,bottom],0)
 
+func slope_stability(bottom: Vector3, middle: Vector3) -> void:
+	await begin_case("released input slope stability",bottom)
+	if not await route("slope stability actual approach",[bottom,middle]):return
+	if not output.routes[-1].passed:return
+	# route() already released input for 18 frames, allowing real deceleration.
+	var settled: Vector3=position()
+	var maximum_drift:=0.0
+	for i in 60:
+		player.test_direction=Vector3.ZERO
+		await t.physics_frame
+		record("released input slope stability","stationary_on_slope",middle)
+		maximum_drift=maxf(maximum_drift,position().distance_to(settled))
+	check("released input remains stable on slope after deceleration",maximum_drift<=.02 and player.is_on_floor(),JSON.stringify({"start":xyz(settled),"end":xyz(position()),"max_drift_m":maximum_drift,"frames":60}))
+
+func solid_rail_guard(boarding: Node3D, bottom: Vector3, side: float, floor_y: float, ramp: AABB, radius: float) -> void:
+	var grip: MeshInstance3D=null
+	for rail in boarding.rail_sets:
+		if signf(float(rail.x))==side and boarding.lower.is_ancestor_of(rail.grip):grip=rail.grip;break
+	var label: String=("left" if side<0 else "right")+" actual solid handrail boundary"
+	if grip==null:check(label,false,"actual lower grip missing");return
+	var bounds: AABB=ship.global_transform.affine_inverse()*grip.global_transform*grip.mesh.get_aabb()
+	var z: float=bounds.get_center().z-.18
+	var point:=Vector3(bottom.x,lerpf(floor_y,ramp.end.y,(z-ramp.position.z)/(ramp.end.z-ramp.position.z)),z)
+	await begin_case(label,bottom)
+	if not await route(label+" / real approach",[bottom,point]):return
+	if not output.routes[-1].passed:return
+	var start: Vector3=position()
+	var within_span: bool=start.z>bounds.position.z+.035 and start.z<bounds.end.z-.035
+	var inner_face: float=bounds.position.x if side>0 else bounds.end.x
+	var maximum_outward: float=side*(start.x-inner_face)
+	var touched:=false
+	for i in 45:
+		player.test_direction=ship.global_basis*Vector3(side,0,0)
+		await t.physics_frame
+		record(label,"push_against_actual_solid_rail",point)
+		maximum_outward=maxf(maximum_outward,side*(position().x-inner_face))
+		for j in player.get_slide_collision_count():
+			var body: Object=player.get_slide_collision(j).get_collider()
+			if body is Node and grip.is_ancestor_of(body):touched=true
+	await hold(label+" / release")
+	check(label+" stops sustained outward movement",within_span and touched and maximum_outward<=-radius+.01,JSON.stringify({"actual_grip":str(grip.get_path()),"grip_z":[bounds.position.z,bounds.end.z],"inner_face_x":inner_face,"start":xyz(start),"end":xyz(position()),"within_real_grip_span":within_span,"actual_grip_contact":touched,"furthest_center_from_inner_face_signed":maximum_outward,"radius":radius}))
+	await route(label+" / real inward withdrawal",[Vector3(bottom.x,position().y,position().z),bottom])
+
+func fixture_box(root: Node3D, name: String, at: Vector3, size: Vector3) -> StaticBody3D:
+	var body:=StaticBody3D.new();body.name=name;body.collision_layer=1;body.collision_mask=0;root.add_child(body);body.position=at
+	var shape:=CollisionShape3D.new();var box:=BoxShape3D.new();box.size=size;shape.shape=box;body.add_child(shape)
+	return body
+
+func wall_and_low_ceiling(radius: float) -> void:
+	# Isolated synthetic geometry far above all production geometry. Only this
+	# component owns it; retain the actual unchanged player and collision mask.
+	var fixture:=Node3D.new();fixture.name="StairAccessCollisionFixture";t.game.add_child(fixture)
+	fixture.global_transform=ship.global_transform*Transform3D(Basis.IDENTITY,Vector3(0,100,0))
+	fixture_box(fixture,"Floor",Vector3(0,-.20,0),Vector3(8,.40,8))
+	var wall: StaticBody3D=fixture_box(fixture,"Wall",Vector3(1.8,1,0),Vector3(.20,2,6))
+	var ceiling: StaticBody3D=fixture_box(fixture,"LowCeiling",Vector3(0,1.7,-2),Vector3(2.5,.20,2))
+	for spec in [{"label":"solid wall","start":Vector3(0,100,1),"direction":Vector3.RIGHT,"body":wall},{"label":"low ceiling opening","start":Vector3(0,100,.4),"direction":Vector3.FORWARD,"body":ceiling}]:
+		await begin_case(spec.label,spec.start)
+		var touched:=false;var maximum_x: float=-INF;var minimum_z:=INF;var minimum_y:=INF;var maximum_y: float=-INF
+		for i in 90:
+			player.test_direction=ship.global_basis*spec.direction
+			await t.physics_frame
+			record(spec.label,"sustained_input_against_real_obstacle",spec.start)
+			var point: Vector3=position();maximum_x=maxf(maximum_x,point.x);minimum_z=minf(minimum_z,point.z);minimum_y=minf(minimum_y,point.y);maximum_y=maxf(maximum_y,point.y)
+			for j in player.get_slide_collision_count():
+				if player.get_slide_collision(j).get_collider()==spec.body:touched=true
+		await hold(spec.label+" / release")
+		var blocked: bool=maximum_x<=1.70-radius+.02 if spec.body==wall else minimum_z>=-1.002
+		check(spec.label+" remains blocking under sustained actual movement",touched and blocked and minimum_y>=99.94 and maximum_y<=100.05,JSON.stringify({"actual_obstacle_contact":touched,"max_x":maximum_x,"min_z":minimum_z,"min_y":minimum_y,"max_y":maximum_y,"end":xyz(position())}))
+		await route(spec.label+" / actual withdrawal",[spec.start])
+	player.test_direction=Vector3.ZERO;player.set_physics_process(false)
+	fixture.free()
+
 func run(harness: SceneTree) -> void:
 	t=harness;ship=t.game.ship;player=t.game.player
 	var g=t.game
@@ -177,6 +250,10 @@ func run(harness: SceneTree) -> void:
 			var recovered: bool=await rail_contact(label,side,bottom,probe.point)
 			can_continue=can_continue and recovered
 	check("no unrecoverable trap prevents remaining route attempts",can_continue)
+	# Additional recovery risks; keep the original route assertions above intact.
+	await slope_stability(bottom,middle)
+	for side in [-1.0,1.0]:await solid_rail_guard(boarding,bottom,side,floor_y,bounds,radius)
+	await wall_and_low_ceiling(radius)
 	player.test_direction=Vector3.ZERO;player.set_physics_process(false)
 	player.transform=saved.transform;player.camera.transform=saved.camera;player.velocity=saved.velocity;player.active=saved.active;player.testing=saved.testing;player.test_direction=saved.test_direction;player.phase=saved.phase;player.set_physics_process(saved.physics)
 	var doors_restored:=true
