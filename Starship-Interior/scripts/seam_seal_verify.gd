@@ -115,7 +115,7 @@ func export_local_scene() -> void:
 			if root!=ship and not near_hall.intersects(hangar.global_transform.affine_inverse()*mesh.global_transform*mesh.mesh.get_aabb()):continue
 			var pose: Transform3D=ship.global_transform.affine_inverse()*mesh.global_transform
 			var normal_basis: Basis=pose.basis.inverse().transposed()
-			var row: Dictionary={"path":str(mesh.get_path()),"layers":mesh.layers,"mesh_class":mesh.mesh.get_class(),"surfaces":[]}
+			var row: Dictionary={"path":str(mesh.get_path()),"layers":mesh.layers,"visible":mesh.is_visible_in_tree(),"cast_shadow":mesh.cast_shadow,"mesh_class":mesh.mesh.get_class(),"surfaces":[]}
 			for surface in mesh.mesh.get_surface_count():
 				var material: Material=mesh.get_active_material(surface)
 				var id: String=str(material.get_instance_id()) if material!=null else "default"
@@ -127,6 +127,13 @@ func export_local_scene() -> void:
 					elif material is ShaderMaterial:
 						var color=material.get_shader_parameter("tint")
 						if color is Color:info.tint=[color.r,color.g,color.b,color.a]
+					info.shadow_parameters={}
+					if material!=null:
+						for property in material.get_property_list():
+							var key: String=property.name
+							if not (key.contains("shadow") or key in ["transparency","depth_draw_mode","no_depth_test","alpha_scissor_threshold","alpha_hash_scale"]):continue
+							var value=material.get(key)
+							if typeof(value) in [TYPE_BOOL,TYPE_INT,TYPE_FLOAT,TYPE_STRING]:info.shadow_parameters[key]=value
 					scene.materials[id]=info
 				var arrays: Array=mesh.mesh.surface_get_arrays(surface)
 				var vertices: Array=[];var normals: Array=[];var uv: Array=[]
