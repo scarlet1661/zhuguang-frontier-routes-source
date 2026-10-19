@@ -3,7 +3,7 @@ param(
  [string]$Pack='build/desktop-candidate/Wayfarer.pck',
  [string[]]$Tests=@('workbay:workbay_finish_verify.gd'),
  [switch]$Desktop,[switch]$Baseline,[switch]$CheckOnly,[switch]$LogicOnly,[switch]$BrandingOnly,[switch]$FrontierOnly,[switch]$HelmOnly,[switch]$BoardingPreview,[switch]$BoardingOnly,[switch]$CargoOnly,[switch]$HullOnly,[switch]$IntegrityOnly,[switch]$ThresholdOnly,
- [switch]$StairsOnly,[switch]$SeamsOnly,
+ [switch]$StairsOnly,[switch]$SeamsOnly,[switch]$DiagnosticsOnly,
  [int]$TimeoutSeconds=240
 )
 $ErrorActionPreference='Stop'
@@ -76,6 +76,7 @@ try {
    if($ThresholdOnly){$info.ArgumentList.Add('--threshold-only')}
    if($StairsOnly){$info.ArgumentList.Add('--stairs-only')}
    if($SeamsOnly){$info.ArgumentList.Add('--seams-only')}
+   if($DiagnosticsOnly){$info.ArgumentList.Add('--diagnostics-only')}
    $process=[Diagnostics.Process]::Start($info)
    $owned.Add(@{name=$name;process=$process;started=(Get-Date)})
   }

@@ -54,6 +54,7 @@ func _initialize() -> void:
 	files.append("src/hull_collision.gd")
 	files.append("src/ship_finish.gd")
 	files.append("src/typography.gd")
+	files.append("src/render_diagnostics.gd")
 	for asset in DirAccess.get_files_at("res://assets/fonts"):
 		if asset.get_extension() in ["ttf","txt"]: files.append("assets/fonts/"+asset)
 	for asset in DirAccess.get_files_at("res://assets/pbr"):
