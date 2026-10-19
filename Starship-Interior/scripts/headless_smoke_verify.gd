@@ -17,6 +17,9 @@ func run() -> void:
 		await audit_branding(save_path)
 		finish();return
 	await new_game()
+	await load("res://scripts/seam_seal_verify.gd").new().run(self)
+	if "--seams-only" in OS.get_cmdline_user_args():
+		finish();return
 	await load("res://scripts/stair_access_verify.gd").new().run(self)
 	if "--stairs-only" in OS.get_cmdline_user_args():
 		finish();return
