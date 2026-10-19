@@ -60,7 +60,9 @@ func build(s: Node3D, finish: RefCounted) -> void:
 			if not item.coats.has(f.coat):item.coats.append(f.coat)
 		lookup[face_key(q)]=f.inset
 		# Canopy glass is seated inside its formed reveal, not a full pane behind paint.
-		if f.material!="window":s.quad(f.inset,f.material)
+		if f.material!="window":
+			var backing: MeshInstance3D=s.quad(f.inset,f.material)
+			backing.set_meta("pressure_shell_surface",true)
 	# Edge strips and corner closures meet the same inset vertices exactly.
 	for pair in edges.values():
 		if pair.size()!=2: continue

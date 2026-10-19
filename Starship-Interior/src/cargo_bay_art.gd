@@ -24,7 +24,7 @@ func setup(g: Node3D) -> void:
 	for side in [-1,1]:
 		piece(self,Vector3(side*.78,.020,4.80),Vector3(.025,.004,4.65),"mark",false,"AisleLine")
 	for z in [2.65,6.55]:
-		var l:=label(self,"通道 / KEEP CLEAR",Vector3(0,.025,z),.0012)
+		var l:=label(self,"通道留空 / KEEP CLEAR",Vector3(0,.025,z),.0012)
 		l.rotation=Vector3(-PI*.5,0,0)
 	# The former fourth floor bay is working space, not misleading spare capacity.
 	for x in [1.53,2.96]:piece(self,Vector3(x,.233,5.85),Vector3(.025,.006,1.64),"mark",false,"ServiceBoundary")
@@ -34,6 +34,7 @@ func setup(g: Node3D) -> void:
 	# Readable from the central passage even when every pallet is occupied.
 	piece(self,Vector3(2.99,1.70,5.8),Vector3(.045,.52,1.35),"paint",true,"CargoOverview")
 	overview=label(self,"",Vector3(2.96,1.70,5.8),.00165);overview.rotation.y=-PI*.5
+	overview.set_meta("read_only_instrument","cargo_overview")
 
 func piece(root: Node3D, at: Vector3, size: Vector3, mat: String, solid: bool=true, title: String="Receiver") -> MeshInstance3D:
 	var mesh: MeshInstance3D=ship.cabin.slab(at,Vector2(size.x,size.z),size.y,minf(.018,minf(size.x,size.z)*.22),"cabin_edge")
@@ -104,10 +105,10 @@ func sync(d: Dictionary, manifest: Array, moving: int=-1, moving_units: int=0) -
 	var reserved: int=maxi(contract,Economy.reserved(d))
 	var cap: int=Economy.capacity(d.economy)
 	var free: int=maxi(0,cap-Economy.units(d.economy)-reserved)
-	overview.text="在位  %d / %dU · 可用 %dU\n主货位 3 × 8U · 上层 %d × 4U\n自动固定 · 中央通道留空" % [used,cap,free,level]
+	overview.text="货位状态 · 只读 / STATUS\n在位  %d / %dU · 可用 %dU\n主货位 3 × 8U · 上层 %d × 4U\n自动固定 · 装卸请用入口终端" % [used,cap,free,level]
 	if reserved>contract:overview.text+="\n待装合同 %dU" % (reserved-contract)
 	elif is_instance_valid(game.cargo_handling) and game.cargo_handling.active:overview.text+="\n装卸中"
-	ship.workbay.capacity_label.text="03 / CARGO · 在位 %d / %dU · 可用 %dU" % [used,cap,free]
+	ship.workbay.capacity_label.text="03 货舱 / CARGO · 直行至维修\n在位 %d / %dU · 可用 %dU" % [used,cap,free]
 
 func _process(delta: float) -> void:
 	for handle in handles:

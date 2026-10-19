@@ -347,11 +347,11 @@ func radiator(q: Array, area: Rect2) -> void:
 	# The shoulder folds into the heat exchanger; no separate raised cassette plate.
 	var outer: Array=outline(Rect2(area.position-Vector2(.12,.035),area.size+Vector2(.24,.07)),Vector2(.06,.025))
 	var inner: Array=outline(area,Vector2(.035,.03))
-	rim(q,outer,inner,.065,.32,"transition",.025)
+	formed_band(q,outer,inner,.045,.32,"transition",.025)
 	skin(q,inner,.32,"blue_dark")
 	var bed:=Rect2(area.position+Vector2(.035,.035),area.size-Vector2(.07,.07))
 	var bed_outline: Array=outline(bed,Vector2(.018,.018))
-	rim(q,bed_outline,bed_outline,.32,.335,"rubber",0)
+	formed_band(q,bed_outline,bed_outline,.32,.335,"rubber",0)
 	skin(q,bed_outline,.335,"rubber")
 	for i in 6:
 		var at: Vector2=bed.position+Vector2(.018,bed.size.y*(i+.18)/6)
@@ -362,11 +362,19 @@ func radiator(q: Array, area: Rect2) -> void:
 		lap_band(q,perimeter,perimeter,low,high,"edge",.035)
 		vane_skin(q,perimeter,r,"edge")
 		var lip: Array=outline(Rect2(at+Vector2(.007,r.size.y-.006),Vector2(r.size.x-.014,.004)),Vector2.ZERO)
-		vane_skin(q,lip,r,"steel",.001)
-	for edge_u in [bed.position.x+.06,bed.end.x-.06]:
+		vane_skin(q,lip,r,"steel",.005)
+	for edge_u in [bed.position.x+.002,bed.end.x-.014]:
 		var border: Array=outline(Rect2(Vector2(edge_u,bed.position.y),Vector2(.012,bed.size.y)),Vector2.ZERO)
-		rim(q,border,border,.335,.56,"blue_dark",0)
+		formed_band(q,border,border,.335,.56,"blue_dark",0)
 		skin(q,border,.56,"blue_dark")
+	var probes: Array=ship.get_meta("radiator_seams",[])
+	probes.append({"q":q,"area":area});ship.set_meta("radiator_seams",probes)
+
+func formed_band(q: Array, outer: Array, inner: Array, low: float, high: float, mat: String, wear: float) -> void:
+	# Raised returns on warped shoulders must share the skin's diagonal segmentation.
+	var lows: Array=[];var highs: Array=[]
+	for p in outer:lows.append(low);highs.append(high)
+	lap_band(q,outer,inner,lows,highs,mat,wear)
 
 func vane_skin(q: Array, perimeter: Array, area: Rect2, mat: String, offset: float=0) -> void:
 	for side in [true,false]:
@@ -382,7 +390,7 @@ func maneuver_bank(at: Vector3, outward: Vector3) -> void:
 	# Port centres/radii stay fixed; only the surrounding seat is re-formed.
 	var outer: Array=outline(Rect2(-.10,-.28,1.15,1.56),Vector2(.15,.22))
 	var inner: Array=outline(Rect2(0,0,1,1),Vector2(.10,.12))
-	rim(q,outer,inner,-.025,.20,"blue",.025)
+	seated_jet_return(q,outer,inner,at,n)
 	skin(q,inner,.20,"blue_dark")
 	for offset in [Vector2(-.18,-.30),Vector2(.18,0),Vector2(-.18,.30)]:
 		var center: Vector3=at+u*offset.x+v*offset.y
@@ -400,6 +408,44 @@ func maneuver_bank(at: Vector3, outward: Vector3) -> void:
 			if (disk[1]-disk[0]).cross(disk[2]-disk[0]).dot(n)<0:disk.reverse()
 			polygon(disk,[Vector2.ZERO,Vector2.RIGHT,Vector2.ONE],"gasket")
 	ship.set_meta("maneuver_ports",int(ship.get_meta("maneuver_ports",0))+3)
+
+func seated_jet_return(q: Array, outer: Array, inner: Array, at: Vector3, n: Vector3) -> void:
+	# The socket crosses a real hull bend. A tangent-plane skirt floats off that bend;
+	# sample the installed shell. Its bevels and recessed joints need a 75 mm buried
+	# mounting lap so interpolated edges cannot bridge a narrow recess and float.
+	var support: Array=[]
+	for mesh in ship.find_children("*","MeshInstance3D",true,false):
+		if mesh.get_parent().name!="HullArmor" and not mesh.get_meta("pressure_shell_surface",false):continue
+		var vertices: PackedVector3Array=mesh.mesh.get_faces()
+		var frame: Transform3D=ship.global_transform.affine_inverse()*mesh.global_transform
+		for i in range(0,vertices.size(),3):
+			var a: Vector3=frame*vertices[i];var b: Vector3=frame*vertices[i+1];var c: Vector3=frame*vertices[i+2]
+			if maxf(a.z,maxf(b.z,c.z))<at.z-1.2 or minf(a.z,minf(b.z,c.z))>at.z+1.2:continue
+			if maxf(a.y,maxf(b.y,c.y))<at.y-.6 or minf(a.y,minf(b.y,c.y))>at.y+.6:continue
+			if -(b-a).cross(c-a).normalized().dot(n)<.15:continue
+			support.append([a,b,c])
+	var roots: Array=[];var lips: Array=[]
+	for i in outer.size():
+		for step in 8:
+			var fraction:=float(step)/8
+			var uv: Vector2=outer[i].lerp(outer[(i+1)%outer.size()],fraction)
+			var point:=surface(q,uv,-.025)
+			var origin:=point+n*.35;var closest:=INF;var seat:=point
+			for face in support:
+				var hit=Geometry3D.segment_intersects_triangle(origin,point-n*1.5,face[0],face[1],face[2])
+				if hit is Vector3 and origin.distance_to(hit)<closest:
+					closest=origin.distance_to(hit);seat=hit-n*.075
+			assert(is_finite(closest),"Jet socket must meet the installed hull: "+str(at)+" / "+str(point)+" / faces "+str(support.size()))
+			roots.append(seat)
+			lips.append(surface(q,inner[i].lerp(inner[(i+1)%inner.size()],fraction),.20))
+	for i in roots.size():
+		var next: int=(i+1)%roots.size()
+		var points: Array=[roots[i],roots[next],lips[next],lips[i]]
+		if (points[1]-points[0]).cross(points[2]-points[0]).dot(n)<0:points.reverse()
+		polygon(points,[Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.DOWN],"blue",.025)
+	var seats: Array=ship.get_meta("jet_socket_seats",[])
+	seats.append({"roots":roots,"normal":n,"center":at})
+	ship.set_meta("jet_socket_seats",seats)
 
 func marking(q: Array, at: Vector2, text: String, height: float=.085) -> void:
 	var n:=normal(q,at)
@@ -469,7 +515,7 @@ func main_shell(rings: Array) -> void:
 					if integrated_shell: plate(q,Rect2(0,0,1,1),"chalk",.085,false)
 					else:
 						for v in [0.0,.5]: plate(q,Rect2(0,v,1,.5),"chalk",.085)
-					if j==5: hatch(q,Rect2(.19,.13,.62,.74),.1,"blue_dark")
+					if j==5: hatch(q,Rect2(.19,.13,.62,.74),.12,"blue_dark")
 			elif i in [2,6]:
 				if integrated_shell:
 					main_side(q,i,j)
@@ -515,7 +561,7 @@ func roof_field(rings: Array) -> void:
 	for j in [0,sections.size()-1]:
 		for k in range(shape.size()-1):
 			var a: Vector3=sections[j][k];var b: Vector3=sections[j][k+1]
-			var wall: Array=[a,b,b-Vector3.UP*.012,a-Vector3.UP*.012]
+			var wall: Array=[a,b,b-Vector3.UP*.035,a-Vector3.UP*.035]
 			if j>0:wall.reverse()
 			polygon(wall,[Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.DOWN],"blue",.02)
 	ship.set_meta("roof_field_sections",sections)
@@ -528,15 +574,15 @@ func main_side(q: Array, side: int, segment: int) -> void:
 	var lower:=.34 if side==2 else .08
 	var outer: Array=outline(Rect2(lower,.035,.58,.93),Vector2(.075,.065))
 	var inner: Array=outline(Rect2(lower+.065,.11,.45,.78),Vector2(.035,.07))
-	rim(q,outer,inner,.075,.29,"blue",.025)
+	formed_band(q,outer,inner,.055,.29,"blue",.025)
 	skin(q,inner,.29,"blue_dark" if segment in [3,4] else "blue")
 	if segment in [0,2,5]:
 		# A paired recessed latch marks a usable panel; no cover stacked over the press.
 		var dim:=uv_scale(q)
 		for v in [.27,.73]:
-			stripe(q,Rect2(Vector2(lower+.25,v)-Vector2(.025,.055)/dim,Vector2(.05,.11)/dim),.295,"gasket")
-		marking(q,Vector2(lower+.30,.5),"AUX / 0"+str(segment+1),.30)
-	if segment in [3,4]:stripe(q,Rect2(.22 if side==2 else .70,.08,.055,.84),.07,"caution")
+			stripe(q,Rect2(Vector2(.59 if side==2 else .41,v)-Vector2(.025,.055)/dim,Vector2(.05,.11)/dim),.295,"gasket")
+		marking(q,Vector2(.64 if side==2 else .36,.5),"AUX / 0"+str(segment+1),.30)
+	if segment in [3,4]:stripe(q,Rect2(.22 if side==2 else .725,.08,.055,.84),.07,"caution")
 
 func cockpit(rings: Array) -> void:
 	for j in range(rings.size()-1):
