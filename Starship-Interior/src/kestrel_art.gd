@@ -2,6 +2,7 @@ extends RefCounted
 ## Original K-01 mesh work. CC0 surface maps are documented in assets/pbr/LICENSE.txt.
 static var textures: Dictionary = {}
 const HullSurface = preload("res://src/hull_surface.gd")
+const HullCollision = preload("res://src/hull_collision.gd")
 
 static func texture(file: String) -> Texture2D:
 	if textures.has(file): return textures[file]
@@ -153,6 +154,7 @@ static func transport_section(z: float, w: float, top: float, bottom: float, roo
 	return [Vector3(-w*.68,bottom,z),Vector3(w*.68,bottom,z),Vector3(w,bottom+.48,z),Vector3(w,chine,z),Vector3(roof,top,z),Vector3(-roof,top,z),Vector3(-w,chine,z),Vector3(-w,bottom+.48,z)]
 
 static func body(s: Node3D) -> void:
+	var collision_before:=s.get_children()
 	# Primary volumes, not a decorated constant-width tube: command pod / neck / freight body.
 	s.material("shell_backing","45575e",0,.73)
 	var profile := [
@@ -199,7 +201,7 @@ static func body(s: Node3D) -> void:
 	armor.cockpit(cabin)
 	armor.bow_cap(cabin.front())
 	armor.stern(rings.back())
-	armor.finish()
+	var shell_skin: Node3D=armor.finish();shell_skin.set_meta("hull_collision_role","shell")
 	s.materials["drive_paint"] = armor.finishes.blue_dark
 	s.materials["exterior_alloy"]=s.materials.trim.duplicate()
 	s.materials.exterior_alloy.albedo_color=Color("687579")
@@ -281,7 +283,7 @@ static func body(s: Node3D) -> void:
 		if (closure[1]-closure[0]).cross(closure[2]-closure[0]).x*side>0:closure.reverse()
 		roots.polygon(closure,[Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.DOWN],"blue_dark")
 		stern_cradle(roots,side)
-	roots.finish()
+	var fairing_skin: Node3D=roots.finish();fairing_skin.set_meta("hull_collision_role","fairing")
 	var maneuver=HullSurface.new(s);maneuver.integrate()
 	for side in [-1,1]:
 		# The mullions are now surface-mapped onto the glazing in canopy_return.
@@ -310,6 +312,8 @@ static func body(s: Node3D) -> void:
 	# The cargo shell's own crown defines the side profile; no continuous add-on spine.
 	tube(s,[Vector3(-1.2,3.28,-2.4),Vector3(-1.2,3.85,-2.25),Vector3(-1.2,4.1,-2.1)],.025,"exterior_alloy")
 	s.sign_text("KESTREL",Vector3(0,.34,-10.705),15,Color("a7b9be"),PI)
+	# Deferred collection reads the final fixed remnants after the boarding-bay cut.
+	var collision:=HullCollision.new();s.add_child(collision);collision.setup(s,collision_before)
 
 static func stern_cradle(skin: RefCounted, side: int) -> void:
 	# A closed load-bearing haunch joins the aft keel to the lower drive casing.
@@ -354,7 +358,7 @@ static func engine(s: Node3D, side: int) -> void:
 				st.set_color(Color(0,1,0,1))
 				st.set_uv(Vector2(float(i+c.y)/48,p.x*.2))
 				st.add_vertex(Vector3(x+cos(a)*p.y,p.z+sin(a)*p.y,p.x))
-	mesh(s,st,"drive_paint")
+	var barrel:=mesh(s,st,"drive_paint");barrel.set_meta("hull_collision_role","drive")
 	for z in [8.7]: # Only the exposed hot-section collar needs an external metal ring.
 		var radius := .87 if z>8 else .98
 		s.Art.ring(s,Vector3(x,.6,z),radius,radius+.075,"drive_steel",Vector3(PI/2,0,0))
@@ -374,8 +378,9 @@ static func engine(s: Node3D, side: int) -> void:
 			var coat: String="chalk" if side*cos((a+b)*.5)>.5 and sin((a+b)*.5)>0 else "blue_dark"
 			if za>=8.18:coat="orange"
 			pod_armor.plate([Vector3(x+cos(a)*r,.6+sin(a)*r,za),Vector3(x+cos(b)*r,.6+sin(b)*r,za),Vector3(x+cos(b)*end_r,.6+sin(b)*end_r,zb),Vector3(x+cos(a)*end_r,.6+sin(a)*end_r,zb)],Rect2(0,0,1,1),coat,.035,false)
-	pod_armor.finish()
+	var cowl_skin: Node3D=pod_armor.finish();cowl_skin.set_meta("hull_collision_role","drive")
 	var intake: MeshInstance3D=s.cylinder(Vector3(x,.6,2.65),.39,.05,"recess")
+	intake.set_meta("hull_collision_role","drive")
 	intake.rotation.x=PI/2
 	s.Art.ring(s,Vector3(x,.6,2.61),.3,.43,"drive_steel",Vector3(PI/2,0,0))
 	var bell := CylinderMesh.new()
@@ -390,6 +395,7 @@ static func engine(s: Node3D, side: int) -> void:
 	nozzle.material_override=s.materials.exterior_alloy
 	nozzle.position=Vector3(x,.6,9.4)
 	nozzle.rotation.x=PI/2
+	nozzle.set_meta("hull_collision_role","drive")
 	s.add_child(nozzle)
 	s.Art.ring(s,Vector3(x,.6,9.8),.72,.84,"drive_steel",Vector3(PI/2,0,0))
 	var core: MeshInstance3D=s.cylinder(Vector3(x,.6,9.05),.49,.02,"engine_core")
