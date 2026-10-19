@@ -54,6 +54,7 @@ func run() -> void:
 	await preload("res://scripts/cockpit_door_verify.gd").new().run(self)
 	preload("res://scripts/cockpit_form_verify.gd").new().run(self)
 	preload("res://scripts/cockpit_enclosure_verify.gd").new().run(self)
+	preload("res://scripts/cockpit_junction_verify.gd").new().run(self)
 	await preload("res://scripts/cockpit_use_verify.gd").new().run(self)
 	await preload("res://scripts/interior_envelope_verify.gd").new().run(self)
 	if "--baseline" in OS.get_cmdline_user_args():
