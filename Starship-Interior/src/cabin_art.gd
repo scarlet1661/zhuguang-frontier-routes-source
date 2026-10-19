@@ -251,14 +251,17 @@ func cockpit() -> void:
 	# The command desk is a tapered pedestal with a curved wraparound control edge.
 	form(Vector3(0,0,-8.45),[[.03,1.12,.6,0,.14],[.14,1.2,.68,0,.16],[.63,.87,.47,-.12,.12],[.85,1.47,.77,0,.2]],"cabin_slate")
 	cockpit_console_bridge()
-	slab(Vector3(0,.91,-8.43),Vector2(1.65,.94),.13,.22,"cabin_seal")
+	# A thin replaceable insert sits inside the common shell; its old working height stays fixed.
+	var center_insert:=slab(Vector3(0,.9525,-8.39),Vector2(1.44,.78),.045,.16,"cabin_insert")
+	center_insert.name="ConsoleCenterInsert";center_insert.set_meta("console_insert",0)
 	# Keep the lower display edge above the desk's glare pad from the seated eye.
 	screen("helm",Vector3(0,1.28,-8.57),1.3,.65,Vector3(deg_to_rad(-20),0,0))
 	for side in [-1,1]:
 		var x: float=side*1.3
 		collision(Vector3(x,.94,-8.1),Vector3(1.05,.23,1.05))
 		collision(Vector3(side*2.03,.55,-6.4),Vector3(.55,1.1,2.2))
-		slab(Vector3(x,1.047,-8.05),Vector2(.86,.83),.045,.16,"cabin_insert")
+		var wing_insert:=slab(Vector3(x,1.047,-8.05),Vector2(.86,.83),.045,.16,"cabin_insert")
+		wing_insert.name="ConsoleInsertLeft" if side<0 else "ConsoleInsertRight";wing_insert.set_meta("console_insert",side)
 		for z in [-7.85,-7.68]:
 			for dx in [.13,.26]:
 				slab(Vector3(x+side*dx,1.082,z),Vector2(.08,.065),.026,.018,"cabin_accent" if dx==.13 else "cabin_edge")
@@ -387,13 +390,13 @@ func cockpit_enclosure_solid(id: String, polygon: PackedVector2Array, a: Array, 
 	return mesh
 
 func cockpit_console_bridge() -> void:
-	# Original folded cross-beam: a low central glare zone sweeps into both control wings.
+	# One formed shell carries three thin inserts. Flat wing bearings cover the entire control pads.
 	# Station: X, forward edge, aft edge, underside, top. The seated leg well stays open.
-	var stations: Array=[[-1.82,-8.42,-7.59,.68,1.03],[-1.30,-8.58,-7.59,.61,1.03],[-.82,-8.78,-7.99,.70,.94],[0,-8.92,-7.99,.78,.94],[.82,-8.78,-7.99,.70,.94],[1.30,-8.58,-7.59,.61,1.03],[1.82,-8.42,-7.59,.68,1.03]]
+	var stations: Array=[[-1.82,-8.42,-7.59,.78,1.03],[-.86,-8.70,-7.59,.78,1.03],[-.74,-8.78,-7.99,.78,.94],[0,-8.92,-7.99,.78,.94],[.74,-8.78,-7.99,.78,.94],[.86,-8.70,-7.59,.78,1.03],[1.82,-8.42,-7.59,.78,1.03]]
 	var rings: Array=[]
 	for p in stations:
 		var x: float=p[0];var front: float=p[1];var rear: float=p[2];var low: float=p[3];var top: float=p[4]
-		rings.append([Vector3(x,low+.05,front+.05),Vector3(x,low,front+.10),Vector3(x,low,rear-.10),Vector3(x,low+.08,rear),Vector3(x,top-.04,rear),Vector3(x,top,rear-.035),Vector3(x,top,front+.035),Vector3(x,top-.04,front)])
+		rings.append([Vector3(x,low+.05,front+.05),Vector3(x,low,front+.10),Vector3(x,low,rear-.10),Vector3(x,low+.08,rear),Vector3(x,top-.012,rear),Vector3(x,top,rear-.012),Vector3(x,top,front+.012),Vector3(x,top-.012,front)])
 	var st:=SurfaceTool.new();st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for j in range(rings.size()-1):
 		for i in 8:
@@ -411,6 +414,7 @@ func cockpit_console_bridge() -> void:
 	st.generate_tangents()
 	var beam:=MeshInstance3D.new();beam.mesh=st.commit();beam.material_override=ship.materials.cabin_slate
 	beam.name="ConsoleBridge";beam.set_meta("cockpit_structure","console_bridge")
+	beam.set_meta("cockpit_junction","console_bridge")
 	add_child(beam);ship.finish_mesh(beam)
 
 func living() -> void:
