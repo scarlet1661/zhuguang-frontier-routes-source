@@ -220,6 +220,8 @@ func run(harness: SceneTree) -> void:
 	var middle:=Vector3(center,(floor_y+bounds.end.y)*.5,(bounds.position.z+bounds.end.z)*.5)
 	var upper:=Vector3(center,bounds.end.y,bounds.end.z+.50)
 	output.fixture={"player_radius":radius,"player_height":height,"walk_bounds_min":xyz(bounds.position),"walk_bounds_max":xyz(bounds.end),"time_scale":1.0,"physics_ticks_per_second":Engine.physics_ticks_per_second,"offset_m":.25,"legacy_center_route_already_exists":true,"initial_position":xyz(bottom+Vector3.UP*.03),"placement_policy":"one hangar ground start per independent case; no stair or endpoint teleport"}
+	output.fixture.configured_physics_engine=ProjectSettings.get_setting("physics/3d/physics_engine","DEFAULT")
+	output.fixture.physics_server_class=PhysicsServer3D.get_class()
 	output.initializations=[]
 	Engine.time_scale=1.0
 	g.flight.set_process(false);g.flight.set_physics_process(false)
