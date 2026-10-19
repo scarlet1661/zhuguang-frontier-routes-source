@@ -38,12 +38,6 @@ static func apply(s: Node3D, material: ShaderMaterial) -> void:
 		face(sill,[Vector3(side*2.30,floor_y,-7.55),Vector3(side*2.30,floor_y,-4.60),Vector3(side*2.25,1.045,-4.60),Vector3(side*2.25,1.045,-7.55)],Vector3(-side,0,0))
 		# Follow the v69 lining's actual front profile; the other edge lands on the canopy frame.
 		var boundary: Array=[Vector3(side*2.30,floor_y,-7.55),Vector3(side*lerpf(2.30,2.25,(fold_rear.y-floor_y)/(1.045-floor_y)),fold_rear.y,-7.55),Vector3(side*2.25,1.045,-7.55),Vector3(side*2.075,1.045,-7.55),Vector3(side*2.075,1.11,-7.55),Vector3(side*2.212,1.27,-7.55),Vector3(side*2.212,1.87,-7.40),Vector3(side*1.99,2.19,-7.13),Vector3(side*1.66,2.4255,-7.05)]
-		# Split at the real lower window corner; a chord across this bend exposes the shell from ahead.
-		for i in range(boundary.size()-1):
-			if boundary[i].y<low_rear.y and boundary[i+1].y>low_rear.y:
-				var bend: Vector3=boundary[i].lerp(boundary[i+1],(low_rear.y-boundary[i].y)/(boundary[i+1].y-boundary[i].y))
-				bend.y=low_rear.y;boundary.insert(i+1,bend)
-				break
 		var mapped: Array=[]
 		for p in boundary:
 			if p.y<=fold_rear.y:
@@ -60,6 +54,10 @@ static func apply(s: Node3D, material: ShaderMaterial) -> void:
 				face(cheeks,[boundary[i],corner,boundary[i+1]],Vector3(-side,0,0))
 				face(cheeks,[corner,mapped[i+1],boundary[i+1]],Vector3.DOWN)
 			else:face(cheeks,[boundary[i],mapped[i],mapped[i+1],boundary[i+1]],Vector3(-side,0,0))
+		# Close only the aperture-end wedge; keep the established broad cheek triangles intact.
+		for i in range(boundary.size()-1):
+			if boundary[i].y<low_rear.y and boundary[i+1].y>low_rear.y:
+				face(cheeks,[mapped[i],low_rear,mapped[i+1]],Vector3.FORWARD)
 		finish(s,cheeks,material,"CockpitWindowReturnLeft" if side<0 else "CockpitWindowReturnRight","window_side_return")
 	# A low breast panel meets the original forward frame, entirely below the glazing.
 	face(sill,[Vector3(-2.30,floor_y,front[0].z),Vector3(2.30,floor_y,front[1].z),front_folds[1],lower_front[1],front[1],front[0],lower_front[0],front_folds[0]],Vector3.BACK)
