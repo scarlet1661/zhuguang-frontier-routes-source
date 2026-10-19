@@ -166,6 +166,14 @@ func run(harness: SceneTree) -> void:
 		var first_restore: bool=restored.get("ok",false) and observe(harness,sample)==before
 		diagnostics.restore(state)
 		harness.check("render diagnostics / exact original flags, values and pause restore twice / "+str(case_index),first_restore and observe(harness,sample)==before)
+		# Exercise ART's actual cancellation helper without emitting window or
+		# focus signals, rendering frames, or connecting any native callbacks.
+		diagnostics.apply_mode(state,"probes_off")
+		harness.paused=true
+		diagnostics._abort(state,"synthetic focus loss")
+		var cancelled: bool=state.aborted and state.abort_error=="synthetic focus loss" and observe(harness,sample)==before
+		row.synthetic_cancel={"passed":cancelled,"aborted":state.aborted,"reason":state.abort_error}
+		harness.check("render diagnostics / synthetic cancellation restores visual state and original pause / "+str(case_index),cancelled)
 		if early_rejection:
 			var capture_before: Dictionary=observe(harness,sample)
 			var result: Dictionary=await diagnostics.capture(sample.game)
