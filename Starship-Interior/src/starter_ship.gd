@@ -188,14 +188,8 @@ func structure() -> void:
 	box(Vector3(3.20,2.8,0),Vector3(.25,.25,2.2),"trim")
 	box(Vector3(0,1.4,9.8),Vector3(6.6,2.8,.2),"navy")
 	box(Vector3(0,.5,-9),Vector3(4.5,1,.25),"navy")
-	# Safety glazing collider; visibly sloping canopy is built by hull().
-	var barrier:=box(Vector3(0,1.8,-9.2),Vector3(4.6,2.8,.15),"glass")
-	barrier.visible=false
-	for side in [-1,1]:
-		var side_barrier:=box(Vector3(side*2.4,1.6,-6.7),Vector3(.18,3.2,4.8),"glass")
-		side_barrier.visible=false
-	var cockpit_roof:=box(Vector3(0,2.50,-6.05),Vector3(4.6,.12,3.3),"navy")
-	cockpit_roof.visible=false
+	# The final sloping canopy and shell now provide their own hollow collision skin.
+	# Legacy rectangular safety guards protruded beyond the visible glass and roof.
 
 func cockpit_partition() -> void:
 	# Two skins enclose a real pocket. The leaf and its raised front trim remain inside it.

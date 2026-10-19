@@ -2,7 +2,7 @@ param(
  [Parameter(Mandatory)][string]$Target,
  [string]$Pack='build/desktop-candidate/Wayfarer.pck',
  [string[]]$Tests=@('workbay:workbay_finish_verify.gd'),
- [switch]$Desktop,[switch]$Baseline,[switch]$CheckOnly,[switch]$LogicOnly,[switch]$BrandingOnly,[switch]$FrontierOnly,[switch]$HelmOnly,[switch]$BoardingPreview,[switch]$BoardingOnly,[switch]$CargoOnly,
+ [switch]$Desktop,[switch]$Baseline,[switch]$CheckOnly,[switch]$LogicOnly,[switch]$BrandingOnly,[switch]$FrontierOnly,[switch]$HelmOnly,[switch]$BoardingPreview,[switch]$BoardingOnly,[switch]$CargoOnly,[switch]$HullOnly,
  [int]$TimeoutSeconds=240
 )
 $ErrorActionPreference='Stop'
@@ -70,6 +70,7 @@ try {
    if($BoardingOnly){$info.ArgumentList.Add('--boarding-only')}
    if($BoardingPreview){$info.ArgumentList.Add('--boarding-preview')}
    if($CargoOnly){$info.ArgumentList.Add('--cargo-only')}
+   if($HullOnly){$info.ArgumentList.Add('--hull-only')}
    $process=[Diagnostics.Process]::Start($info)
    $owned.Add(@{name=$name;process=$process;started=(Get-Date)})
   }
