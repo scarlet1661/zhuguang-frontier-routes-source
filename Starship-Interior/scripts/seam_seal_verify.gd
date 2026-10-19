@@ -519,6 +519,47 @@ func export_local_scene() -> void:
 			if value is Color:row.parameters[key]=[value.r,value.g,value.b,value.a]
 			elif typeof(value) in [TYPE_BOOL,TYPE_INT,TYPE_FLOAT,TYPE_STRING]:row.parameters[key]=value
 		scene.lights.append(row)
+	# GAME-012 bright-pixel follow-up: a MultiMesh is not a MeshInstance3D.
+	# Export the actual instances and depth state; do not regenerate seeded RNG
+	# positions or infer that an object absent from the old mesh list is absent.
+	scene.multimeshes=[]
+	for stars in t.game.find_children("*","MultiMeshInstance3D",true,false):
+		var mm: MultiMesh=stars.multimesh
+		if mm==null:continue
+		var pose: Transform3D=ship.global_transform.affine_inverse()*stars.global_transform
+		var row: Dictionary={"path":str(stars.get_path()),"name":str(stars.name),"visible":stars.is_visible_in_tree(),"layers":stars.layers,"cast_shadow":stars.cast_shadow,"instance_count":mm.instance_count,"visible_instance_count":mm.visible_instance_count,"ship_pose":{"origin":xyz(pose.origin),"basis":basis_rows(pose.basis)},"global_pose":{"origin":xyz(stars.global_position),"basis":basis_rows(stars.global_basis)},"instances":[],"materials":[]}
+		if mm.mesh!=null:
+			row.mesh_class=mm.mesh.get_class();row.mesh_bounds=[xyz(mm.mesh.get_aabb().position),xyz(mm.mesh.get_aabb().size)]
+			if mm.mesh is SphereMesh:row.sphere={"radius":mm.mesh.radius,"height":mm.mesh.height,"radial_segments":mm.mesh.radial_segments,"rings":mm.mesh.rings}
+			for surface in mm.mesh.get_surface_count():
+				var material: Material=stars.material_override if stars.material_override!=null else mm.mesh.surface_get_material(surface)
+				var info: Dictionary=material_info(material,false)
+				info.actual_parameters={}
+				if material!=null:
+					for property in material.get_property_list():
+						var key: String=property.name
+						if not key in ["no_depth_test","depth_draw_mode","transparency","cull_mode","shading_mode","render_priority","albedo_color","emission_enabled","emission","emission_energy_multiplier"]:continue
+						var value=material.get(key)
+						if value is Color:info.actual_parameters[key]=[value.r,value.g,value.b,value.a]
+						elif typeof(value) in [TYPE_BOOL,TYPE_INT,TYPE_FLOAT,TYPE_STRING]:info.actual_parameters[key]=value
+				row.materials.append(info)
+		for index in mm.instance_count:
+			var local: Transform3D=mm.get_instance_transform(index)
+			var global: Transform3D=stars.global_transform*local
+			var installed: Transform3D=pose*local
+			row.instances.append({"index":index,"ship_pose":{"origin":xyz(installed.origin),"basis":basis_rows(installed.basis)},"global_pose":{"origin":xyz(global.origin),"basis":basis_rows(global.basis)}})
+		scene.multimeshes.append(row)
+	scene.reflection_probes=[]
+	for probe in t.game.find_children("*","ReflectionProbe",true,false):
+		var pose: Transform3D=ship.global_transform.affine_inverse()*probe.global_transform
+		var row: Dictionary={"path":str(probe.get_path()),"visible":probe.is_visible_in_tree(),"ship_pose":{"origin":xyz(pose.origin),"basis":basis_rows(pose.basis)},"global_pose":{"origin":xyz(probe.global_position),"basis":basis_rows(probe.global_basis)},"parameters":{}}
+		for property in probe.get_property_list():
+			var key: String=property.name
+			if not key in ["cull_mask","reflection_mask","enable_shadows","max_distance","intensity","interior","box_projection","update_mode","size","origin_offset"]:continue
+			var value=probe.get(key)
+			if value is Vector3:row.parameters[key]=xyz(value)
+			elif typeof(value) in [TYPE_BOOL,TYPE_INT,TYPE_FLOAT,TYPE_STRING]:row.parameters[key]=value
+		scene.reflection_probes.append(row)
 	FileAccess.open(t.output_dir.path_join("seam-scene.json"),FileAccess.WRITE).store_string(JSON.stringify(scene))
 
 func run(harness: SceneTree) -> void:
