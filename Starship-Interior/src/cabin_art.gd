@@ -208,8 +208,16 @@ func refresh_displays() -> void:
 	var units: int=carried+game.mission.Economy.units(d.economy)
 	var cold: bool=game.mission.Cold.has_cargo(d)
 	var fault: bool=game.mission.Cold.broken(d)
+	# Contract quality and self-traded medicine quality are independent cargo ledgers.
+	# Keep their owners explicit; a shared cabinet temperature is not a shared quality.
+	var quality: Array[String]=[]
+	if game.mission.Cold.has_contract(d):quality.append("委托 %.1f%%" % d.voyage.quality)
+	if d.economy.hold.medicine.units>0:quality.append("自营药品 %.1f%%" % d.economy.hold.medicine.quality)
+	var cargo_note: String="实际载货 / "+str(units)+" U"
+	if cold:
+		cargo_note+=" · 设备待修，见维修区" if fault else (" · 超温仍有货损" if game.mission.Cold.active(d) and d.voyage.temperature>8 else " · 已损品质不恢复")
 	write_display("helm",["航行仪表 · 只读 / FLIGHT",str(int(absf(flight.speed)))+" m/s   ·   "+mode,"位置  /  "+port,"货舱  "+str(units)+" / "+str(preload("res://src/economy.gd").capacity(d.economy))+" U    ·    单人值航","驾驶操作  /  入座后使用驾驶界面"])
-	write_display("cargo",["船务监测 · 只读 / SYSTEMS","冷链报警" if cold and fault else ("冷链运行" if d.voyage.prepared else "装载后自动制冷") if cold else "常温货运",("货温  %.1f °C    品质  %.0f %%" % [d.voyage.temperature,d.voyage.quality]) if cold else "无需主动制冷", "需前往维修区" if cold and fault else "常规船务自动运行","实际载货  /  "+str(units)+" U"])
+	write_display("cargo",["船务监测 · 只读 / SYSTEMS",game.mission.Cold.status(d) if cold else "常温货运",("柜温 %.1f°C · 安全 2–8°C" % d.voyage.temperature) if cold else "无需主动制冷","品质  "+" · ".join(quality) if cold else "常规船务自动运行",cargo_note])
 	write_display("desk",["船员摘要 · 只读 / CREW",str(d.credits)+" CR","当前载货  "+str(units)+" / "+str(preload("res://src/economy.gd").capacity(d.economy))+" U","冷链待处理" if cold and fault else "值航状态  /  "+mode,"订单与市场  /  对面委托终端 [E]"])
 
 func cockpit() -> void:
