@@ -40,8 +40,8 @@ func migrations() -> void:
 	# A nontrivial synthetic old campaign replaces the private player-file dependency.
 	# Purchases and upgrades use the existing ledger schema; no APPDATA file is read.
 	var synthetic:=M.new(base+"unused-synthetic").initial()
-	synthetic.credits=5600;synthetic.paid=["BR-000"]
-	synthetic.economy=E.initial(5600,synthetic.paid,false)
+	synthetic.credits=5050;synthetic.paid=["BR-000","SYN-001","SYN-002","SYN-003","SYN-004"]
+	synthetic.economy=E.initial(5050,synthetic.paid,false)
 	E.enable_market(synthetic.economy,"haven")
 	for purchase in [["water",4],["food",3],["medicine",2]]:
 		E.apply_trade(synthetic,E.quote(synthetic,purchase[0],purchase[1],true))
@@ -51,7 +51,7 @@ func migrations() -> void:
 	synthetic.economy.hold.medicine.quality=62.0;synthetic.voyage.prepared=true
 	var source:=base+"synthetic-legacy-v7.json"
 	envelope(source,synthetic,7)
-	check("isolated synthetic v7 fixture is generated with cargo and upgrades",FileAccess.file_exists(source) and synthetic.credits>0 and synthetic.economy.ledger.size()==5)
+	check("isolated synthetic v7 fixture is generated with cargo and upgrades",FileAccess.file_exists(source) and synthetic.credits>0 and synthetic.economy.ledger.size()==6 and E.valid(synthetic))
 	if FileAccess.file_exists(source):
 		var path:=base+"synthetic-copy.json"
 		DirAccess.copy_absolute(ProjectSettings.globalize_path(source),ProjectSettings.globalize_path(path))

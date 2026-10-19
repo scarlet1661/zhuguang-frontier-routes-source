@@ -1284,3 +1284,9 @@ Claude与DeepSeek审查及意见处理见artifacts/meadow-v52/review-decisions.j
 
 同镜头CPU结构对比见 `artifacts/hull-fields-v65/外壳前后对比.png`。这是实际游戏网格的离线结构预览，不是GPU光照截图；原生窗口式画面测试继续禁用。存档格式仍为v8，正常存档不重写。正式版本与验证状态以同目录 checkpoint.json / release-verification.json 为准。
 
+
+## v0.66 舱内导视与经营信息整合（待发布）
+
+复用原有铭牌位置统一驾驶、货物和维修方向；可交互终端与只读状态屏分别标明用途。订单卡并列目的地、货量、接单后余舱及净收入上限；贸易报价区分预计差价与成交后利润。常温报价4行、医疗买入6行、卖出5行，详细费用和品质解释放悬停提示，关键冷链与维修风险保留在正文。
+
+ART-001的两份交付和GAME-001返修按文件差异整合，游戏玩法、经济数值及v8存档格式不变。原有一键装卸和自动航行保留。专属检查已接入原headless入口；旧档覆盖改用隔离目录生成的合成v1至v7样本，不再依赖个人历史存档。最终结果见 artifacts/integration-v66/checkpoint.json 和 release-verification.json；无窗口布局/物理验证不等于GPU画面验收。
