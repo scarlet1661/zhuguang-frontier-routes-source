@@ -33,7 +33,15 @@ func setup(g: Node3D, id: String, factory: RefCounted) -> void:
 		shoulder.add_child(camera_body)
 		var camera_shape:=CollisionShape3D.new();camera_shape.shape=shoulder.mesh.create_trimesh_shape()
 		camera_shape.shape.backface_collision=true;camera_body.add_child(camera_shape)
-		a.faces([[p[0]-normal*.65,p[1]-normal*.65,p[2]-normal*.65,p[3]-normal*.65]],"station_slate",Vector3.ZERO)
+		var outer: Array=[]
+		for point in p:outer.append(point-normal*.65)
+		a.faces([outer],"station_slate",Vector3.ZERO)
+		# Close the existing shoulder thickness, including the narrow ridge beside the roof slab.
+		var edge_faces: Array=[]
+		for i in 4:
+			var j: int=(i+1)%4;edge_faces.append([p[i],p[j],outer[j],outer[i]])
+		var edges: MeshInstance3D=a.faces(edge_faces,"station_slate",(p[0]+p[2])*.5-normal*.325)
+		edges.name="HangarShoulderEdgesLeft" if side<0 else "HangarShoulderEdgesRight"
 		for z in [-36,-18,0,18,36]:
 			if not (side>0 and z==0):a.beam(Vector3(side*23.7,-1.7,z),Vector3(side*23.7,17.8,z),.45,"station_dark")
 			a.beam(Vector3(side*23.7,17.8,z),Vector3(side*17.8,21.7,z),.45,"station_dark")
@@ -70,7 +78,7 @@ func setup(g: Node3D, id: String, factory: RefCounted) -> void:
 			a.root=self
 		for side in [-1,1]:
 			block(Vector3(side*14.2,6.2,end*47.1),Vector3(.22,15.5,.28),"port_cool")
-		var sign=a.port_sign("航道 / TRANSIT",Vector3(0,16.8,end*47.2),0 if end>0 else PI,.022)
+		var sign=a.port_sign("航道 / TRANSIT",Vector3(0,16.8,end*47.2),PI if end>0 else 0,.022)
 		sign.double_sided=true
 	status=a.port_sign(game.mission.Economy.PORT_NAMES[port]+" / 货运机库",Vector3(-23.8,7,0),PI*.5,.022)
 	status.double_sided=true
