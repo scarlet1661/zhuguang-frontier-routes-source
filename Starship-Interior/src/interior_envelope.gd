@@ -58,6 +58,10 @@ static func apply(s: Node3D, material: ShaderMaterial) -> void:
 		for i in range(boundary.size()-1):
 			if boundary[i].y<low_rear.y and boundary[i+1].y>low_rear.y:
 				face(cheeks,[mapped[i],low_rear,mapped[i+1]],Vector3.FORWARD)
+		for i in boundary.size():
+			if absf(boundary[i].y-1.27)<.0001:
+				corner_lap(cheeks,mapped[i],low_rear,boundary[i]-mapped[i],side)
+				break
 		finish(s,cheeks,material,"CockpitWindowReturnLeft" if side<0 else "CockpitWindowReturnRight","window_side_return")
 	# A low breast panel meets the original forward frame, entirely below the glazing.
 	face(sill,[Vector3(-2.30,floor_y,front[0].z),Vector3(2.30,floor_y,front[1].z),front_folds[1],lower_front[1],front[1],front[0],lower_front[0],front_folds[0]],Vector3.BACK)
@@ -83,6 +87,22 @@ static func apply(s: Node3D, material: ShaderMaterial) -> void:
 	# Close its aft end vertically so the raised backing also meets this rear collar.
 	face(collar,[Vector3(-.03,2.4255,-4.60),Vector3(.03,2.4255,-4.60),Vector3(.03,2.46,-4.60),Vector3(-.03,2.46,-4.60)],Vector3.FORWARD)
 	finish(s,collar,material,"CockpitRearPressureReturn","rear_static_return")
+
+static func corner_lap(st: SurfaceTool, start: Vector3, end: Vector3, direction: Vector3, side: int) -> void:
+	# A closed edge fold seats in the existing return and clears the formed shell's inner thickness.
+	var run: Vector3=direction*(.020/direction.z)
+	var inward: Vector3=run.cross(end-start).normalized()
+	if inward.x*side>0:inward=-inward
+	var rings: Array=[];var center:=Vector3.ZERO
+	for seat in [start,end]:
+		var ring: Array=[seat-inward*.001,seat+run-inward*.001,seat+run+inward*.016,seat+inward*.016]
+		rings.append(ring)
+		for p in ring:center+=p*.125
+	face(st,rings[0].duplicate(),start-end);face(st,rings[1].duplicate(),end-start)
+	for i in 4:
+		var j: int=(i+1)%4
+		var quad: Array=[rings[0][i],rings[0][j],rings[1][j],rings[1][i]]
+		face(st,quad,(quad[0]+quad[1]+quad[2]+quad[3])*.25-center)
 
 static func aperture_edge(pane: MeshInstance3D, front: bool) -> Array:
 	var points: Array=pane.get_meta("aperture")
