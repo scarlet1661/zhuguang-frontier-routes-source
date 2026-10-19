@@ -115,7 +115,10 @@ func freight() -> void:
 	for at in [Vector3(-.85,1.95,3.1)]:
 		pipe([Vector3(at.x,.06,at.z),Vector3(at.x,at.y-.12,at.z)],.045,"cabin_edge")
 		c.slab(Vector3(at.x,.06,at.z),Vector2(.23,.27),.06,.045,"cabin_slate")
-	capacity_label=ship.sign_text("03  /  CARGO   •   24U",Vector3(0,2.45,2.16),24,Color("e8c085"))
+	# Front face of the existing header: readable when walking aft from the habitat.
+	capacity_label=ship.sign_text("03 货舱 / CARGO · 直行至维修\n容量见货舱状态牌",Vector3(0,2.65,1.86),24,Color("e8c085"),PI)
+	capacity_label.pixel_size=.003
+	capacity_label.name="RouteCargo";capacity_label.set_meta("wayfinding","cargo_service")
 	ship.point_light(Vector3(0,2.35,4.7),Color("c6d7d4"),.48,4.5)
 
 func cargo_module(at: Vector3, index: int) -> void:
@@ -142,8 +145,8 @@ func service() -> void:
 			pipe([Vector3(side*2.04,1.46,z),Vector3(side*2.04,1.59,z),Vector3(side*2.4,1.67,z),Vector3(side*2.72,2.26,z),Vector3(side*2.72,2.26,7.8)],.033)
 			flange(Vector3(side*2.04,1.49,z),Vector3.UP,.078)
 			side_panel(Vector3(side*2.02,1.65,z),Vector2(.14,.30),"cabin_ivory",side)
-			c.label(("FILTER" if side<0 else "POWER")+" / "+("A" if z<8.5 else "B"),Vector3(side*1.99,1.65,z),-side*PI*.5,.0011).modulate=Color("354447")
-			c.label("SERVICE\nCARTRIDGE",Vector3(side*1.85,1.07,z),-side*PI*.5,.0008)
+			c.label(("过滤 / FILTER" if side<0 else "供电 / POWER")+" "+("A" if z<8.5 else "B"),Vector3(side*1.99,1.65,z),-side*PI*.5,.0008).modulate=Color("354447")
+			c.label("检修模块\nCARTRIDGE",Vector3(side*1.85,1.07,z),-side*PI*.5,.0008)
 		for z in [7.75,9.48]:
 			pipe([Vector3(side*2.93,2.25,z),Vector3(side*1.95,2.25,z),Vector3(side*1.90,2.05,z)],.035,"cabin_accent")
 		c.slab(Vector3(side*2.25,2.13,8.65),Vector2(.14,1.15),.045,.035,"cabin_seal")
@@ -167,7 +170,9 @@ func service() -> void:
 			pipe([Vector3(x+dx-.035,1.49,9.51),Vector3(x+dx-.043,1.44,9.51),Vector3(x+dx,1.41,9.51),Vector3(x+dx+.043,1.44,9.51),Vector3(x+dx+.035,1.49,9.51)],.014,"service_metal")
 			ship.Art.ring(ship,Vector3(x+dx,.88,9.51),.024,.037,"service_metal",Vector3(PI*.5,0,0))
 			c.slab(Vector3(x+dx,1.13,9.475),Vector2(.085,.06),.025,.015,"cabin_accent",Vector3(PI*.5,0,0))
-	ship.sign_text("04  /  SERVICE",Vector3(0,2.45,7.46),24,Color("a3ccd0"))
+	var route: Label3D=ship.sign_text("04 维修区 / SERVICE\n泵组更换 · 系统诊断",Vector3(0,2.65,7.16),24,Color("a3ccd0"),PI)
+	route.pixel_size=.003
+	route.name="RouteService";route.set_meta("wayfinding","service")
 	pump()
 	cold_unit()
 
@@ -194,7 +199,7 @@ func pump() -> void:
 		ship.beam(valve.position-d,valve.position+d,.018,"cabin_edge")
 	for child in ship.get_children():
 		if not child in old: child.reparent(valve,true)
-	c.label("C-02\nCOOLANT PUMP",Vector3(-1.55,.59,8.6),PI*.5,.0015)
+	c.label("C-02 冷却泵\nCOOLANT PUMP",Vector3(-1.55,.59,8.6),PI*.5,.0015)
 	# Terminal brackets, separate from the pump and its removable cartridge.
 	for side in [-1,1]:
 		pipe([Vector3(side*2.03,1.9,8.35),Vector3(side*1.85,1.9,8.35),Vector3(side*1.85,1.80,8.35)],.02,"cabin_edge")
@@ -207,7 +212,7 @@ func cold_unit() -> void:
 	for z in [4.60,5.0]:
 		pipe([Vector3(-2.97,2.4,z),Vector3(-2.97,2.18,z),Vector3(-2.94,2.07,z)],.027)
 		collar(Vector3(-2.94,2.07,z),Vector3.UP,.044,.09,"cabin_edge")
-	c.label("THERMAL / 02",Vector3(-2.9,1.78,4.8),PI*.5,.0014)
+	c.label("冷链机组\nTHERMAL / 02",Vector3(-2.9,1.78,4.8),PI*.5,.0014)
 
 func sync(d: Dictionary) -> void:
 	var isolated: bool=(d.stage=="fault" and int(d.fault_step)>=2) if d.voyage.legacy else (d.voyage.event=="pump" and not d.voyage.resolved and int(d.voyage.step)>=2)
