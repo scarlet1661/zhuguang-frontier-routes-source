@@ -70,7 +70,7 @@ func setup(g: Node3D, id: String, factory: RefCounted) -> void:
 			a.root=self
 		for side in [-1,1]:
 			block(Vector3(side*14.2,6.2,end*47.1),Vector3(.22,15.5,.28),"port_cool")
-		var sign=a.port_sign("航道 / TRANSIT",Vector3(0,16.8,end*47.2),0 if end>0 else PI,.022)
+		var sign=a.port_sign("航道 / TRANSIT",Vector3(0,16.8,end*47.2),PI if end>0 else 0,.022)
 		sign.double_sided=true
 	status=a.port_sign(game.mission.Economy.PORT_NAMES[port]+" / 货运机库",Vector3(-23.8,7,0),PI*.5,.022)
 	status.double_sided=true
