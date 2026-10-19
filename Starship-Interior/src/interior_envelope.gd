@@ -38,6 +38,12 @@ static func apply(s: Node3D, material: ShaderMaterial) -> void:
 		face(sill,[Vector3(side*2.30,floor_y,-7.55),Vector3(side*2.30,floor_y,-4.60),Vector3(side*2.25,1.045,-4.60),Vector3(side*2.25,1.045,-7.55)],Vector3(-side,0,0))
 		# Follow the v69 lining's actual front profile; the other edge lands on the canopy frame.
 		var boundary: Array=[Vector3(side*2.30,floor_y,-7.55),Vector3(side*lerpf(2.30,2.25,(fold_rear.y-floor_y)/(1.045-floor_y)),fold_rear.y,-7.55),Vector3(side*2.25,1.045,-7.55),Vector3(side*2.075,1.045,-7.55),Vector3(side*2.075,1.11,-7.55),Vector3(side*2.212,1.27,-7.55),Vector3(side*2.212,1.87,-7.40),Vector3(side*1.99,2.19,-7.13),Vector3(side*1.66,2.4255,-7.05)]
+		# Split at the real lower window corner; a chord across this bend exposes the shell from ahead.
+		for i in range(boundary.size()-1):
+			if boundary[i].y<low_rear.y and boundary[i+1].y>low_rear.y:
+				var bend: Vector3=boundary[i].lerp(boundary[i+1],(low_rear.y-boundary[i].y)/(boundary[i+1].y-boundary[i].y))
+				bend.y=low_rear.y;boundary.insert(i+1,bend)
+				break
 		var mapped: Array=[]
 		for p in boundary:
 			if p.y<=fold_rear.y:
