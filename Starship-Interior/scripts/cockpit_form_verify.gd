@@ -50,6 +50,11 @@ func first_hit(faces: Array, a: Vector3, b: Vector3) -> Variant:
 			distance=a.distance_squared_to(p);nearest=p
 	return nearest
 
+func bearing_interval(faces: Array, x: float, z: float) -> Vector2:
+	var top=first_hit(faces,Vector3(x,1.4,z),Vector3(x,.5,z))
+	var bottom=first_hit(faces,Vector3(x,.5,z),Vector3(x,1.4,z))
+	return Vector2(bottom.y,top.y) if top is Vector3 and bottom is Vector3 else Vector2(INF,-INF)
+
 func run(harness: SceneTree) -> void:
 	t=harness
 	if DisplayServer.get_name()!="headless" or not "--logic-only" in OS.get_cmdline_user_args():
@@ -76,6 +81,44 @@ func run(harness: SceneTree) -> void:
 		supported=supported and hit is Vector3
 		if hit is Vector3:supported=supported and hit.y>=.93 and hit.y<=1.031
 	check("control bridge has unbroken bearing surface across both wings",supported)
+	# Probe actual insert faces over their usable area, rather than accepting a floating pad
+	# merely because a different point on the bridge has the expected height.
+	var inserts: Dictionary={};var insert_contacts: Array=[]
+	var wrist: MeshInstance3D=null;var pedestal: MeshInstance3D=null
+	for mesh in c.find_children("*","MeshInstance3D",true,false):
+		if mesh.has_meta("console_insert"):inserts[int(mesh.get_meta("console_insert"))]=mesh
+		if mesh.position.is_equal_approx(Vector3(0,.986,-8.03)):wrist=mesh
+		if mesh.position.is_equal_approx(Vector3(0,0,-8.45)):pedestal=mesh
+	var inserts_present: bool=inserts.has(-1) and inserts.has(0) and inserts.has(1)
+	check("central and wing working inserts are present",inserts_present)
+	for side in inserts:
+		var mesh: MeshInstance3D=inserts[side];var faces:=triangles(mesh)
+		var bounds: AABB=mesh.transform*mesh.mesh.get_aabb()
+		var seated: bool=closed_single_shell(faces) and bounds.size.y<=.05 and mesh.material_override is ShaderMaterial and mesh.get_meta("cockpit_finish",false)
+		var samples: Array=[]
+		for u in [.08,.5,.92]:
+			for v in [.08,.5,.92]:
+				var x: float=lerpf(bounds.position.x,bounds.end.x,u);var z: float=lerpf(bounds.position.z,bounds.end.z,v)
+				var pad:=bearing_interval(faces,x,z);var body:=bearing_interval(bridge,x,z)
+				var embed: float=body.y-pad.x;var edge: float=pad.y-body.y
+				seated=seated and is_finite(pad.x) and is_finite(body.y) and embed>=-.001 and embed<=.02 and edge>=.025 and edge<=.045
+				samples.append({"x":x,"z":z,"embed":embed,"exposed_edge":edge})
+		check(str(mesh.name)+" is thin and seated on the actual common shell",seated)
+		insert_contacts.append({"name":str(mesh.name),"thickness":bounds.size.y,"samples":samples})
+	var wrist_supported: bool=wrist!=null and inserts.has(0)
+	if wrist_supported:
+		var wrist_faces:=triangles(wrist);var center_faces:=triangles(inserts[0])
+		for x in [-.28,0.0,.28]:
+			var base:=bearing_interval(wrist_faces,x,-8.03);var pad:=bearing_interval(center_faces,x,-8.03)
+			wrist_supported=wrist_supported and is_finite(base.x) and is_finite(pad.y) and pad.y>=base.x and pad.y<=base.x+.005
+	check("unchanged guarded switch base seats into the central working insert",wrist_supported)
+	var pedestal_supported: bool=pedestal!=null
+	if pedestal_supported:
+		var pedestal_faces:=triangles(pedestal)
+		for x in [-.45,0.0,.45]:
+			var base:=bearing_interval(pedestal_faces,x,-8.43);var body:=bearing_interval(bridge,x,-8.43)
+			pedestal_supported=pedestal_supported and is_finite(base.y) and is_finite(body.x) and base.y>=body.x and base.y<body.y
+	check("common shell bears into the existing central pedestal",pedestal_supported)
 	var contacts:=true
 	for side in [-1,1]:
 		var shoulder: MeshInstance3D=parts.ConsoleReturnLeft if side<0 else parts.ConsoleReturnRight
@@ -100,4 +143,4 @@ func run(harness: SceneTree) -> void:
 	check("back and head cushions seat against their actual shaped shell",cushions_supported and cushion_samples>=12,"samples="+str(cushion_samples))
 	check("new structure keeps modest geometry cost",triangle_count<3500,"triangles="+str(triangle_count))
 	check("inspection leaves mission and isolated disk save unchanged",state==JSON.stringify(g.mission.data) and saved==FileAccess.get_sha256(g.mission.path))
-	FileAccess.open(t.output_dir.path_join("cockpit-form.json"),FileAccess.WRITE).store_string(JSON.stringify({"parts":evidence,"new_structure_triangles":triangle_count,"gpu_validation":false}))
+	FileAccess.open(t.output_dir.path_join("cockpit-form.json"),FileAccess.WRITE).store_string(JSON.stringify({"parts":evidence,"insert_contacts":insert_contacts,"new_structure_triangles":triangle_count,"gpu_validation":false}))
