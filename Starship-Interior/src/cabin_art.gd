@@ -118,6 +118,7 @@ func wall_panel(side: float, z: float) -> void:
 
 func screen(id: String, at: Vector3, width: float, height: float, angles: Vector3) -> void:
 	var mount:=Node3D.new()
+	mount.set_meta("read_only_instrument",id)
 	add_child(mount)
 	mount.position=at
 	mount.rotation=angles
@@ -207,9 +208,9 @@ func refresh_displays() -> void:
 	var units: int=carried+game.mission.Economy.units(d.economy)
 	var cold: bool=game.mission.Cold.has_cargo(d)
 	var fault: bool=game.mission.Cold.broken(d)
-	write_display("helm",["KESTREL  /  FLIGHT CONTROL",str(int(absf(flight.speed)))+" m/s   ·   "+mode,"位置  /  "+port,"货舱  "+str(units)+" / "+str(preload("res://src/economy.gd").capacity(d.economy))+" U    ·    单人值航","巡航中可离席  /  船内终端处理任务"])
-	write_display("cargo",["SHIP SYSTEMS  /  02","冷链报警" if cold and fault else ("冷链运行" if d.voyage.prepared else "装载后自动制冷") if cold else "常温货运",("货温  %.1f °C    品质  %.0f %%" % [d.voyage.temperature,d.voyage.quality]) if cold else "无需主动制冷", "需前往维修区" if cold and fault else "常规船务自动运行","实际载货  /  "+str(units)+" U"])
-	write_display("desk",["CREW DESK  /  PERSONAL LOG",str(d.credits)+" CR","当前载货  "+str(units)+" / "+str(preload("res://src/economy.gd").capacity(d.economy))+" U","冷链待处理" if cold and fault else "值航状态  /  "+mode,"订单、市场与账本  /  生活区终端"])
+	write_display("helm",["航行仪表 · 只读 / FLIGHT",str(int(absf(flight.speed)))+" m/s   ·   "+mode,"位置  /  "+port,"货舱  "+str(units)+" / "+str(preload("res://src/economy.gd").capacity(d.economy))+" U    ·    单人值航","驾驶操作  /  入座后使用驾驶界面"])
+	write_display("cargo",["船务监测 · 只读 / SYSTEMS","冷链报警" if cold and fault else ("冷链运行" if d.voyage.prepared else "装载后自动制冷") if cold else "常温货运",("货温  %.1f °C    品质  %.0f %%" % [d.voyage.temperature,d.voyage.quality]) if cold else "无需主动制冷", "需前往维修区" if cold and fault else "常规船务自动运行","实际载货  /  "+str(units)+" U"])
+	write_display("desk",["船员摘要 · 只读 / CREW",str(d.credits)+" CR","当前载货  "+str(units)+" / "+str(preload("res://src/economy.gd").capacity(d.economy))+" U","冷链待处理" if cold and fault else "值航状态  /  "+mode,"订单与市场  /  对面委托终端 [E]"])
 
 func cockpit() -> void:
 	# Preserve established physical envelopes while replacing their visible block models.
@@ -229,7 +230,7 @@ func cockpit() -> void:
 	slab(Vector3(0,1.64,-6.95),Vector2(.52,.28),.22,.045,"cabin_pad",Vector3(PI*.5,0,0)).set_meta("seat_surface","fabric")
 	slab(Vector3(0,1.08,-6.78),Vector2(.47,.46),.04,.09,"cabin_insert",Vector3(PI*.5,0,0))
 	for y in [.96,1.02,1.08]: ship.box(Vector3(0,y,-6.752),Vector3(.32,.018,.012),"cabin_seal",false)
-	label("SEAT 01\nRESTRAINT CHECK",Vector3(0,1.2,-6.75),0,.00135)
+	label("驾驶座 · [E] 入座\nPILOT / SEAT 01",Vector3(0,1.2,-6.75),0,.00135)
 	for side in [-1,1]:
 		collision(Vector3(side*.46,.82,-7.22),Vector3(.12,.12,.66))
 		slab(Vector3(side*.46,.84,-7.22),Vector2(.16,.64),.15,.035,"cabin_pad").set_meta("seat_surface","rubber")
@@ -266,7 +267,7 @@ func cockpit() -> void:
 	# Copilot-height systems screen is small enough to keep the panoramic sight line.
 	screen("cargo",Vector3(-1.28,1.27,-8.43),.67,.34,Vector3(-.45,.23,0))
 	for i in 6: ship.box(Vector3(.88+i*.13,1.07,-8.16),Vector3(.06,.012,.18),"cabin_seal",false)
-	label("KESTREL / FLIGHT",Vector3(0,2.32,-7.7),PI,.0028)
+	label("驾驶舱 / FLIGHT",Vector3(0,2.32,-7.7),PI,.0028)
 	# A fitted headliner and small overhead service cassette replace the bare dark roof.
 	slab(Vector3(0,2.48,-6.05),Vector2(3.5,2.9),.07,.24,"cabin_seal")
 	for side in [-1,1]:
@@ -322,8 +323,10 @@ func living() -> void:
 	curtain()
 	galley()
 	desk()
-	label("01 / REST",Vector3(-3.02,2.17,-2.15),PI*.5,.003)
-	label("02 / HABITAT",Vector3(0,2.45,-4.14),0,.004)
+	label("02 生活区 · 休息\nHABITAT / REST",Vector3(-3.02,2.17,-2.15),PI*.5,.0025)
+	# Reuse the former habitat sign on the fixed door pocket, clear of the moving leaf.
+	var route:=label("01 驾驶舱\nFLIGHT · 船首",Vector3(-1.46,1.95,-4.057),0,.0032)
+	route.name="RouteFlight";route.set_meta("wayfinding","flight")
 	ship.point_light(Vector3(-1.4,2.4,-1),Color("ffd5a0"),.6,4)
 	for z in [.24,1.04]:
 		fasteners(Vector3(-1.914,.55,z),Vector2(.68,.64))
@@ -438,7 +441,7 @@ func desk() -> void:
 	tube([Vector3(2.19,.916,-2.56),Vector3(2.19,.916,-2.28)],.007,"cabin_accent")
 	slab(Vector3(3.0,1.55,-3.2),Vector2(1.8,.8),.14,.12,"cabin_seal",Vector3(0,0,PI*.5))
 	slab(Vector3(2.91,1.55,-3.2),Vector2(1.65,.68),.055,.1,"cabin_ivory",Vector3(0,0,PI*.5))
-	label("H2O / AIR\nSERVICE",Vector3(2.874,1.85,-3.2),-PI*.5,.0024)
+	label("水 / 空气\nAIR & WATER",Vector3(2.874,1.85,-3.2),-PI*.5,.0024)
 	for z in [-3.4,-3.25,-3.1]: ship.box(Vector3(2.87,1.13,z),Vector3(.012,.14,.028),"cabin_seal",false)
 	tube([Vector3(2.87,1.52,-3.42),Vector3(2.82,1.52,-3.42),Vector3(2.82,1.76,-3.42),Vector3(2.87,1.76,-3.42)],.016,"cabin_edge")
 	# Tie-down webbing and wall pockets keep personal objects away from the passage.
@@ -541,10 +544,11 @@ func habitat_finish() -> void:
 
 func task_terminal(parent: Node3D, title: String, caption: String) -> void:
 	# Same E interaction points; replace fictitious graphs with clear purpose labels.
+	parent.set_meta("operable_terminal",true)
 	for item in [[Vector3.ZERO,Vector2(.55,.37),.10,.07,"cabin_slate"],[Vector3(0,0,.059),Vector2(.49,.31),.025,.055,"cabin_seal"],[Vector3(0,.022,.077),Vector2(.41,.21),.012,.025,"screen"]]:
 		var part:=slab(item[0],item[1],item[2],item[3],item[4],Vector3(PI*.5,0,0))
 		part.reparent(parent,false)
-	for row in [[title,.063,.00145,"b2d7d8"],[caption,-.015,.00105,"83a3a5"],["[ E ]  OPEN",-.119,.0009,"d4b57c"]]:
+	for row in [[title,.063,.00145,"b2d7d8"],[caption,-.015,.00105,"83a3a5"],["[ E ] 操作 / USE",-.119,.0009,"d4b57c"]]:
 		var text: Label3D=label(row[0],Vector3(0,row[1],.091),0,row[2])
 		text.modulate=Color(row[3])
 		text.reparent(parent,false)
