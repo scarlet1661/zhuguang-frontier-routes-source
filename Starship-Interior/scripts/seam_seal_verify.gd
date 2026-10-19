@@ -1,7 +1,18 @@
 extends "res://scripts/ship_integrity_verify.gd"
-## GAME-011: local installed boundary continuity and actual-cull sight diagnostics.
+## GAME-012: preserve interior seals and freeze actual exterior exposure witnesses.
 ## Geometric mismatch, reachable exposure, and unlocated screenshot lines stay separate.
 const EnvelopeSource=preload("res://src/interior_envelope.gd")
+var exterior_collecting: bool=false
+var exterior_surface_kinds: Dictionary={}
+# Existing pressed-front panels each reserve .0015m (hull_surface.plate),
+# making a .003m designed joint. Do not tune this bound to observed failures.
+const EXTERIOR_JOINT_BAND: float=.0015*2
+
+func role(mesh: MeshInstance3D, bounds: AABB) -> String:
+	var known: String=super.role(mesh,bounds)
+	# Exterior rays must include the entire visible ship, rather than an ROI
+	# whose missing neighbours could turn a cropped scene into a false hole.
+	return "visible_occluder" if exterior_collecting and known.is_empty() else known
 
 func check(title: String, ok: bool, detail: String="") -> void:
 	t.check("seam seal / "+title,ok,detail)
@@ -242,10 +253,190 @@ func sunlight_seal() -> void:
 func basis_rows(value: Basis) -> Array:
 	return [xyz(value.x),xyz(value.y),xyz(value.z)]
 
+func exterior_floor(x: float, z: float) -> Dictionary:
+	var space:=ship.get_world_3d().direct_space_state
+	var query:=PhysicsRayQueryParameters3D.create(ship.to_global(Vector3(x,.5,z)),ship.to_global(Vector3(x,-3,z)),1,[t.game.player.get_rid()])
+	var hit: Dictionary=space.intersect_ray(query)
+	if hit.is_empty():return {"supported":false,"capsule_free":false}
+	var hangar: Node3D=t.game.flight.hangars.get(t.game.flight.dock)
+	var feet: Vector3=ship.to_local(hit.position)-Vector3.UP*.028
+	var capsule: PhysicsShapeQueryParameters3D=actual_capsule(feet+Vector3.UP*.92)
+	# Include the station and every ship collider, excluding only the player.
+	capsule.exclude=[t.game.player.get_rid()];capsule.margin=0
+	var occupants: Array=[]
+	for item in space.intersect_shape(capsule,8):occupants.append(str(item.collider.get_path()))
+	return {"supported":hangar!=null and hangar.is_ancestor_of(hit.collider) and hit.normal.dot(ship.global_basis.y.normalized())>.99,"floor_path":str(hit.collider.get_path()),"floor_point":xyz(ship.to_local(hit.position)),"feet":xyz(feet),"eye":xyz(feet+Vector3.UP*1.68),"capsule_free":occupants.is_empty(),"occupants":occupants}
+
+func exterior_paint(first: Dictionary) -> bool:
+	if not first.hit:return false
+	var mesh: MeshInstance3D=ship.get_node_or_null(NodePath(first.path)) as MeshInstance3D
+	if mesh==null:return false
+	var material: Material=mesh.get_active_material(first.surface)
+	if not material is ShaderMaterial or material.shader==null:return false
+	# Material semantics, not a repair-specific node name or triangle count.
+	for uniform in material.shader.get_shader_uniform_list():
+		if uniform.name=="exterior_finish":return material.get_shader_parameter("exterior_finish")==true
+	return false
+
+func prepare_actual_exterior() -> void:
+	exterior_surface_kinds.clear()
+	for record in records:
+		# The legacy collector merges opposite, coincident shell-role triangles
+		# into 'both'. That is useful for old enclosure probes, but may report a
+		# culled inner material instead of its actual outward paint counterpart.
+		# Keep every real face; only actual CULL_DISABLED is double-sided here.
+		record.both=record.cull==2
+		var key: String=str(record.path)+"/"+str(record.surface)
+		if not exterior_surface_kinds.has(key):
+			var kind: String="not_exterior_interface"
+			var first: Dictionary={"hit":true,"path":record.path,"surface":record.surface}
+			var mesh: MeshInstance3D=ship.get_node(NodePath(record.path)) as MeshInstance3D
+			var material: Material=mesh.get_active_material(record.surface)
+			if exterior_paint(first):kind="paint"
+			elif mesh.get_meta("pressure_shell_surface",false):kind="pressure_shell_base"
+			elif material is StandardMaterial3D and material.transparency==BaseMaterial3D.TRANSPARENCY_DISABLED and not material.has_meta("finish_key"):
+				var parent: Node=mesh.get_parent()
+				while parent!=null and parent!=ship:
+					if parent.get_meta("integrated_shell",false):kind="integrated_seal_or_hardware";break
+					parent=parent.get_parent()
+			exterior_surface_kinds[key]=kind
+		record.exterior_kind=exterior_surface_kinds[key]
+
+func point_triangle_distance(point: Vector3, a: Vector3, b: Vector3, c: Vector3) -> float:
+	var normal: Vector3=(b-a).cross(c-a).normalized()
+	var signed_distance: float=(point-a).dot(normal)
+	var projected: Vector3=point-normal*signed_distance
+	if (b-a).cross(projected-a).dot(normal)>=0 and (c-b).cross(projected-b).dot(normal)>=0 and (a-c).cross(projected-c).dot(normal)>=0:return absf(signed_distance)
+	return minf(point.distance_to(Geometry3D.get_closest_point_to_segment(point,a,b)),minf(point.distance_to(Geometry3D.get_closest_point_to_segment(point,b,c)),point.distance_to(Geometry3D.get_closest_point_to_segment(point,c,a))))
+
+func nearest_actual_paint(point: Vector3) -> float:
+	# Use the complete collector's conservative triangle cells, including adjacent
+	# cells at a boundary. No cropped-mesh MISS or nominal panel substitutes.
+	var low:=Vector3i(((point-Vector3.ONE*EXTERIOR_JOINT_BAND)*2).floor())
+	var high:=Vector3i(((point+Vector3.ONE*EXTERIOR_JOINT_BAND)*2).floor())
+	var closest: float=1e9
+	for x in range(low.x,high.x+1):
+		for y in range(low.y,high.y+1):
+			for z in range(low.z,high.z+1):
+				for id in face_cells.get(Vector3i(x,y,z),[]):
+					if records[id].exterior_kind!="paint":continue
+					closest=minf(closest,point_triangle_distance(point,faces[id*3],faces[id*3+1],faces[id*3+2]))
+	return closest
+
+func exterior_interface(first: Dictionary, direction: Vector3) -> Dictionary:
+	var row: Dictionary={"kind":"no_hit","outward_view_dot":0.0,"nearest_paint_m":-1.0,"joint_band_m":EXTERIOR_JOINT_BAND,"accepted":false}
+	if not first.hit:return row
+	row.kind=exterior_surface_kinds.get(str(first.path)+"/"+str(first.surface),"not_exterior_interface")
+	var mesh: MeshInstance3D=ship.get_node(NodePath(first.path)) as MeshInstance3D
+	var arrays: Array=mesh.mesh.surface_get_arrays(first.surface)
+	var vertices: PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
+	var ids=arrays[Mesh.ARRAY_INDEX]
+	var tri: Array=[];var pose: Transform3D=ship.global_transform.affine_inverse()*mesh.global_transform
+	for j in 3:
+		var index: int=int(first.triangle)*3+j
+		tri.append(pose*vertices[ids[index] if ids!=null and ids.size()>0 else index])
+	# Godot's authored visible triangle front is clockwise; double-sided bases
+	# require an independently outward front instead of accepting their back side.
+	var front: Vector3=-(tri[1]-tri[0]).cross(tri[2]-tri[0]).normalized()
+	row.outward_view_dot=front.dot(-direction)
+	if row.kind=="paint":row.accepted=row.outward_view_dot>0;return row
+	if row.kind in ["pressure_shell_base","integrated_seal_or_hardware"]:
+		row.nearest_paint_m=nearest_actual_paint(Vector3(first.point[0],first.point[1],first.point[2]))
+		row.accepted=row.outward_view_dot>0 and row.nearest_paint_m<=EXTERIOR_JOINT_BAND
+	return row
+
+func exterior_window_junction() -> void:
+	output.exterior={"method":"full visible ship, actual material culling and camera near; frozen opaque junction rays, not a silhouette-wide no-miss test","reachability_method":"actual floor support and full player capsule sweeps from the existing stair-test ground start; no actor walk or GPU pixels claimed","routes":[],"rays":[],"aperture_corners":[],"unresolved_hangar_spot":{"stationary_view_spot_fixed":true,"source":"user report via main","cause":"unresolved; new fixed upper-wall/roof-shoulder spot is not assumed to be the previous diagonal sun leak"}}
+	for side in [-1,1]:
+		var pane: MeshInstance3D=ship.get_node("CanopyPort" if side<0 else "CanopyStarboard")
+		for front in [false,true]:
+			var edge: Array=EnvelopeSource.aperture_edge(pane,front);edge.sort_custom(func(a,b):return a.y<b.y)
+			var expected:=Vector3(side*2.75,.8,-9.2) if front else Vector3(side*3,1.9,-7.9)
+			var actual: Vector3=edge[0]
+			output.exterior.aperture_corners.append({"side":side,"front":front,"actual":xyz(actual),"frozen":xyz(expected)})
+			check("frozen external witnesses retain actual glass aperture corner / "+str(side)+" / "+str(front),actual.distance_to(expected)<.0005)
+	var boarding=ship.get_node("ShipBoarding")
+	var bounds:=AABB();var found:=false
+	for shape in boarding.walk.get_children():
+		if not shape is CollisionShape3D or not shape.shape is ConvexPolygonShape3D:continue
+		for point in shape.shape.points:
+			var local: Vector3=ship.to_local(shape.to_global(point))
+			if not found:bounds=AABB(local,Vector3.ZERO);found=true
+			else:bounds=bounds.expand(local)
+	check("exterior path starts at the deployed actual stair regression ground fixture",found and boarding.is_deployed())
+	if not found or not boarding.is_deployed():return
+	var anchor:=Vector2(bounds.get_center().x,bounds.position.z-.75)
+	var specs: Array=[
+		["stair_ground",anchor,-1], ["east",Vector2(10,anchor.y),0],
+		["southeast",Vector2(10,-12),1], ["southwest",Vector2(-10,-12),2],
+		["east_approach",Vector2(10,-8.4),2], ["right_front",Vector2(4.5,-8.4),4],
+		["right_rear",Vector2(4.5,-7.4),5], ["west_approach",Vector2(-10,-8.4),3],
+		["left_front",Vector2(-4.5,-8.4),7], ["left_rear",Vector2(-4.5,-7.4),8],
+		["right_nose_approach",Vector2(10,-10.8),2], ["right_nose",Vector2(4.5,-10.8),10],
+		["left_nose_approach",Vector2(-10,-10.8),3], ["left_nose",Vector2(-4.5,-10.8),12]]
+	var routes: Array=[];var space:=ship.get_world_3d().direct_space_state
+	for spec in specs:
+		var row: Dictionary=exterior_floor(spec[1].x,spec[1].y)
+		row.id=spec[0];row.parent=spec[2];row.connected=row.supported and row.capsule_free
+		if row.connected and spec[2]>=0:
+			var previous: Dictionary=routes[spec[2]]
+			if previous.connected:
+				var start:=Vector3(previous.feet[0],previous.feet[1],previous.feet[2])
+				var end:=Vector3(row.feet[0],row.feet[1],row.feet[2])
+				var query: PhysicsShapeQueryParameters3D=actual_capsule(start+Vector3.UP*.92,end-start)
+				query.exclude=[t.game.player.get_rid()];query.margin=0
+				var cast: PackedFloat32Array=space.cast_motion(query)
+				row.safe_fraction=cast[0] if cast.size()==2 else -1
+				row.connected=cast.size()==2 and cast[0]>=.999
+				# A free sweep alone could span a floor hole. Verify support and
+				# headroom along the same route, not only at its endpoints.
+				row.support_samples=0
+				for step in range(1,int(ceil(start.distance_to(end)/.5))+1):
+					var point: Vector3=start.lerp(end,minf(step*.5/start.distance_to(end),1.0))
+					var support: Dictionary=exterior_floor(point.x,point.z)
+					row.support_samples+=1
+					row.connected=row.connected and support.supported and support.capsule_free
+					if support.has("feet"):row.connected=row.connected and absf(support.feet[1]-point.y)<.02
+			else:row.connected=false
+		routes.append(row);output.exterior.routes.append(row)
+	var reachable_all:=true
+	for index in [5,6,8,9,11,13]:reachable_all=reachable_all and routes[index].connected
+	check("all six outside standing probes have floor support and connected actual capsule paths",reachable_all,JSON.stringify(routes))
+	# v77 full-ship CPU witnesses: rear eyes see WindowReturn and inner_navy;
+	# front eyes retain paint controls as well as known inner-surface exposure.
+	# Nose witnesses independently hit LowerPressureSkin in the old full scene.
+	# Targets stay below the actual low glazing corners Y.80/Y1.90. Do not assert
+	# every ray in a nominal rectangle hits: many are outside the silhouette.
+	for index in [5,6,8,9,11,13]:
+		var view: Dictionary=routes[index]
+		if not view.has("eye"):check("outside witness has actual eye / "+view.id,false);continue
+		var eye:=Vector3(view.eye[0],view.eye[1],view.eye[2])
+		var side: float=signf(eye.x);var passed: bool=view.connected;var count:=0;var bad:=0
+		var nose: bool=str(view.id).ends_with("nose")
+		var seeds: Array=[Vector2(.74,-9.2),Vector2(.76,-9.2),Vector2(.78,-9.2),Vector2(.795,-9.2),Vector2(.78,-9.18)] if nose else [Vector2(1.85,-7.89),Vector2(1.86,-7.89),Vector2(1.87,-7.90),Vector2(1.88,-7.90),Vector2(1.89,-7.90)]
+		for seed in seeds:
+			for dx in [-.002,0.0,.002]:
+				for dy in [-.002,0.0,.002]:
+					for dz in [-.002,0.0,.002]:
+						var origin: Vector3=eye+Vector3(dx,0,0)
+						var target:=Vector3(side*(2.75 if nose else 3.0),seed.x+dy,seed.y+dz)
+						var direction: Vector3=(target-origin).normalized()
+						var first: Dictionary=trace(origin,direction)
+						var local_hit:=false
+						if first.hit:local_hit=Vector3(first.point[0],first.point[1],first.point[2]).distance_to(target)<=.10
+						var paint: bool=exterior_paint(first)
+						var interface: Dictionary=exterior_interface(first,direction)
+						var ok: bool=interface.accepted and local_hit and not first.get("limit",false)
+						count+=1
+						if not ok:bad+=1
+						passed=passed and ok
+						output.exterior.rays.append({"view":view.id,"eye":xyz(origin),"target":xyz(target),"seed":[seed.x,seed.y],"first":first,"actual_exterior_paint":paint,"interface":interface,"local_junction_hit":local_hit,"passed":ok})
+		check("opaque exterior junction hides lining/backing in fixed 2mm witness neighbourhood / "+view.id,passed and count==135,"rays="+str(count)+", failed="+str(bad)+", capsule_connected="+str(view.connected))
+
 func export_local_scene() -> void:
 	var hangar: Node3D=t.game.flight.hangars.get(t.game.flight.dock)
 	var camera: Camera3D=t.game.player.camera
-	var scene: Dictionary={"schemaVersion":1,"coordinateSpace":"ship-local","screenshot_camera_pose_known":false,"screenshot_2_location":"user confirmed hangar ground, not cockpit glazing","fixture":"restored docked new_game scene, not the user's unknown screenshot pose","camera":{"position":xyz(ship.to_local(camera.global_position)),"basis":basis_rows(ship.global_basis.inverse()*camera.global_basis),"cull_mask":camera.cull_mask,"near":camera.near,"fov":camera.fov},"materials":{},"meshes":[],"labels":[],"hangar_ground_probes":[]}
+	var scene: Dictionary={"schemaVersion":2,"coordinateSpace":"ship-local","screenshot_camera_pose_known":false,"screenshot_2_location":"hangar upper wall/roof shoulder; user reports spot fixed while standing still; cause unresolved","fixture":"restored docked new_game scene, not the user's unknown screenshot pose","camera":{"position":xyz(ship.to_local(camera.global_position)),"basis":basis_rows(ship.global_basis.inverse()*camera.global_basis),"cull_mask":camera.cull_mask,"near":camera.near,"fov":camera.fov},"materials":{},"meshes":[],"labels":[],"hangar_ground_probes":[]}
 	var near_hall:=AABB(Vector3(-32,-4,-60),Vector3(64,34,120))
 	# Include nearby older station/core pieces too, since a crossing structure
 	# outside FreightHangar can explain a line on the hall's wall or gate.
@@ -256,18 +447,25 @@ func export_local_scene() -> void:
 			if root!=ship and not near_hall.intersects(hangar.global_transform.affine_inverse()*mesh.global_transform*mesh.mesh.get_aabb()):continue
 			var pose: Transform3D=ship.global_transform.affine_inverse()*mesh.global_transform
 			var normal_basis: Basis=pose.basis.inverse().transposed()
-			var row: Dictionary={"path":str(mesh.get_path()),"layers":mesh.layers,"visible":mesh.is_visible_in_tree(),"cast_shadow":mesh.cast_shadow,"mesh_class":mesh.mesh.get_class(),"surfaces":[]}
+			var row: Dictionary={"path":str(mesh.get_path()),"layers":mesh.layers,"visible":mesh.is_visible_in_tree(),"cast_shadow":mesh.cast_shadow,"mesh_class":mesh.mesh.get_class(),"tags":tags(mesh),"surfaces":[]}
 			for surface in mesh.mesh.get_surface_count():
 				var material: Material=mesh.get_active_material(surface)
 				var id: String=str(material.get_instance_id()) if material!=null else "default"
 				if not scene.materials.has(id):
 					var info: Dictionary=material_info(material,mesh.get_meta("canopy_glass",false))
+					info.semantic_tags={}
+					if material!=null:
+						for key in ["finish_key","surface_finish"]:
+							if material.has_meta(key):info.semantic_tags[key]=material.get_meta(key)
 					if material is StandardMaterial3D:
 						var color: Color=material.albedo_color
 						info.tint=[color.r,color.g,color.b,color.a];info.transparency=material.transparency
 					elif material is ShaderMaterial:
-						var color=material.get_shader_parameter("tint")
-						if color is Color:info.tint=[color.r,color.g,color.b,color.a]
+						for uniform in material.shader.get_shader_uniform_list() if material.shader!=null else []:
+							if not uniform.name in ["tint","paint","exterior_finish","base_roughness"]:continue
+							var value=material.get_shader_parameter(uniform.name)
+							if value is Color:info[uniform.name]=[value.r,value.g,value.b,value.a]
+							elif typeof(value) in [TYPE_BOOL,TYPE_FLOAT]:info[uniform.name]=value
 					info.shadow_parameters={}
 					if material!=null:
 						for property in material.get_property_list():
@@ -277,16 +475,18 @@ func export_local_scene() -> void:
 							if typeof(value) in [TYPE_BOOL,TYPE_INT,TYPE_FLOAT,TYPE_STRING]:info.shadow_parameters[key]=value
 					scene.materials[id]=info
 				var arrays: Array=mesh.mesh.surface_get_arrays(surface)
-				var vertices: Array=[];var normals: Array=[];var uv: Array=[]
+				var vertices: Array=[];var normals: Array=[];var uv: Array=[];var colors: Array=[]
 				for point in arrays[Mesh.ARRAY_VERTEX]:vertices.append(xyz(pose*point))
 				if arrays[Mesh.ARRAY_NORMAL]!=null:
 					for normal in arrays[Mesh.ARRAY_NORMAL]:normals.append(xyz((normal_basis*normal).normalized()))
 				if arrays[Mesh.ARRAY_TEX_UV]!=null:
 					for point in arrays[Mesh.ARRAY_TEX_UV]:uv.append([point.x,point.y])
+				if arrays[Mesh.ARRAY_COLOR]!=null:
+					for color in arrays[Mesh.ARRAY_COLOR]:colors.append([color.r,color.g,color.b,color.a])
 				var indices: Array=[]
 				if arrays[Mesh.ARRAY_INDEX]!=null:
 					for index in arrays[Mesh.ARRAY_INDEX]:indices.append(index)
-				row.surfaces.append({"material":id,"vertices":vertices,"normals":normals,"uv":uv,"indices":indices})
+				row.surfaces.append({"material":id,"vertices":vertices,"normals":normals,"uv":uv,"colors":colors,"indices":indices})
 			scene.meshes.append(row)
 		for label in root.find_children("*","Label3D",true,false):
 			if label.is_visible_in_tree() and (label.layers&camera.cull_mask)!=0:
@@ -324,7 +524,7 @@ func export_local_scene() -> void:
 func run(harness: SceneTree) -> void:
 	t=harness;ship=t.game.ship
 	var g=t.game;var p=g.player
-	output={"schemaVersion":1,"task":"GAME-011","coordinateSpace":"ship-local","gpuValidated":false,"screenshot_camera_pose_known":false}
+	output={"schemaVersion":2,"task":"GAME-012","coordinateSpace":"ship-local","gpuValidated":false,"screenshot_camera_pose_known":false}
 	if DisplayServer.get_name()!="headless" or not "--logic-only" in OS.get_cmdline_user_args() or not g.auto_mode or not g.mission.path.begins_with("res://artifacts/"):
 		check("approved isolated headless fixture",false);return
 	if p.seated or g.orbit.external or g.flight.dock.is_empty():check("requires docked walking fixture",false);return
@@ -347,6 +547,11 @@ func run(harness: SceneTree) -> void:
 	var built: bool=structural.collect(false) and collect(false)
 	check("local real-cull structural and full-visible collectors build",built and structural.issues.is_empty() and issues.is_empty())
 	if built:local_corners(sampled);lower_return_grid(sampled);old_exposure_neighbourhoods(sampled)
+	exterior_collecting=true
+	var exterior_built: bool=collect(false)
+	check("complete visible ship collector supports actual exterior rays",exterior_built and issues.is_empty(),JSON.stringify(issues))
+	if exterior_built and issues.is_empty():prepare_actual_exterior();exterior_window_junction()
+	exterior_collecting=false
 	output.ship_door=[]
 	for opened in [false,true]:
 		structural.set_doors(opened);await t.physics_frame;await t.physics_frame
