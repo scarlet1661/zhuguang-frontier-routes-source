@@ -249,6 +249,78 @@ func sunlight_seal() -> void:
 			output.sunlight.paths.append(row)
 	check("diagonal probes land on actual opaque transit gate surfaces",valid)
 	check("closed hangar shoulder blocks real sunlight diagonal and neighbours",valid and sealed)
+	captured_pixel_sunlight(hangar,sun,geometry)
+
+func directional_contract(light: DirectionalLight3D, expected: Dictionary, direction: Vector3) -> Dictionary:
+	var actual: Dictionary={};var differences: Array=[]
+	for key in expected:
+		var value=light.get(key)
+		var wanted=expected[key]
+		var matches: bool=value==wanted
+		if typeof(wanted)==TYPE_FLOAT:matches=absf(float(value)-wanted)<=.00001
+		elif wanted is Color:matches=value is Color and value.is_equal_approx(wanted)
+		if not matches:differences.append(key)
+		actual[key]=[value.r,value.g,value.b,value.a] if value is Color else value
+	var toward: Vector3=(ship.global_basis.inverse()*light.global_basis.z).normalized()
+	if toward.distance_to(direction)>.00001:differences.append("actual_direction")
+	if not light.is_visible_in_tree():differences.append("visible")
+	return {"path":str(light.get_path()),"actual_parameters":actual,"toward_light":xyz(toward),"differences":differences,"passed":differences.is_empty()}
+
+func captured_pixel_sunlight(hangar: Node3D, sun: DirectionalLight3D, geometry: Dictionary) -> void:
+	# Player-provided real GPU metadata, image3614x2259 / logical1440x900.
+	# This audits unchanged light/geometry contracts; it cannot execute the GPU
+	# shadow pancake optimization or certify disappearance of the bright pixel.
+	output.captured_pixel_sun={"method":"actual GPU camera ray, opaque real mesh/material culling and actual directional light state; CPU geometry/configuration regression only","gpu_repair_validated":false,"image_size":[3614,2259],"logical_viewport":[1440,900],"paths":[],"light_contracts":[]}
+	var main_direction:=Vector3(-.346188632,.573576446,.742403860)
+	var rim_direction:=Vector3(.663413934,.499999994,-.556670421)
+	var rim: DirectionalLight3D=null;var count:=0
+	for light in t.game.find_children("*","DirectionalLight3D",true,false):
+		count+=1
+		if (ship.global_basis.inverse()*light.global_basis.z).normalized().distance_to(rim_direction)<.00001:rim=light
+	check("real screenshot audit identifies the unchanged main sun and rim",count==2 and rim!=null and (ship.global_basis.inverse()*sun.global_basis.z).normalized().distance_to(main_direction)<.00001)
+	if rim==null:return
+	var common: Dictionary={"light_indirect_energy":1.0,"light_specular":1.0,"light_cull_mask":2,"shadow_caster_mask":4294967295,"shadow_bias":.1,"shadow_normal_bias":2.0,"shadow_opacity":1.0,"shadow_blur":1.0,"shadow_transmittance_bias":.05,"shadow_reverse_cull_face":false,"directional_shadow_mode":2,"directional_shadow_split_1":.1,"directional_shadow_split_2":.2,"directional_shadow_split_3":.5,"directional_shadow_fade_start":.8,"directional_shadow_blend_splits":false}
+	var main_expected: Dictionary=common.duplicate(true)
+	main_expected.merge({"light_energy":1.1,"light_color":Color("c3ddff"),"shadow_enabled":true,"directional_shadow_max_distance":90.0,"directional_shadow_pancake_size":0.0})
+	var rim_expected: Dictionary=common.duplicate(true)
+	rim_expected.merge({"light_energy":1.2,"light_color":Color("9bb5cc"),"shadow_enabled":false,"directional_shadow_max_distance":100.0,"directional_shadow_pancake_size":20.0})
+	var main_row: Dictionary=directional_contract(sun,main_expected,main_direction)
+	var rim_row: Dictionary=directional_contract(rim,rim_expected,rim_direction)
+	output.captured_pixel_sun.light_contracts=[main_row,rim_row]
+	check("main sun preserves its lighting and shadow state with only approved pancake disabled",main_row.passed,JSON.stringify(main_row))
+	check("rim preserves original energy, direction, mask and shadow parameters",rim_row.passed,JSON.stringify(rim_row))
+	var captured_eye:=Vector3(5.435548782,.015198946,-8.180375099)
+	var captured_basis:=Basis(Vector3(.872090757,0,-.489344239),Vector3(.173295379,.935193241,.308840454),Vector3(.457631409,-.354137987,.815573394))
+	var to_ship: Basis=ship.global_basis.inverse()*hangar.global_basis
+	var eye: Vector3=ship.to_local(hangar.to_global(captured_eye))
+	var toward_light: Vector3=(ship.global_basis.inverse()*sun.global_basis.z).normalized()
+	var fixtures: Array=[
+		[Vector2(1770,1003),Vector3(-17.974146509,21.968396238,-47.299999237)],
+		[Vector2(1769,1003),Vector3(-18.014773736,21.977974245,-47.299999237)],
+		[Vector2(1771,1003),Vector3(-17.933554068,21.958826500,-47.299999237)],
+		[Vector2(1770,1002),Vector3(-17.967047915,22.0,-47.287466103)],
+		[Vector2(1770,1004),Vector3(-17.973744964,21.929767711,-47.299999237)]]
+	var receivers_valid:=true;var blockers_valid:=true
+	for fixture in fixtures:
+		var pixel: Vector2=fixture[0]
+		var local_ray:=Vector3((2*(pixel.x+.5)/3614.0-1)/.799963474,(1-2*(pixel.y+.5)/2259.0)/1.279941559,-1)
+		var direction: Vector3=(to_ship*captured_basis*local_ray).normalized()
+		var receiver: Dictionary=sun_trace(eye,direction,geometry,false)
+		var row: Dictionary={"image_pixel":[pixel.x,pixel.y],"eye":xyz(eye),"direction":xyz(direction),"receiver":receiver}
+		var matches:=false
+		if receiver.hit:
+			var point:=Vector3(receiver.point[0],receiver.point[1],receiver.point[2])
+			var expected: Vector3=ship.to_local(hangar.to_global(fixture[1]))
+			matches=point.distance_to(expected)<=.002 and str(receiver.path).begins_with(str(hangar.get_path())+"/") and (receiver.layers&sun.light_cull_mask)!=0
+			row.reference_point=xyz(expected);row.receiver_error_m=point.distance_to(expected)
+			var blocker: Dictionary=sun_trace(point+toward_light*.003,toward_light,geometry,true)
+			row.blocker=blocker
+			blockers_valid=blockers_valid and blocker.hit and not blocker.limit
+		else:blockers_valid=false
+		receivers_valid=receivers_valid and matches and not receiver.get("limit",false)
+		output.captured_pixel_sun.paths.append(row)
+	check("real screenshot peak and four neighbouring pixel rays retain actual opaque receiver positions",receivers_valid and output.captured_pixel_sun.paths.size()==5)
+	check("real screenshot peak and neighbouring main-sun paths retain actual-cull shadow casters",receivers_valid and blockers_valid)
 
 func basis_rows(value: Basis) -> Array:
 	return [xyz(value.x),xyz(value.y),xyz(value.z)]
