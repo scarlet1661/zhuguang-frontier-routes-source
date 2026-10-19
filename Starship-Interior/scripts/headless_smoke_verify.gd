@@ -19,6 +19,7 @@ func run() -> void:
 	await new_game()
 	preload("res://scripts/art_wayfinding_verify.gd").new().run(self)
 	await preload("res://scripts/gameplay_decision_verify.gd").new().run(self)
+	await preload("res://scripts/upgrade_decision_verify.gd").new().run(self)
 	if "--cargo-only" in OS.get_cmdline_user_args():
 		await preload("res://scripts/cargo_transfer_verify.gd").new().run(self)
 		await preload("res://scripts/cargo_unload_verify.gd").new().run(self)
