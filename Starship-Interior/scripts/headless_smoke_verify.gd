@@ -55,6 +55,7 @@ func run() -> void:
 	preload("res://scripts/cockpit_form_verify.gd").new().run(self)
 	preload("res://scripts/cockpit_enclosure_verify.gd").new().run(self)
 	await preload("res://scripts/cockpit_use_verify.gd").new().run(self)
+	await preload("res://scripts/interior_envelope_verify.gd").new().run(self)
 	if "--baseline" in OS.get_cmdline_user_args():
 		audit_formed_shell();audit_compartment_envelope();finish();return
 	check("game test mode does not change system mouse capture",game.auto_mode)
