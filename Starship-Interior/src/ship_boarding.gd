@@ -72,10 +72,24 @@ func setup(ship: Node3D) -> void:
 	var slope:=ConvexPolygonShape3D.new();slope.points=points
 	var shape:=CollisionShape3D.new();shape.shape=slope;walk.add_child(shape)
 	for body in drawer.find_children("*","StaticBody3D",true,false):
+		convex_walk_box(body)
 		body.set_meta("deployed_layer",body.collision_layer);colliders.append(body)
 	freight=preload("res://src/ship_freight.gd").new();freight.name="ShipFreight";add_child(freight);freight.setup(ship)
 	bay=preload("res://src/boarding_bay.gd").new();bay.name="MechanismBay";add_child(bay)
 	pose()
+
+func convex_walk_box(body: StaticBody3D) -> void:
+	# Keep the exact visible box volume; avoid capsule recovery locking on thin boxes.
+	if not body.collision_layer&1:return
+	for child in body.get_children():
+		if not child is CollisionShape3D or not child.shape is BoxShape3D:continue
+		var box: BoxShape3D=child.shape
+		var points:=PackedVector3Array()
+		for x in [-.5,.5]:
+			for y in [-.5,.5]:
+				for z in [-.5,.5]:points.append(box.size*Vector3(x,y,z))
+		var convex:=ConvexPolygonShape3D.new();convex.points=points;convex.margin=box.margin
+		child.shape=convex
 
 func is_deployed() -> bool:
 	return extension>=.9999
