@@ -19,7 +19,7 @@ static func apply(s: Node3D, material: ShaderMaterial) -> void:
 	var deck:=begin()
 	face(deck,[Vector3(-2.30,floor_y,front[0].z),Vector3(2.30,floor_y,front[1].z),Vector3(2.30,floor_y,-8.8),Vector3(-2.30,floor_y,-8.8)],Vector3.UP)
 	finish(s,deck,material,"CockpitForwardDeckReturn","forward_deck")
-	var sill:=begin();var lower_front: Array=[]
+	var sill:=begin();var lower_front: Array=[];var front_folds: Array=[]
 	# Unbroken lower side skin: furniture no longer stands in for the pressure boundary.
 	for side in [-1,1]:
 		var pane: MeshInstance3D=port if side<0 else starboard
@@ -27,20 +27,36 @@ static func apply(s: Node3D, material: ShaderMaterial) -> void:
 		edge_front.sort_custom(func(a,b):return a.y<b.y);edge_rear.sort_custom(func(a,b):return a.y<b.y)
 		var low_front: Vector3=edge_front[0];var low_rear: Vector3=edge_rear[0]
 		lower_front.append(low_front)
-		face(sill,[Vector3(side*2.30,floor_y,low_front.z),Vector3(side*2.30,floor_y,low_rear.z),low_rear,low_front],Vector3(-side,0,0))
+		# Two intersecting planes give a deliberate low chine, not a diagonal in a warped quad.
+		# Upper skin: |x|=window_x(z)-.15*(window_y(z)-y); foot panel: |x|=2.30+.70*(y-floor_y).
+		var fold_front:=Vector3(low_front.x,(absf(low_front.x)-2.30-.15*low_front.y+.70*floor_y)/.55,low_front.z)
+		var fold_rear:=Vector3(low_rear.x,(absf(low_rear.x)-2.30-.15*low_rear.y+.70*floor_y)/.55,low_rear.z)
+		fold_front.x=side*(2.30+.70*(fold_front.y-floor_y));fold_rear.x=side*(2.30+.70*(fold_rear.y-floor_y))
+		front_folds.append(fold_front)
+		face(sill,[Vector3(side*2.30,floor_y,low_front.z),Vector3(side*2.30,floor_y,low_rear.z),fold_rear,fold_front],Vector3(-side,0,0))
+		face(sill,[fold_front,fold_rear,low_rear,low_front],Vector3(-side,0,0))
 		face(sill,[Vector3(side*2.30,floor_y,-7.55),Vector3(side*2.30,floor_y,-4.60),Vector3(side*2.25,1.045,-4.60),Vector3(side*2.25,1.045,-7.55)],Vector3(-side,0,0))
 		# Follow the v69 lining's actual front profile; the other edge lands on the canopy frame.
-		var boundary: Array=[Vector3(side*2.30,floor_y,-7.55),Vector3(side*2.25,1.045,-7.55),Vector3(side*2.075,1.045,-7.55),Vector3(side*2.075,1.11,-7.55),Vector3(side*2.212,1.27,-7.55),Vector3(side*2.212,1.87,-7.40),Vector3(side*1.99,2.19,-7.13),Vector3(side*1.66,2.4255,-7.05)]
+		var boundary: Array=[Vector3(side*2.30,floor_y,-7.55),Vector3(side*lerpf(2.30,2.25,(fold_rear.y-floor_y)/(1.045-floor_y)),fold_rear.y,-7.55),Vector3(side*2.25,1.045,-7.55),Vector3(side*2.075,1.045,-7.55),Vector3(side*2.075,1.11,-7.55),Vector3(side*2.212,1.27,-7.55),Vector3(side*2.212,1.87,-7.40),Vector3(side*1.99,2.19,-7.13),Vector3(side*1.66,2.4255,-7.05)]
 		var mapped: Array=[]
 		for p in boundary:
-			if p.y<=low_rear.y:
-				mapped.append(Vector3(side*2.30,floor_y,low_rear.z).lerp(low_rear,(p.y-floor_y)/(low_rear.y-floor_y)))
+			if p.y<=fold_rear.y:
+				mapped.append(Vector3(side*(2.30+.70*(p.y-floor_y)),p.y,low_rear.z))
+			elif p.y<=low_rear.y:
+				mapped.append(Vector3(low_rear.x-side*.15*(low_rear.y-p.y),p.y,low_rear.z))
 			else:mapped.append(low_rear.lerp(edge_rear[1],(p.y-low_rear.y)/(2.4255-low_rear.y)))
 		var cheeks:=begin()
-		for i in range(boundary.size()-1):face(cheeks,[boundary[i],mapped[i],mapped[i+1],boundary[i+1]],Vector3(-side,0,0))
+		for i in range(boundary.size()-1):
+			if absf(boundary[i].y-1.27)<.0001:
+				# The broad reveal is planar. Narrow side/top folds meet the existing wall cove.
+				var corner: Vector3=boundary[i]+Vector3(side*.15*(boundary[i+1].y-boundary[i].y),boundary[i+1].y-boundary[i].y,0)
+				face(cheeks,[boundary[i],mapped[i],mapped[i+1],corner],Vector3(-side,0,0))
+				face(cheeks,[boundary[i],corner,boundary[i+1]],Vector3(-side,0,0))
+				face(cheeks,[corner,mapped[i+1],boundary[i+1]],Vector3.DOWN)
+			else:face(cheeks,[boundary[i],mapped[i],mapped[i+1],boundary[i+1]],Vector3(-side,0,0))
 		finish(s,cheeks,material,"CockpitWindowReturnLeft" if side<0 else "CockpitWindowReturnRight","window_side_return")
 	# A low breast panel meets the original forward frame, entirely below the glazing.
-	face(sill,[Vector3(-2.30,floor_y,front[0].z),Vector3(2.30,floor_y,front[1].z),lower_front[1],front[1],front[0],lower_front[0]],Vector3.BACK)
+	face(sill,[Vector3(-2.30,floor_y,front[0].z),Vector3(2.30,floor_y,front[1].z),front_folds[1],lower_front[1],front[1],front[0],lower_front[0],front_folds[0]],Vector3.BACK)
 	finish(s,sill,material,"CockpitLowerPressureSkin","lower_pressure_skin")
 	var brow:=begin()
 	face(brow,[rear[0],rear[1],Vector3(1.10,2.4255,-7.47),Vector3(-1.10,2.4255,-7.47)],Vector3.DOWN)
