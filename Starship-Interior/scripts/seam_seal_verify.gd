@@ -99,7 +99,7 @@ func station_signs() -> void:
 	check("both real station transit gate signs were inspected",count==2)
 
 func lower_return_grid(sampled: Dictionary) -> void:
-	output.lower_return_grid={"diagnostic_only":true,"step_m":.005,"target_abs_x":2.65,"target_y":[1.02,1.90],"target_z":[-7.95,-7.30],"groups":[]}
+	output.lower_return_grid={"diagnostic_only":false,"forbidden_first_roles":["shell","no_visible_hit"],"step_m":.005,"target_abs_x":2.65,"target_y":[1.02,1.90],"target_z":[-7.95,-7.30],"groups":[]}
 	for side in [-1,1]:
 		var selected: Array=[]
 		for view in sampled.accepted:
@@ -108,7 +108,9 @@ func lower_return_grid(sampled: Dictionary) -> void:
 			var reliable: Dictionary={"reliable":true,"reason":"actual seated camera"} if view.kind=="actual seated camera" else reachable(view.origin,sampled)
 			var group: Dictionary={"side":side,"view":view.id,"origin":xyz(view.origin),"reachability":reliable,"counts":{},"rays":0,"problem_samples":[]}
 			output.lower_return_grid.groups.append(group)
-			if not reliable.reliable:continue
+			if not reliable.reliable:
+				check("dense lower return grid has no visible shell or miss / "+str(side)+" / "+view.id,false,"reference eye is no longer reachable")
+				continue
 			for iy in 177:
 				for iz in 131:
 					var target:=Vector3(side*2.65,1.02+iy*.005,-7.95+iz*.005)
@@ -119,6 +121,44 @@ func lower_return_grid(sampled: Dictionary) -> void:
 					if kind in ["shell","no_visible_hit"] and group.problem_samples.size()<64:
 						var row: Dictionary=classify(view.origin,direction,"closed")
 						row.target=xyz(target);group.problem_samples.append(row)
+			var clear: bool=group.rays==23187 and int(group.counts.get("shell",0))==0 and int(group.counts.get("no_visible_hit",0))==0
+			check("dense lower return grid has no visible shell or miss / "+str(side)+" / "+view.id,clear,JSON.stringify({"rays":group.rays,"counts":group.counts}))
+	check("dense lower return grid retains both standing and seated views on both sides",output.lower_return_grid.groups.size()==4)
+
+func old_exposure_neighbourhoods(sampled: Dictionary) -> void:
+	# Frozen indices of ALL 25 actual baseline2 exposures on the unchanged 5mm
+	# target plane. Do not select probes from a repair's new vertices or outcomes.
+	var fixtures: Array=[
+		{"side":-1,"kind":"standing","indices":[Vector2i(160,35),Vector2i(161,35),Vector2i(161,36),Vector2i(162,35),Vector2i(163,35)]},
+		{"side":-1,"kind":"pilot","indices":[Vector2i(167,25),Vector2i(168,25),Vector2i(169,25),Vector2i(170,25),Vector2i(171,25),Vector2i(173,24)]},
+		{"side":1,"kind":"standing","indices":[Vector2i(160,35),Vector2i(161,35),Vector2i(161,36),Vector2i(162,35),Vector2i(162,36),Vector2i(163,35)]},
+		{"side":1,"kind":"pilot","indices":[Vector2i(167,25),Vector2i(168,25),Vector2i(169,25),Vector2i(170,25),Vector2i(171,25),Vector2i(171,26),Vector2i(172,25),Vector2i(173,24)]}
+	]
+	output.old_exposure_neighbourhoods=[]
+	for fixture in fixtures:
+		var view: Dictionary={}
+		var reference:=Vector3(fixture.side*1.25,1.64199996,-7.25)
+		for candidate in sampled.accepted:
+			if (fixture.kind=="pilot" and candidate.kind=="actual seated camera") or (fixture.kind=="standing" and candidate.kind!="actual seated camera" and candidate.origin.distance_to(reference)<.01):view=candidate;break
+		var audit: Dictionary={"side":fixture.side,"kind":fixture.kind,"reference_count":fixture.indices.size(),"source":"actual v76 baseline2 lower grid exposures","rows":[],"passed":not view.is_empty()}
+		output.old_exposure_neighbourhoods.append(audit)
+		if not view.is_empty():
+			for dx in [-.002,0.0,.002]:
+				var eye: Vector3=view.origin+Vector3(dx,0,0)
+				var reliability: Dictionary={"reliable":true,"reason":"actual seated camera with 2mm eye neighbourhood"} if fixture.kind=="pilot" else reachable(eye,sampled)
+				audit.passed=audit.passed and reliability.reliable
+				for index in fixture.indices:
+					var base:=Vector3(fixture.side*2.65,1.02+index.x*.005,-7.95+index.y*.005)
+					for dy in [-.002,0.0,.002]:
+						for dz in [-.002,0.0,.002]:
+							var target: Vector3=base+Vector3(0,dy,dz)
+							var row: Dictionary=classify(eye,(target-eye).normalized(),"closed")
+							row.reference_grid_index=[index.x,index.y];row.reference_target=xyz(base);row.target=xyz(target);row.reachability=reliability
+							var clear: bool=row.visible_first.hit and not row.iteration_limit and not row.classification in ["actual_outward_miss","visible_shell_first"]
+							audit.passed=audit.passed and clear
+							audit.rows.append(row)
+		audit.passed=audit.passed and audit.rows.size()==fixture.indices.size()*27
+		check("all old lower seam exposures and 2mm neighbourhoods are covered / "+str(fixture.side)+" / "+fixture.kind,audit.passed,"references="+str(fixture.indices.size())+" rays="+str(audit.rows.size()))
 
 func sun_geometry(hangar: Node3D, sun: DirectionalLight3D) -> Dictionary:
 	var cast_faces:=PackedVector3Array();var visible_faces:=PackedVector3Array()
@@ -306,7 +346,7 @@ func run(harness: SceneTree) -> void:
 	structural.set_doors(false);await t.physics_frame;await t.physics_frame
 	var built: bool=structural.collect(false) and collect(false)
 	check("local real-cull structural and full-visible collectors build",built and structural.issues.is_empty() and issues.is_empty())
-	if built:local_corners(sampled);lower_return_grid(sampled)
+	if built:local_corners(sampled);lower_return_grid(sampled);old_exposure_neighbourhoods(sampled)
 	output.ship_door=[]
 	for opened in [false,true]:
 		structural.set_doors(opened);await t.physics_frame;await t.physics_frame
@@ -324,4 +364,4 @@ func run(harness: SceneTree) -> void:
 	g.flight.set_process(saved.flight);g.flight.set_physics_process(saved.flight_physics);g.cargo_handling.set_process(saved.cargo);g.cargo_handling.set_physics_process(saved.cargo_physics)
 	check("seam inspection preserves synthetic campaign and player pose",g.mission.data==data and g.mission.disk_token()==token and p.transform.is_equal_approx(saved.transform) and p.camera.transform.is_equal_approx(saved.camera))
 	write_json("seam-seal.json",output)
-	if "--seams-only" in OS.get_cmdline_user_args():export_local_scene()
+	if "--seams-only" in OS.get_cmdline_user_args() or "--hull-only" in OS.get_cmdline_user_args():export_local_scene()
