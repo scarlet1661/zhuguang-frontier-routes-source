@@ -122,8 +122,10 @@ func pose(extension: float) -> void:
 		else:pivot.rotation.z=lerpf(PI*.5,0,guard_fold)
 	gate.rotation.z=lerpf(-PI*.5,0,guard_fold)
 	gate_frame.position.y=lerpf(-.34,0,guard_fold);gate_frame.rotation.z=gate.rotation.z
-	# Keep the original packed top at -.41, then seat flush with the deployed landing.
-	gate_base.position.y=gate_frame.position.y-lerpf(.085,.015,guard_fold)
+	# Clear the rotating guide's real lower corner; keep packed/deployed tops at -.41/0.
+	var guide_toe: float=guides[0].mesh.get_aabb().size.x*.5*absf(sin(gate_frame.rotation.z))
+	var threshold_drop: float=maxf(.07*(1-guard_fold),guide_toe)+.002*sin(PI*guard_fold)
+	gate_base.position.y=gate_frame.position.y-.015-threshold_drop
 	refresh_supports(guard_fold)
 	for body in colliders:
 		var layer: int=body.get_meta("deployed_layer")
