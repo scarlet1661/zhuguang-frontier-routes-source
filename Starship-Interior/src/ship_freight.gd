@@ -6,6 +6,7 @@ var gate: Node3D
 var guards: Node3D
 var gate_frame: Node3D
 var gate_base: MeshInstance3D
+var threshold: MeshInstance3D
 var guard_pivots: Array[Node3D]=[]
 var guides: Array[MeshInstance3D]=[]
 var links: Array[MeshInstance3D]=[]
@@ -49,8 +50,10 @@ func setup(ship: Node3D) -> void:
 			var guide:=H.block(a,Vector3(0,.55,z),Vector3(.10-stage*.015,1.1,.10-stage*.015),"dark" if stage==0 else "trim",true)
 			guide.set_meta("stage",stage);guides.append(guide)
 	a.root=self
-	# A load-bearing threshold spans the gap with 2 mm joints clear of both moving decks.
-	gate_base=H.block(a,Vector3(5.535,-.015,0),Vector3(.166,.03,2.16),"dark",true)
+	# The low full-width beam keeps its mechanism role; cargo rolls over a separate narrow plate.
+	gate_base=H.block(a,Vector3(5.56,-.13,0),Vector3(.075,.12,2.16),"dark")
+	threshold=H.block(a,Vector3(5.535,-.015,0),Vector3(.166,.03,1.40),"dark",true)
+	threshold.name="TransferThreshold"
 	# Fixed fore/aft tracks stay attached to the ship; their carriage positions never float.
 	a.root=get_parent()
 	for x in [.65,1.95]:
@@ -122,10 +125,9 @@ func pose(extension: float) -> void:
 		else:pivot.rotation.z=lerpf(PI*.5,0,guard_fold)
 	gate.rotation.z=lerpf(-PI*.5,0,guard_fold)
 	gate_frame.position.y=lerpf(-.34,0,guard_fold);gate_frame.rotation.z=gate.rotation.z
-	# Clear the rotating guide's real lower corner; keep packed/deployed tops at -.41/0.
-	var guide_toe: float=guides[0].mesh.get_aabb().size.x*.5*absf(sin(gate_frame.rotation.z))
-	var threshold_drop: float=maxf(.07*(1-guard_fold),guide_toe)+.002*sin(PI*guard_fold)
-	gate_base.position.y=gate_frame.position.y-.015-threshold_drop
+	gate_base.position.y=gate_frame.position.y-.13
+	# Packed plate bottom rests on the original beam top; the plate stays clear of guides/struts.
+	threshold.position.y=gate_frame.position.y-lerpf(.055,.015,guard_fold)
 	refresh_supports(guard_fold)
 	for body in colliders:
 		var layer: int=body.get_meta("deployed_layer")
