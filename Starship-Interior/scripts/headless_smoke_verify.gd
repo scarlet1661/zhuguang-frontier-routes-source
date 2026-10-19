@@ -17,6 +17,9 @@ func run() -> void:
 		await audit_branding(save_path)
 		finish();return
 	await new_game()
+	await preload("res://scripts/ship_integrity_verify.gd").new().run(self)
+	if "--integrity-only" in OS.get_cmdline_user_args() or "--threshold-only" in OS.get_cmdline_user_args():
+		finish();return
 	await preload("res://scripts/hull_collision_verify.gd").new().run(self)
 	if "--hull-only" in OS.get_cmdline_user_args():
 		finish();return
