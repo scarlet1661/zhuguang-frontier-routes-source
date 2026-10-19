@@ -31,6 +31,7 @@ static func apply(s: Node3D) -> void:
 	var liner:=MeshInstance3D.new();liner.name="ContinuousPressureLiner";liner.mesh=st.commit()
 	liner.layers=1;liner.set_meta("pressure_liner",true)
 	s.add_child(liner);Entry.assign(liner,material)
+	preload("res://src/interior_envelope.gd").apply(s,material)
 
 static func face(st: SurfaceTool, points: Array, inward: Vector3) -> void:
 	if (points[1]-points[0]).cross(points[2]-points[0]).dot(inward)<0:points.reverse()
