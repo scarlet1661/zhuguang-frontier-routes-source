@@ -118,8 +118,7 @@ func _ready() -> void:
 	order_choices.add_theme_constant_override("separation",6)
 	content.add_child(order_choices)
 	for key in Economy.ORDERS:
-		var o: Dictionary=Economy.ORDERS[key]
-		var choice:=make_button("%s · %d 货位\n最高净赚 %d CR" % [o.name,o.batches.size()*4,Economy.net(key)],false)
+		var choice:=make_button("",false)
 		choice.add_theme_font_size_override("font_size",14)
 		choice.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		choice.custom_minimum_size=Vector2(210,82)
@@ -240,8 +239,10 @@ func refresh() -> void:
 	order_choices.visible=task_view and station=="contracts" and d.stage=="available"
 	for key in order_buttons:
 		var offer: Dictionary=Economy.offer(key,Economy.units(d.economy),Economy.capacity(d.economy))
-		var capacity: String="余舱 %dU" % offer.free if offer.shortfall==0 else "缺 %d 货位" % offer.shortfall
-		order_buttons[key].text="%s · %d 货位\n最高净赚 %d CR\n%s · %s" % [Economy.ORDERS[key].name,offer.units,offer.maximum,"冷藏" if offer.cold else "常温",capacity]
+		var capacity: String="接单后余舱 %d U" % offer.free if offer.shortfall==0 else "接单还缺 %d U" % offer.shortfall
+		var target: String="meadow" if key=="greenhouse" else Economy.destination(d)
+		order_buttons[key].text="%s · %d U\n→ %s · %s\n净收入上限 %d CR\n%s" % [Economy.ORDERS[key].name,offer.units,Economy.PORT_NAMES[target],"冷藏" if offer.cold else "常温",offer.maximum,capacity]
+		order_buttons[key].tooltip_text="合同报酬 %d CR；上限已扣服务费，未扣货损与实际换泵费。\n余舱已扣现有自营货物；1 U 占 1 货位。" % Economy.ORDERS[key].gross
 		order_buttons[key].visible=key!="greenhouse" or Economy.Greenhouse.offer(d) or d.order_key==key
 		order_buttons[key].disabled=game.mission.read_only or d.flight.dock.is_empty() or (key=="greenhouse" and not Economy.Greenhouse.offer(d))
 		order_buttons[key].add_theme_color_override("font_color",Color("a5ddd0" if key==d.order_key else "bdcdd1"))
@@ -277,9 +278,9 @@ func refresh() -> void:
 		body.tooltip_text=body.text
 		var destination_id: String=Economy.destination(d)
 		body.text=Economy.PORT_NAMES[d.flight.dock if not d.flight.dock.is_empty() else d.economy.market.last_port]+" → "+Economy.PORT_NAMES[destination_id]
-		body.text+="\n"+({"greenhouse":"三号温室等着这批配件。", "relief":"边境居民的日常补给。", "medical":"沿途保持冷藏。", "bulk":"为港口送去一批工程物资。"}.get(d.order_key,""))
-		body.text+="\n货物由委托方提供 · 服务费 70 CR"
-		body.text+="\n品质影响报酬 · 换泵另扣 120 CR" if offer.cold else "\n换泵时另扣 120 CR"
+		body.text+="\n委托方供货，无需垫资 · 报酬 %d − 服务费 %d CR" % [game.mission.order().gross,game.mission.order().gross-offer.maximum]
+		body.text+="\n上限按无货损、未换泵计算；实际换泵另扣 120 CR。"
+		body.text+="\n冷藏 2–8°C；超温损品质、扣报酬，降温不恢复品质。" if offer.cold else "\n常温委托无需冷藏；搭载自营药品仍有冷链风险。"
 		if offer.shortfall>0:body.text+="\n还需腾出 %d U 货位" % offer.shortfall
 		if not game.mission.warning.is_empty():body.text+="\n"+game.mission.warning
 	body.scroll_to_line(0)
@@ -292,7 +293,7 @@ func refresh() -> void:
 		body.text="%d 单位委托货物已签收。" % (game.mission.batch_count()*4)+("本单已入账，重复查看不会再次领取。" if d.stage=="settled" else "核对费用后，确认领取本单收入。")
 		if not game.mission.warning.is_empty(): body.text+="\n"+game.mission.warning
 		var bill: Dictionary=Economy.invoice(d)
-		for row in [["合同报酬","+"+game.hud.number(bill.gross)],["服务费 / 燃料补贴","−70 / 0"],["实际使用泵芯","−%d" % int(bill.parts)],["货物品质 %d%% / 货损" % int(bill.quality),"−%d" % int(bill.loss)],["本单净收入","+%s CR" % game.hud.number(bill.net)]]:
+		for row in [["合同报酬","+"+game.hud.number(bill.gross)],["服务费 / 燃料补贴","−%d / %d" % [bill.service,bill.fuel]],["实际使用泵芯","−%d" % int(bill.parts)],["货物品质 %d%% / 货损" % int(bill.quality),"−%d" % int(bill.loss)],["本单净收入","+%s CR" % game.hud.number(bill.net)]]:
 			var is_total: bool=row[0]=="本单净收入"
 			var label: Label=game.hud.label(row[0],19 if is_total else 15,"a5ddd0" if is_total else "bdcdd1")
 			label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
