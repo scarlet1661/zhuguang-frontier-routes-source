@@ -1,5 +1,5 @@
 extends RefCounted
-## GAME-003/004 supplements existing door, centre-route and 18-point screen audits.
+## GAME-003/004/006 supplements door, centre-route and 18-point screen audits.
 ## No native input/rendering, no campaign mutation. Run through approved smoke only.
 var t: SceneTree
 
@@ -91,6 +91,102 @@ func forward_view() -> void:
 		clear=not hit_segment(eye,eye+direction*(distance-.003),opaque,hits) and clear
 	check("interior solids preserve forward horizon through canopy",clear,JSON.stringify(hits))
 
+func xyz(point: Vector3) -> Array:
+	return [point.x,point.y,point.z]
+
+func side_window_view() -> Array:
+	var eye: Vector3=t.game.ship.to_local(t.game.player.camera.global_position)
+	var region:=AABB(Vector3(-3.1,.5,-9.4),Vector3(6.2,2.1,2.3)).expand(eye)
+	var glazing:=triangles(region,true);var opaque:=triangles(region)
+	var evidence: Array=[]
+	# Fixed directions from the v70 export, not from the candidate rib control points.
+	# These hit the side panes; forward_view's three rays all hit the windshield.
+	var angles: Array=[Vector2(60,-10),Vector2(60,-5),Vector2(60,0),Vector2(65,-5),Vector2(65,0),Vector2(65,5),Vector2(70,0),Vector2(70,5),Vector2(70,10)]
+	for side in [-1,1]:
+		var expected: String="CanopyPort" if side<0 else "CanopyStarboard"
+		var endpoints_ok:=true;var clear:=true;var rows: Array=[]
+		for angle in angles:
+			var az: float=deg_to_rad(angle.x);var el: float=deg_to_rad(angle.y)
+			var direction:=Vector3(side*sin(az)*cos(el),sin(el),-cos(az)*cos(el))
+			var distance:=INF;var pane: String="";var hits: Array=[]
+			for tri in glazing:
+				var point=Geometry3D.ray_intersects_triangle(eye,direction,tri[0],tri[1],tri[2])
+				if point is Vector3 and eye.distance_to(point)<distance:
+					distance=eye.distance_to(point);pane=tri[3]
+			var reaches: bool=is_finite(distance) and distance>.06 and distance<4 and pane.get_file()==expected
+			endpoints_ok=endpoints_ok and reaches
+			# Same conservative opaque-face intersection policy as the existing use audit.
+			# A backface-only conflict is diagnostic, not proof of a rendered obstruction.
+			var blocked: bool=hit_segment(eye+direction*t.game.player.camera.near,eye+direction*(distance-.003),opaque,hits) if reaches else true
+			clear=clear and not blocked
+			rows.append({"azimuth":side*angle.x,"elevation":angle.y,"direction":xyz(direction),"pane":pane,"distance":distance if reaches else -1.0,"reaches":reaches,"clear":not blocked,"hits":hits})
+		check("fixed side-window probes reach actual glazing / "+expected,endpoints_ok,JSON.stringify(rows))
+		check("side-window visible sectors remain unobstructed / "+expected,clear,JSON.stringify(rows))
+		evidence.append({"pane":expected,"eye":xyz(eye),"camera_mask":t.game.player.camera.cull_mask,"probes":rows})
+	return evidence
+
+func clip_polygon(points: Array, plane: Plane) -> Array:
+	var clipped: Array=[]
+	for i in points.size():
+		var a: Vector3=points[i];var b: Vector3=points[(i+1)%points.size()]
+		var da: float=plane.distance_to(a);var db: float=plane.distance_to(b)
+		if da>=0:clipped.append(a)
+		if da*db<0:clipped.append(a.lerp(b,da/(da-db)))
+	return clipped
+
+func cargo_readable_area() -> Dictionary:
+	# Nine point rays can miss a narrow diagonal between points. Clip actual triangles
+	# to the eye/rectangle pyramid to cover the same readable area continuously.
+	var ship=t.game.ship
+	var face: MeshInstance3D=ship.cabin.displays.cargo.face
+	var pose: Transform3D=ship.global_transform.affine_inverse()*face.global_transform
+	var inverse: Transform3D=pose.affine_inverse()
+	var eye: Vector3=ship.to_local(t.game.player.camera.global_position)
+	var local_eye: Vector3=inverse*eye
+	var size: Vector2=face.mesh.size
+	var corners: Array=[];var planes: Array=[]
+	var region:=AABB(eye,Vector3.ZERO)
+	for uv in [Vector2(-.49,-.49),Vector2(.49,-.49),Vector2(.49,.49),Vector2(-.49,.49)]:
+		var p:=Vector3(uv.x*size.x,uv.y*size.y,0)
+		corners.append(p);region=region.expand(pose*p)
+	var valid: bool=local_eye.z>.06 and size.x>0 and size.y>0 and face.is_visible_in_tree() and (face.layers&t.game.player.camera.cull_mask)!=0
+	check("cargo area uses a visible real display face",valid,JSON.stringify({"eye_local":xyz(local_eye),"size":str(size),"face":str(face.get_path())}))
+	if not valid:return {"valid":false}
+	for i in 4:
+		var normal: Vector3=(corners[i]-local_eye).cross(corners[(i+1)%4]-local_eye).normalized()
+		if normal.dot(-local_eye)<0:normal=-normal
+		planes.append(Plane(normal,normal.dot(local_eye)))
+	# Keep the existing 3 mm display endpoint tolerance; never count the screen itself.
+	planes.append(Plane(Vector3.BACK,.003))
+	var toward_screen: Vector3=-local_eye.normalized()
+	planes.append(Plane(toward_screen,toward_screen.dot(local_eye)+t.game.player.camera.near))
+	var blockers: Array=[];var block_count:=0
+	var geometry:=triangles(region.grow(.004))
+	for tri in geometry:
+		var polygon: Array=[inverse*tri[0],inverse*tri[1],inverse*tri[2]]
+		for plane in planes:
+			polygon=clip_polygon(polygon,plane)
+			if polygon.size()<3:break
+		if polygon.size()<3:continue
+		var area:=0.0
+		for i in range(1,polygon.size()-1):
+			area+=(polygon[i]-polygon[0]).cross(polygon[i+1]-polygon[0]).length()*.5
+		if area<1e-10:continue
+		block_count+=1
+		if blockers.size()<12:
+			var points: Array=[]
+			for point in polygon:points.append(xyz(pose*point))
+			blockers.append({"mesh":tri[3],"clipped_ship_points":points,"area_m2":area})
+	var result: Dictionary={"valid":true,"eye":xyz(eye),"face":str(face.get_path()),"readable_fraction":.98,"triangles":geometry.size(),"blocking_triangles":block_count,"blockers":blockers,"method":"conservative double-sided opaque triangles clipped to actual display rectangle and eye"}
+	check("cargo readable area is clear between original point probes",block_count==0,JSON.stringify(result))
+	return result
+
+func junction_views() -> void:
+	var report: Dictionary={"side_windows":side_window_view(),"cargo_area":cargo_readable_area(),"gpu_validated":false}
+	var file:=FileAccess.open(t.output_dir.path_join("cockpit-junction-use.json"),FileAccess.WRITE)
+	if file!=null:file.store_string(JSON.stringify(report,"\t"))
+	else:check("junction evidence file can be written",false,str(FileAccess.get_open_error()))
+
 func approach(points: Array, label: String) -> bool:
 	for i in points.size():
 		var before: Vector3=t.game.ship.to_local(t.game.player.global_position)
@@ -120,7 +216,9 @@ func run(harness: SceneTree) -> void:
 		t.key(KEY_E);await t.frames()
 		check("side E reaches preserved pilot eye / "+label,p.seated and g.ship.to_local(p.camera.global_position).distance_to(Vector3(0,1.87,-7.25))<.001)
 		if not p.seated:break
-		if side<0:forward_view()
+		if side<0:
+			forward_view()
+			junction_views()
 		t.key(KEY_E);await t.frames()
 		check("E returns to actual side approach / "+label,not p.seated and p.global_position.distance_to(return_point)<.03)
 		body_clearance(g.ship.to_local(return_point),g.ship.to_local(p.global_position),label+" standing return")
