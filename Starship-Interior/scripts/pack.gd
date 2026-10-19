@@ -47,6 +47,7 @@ func _initialize() -> void:
 	files.append("src/entry_transition.gd")
 	files.append("src/workbay_finish.gd")
 	files.append("src/pressure_liner.gd")
+	files.append("src/interior_envelope.gd")
 	files.append("src/canopy_finish.gd")
 	files.append("src/cockpit_finish.gd")
 	files.append("src/hull_form.gd")
