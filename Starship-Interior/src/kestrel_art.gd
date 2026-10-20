@@ -180,9 +180,13 @@ static func body(s: Node3D) -> void:
 	# The outer cheeks can stand clear of the pressure cabin: shorten the prow and widen
 	# its shoulders without moving the central windshield or changing the interior layout.
 	# Keep corresponding cheek/chamfer edges parallel, so the widened prow has planar folds.
-	var bow: Array=transport_section(-10.65,1.72,.98,-.45,1.40,.98-(1.72-1.40)*.65/(2.75-1.748))
-	bow[2]=Vector3(1.72,-.45+.48*1.72/2.75,-10.65)
-	bow[7]=Vector3(-1.72,bow[2].y,-10.65)
+	# A lower, narrower nose face turns the prow into a wedge under the fixed windscreen:
+	# the deck drops ~29 degrees from the glazing sill and the pressed cap shrinks by a third.
+	# Chamfer and bevel slopes copy the sill section (.65/1.002 and .48/.88) so every cheek stays planar.
+	var bow: Array=transport_section(-10.65,1.50,.66,-.40,1.06,.66-(1.50-1.06)*.65/(2.75-1.748))
+	bow[0]=Vector3(-1.06,-.40,-10.65);bow[1]=Vector3(1.06,-.40,-10.65)
+	bow[2]=Vector3(1.50,-.40+(1.50-1.06)*.48/.88,-10.65)
+	bow[7]=Vector3(-1.50,bow[2].y,-10.65)
 	var cabin: Array=[bow,transport_section(-9.2,2.75,1.45,-.68,1.748,.80),transport_section(-7.9,3.0,2.55,-.68,1.938,1.90),rings.front()]
 	var prow_planarity:=0.0
 	for i in 8:
@@ -311,7 +315,7 @@ static func body(s: Node3D) -> void:
 	# The continuous shell carries this transition; no protruding rubber hoop between sections.
 	# The cargo shell's own crown defines the side profile; no continuous add-on spine.
 	tube(s,[Vector3(-1.2,3.28,-2.4),Vector3(-1.2,3.85,-2.25),Vector3(-1.2,4.1,-2.1)],.025,"exterior_alloy")
-	s.sign_text("KESTREL",Vector3(0,.34,-10.705),15,Color("a7b9be"),PI)
+	s.sign_text("KESTREL",Vector3(0,.14,-10.705),15,Color("a7b9be"),PI)
 	# Deferred collection reads the final fixed remnants after the boarding-bay cut.
 	var collision:=HullCollision.new();s.add_child(collision);collision.setup(s,collision_before)
 
