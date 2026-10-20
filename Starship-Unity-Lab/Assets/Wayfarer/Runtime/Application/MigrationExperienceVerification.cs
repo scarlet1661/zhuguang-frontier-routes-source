@@ -31,7 +31,7 @@ namespace Wayfarer.ApplicationModel
             check("receipt shows saved net and costs",root.UI.ReceiptText().Contains("已结算")&&root.UI.ReceiptText().Contains("净收入 "+D.I(bill,"net")+" CR")&&root.UI.ReceiptText().Contains("服务费 −70"));
             check("ledger exposes investment and realized income",root.UI.LedgerText().Contains("改装投入 900 CR")&&root.UI.LedgerText().Contains("运输净收入 2160"));
             string row=root.UI.MarketRow("parts");var e=root.Session.EconomyData;
-            check("market uses live inventory edge prices",row.Contains("买/卖 "+Economy.UnitPrice(e,"meadow","parts",true)+"/"+Economy.UnitPrice(e,"meadow","parts",false)));
+            check("market uses live inventory edge prices",row.Contains("买/卖参考 "+Economy.UnitPrice(e,"meadow","parts",true)+"/"+Economy.UnitPrice(e,"meadow","parts",false)));
             check("presentation queries never mutate campaign",GameJson.Serialize(root.Session.Data)==state);
             root.UI.TogglePanel("journal");check("journal shortcut opens modal",root.UI.Panel=="journal"&&!root.Player.InputEnabled);
             root.UI.TogglePanel("journal");check("journal shortcut closes modal",root.UI.Panel==""&&root.Player.InputEnabled);

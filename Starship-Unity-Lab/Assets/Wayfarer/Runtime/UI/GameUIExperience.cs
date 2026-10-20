@@ -114,7 +114,12 @@ namespace Wayfarer.UI
         public string MarketRow(string g)
         {
             var e=game.Session.EconomyData;string port=game.Flight.MarketPort;var held=D.Map(D.Map(e,"hold"),g);
-            return Economy.Names[g]+" · 买/卖 "+Economy.UnitPrice(e,port,g,true)+"/"+Economy.UnitPrice(e,port,g,false)+" CR · 库存 "+D.I(D.Map(D.Map(e,"stocks"),port),g)+" / "+Economy.Availability(e,port,g)+" · 持货 "+D.I(held,"units")+" U";
+            string row=Economy.Names[g]+" · 买/卖参考 "+Economy.UnitPrice(e,port,g,true)+"/"+Economy.UnitPrice(e,port,g,false)+" CR · 库存 "+D.I(D.Map(D.Map(e,"stocks"),port),g)+" / "+Economy.Availability(e,port,g)+" · 持货 "+D.I(held,"units")+" U";
+            if(g=="medicine"){
+                row+="\n参考价按完好品质";
+                if(D.I(held,"units")>0)row+=" · 在船 "+D.N(held,"quality").ToString("F1")+"% · 当前首件 "+Economy.TradeTotal(e,port,g,1,false,D.N(held,"quality"))+" CR";
+            }
+            return row;
         }
         void MarketOverview()
         {
@@ -128,7 +133,10 @@ namespace Wayfarer.UI
             var s=game.Session;bool buy=D.B(q,"buying");int units=D.I(q,"qty"),total=D.I(q,"total");
             string text="成交后余额 "+(D.I(s.Data,"credits")+(buy?-total:total))+" CR · 余舱 "+(Economy.Capacity(s.EconomyData)-Economy.Reserved(s.Data)-Economy.Units(s.EconomyData)+(buy?-units:units))+" U";
             if(D.S(q,"good")=="medicine"){
-                if(buy){double quality=Economy.BreakEven(Economy.ProjectedMarket(s.EconomyData,game.Flight.Destination),game.Flight.Destination,units,total);text+="\n"+(quality<0?"完好品质也预计亏损":"预计回本品质 "+quality.ToString("F1")+"%")+" · 换泵另计 120 CR";}
+                if(buy){double quality=Economy.BreakEven(Economy.ProjectedMarket(s.EconomyData,game.Flight.Destination),game.Flight.Destination,units,total);text+="\n"+(quality<0?"完好品质也预计亏损":"预计回本品质 "+quality.ToString("F1")+"%")+" · 换泵另计 120 CR";
+                    var held=D.Map(D.Map(s.EconomyData,"hold"),"medicine");int existing=D.I(held,"units");
+                    if(existing>0&&D.N(held,"quality")<100){double mixed=(D.N(held,"quality")*existing+100d*units)/(existing+units);text+="\n混装后品质 "+mixed.ToString("F1")+"% · 实际售价会降低";}
+                }
                 else text+="\n品质 "+D.N(q,"quality").ToString("F1")+"% · 已计折价";
             }
             return text;

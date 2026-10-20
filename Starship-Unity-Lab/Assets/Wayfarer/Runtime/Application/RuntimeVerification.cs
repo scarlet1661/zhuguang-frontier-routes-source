@@ -81,6 +81,7 @@ namespace Wayfarer.ApplicationModel
                 root.Player.SetExternal(false,false);Check("first person camera",root.Player.InteriorCamera.enabled&&!root.Player.OrbitCamera.enabled);root.Player.SetExternal(true,false);Check("third person camera",root.Player.OrbitCamera.enabled&&!root.Player.InteriorCamera.enabled);
                 InteractionVerification.Run(root,directory,Check);
                 VoyageVerification.Run(root,directory,Check);
+                CommerceVerification.Run(root,directory,Check);
                 MigrationExperienceVerification.Run(root,directory,Check);
                 Finish(0,"");
             }catch(Exception e){Finish(1,e.ToString());}
