@@ -29,6 +29,8 @@ namespace Wayfarer.ApplicationModel
         readonly Dictionary<string,float> apertures=new Dictionary<string,float>();
         float uiClock;
         CabinStatusPresentation cabinStatus;
+        // Flight advances at the fixed step; the world is drawn between the last two states.
+        Vector3 renderFrom;Quaternion rotationFrom=Quaternion.identity;
         public static readonly Dictionary<string,Vector3> Stations=new Dictionary<string,Vector3>{{"contracts",new Vector3(-1.15f,0,-.65f)},{"cargo",new Vector3(0,0,-3.1f)},{"life",new Vector3(1.5f,0,3)},{"equipment",new Vector3(1.6f,0,-1)},{"engineering",new Vector3(1.05f,0,-8.35f)},{"pump",new Vector3(-1.05f,0,-8.35f)},{"crew",new Vector3(-1.3f,0,2.3f)}};
         static readonly Dictionary<string,string[]> Actions=new Dictionary<string,string[]>{{"contracts",new[]{"accept","load","deliver","next"}},{"cargo",new[]{"load","secure","cold_prepare","backup","deliver"}},{"life",new[]{"life"}},{"equipment",new[]{"spare"}},{"engineering",new[]{"power","diagnose","restart_fan","isolate","retest"}},{"pump",new[]{"replace"}},{"bridge",new[]{"test","release","deliver"}}};
         void Start()
@@ -51,17 +53,19 @@ namespace Wayfarer.ApplicationModel
             Cargo.Bind(Ship,Mechanism);Cargo.Player=Player.transform;Cargo.Sync(Session.Data);Session.Changed+=RefreshUpgrades;
             foreach(var p in World.GetComponentsInChildren<ShipPart>(true))worldNodes[p.sourceId]=p.transform;
             foreach(Map h in D.List(Mechanism.Motion,"hangars")){foreach(string id in D.List(h,"leaves"))gateRest[id]=worldNodes[id].localPosition;apertures[D.S(h,"port")]=0;}
-            Mechanism.SetDocked(Flight.Dock!="",true);RefreshUpgrades();UpdateWorld();UI.Initialize(this);Notify(Save.Warning);QualitySettings.vSyncCount=1;UnityEngine.Application.targetFrameRate=60;
+            Mechanism.SetDocked(Flight.Dock!="",true);RefreshUpgrades();HoldInterpolation();UpdateWorld();UI.Initialize(this);Notify(Save.Warning);QualitySettings.vSyncCount=1;UnityEngine.Application.targetFrameRate=60;
             var instruments=gameObject.AddComponent<InstrumentPresentation>();instruments.font=UI.font;instruments.Bind(this);
             cabinStatus=gameObject.AddComponent<CabinStatusPresentation>();cabinStatus.Bind(this);UpdateLanding(true);
             var reflections=gameObject.AddComponent<CabinReflections>();reflections.Bind(this);
         }
         void RefreshUpgrades(){Mechanism.SetUpgrades(Economy.Level(Session.EconomyData,"hold"),Economy.Level(Session.EconomyData,"insulation"),Economy.Level(Session.EconomyData,"reliability"));}
         public void Notify(string message){if(string.IsNullOrEmpty(message))return;Message=message;MessageUntil=Time.unscaledTime+8;}
-        public void Resume(){if(Session.ReadOnly){Notify(Save.Warning);return;}Started=true;Paused=false;UI.ClosePanel();Player.InputEnabled=true;Player.ApplyCursor();}
-        public void Pause(){Paused=true;Player.InputEnabled=false;Player.ApplyCursor();if(Started&&!Session.ReadOnly&&!Flight.Checkpoint())Notify(Save.Warning);}
+        // A protected (newer or unverifiable) campaign still opens for viewing, as in Godot;
+        // every write is refused by the session, and the file itself is never touched.
+        public void Resume(){Started=true;Paused=false;UI.ClosePanel();Player.InputEnabled=true;Player.ApplyCursor();if(Session.ReadOnly)Notify(Save.Warning+" 当前只能查看，进度不会保存。");}
+        public void Pause(){Paused=true;HoldInterpolation();Player.InputEnabled=false;Player.ApplyCursor();if(Started&&!Session.ReadOnly&&!Flight.Checkpoint())Notify(Save.Warning);}
         public void TogglePause(){if(Paused)Resume();else Pause();}
-        public void Import(string path){if(Started)return;var data=Save.ImportLegacy(path);if(data==null){Notify(Save.Warning);return;}Session=new GameSession(data,Save.Persist,new System.Random());Flight=new FlightController(Session);Flight.Notice+=Notify;Session.Notice+=Notify;Session.Changed+=RefreshUpgrades;Cargo.Finish(data);Mechanism.SetDocked(Flight.Dock!="",true);RefreshUpgrades();UpdateLanding(true);cabinStatus.Tick(0);UpdateWorld();Notify("旧版进度已导入 Unity，原文件未改动。");}
+        public void Import(string path){if(Started)return;var data=Save.ImportLegacy(path);if(data==null){Notify(Save.Warning);return;}Session=new GameSession(data,Save.Persist,new System.Random());Flight=new FlightController(Session);Flight.Notice+=Notify;Session.Notice+=Notify;Session.Changed+=RefreshUpgrades;Cargo.Finish(data);Mechanism.SetDocked(Flight.Dock!="",true);RefreshUpgrades();UpdateLanding(true);cabinStatus.Tick(0);HoldInterpolation();UpdateWorld();Notify("旧版进度已导入 Unity，原文件未改动。");}
         void Update()
         {
             if(Session==null)return;
@@ -78,19 +82,25 @@ namespace Wayfarer.ApplicationModel
                 if(Input.GetKeyDown(KeyCode.E)&&!Player.External){if(Player.Seated||Vector3.Distance(Player.transform.position,new Vector3(0,0,5.9f))<1.6f)Player.ToggleSeat();else if(Interaction!="")UI.OpenPanel(Interaction);}
             }
             Player.Tick(Time.deltaTime);Interaction="";if(!Player.External&&!Player.Seated)foreach(var station in Stations)if(Vector3.Distance(Player.transform.position,station.Value)<1.65f){Interaction=station.Key;break;}
-            SimulatePresentation(Time.deltaTime);
+            SimulatePresentation(Time.deltaTime,Mathf.Clamp01((Time.time-Time.fixedTime)/Time.fixedDeltaTime));
             uiClock+=Time.deltaTime;if(uiClock>.2f){uiClock=0;UI.RefreshText();}
         }
-        void FixedUpdate(){if(Session==null||Paused)return;SimulateFlight(Time.fixedDeltaTime);}
+        void FixedUpdate(){FixedStep(Time.fixedDeltaTime);}
+        // Like Godot flight.blocked(): an open journal, deck map or station terminal holds the
+        // voyage and cold-chain clock; gates and cargo animation keep running in Update.
+        internal void FixedStep(float dt){if(Session==null||Paused)return;if(UI.Panel!=""){HoldInterpolation();return;}SimulateFlight(dt);}
         // The same presentation step is used by the client and nographics checks:
         // warehouse gates and receivers must run with the vehicle, not just its timeline.
-        internal void SimulatePresentation(float dt)
+        // Gates advance here only (once per frame); renderAlpha=1 draws the latest flight state.
+        internal void SimulatePresentation(float dt,float renderAlpha=1)
         {
-            dt=Mathf.Min(dt,.1f);Cargo.Tick(dt);Mechanism.SetDocked(Flight.Dock!="");UpdateLanding();Mechanism.Tick(dt);cabinStatus.Tick(dt);UpdateWorld();UpdateGates(dt);
+            dt=Mathf.Min(dt,.1f);Cargo.Tick(dt);Mechanism.SetDocked(Flight.Dock!="");UpdateLanding();Mechanism.Tick(dt);cabinStatus.Tick(dt);UpdateWorld(renderAlpha);UpdateGates(dt);
         }
-        internal void SimulateFlight(float dt){Flight.Tick(dt,Mechanism.Stowed);UpdateLanding();UpdateWorld();UpdateGates(dt);}
+        internal void SimulateFlight(float dt){HoldInterpolation();Flight.Tick(dt,Mechanism.Stowed);UpdateLanding();UpdateWorld();}
         void UpdateLanding(bool instant=false)=>Mechanism.SetLanding(Flight.Dock!=""||(Flight.Docking&&Flight.Distance<80),instant);
-        void UpdateWorld(){Quaternion inverse=Quaternion.Inverse(Flight.UnityRotation);World.localRotation=inverse;World.localPosition=-(inverse*FlightController.Reflect(Flight.Position));if(Stars)Stars.localRotation=inverse;Player.UpdateOrbit();}
+        void HoldInterpolation(){renderFrom=Flight.Position;rotationFrom=Flight.UnityRotation;}
+        internal void UpdateWorld(float t=1){Quaternion inverse=Quaternion.Inverse(Quaternion.Slerp(rotationFrom,Flight.UnityRotation,t));World.localRotation=inverse;World.localPosition=-(inverse*FlightController.Reflect(Vector3.Lerp(renderFrom,Flight.Position,t)));if(Stars)Stars.localRotation=inverse;Player.UpdateOrbit();}
+        internal float Aperture(string port)=>apertures[port];
         void UpdateGates(float dt)
         {
             foreach(Map h in D.List(Mechanism.Motion,"hangars")){
@@ -113,8 +123,11 @@ namespace Wayfarer.ApplicationModel
         public void Trade(Map quote){if(!RemoteServices||Cargo.Busy)return;var before=GameJson.Clone(Session.Data);var result=Session.Trade(quote);Notify(result.Message);if(result.Ok)Cargo.Enqueue(before,Session.Data,!D.B(quote,"buying"));}
         public void Upgrade(Map quote){if(RemoteServices&&!Cargo.Busy){var result=Session.Upgrade(quote);Notify(result.Message);if(result.Ok)Cargo.Sync(Session.Data);}}
         void CaptureScreenshot(){if(UnityEngine.Application.isBatchMode)return;try{string folder=Path.Combine(UnityEngine.Application.persistentDataPath,"screenshots");Directory.CreateDirectory(folder);string file=Path.Combine(folder,"flight-"+DateTime.Now.ToString("yyyyMMdd-HHmmss-fff")+".png");ScreenCapture.CaptureScreenshot(file);Notify("截图已保存至 screenshots。");}catch(IOException){Notify("截图保存失败。");}}
-        public void Quit(){if(!Session.ReadOnly&&!Flight.Checkpoint()){Notify(Save.Warning);return;}UnityEngine.Application.Quit();}
+        // Only a started campaign is checkpointed on exit. Opening the menu and closing again
+        // must not create campaign-unity.json, or the optional legacy import is locked out.
+        internal bool ExitCheckpoint()=>!Started||Session.ReadOnly||Flight.Checkpoint();
+        public void Quit(){if(!ExitCheckpoint()){Notify(Save.Warning);return;}UnityEngine.Application.Quit();}
         void OnApplicationFocus(bool focused){if(!focused&&Session!=null){Pause();}/* Returning focus never captures the mouse; Resume is a player action. */}
-        void OnApplicationQuit(){if(Session!=null&&!Session.ReadOnly)Flight.Checkpoint();}
+        void OnApplicationQuit(){if(Session!=null)ExitCheckpoint();}
     }
 }

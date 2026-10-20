@@ -78,7 +78,7 @@ namespace Wayfarer.UI
         void Menu(float w,float h)
         {
             GUILayout.BeginArea(new Rect(w*.5f-300,h*.5f-260,600,520),box);menuScroll=GUILayout.BeginScrollView(menuScroll);Label("逐光",title);Label("边境航线",heading);Label("一艘船，一条通向远方的航线。",small);GUILayout.Space(22);Rule();
-            if(Button(game.Started?"继续航程":"启程",!game.Session.ReadOnly))game.Resume();
+            if(Button(game.Started?"继续航程":game.Session.ReadOnly?"进入（存档受保护，只读查看）":"启程"))game.Resume();
             if(Button("退出游戏"))game.Quit();
             if(!game.Started){GUILayout.Space(20);Label("导入旧版进度（可选）",small);importPath=GUILayout.TextField(importPath,new GUIStyle(GUI.skin.textField){font=font,fontSize=15},GUILayout.Height(32));if(Button("从所填文件导入",!string.IsNullOrWhiteSpace(importPath)))game.Import(importPath.Trim());Label("仅在你点击导入时读取所选文件；不会覆盖已有 Unity 进度。",small);}
             if(!string.IsNullOrEmpty(game.Save.Warning))Label(game.Save.Warning);if(Time.unscaledTime<game.MessageUntil)Label(game.Message);GUILayout.EndScrollView();GUILayout.EndArea();

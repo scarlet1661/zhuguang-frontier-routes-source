@@ -26,7 +26,8 @@ namespace Wayfarer.Game
         Map Fresh(){var n=Initial();n["serial"]=D.I(Data,"serial")+1;var copy=GameJson.Clone(Data);foreach(string k in new[]{"credits","economy","paid","journal","receipt","flight"})n[k]=copy[k];D.Map(n,"voyage")["previous_event"]=Voyage["event"];n["destination"]=Economy.Other(Dock);return n;}
         void ResetVoyage(Map n,string prev){var v=ColdChain.Initial();n["voyage"]=v;v["previous_event"]=prev;v["plan"]=ColdChain.UpgradedPlan(random.Next(100),prev,Economy.Level(D.Map(n,"economy"),"reliability"));v["trigger_at"]=(double)random.Next(14,23);v["prepared"]=ColdChain.HasCargo(n);n["spare"]=false;n["spare_issued"]=false;}
         public static void PrepareDeparture(Map n){foreach(string k in new[]{"secured","life","power"})n[k]=true;if(ColdChain.HasCargo(n))D.Map(n,"voyage")["prepared"]=true;n["stage"]="rendezvous";}
-        ActionResult Commit(Map n,string message){D.Journal(n,message);if(ReadOnly||!Valid(n)||!persist(n))return new ActionResult(false,"保存失败，本次操作未生效。");Data=n;Changed?.Invoke();return new ActionResult(true,message);}
+        public const string ReadOnlyMessage="存档已保护，当前只能查看，操作未生效。";
+        ActionResult Commit(Map n,string message){D.Journal(n,message);if(ReadOnly)return new ActionResult(false,ReadOnlyMessage);if(!Valid(n)||!persist(n))return new ActionResult(false,"保存失败，本次操作未生效。");Data=n;Changed?.Invoke();return new ActionResult(true,message);}
         public bool SaveFlight(Map flight)
         {
             var n=GameJson.Clone(Data);n["flight"]=GameJson.Clone(flight);string dock=D.S(flight,"dock");
@@ -54,11 +55,11 @@ namespace Wayfarer.Game
         public Map UpgradeQuote(string key)=>ReadOnly?D.Error("存档已保护。"):Economy.UpgradeQuote(Data,key);
         public ActionResult Trade(Map q)
         {
-            try{if(ReadOnly||!D.B(q,"ok"))return new ActionResult(false,"请先获取报价。");var current=Quote(D.S(q,"good"),D.I(q,"qty"),D.B(q,"buying"));if(!D.B(current,"ok"))return new ActionResult(false,D.S(current,"message"));foreach(string k in new[]{"revision","port","total","cost","profit"})if(!D.Equal(current[k],q[k]))return new ActionResult(false,"报价已变化，请重新预览。");var n=GameJson.Clone(Data);Economy.ApplyTrade(n,current);if(ColdChain.HasCargo(n)&&Dock!="")D.Map(n,"voyage")["prepared"]=true;return Commit(n,(D.B(current,"buying")?"买入":"卖出")+D.I(current,"qty")+" U "+Economy.Names[D.S(current,"good")]+" · "+D.I(current,"total")+" CR");}catch(InvalidCastException){return new ActionResult(false,"无效报价。");}catch(KeyNotFoundException){return new ActionResult(false,"无效报价。");}
+            try{if(ReadOnly)return new ActionResult(false,ReadOnlyMessage);if(!D.B(q,"ok"))return new ActionResult(false,"请先获取报价。");var current=Quote(D.S(q,"good"),D.I(q,"qty"),D.B(q,"buying"));if(!D.B(current,"ok"))return new ActionResult(false,D.S(current,"message"));foreach(string k in new[]{"revision","port","total","cost","profit"})if(!D.Equal(current[k],q[k]))return new ActionResult(false,"报价已变化，请重新预览。");var n=GameJson.Clone(Data);Economy.ApplyTrade(n,current);if(ColdChain.HasCargo(n)&&Dock!="")D.Map(n,"voyage")["prepared"]=true;return Commit(n,(D.B(current,"buying")?"买入":"卖出")+D.I(current,"qty")+" U "+Economy.Names[D.S(current,"good")]+" · "+D.I(current,"total")+" CR");}catch(InvalidCastException){return new ActionResult(false,"无效报价。");}catch(KeyNotFoundException){return new ActionResult(false,"无效报价。");}
         }
         public ActionResult Upgrade(Map q)
         {
-            try{if(ReadOnly||!D.B(q,"ok"))return new ActionResult(false,"请先预览改装。");var c=UpgradeQuote(D.S(q,"key"));if(!D.B(c,"ok"))return new ActionResult(false,D.S(c,"message"));foreach(string k in new[]{"level","price","port","revision"})if(!D.Equal(c[k],q[k]))return new ActionResult(false,"改装报价已变化。");var n=GameJson.Clone(Data);n["credits"]=D.I(n,"credits")-D.I(c,"price");D.List(D.Map(n,"economy"),"ledger").Add(D.M("kind","upgrade","key",c["key"],"level",c["level"],"delta",-D.I(c,"price"),"port",c["port"]));return Commit(n,D.S(D.Map(Economy.Upgrades,D.S(c,"key")),"name")+" Mk."+D.I(c,"level")+" 已安装。");}catch{return new ActionResult(false,"改装未生效。");}
+            try{if(ReadOnly)return new ActionResult(false,ReadOnlyMessage);if(!D.B(q,"ok"))return new ActionResult(false,"请先预览改装。");var c=UpgradeQuote(D.S(q,"key"));if(!D.B(c,"ok"))return new ActionResult(false,D.S(c,"message"));foreach(string k in new[]{"level","price","port","revision"})if(!D.Equal(c[k],q[k]))return new ActionResult(false,"改装报价已变化。");var n=GameJson.Clone(Data);n["credits"]=D.I(n,"credits")-D.I(c,"price");D.List(D.Map(n,"economy"),"ledger").Add(D.M("kind","upgrade","key",c["key"],"level",c["level"],"delta",-D.I(c,"price"),"port",c["port"]));return Commit(n,D.S(D.Map(Economy.Upgrades,D.S(c,"key")),"name")+" Mk."+D.I(c,"level")+" 已安装。");}catch{return new ActionResult(false,"改装未生效。");}
         }
         public bool Allowed(string action)
         {
@@ -76,7 +77,7 @@ namespace Wayfarer.Game
         }
         public ActionResult Act(string action)
         {
-            if(!Allowed(action))return new ActionResult(false,"当前条件不满足。");var n=GameJson.Clone(Data);string message="";
+            if(ReadOnly)return new ActionResult(false,ReadOnlyMessage);if(!Allowed(action))return new ActionResult(false,"当前条件不满足。");var n=GameJson.Clone(Data);string message="";
             if(ColdChain.Allowed(Data,action)){message=ColdChain.Act(n,action);if(action=="replace"&&Stage=="available"){n["credits"]=D.I(n,"credits")-120;D.List(D.Map(n,"economy"),"ledger").Add(D.M("kind","maintenance","part","coolant_pump","delta",-120));}return Commit(n,message);}
             switch(action){
                 case "accept":n["stage"]="loading";if(!D.B(Voyage,"legacy"))ResetVoyage(n,D.N(Voyage,"elapsed")>0?D.S(Voyage,"event"):D.S(Voyage,"previous_event"));n["destination"]=Economy.Destination(n);if(D.S(n,"order_key")=="greenhouse"){n["destination"]="meadow";D.Map(D.Map(n,"economy"),"frontier")["booked"]=ContractId;D.List(D.Map(n,"economy"),"ledger").Add(D.M("kind","greenhouse_accept","delta",0,"id",ContractId));}message="委托已接取，可一键装货。";break;

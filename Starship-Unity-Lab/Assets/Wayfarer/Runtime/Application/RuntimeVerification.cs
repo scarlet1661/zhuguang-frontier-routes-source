@@ -39,6 +39,8 @@ namespace Wayfarer.ApplicationModel
                 Check("sixteen cabin lights preserve ten shadows and six fills",cabinLights.Length==16&&cabinLights.All(l=>shadowIds.Contains(l.GetComponent<ShipPart>().sourceId)?l.shadows==LightShadows.Soft&&l.renderMode==LightRenderMode.ForcePixel:l.shadows==LightShadows.None));
                 Check("cockpit optical material included",root.Mechanism.Resolve("n01811").GetComponent<Renderer>().sharedMaterial.shader.name=="Wayfarer/Canopy Glass"&&root.Mechanism.Resolve("n01811").GetComponent<Renderer>().sharedMaterial.GetTexture("_RoughnessMap")!=null);
                 Check("paused helm cannot accept",!root.UI.RunHelmAction(()=>root.Act("accept"))&&root.Session.Stage=="available");
+                // CL-086: leaving from the start menu must not create a campaign that blocks legacy import.
+                Check("unstarted exit writes no campaign",root.ExitCheckpoint()&&!File.Exists(root.Save.PathName));
                 root.Resume();root.UI.OpenPanel("journal");Check("journal blocks underlying helm",!root.UI.RunHelmAction(()=>root.Act("accept"))&&root.Session.Stage=="available"&&!root.Player.InputEnabled);
                 root.UI.ClosePanel();root.UI.RunHelmAction(()=>root.Act("accept"));Check("helm accepts contract",root.Session.Stage=="loading");
                 root.UI.RunHelmAction(()=>root.Act("load"));Check("helm loads once",root.Cargo.Busy&&root.Session.Stage=="rendezvous");
@@ -50,7 +52,21 @@ namespace Wayfarer.ApplicationModel
                 instruments.Refresh();Check("instrument shows physically loaded cargo",root.Mechanism.Resolve("n00088").GetComponentsInChildren<TextMesh>()[3].text.Contains("12 / 24"));
                 cabin.Tick(1);Check("loaded receivers lock",root.Fixtures.Find("CargoBerths/Berth0").GetComponentsInChildren<Transform>().Where(t=>t.Find("LatchLever")!=null).All(t=>Quaternion.Angle(t.localRotation,Quaternion.identity)<.01f));
                 Check("capacity board follows actual cargo",root.Mechanism.Resolve("n01571").GetComponentInChildren<TextMesh>().text.Contains("12 / 24"));
-                root.Travel();Check("one-click departs",root.Flight.Dock=="");for(int i=0;i<7000&&root.Flight.Dock=="";i++){root.Mechanism.SetDocked(false);root.Mechanism.Tick(.1f);root.SimulateFlight(.1f);}Check("packaged ship reaches relay",root.Flight.Dock=="relay");
+                root.Travel();Check("one-click departs",root.Flight.Dock=="");
+                // CL-086: gates move once per rendered frame (0.8/s), never again in the fixed flight step.
+                float gate0=root.Aperture("haven");root.SimulateFlight(.05f);float gate1=root.Aperture("haven");root.SimulatePresentation(.05f);float gate2=root.Aperture("haven");
+                Check("hangar gate advances once per frame at design speed",Mathf.Approximately(gate0,gate1)&&Mathf.Abs(gate2-gate1-.04f)<.0001f);
+                // CL-086: like Godot blocked(), an open panel holds the voyage and cold-chain clock.
+                var held=GameJson.Clone(root.Session.Data);var heldAt=root.Flight.Position;root.UI.OpenPanel("journal");
+                for(int i=0;i<60;i++){root.Mechanism.SetDocked(false);root.Mechanism.Tick(.1f);root.FixedStep(.1f);}
+                Check("open panel holds voyage and cold-chain clock",root.Flight.Position==heldAt&&D.Equal(held,root.Session.Data));root.UI.ClosePanel();
+                for(int i=0;i<60;i++){root.Mechanism.SetDocked(false);root.Mechanism.Tick(.1f);root.FixedStep(.1f);}
+                Check("closed panel resumes voyage",root.Flight.Position!=heldAt);
+                // CL-086: rendering interpolates between the last two fixed flight states.
+                var fromAt=root.Flight.Position;var fromTurn=root.Flight.UnityRotation;root.SimulateFlight(.1f);var toAt=root.Flight.Position;var toTurn=root.Flight.UnityRotation;root.UpdateWorld(.5f);
+                var midTurn=Quaternion.Inverse(Quaternion.Slerp(fromTurn,toTurn,.5f));var expected=-(midTurn*FlightController.Reflect(Vector3.Lerp(fromAt,toAt,.5f)));
+                Check("world draws between fixed flight steps",fromAt!=toAt&&Vector3.Distance(root.World.localPosition,expected)<.001f&&Quaternion.Angle(root.World.localRotation,midTurn)<.01f);root.UpdateWorld();
+                for(int i=0;i<7000&&root.Flight.Dock=="";i++){root.Mechanism.SetDocked(false);root.Mechanism.Tick(.1f);root.SimulateFlight(.1f);}Check("packaged ship reaches relay",root.Flight.Dock=="relay");
                 root.Mechanism.SetDocked(true,true);root.Act("deliver");Check("helm settles once",root.Session.Stage=="settled"&&D.I(root.Session.Data,"credits")==1130&&root.Cargo.Busy);
                 for(int i=0;i<10000&&root.Cargo.Busy;i++){root.SimulatePresentation(.05f);}Check("packaged unload finishes",!root.Cargo.Busy);root.Act("deliver");Check("no duplicate payment",D.I(root.Session.Data,"credits")==1130);
                 cabin.Tick(1);Check("empty receivers release",root.Fixtures.Find("CargoBerths/Berth0").GetComponentsInChildren<Transform>().Where(t=>t.Find("LatchLever")!=null).All(t=>Mathf.Abs(Quaternion.Angle(t.localRotation,Quaternion.identity)-90)<.01f));
@@ -59,6 +75,9 @@ namespace Wayfarer.ApplicationModel
                 root.SelectOrder("greenhouse");root.Act("accept");root.Act("load");for(int i=0;i<10000&&root.Cargo.Busy;i++){root.SimulatePresentation(.05f);}Check("greenhouse mixed shipment",!root.Cargo.Busy&&D.S(root.Session.Data,"order_key")=="greenhouse"&&Enumerable.Range(0,5).Sum(i=>root.Cargo.SeatedUnits(i))==10);
                 root.Travel();for(int i=0;i<7000&&root.Flight.Dock=="";i++){root.Mechanism.SetDocked(false);root.Mechanism.Tick(.1f);root.SimulateFlight(.1f);}Check("third station reached",root.Flight.Dock=="meadow");root.Mechanism.SetDocked(true,true);root.Act("deliver");for(int i=0;i<10000&&root.Cargo.Busy;i++){root.SimulatePresentation(.05f);}Check("meadow supplied and private cargo retained",D.S(D.Map(root.Session.EconomyData,"frontier"),"phase")=="restoring"&&!root.Cargo.Busy&&Enumerable.Range(0,5).Sum(i=>root.Cargo.SeatedUnits(i))==2);
                 Check("write packaged checkpoint",root.Flight.Checkpoint());var store=new SaveStore(root.Save.PathName);Check("packaged progress reload",D.Equal(store.Load(),root.Session.Data));
+                // CL-086: a protected campaign still opens (view only); writes are refused and the file is untouched.
+                var protectedBytes=File.ReadAllBytes(root.Save.PathName);root.Session.ReadOnly=true;root.Pause();root.Resume();var refused=root.Session.Act("next");
+                Check("protected campaign opens read-only and refuses writes",root.Started&&!root.Paused&&!refused.Ok&&refused.Message==GameSession.ReadOnlyMessage&&root.ExitCheckpoint()&&File.ReadAllBytes(root.Save.PathName).SequenceEqual(protectedBytes));root.Session.ReadOnly=false;
                 root.Player.SetExternal(false,false);Check("first person camera",root.Player.InteriorCamera.enabled&&!root.Player.OrbitCamera.enabled);root.Player.SetExternal(true,false);Check("third person camera",root.Player.OrbitCamera.enabled&&!root.Player.InteriorCamera.enabled);
                 Finish(0,"");
             }catch(Exception e){Finish(1,e.ToString());}
