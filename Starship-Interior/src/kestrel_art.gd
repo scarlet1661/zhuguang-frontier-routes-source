@@ -435,11 +435,13 @@ static func bedding(s: Node3D) -> void:
 
 static func ceiling(s: Node3D, p: Vector3, warm: bool) -> void:
 	var outline: Array=[]
-	for v in [Vector2(-.5,-1),Vector2(.5,-1),Vector2(.8,-.7),Vector2(.8,.7),Vector2(.5,1),Vector2(-.5,1),Vector2(-.8,.7),Vector2(-.8,-.7)]: outline.append(p+Vector3(v.x,0,v.y))
-	prism(s,outline,.12,"seal")
+	# A shallow tray seated 5 mm into the ceiling slab (underside y=2.90), not a 120 mm box
+	# hanging below a gap. Two flush diffusers; the luminaire keeps its position and output.
+	var top:=p+Vector3(0,.065,0)
+	for v in [Vector2(-.5,-1),Vector2(.5,-1),Vector2(.8,-.7),Vector2(.8,.7),Vector2(.5,1),Vector2(-.5,1),Vector2(-.8,.7),Vector2(-.8,-.7)]: outline.append(top+Vector3(v.x,0,v.y))
+	prism(s,outline,.045,"seal")
 	for side in [-1,1]:
-		s.box(p+Vector3(side*.62,-.135,0),Vector3(.055,.025,1.3),"warm_light" if warm else "cyan",false)
-		for z in [-.6,-.3,0,.3,.6]: s.box(p+Vector3(side*.32,-.13,z),Vector3(.3,.018,.09),"felt",false)
+		s.box(top+Vector3(side*.62,-.051,0),Vector3(.055,.012,1.3),"warm_light" if warm else "cyan",false)
 	s.Art.downlight(s,p-Vector3(0,.18,0),Color("ffe0b6") if warm else Color("c5dee5"),1.75,6.0)
 
 static func interior(s: Node3D) -> void:
