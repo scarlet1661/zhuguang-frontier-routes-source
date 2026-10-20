@@ -1,12 +1,12 @@
 # 逐光：边境航线 · Unity
 
-Unity **6000.6.6f1**，Built-in 渲染管线。现有运输经营玩法已接入并通过无窗口运行检查，后续开发以此工程为主；GPU画面和人工操作仍待验收。Godot 冻结版、桌面原入口和旧存档保留原处。最新验收状态以 `../Starship-Interior/docs/并行开发.md` 的 MAIN-082 为准。
+Unity **6000.6.6f1**，Built-in 渲染管线。现有运输经营玩法已接入并通过无窗口运行检查，后续开发以此工程为主；GPU画面和人工操作仍待验收。桌面“逐光：边境航线”启动 Unity；“逐光：边境航线（Godot 备用）”启动原冻结版。旧存档保留原处，两引擎存档独立。最新验收状态以 `../Starship-Interior/docs/并行开发.md` 的 MAIN-082 为准。
 
 游戏入口是 `Assets/Wayfarer/Scenes/Wayfarer.unity`，引用 `Game/WayfarerGame.prefab`。打开后可直接编辑场景；你手动点击 Play 才会运行。整船仍引用原来的 `Generated/Kestrel.prefab`，三个站点在 `World/OrbitalWorld.prefab`，改装、门梯、货箱与搬运车使用原模型。生成器拒绝覆盖已有场景和资源。
 
 已接入第一/第三人称、驾驶界面、三站自动航行、接单/买卖/升级、冷链维修、温室供需和装卸动画。自动化检查与 GPU 人工体验分开记录；目前不把工程编译成功视为完整迁移验收。以下两个 Lab 场景保留用于美术查看，不作为游戏入口。
 
-直接运行：手动双击上一级目录的 `逐光 - 边境航线 Unity.vbs`，启动本次通过检查的独立 Unity 运行包。它不启动控制台，也不替换原 Godot 桌面入口。当前候选为 `Builds/Candidate-20261020-044524/Wayfarer.exe`。
+直接运行：双击桌面“逐光：边境航线”，或上一级目录的 `逐光 - 边境航线 Unity.vbs`，启动本次通过检查的独立 Unity 运行包。两者均不启动控制台。当前候选为 `Builds/Candidate-20261020-044524/Wayfarer.exe`；Godot 备用桌面入口仍可用。
 
 ## 存档与操作
 
