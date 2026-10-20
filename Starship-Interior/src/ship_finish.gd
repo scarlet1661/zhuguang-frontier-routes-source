@@ -167,7 +167,7 @@ static func apply(s: Node3D) -> void:
 	s.materials.screen.metallic_specular=.12
 	lighting(s)
 
-static func lighting(s: Node3D) -> void:
+static func environment(s: Node3D) -> void:
 	for child in s.get_children():
 		if child is WorldEnvironment:
 			var env: Environment=child.environment
@@ -181,6 +181,9 @@ static func lighting(s: Node3D) -> void:
 			env.glow_bloom=0.0
 		elif child is DirectionalLight3D:
 			child.light_cull_mask=2
+
+static func lighting(s: Node3D) -> void:
+	environment(s)
 	for lamp in s.room_lights:
 		lamp.light_cull_mask=1
 		if lamp is SpotLight3D:

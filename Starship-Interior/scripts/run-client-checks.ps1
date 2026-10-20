@@ -3,7 +3,7 @@ param(
  [string]$Pack='build/desktop-candidate/Wayfarer.pck',
  [string[]]$Tests=@('workbay:workbay_finish_verify.gd'),
  [switch]$Desktop,[switch]$Baseline,[switch]$CheckOnly,[switch]$LogicOnly,[switch]$BrandingOnly,[switch]$FrontierOnly,[switch]$HelmOnly,[switch]$BoardingPreview,[switch]$BoardingOnly,[switch]$CargoOnly,[switch]$HullOnly,[switch]$IntegrityOnly,[switch]$ThresholdOnly,
- [switch]$StairsOnly,[switch]$SeamsOnly,[switch]$DiagnosticsOnly,
+ [switch]$StairsOnly,[switch]$SeamsOnly,[switch]$DiagnosticsOnly,[switch]$ExportEditableShip,[switch]$EditableShipOnly,[switch]$UnityLabExport,
  [int]$TimeoutSeconds=240
 )
 $ErrorActionPreference='Stop'
@@ -56,6 +56,10 @@ try {
     $completed+=@{name=$job.name;pid=$job.process.Id;exitCode=$exitCode}
     $job.process.Dispose();$owned.RemoveAt($i)
     if($exitCode -ne 0){throw ('Render test failed: '+$job.name)}
+    $engineLog=Join-Path $targetPath ('artifacts/'+$job.name+'.log')
+    if(Test-Path -LiteralPath $engineLog){
+     if(Select-String -LiteralPath $engineLog -Pattern 'SCRIPT ERROR:|^ERROR:|^FAIL |Broken external resource' -Quiet){throw ('Engine errors in headless check: '+$job.name)}
+    }
    }elseif(((Get-Date)-$job.started).TotalSeconds -gt $TimeoutSeconds){throw ('Render test timed out: '+$job.name)}
   }
   while($pending.Count -and $owned.Count -lt 2){
@@ -77,6 +81,9 @@ try {
    if($StairsOnly){$info.ArgumentList.Add('--stairs-only')}
    if($SeamsOnly){$info.ArgumentList.Add('--seams-only')}
    if($DiagnosticsOnly){$info.ArgumentList.Add('--diagnostics-only')}
+   if($ExportEditableShip){$info.ArgumentList.Add('--export-editable-ship')}
+   if($EditableShipOnly){$info.ArgumentList.Add('--editable-ship-only')}
+   if($UnityLabExport){$info.ArgumentList.Add('--unity-lab-export')}
    $process=[Diagnostics.Process]::Start($info)
    $owned.Add(@{name=$name;process=$process;started=(Get-Date)})
   }

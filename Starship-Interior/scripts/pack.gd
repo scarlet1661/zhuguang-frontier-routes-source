@@ -55,6 +55,8 @@ func _initialize() -> void:
 	files.append("src/ship_finish.gd")
 	files.append("src/typography.gd")
 	files.append("src/render_diagnostics.gd")
+	files.append("src/ship_scene_bindings.gd")
+	append_scene_files("res://scenes/ship", files)
 	for asset in DirAccess.get_files_at("res://assets/fonts"):
 		if asset.get_extension() in ["ttf","txt"]: files.append("assets/fonts/"+asset)
 	for asset in DirAccess.get_files_at("res://assets/pbr"):
@@ -86,5 +88,12 @@ func _initialize() -> void:
 	result = pack.flush()
 	print("PACK_COMPLETE ",files.size()," files, status ",result)
 	quit(0 if result == OK else 1)
+
+func append_scene_files(directory: String, files: Array) -> void:
+	for file in DirAccess.get_files_at(directory):
+		if file.get_extension() in ["tscn", "tres", "res", "gdshader"]:
+			files.append((directory + "/" + file).trim_prefix("res://"))
+	for child in DirAccess.get_directories_at(directory):
+		append_scene_files(directory + "/" + child, files)
 
 

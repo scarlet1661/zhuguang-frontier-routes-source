@@ -1,0 +1,64 @@
+# MAIN-082：完整 Unity 迁移契约
+
+用户明确要求将完整项目迁入Unity，后续更新以Unity为主。目录暂保留Starship-Unity-Lab避免破坏用户已打开的工程路径；对照场景和可编辑Prefab保留。Godot冻结为回退/只读对照，未经用户明确执行存档导入，不读取、复制或写入个人Godot存档。新Unity存档与旧引擎完全隔离。
+
+## 分工与边界
+
+- GAME-013：Runtime/Domain/**、Editor/Verification/DomainVerification.cs、原玩法交接/经验。逐项移植mission/economy/cold_chain/greenhouse/cargo_standard/cargo_payload数值与状态；只纯C#，不依赖UnityEngine，不操作文件。主控负责持久化IO、相机/航行/UI整合。
+- ART-013：Runtime/Presentation/**、Editor/Migration/WorldImport.cs、Editor/Verification/PresentationVerification.cs、Assets/Wayfarer/World/**、SourceData/world*、新增Godot只读导出组件scripts/unity_world_export.gd、原美术交接/经验。保留原船Prefab不覆盖；移植原站点资产和门梯/货梯/装卸/升级视觉机构，复用原网格与稳定sourceId。主控负责公共导入入口/游戏场景组装。
+- MAIN：Runtime/Application/**、Runtime/UI/**、Editor/Migration/GameBuild.cs、公共后台接口/验证入口、持久化IO、根说明/看板、集成发布。共享文件只主控修改。
+
+## 运行时公共接口（命名固定，增加辅助方法可以，改变这些签名先报告）
+
+namespace `Wayfarer.Game`，GAME提供：
+
+```csharp
+public sealed class ActionResult { public bool Ok; public string Message; }
+public sealed class GameSession {
+ public Dictionary<string,object> Data { get; }
+ public event Action Changed;
+ public event Action<string> Notice;
+ public GameSession(Dictionary<string,object> initial, Func<Dictionary<string,object>,bool> persist, System.Random random);
+ public static Dictionary<string,object> Initial();
+ public static bool Valid(Dictionary<string,object> data);
+ public ActionResult ChooseDestination(string id);
+ public ActionResult SelectOrder(string key);
+ public bool Allowed(string action);
+ public ActionResult Act(string action);
+ public Dictionary<string,object> Quote(string good,int qty,bool buying);
+ public ActionResult Trade(Dictionary<string,object> quote);
+ public Dictionary<string,object> UpgradeQuote(string key);
+ public ActionResult Upgrade(Dictionary<string,object> quote);
+ public bool DepartFree(Dictionary<string,object> flight,string destination);
+ public bool SaveFlight(Dictionary<string,object> flight);
+ public void AdvanceVoyage(double delta);
+}
+public static class GameJson {
+ public static string Serialize(object value);
+ public static object Parse(string text);
+ public static Dictionary<string,object> Clone(Dictionary<string,object> value);
+}
+```
+
+Data保留原Godot字典键和单位（米/秒/CR/U），数值接受解析为double/int/long，不混入Unity对象；嵌套Dictionary<string,object>、数组List<object>。GameSession提交前先调用persist，失败不更改Data/发成功事件；Notice只状态通知。随机源可注入用于确定性合成验证。不得以简化重写改变供需、账本、冷链、事件或既有一键流程。补充静态Economy/ColdChain/CargoStandard查询方法按源码PascalCase命名，并在交接列明。
+
+namespace `Wayfarer.Presentation`，ART提供组件：
+
+```csharp
+public sealed class ShipPresentation : MonoBehaviour {
+ public void Bind(Transform shipRoot);
+ public void SetDocked(bool docked, bool instant=false);
+ public void Tick(float delta);
+ public void SetDoor(string door, bool open); // cockpit / boarding
+ public bool BoardingReady { get; }
+ public void SetLift(float floorHeight,float gateOpen); // Unity米，floorHeight与原Y相同
+}
+```
+
+船内固定在局部原点，外部世界随飞船逆姿态变换。Unity坐标相对Godot反射Z；Data.flight.pos仍保存Godot坐标，主控适配，不能双方重复翻转。ART装卸组件可先使用独立Payload DTO和start/end事件，禁止直接改经济Data/读写存档；具体接口先回报后与主控冻结。资产导出/动画不得重建覆盖人工Prefab。三个站点原点转换后haven=(0,0,0),relay=(0,0,6000),meadow=(-4800,0,3000)。
+
+## 验收
+
+范围是完整现有体验：主菜单/暂停、第一三人称、舱室交互、三站航行与机库、门梯货梯及搬运、订单与贸易、供需及温室恢复、冷链故障维修、升级及视觉效果、日志/提示/存档安全和桌面运行包。新增战斗/多人/复杂驾驶不在范围。
+
+先各自编译及合成检查，再主控逐差异整合、完整路径验证。源Godot规则和已有测试是对照依据，未端口功能必须登记，不以玩具版本冒充完整迁移。不得接触真实存档，测试只合成数据；不启动图形窗口，不输入或抢焦点，不关闭用户运行的Unity。主控当前Unity已打开，只用已配接口安全调度；各独立worktree可以通过获准-nographics入口检查，但不得启动同项目第二实例。完整GPU体验与用户人工操作需单独验收。

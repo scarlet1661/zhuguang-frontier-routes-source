@@ -199,7 +199,7 @@ func _process(delta: float) -> void:
 
 func refresh_displays() -> void:
 	var game: Node=ship.get_parent()
-	if not is_instance_valid(game.flight) or displays.size()<3: return
+	if not is_instance_valid(game.get("flight")) or displays.size()<3: return
 	var flight: Node3D=game.flight
 	var d: Dictionary=game.mission.data
 	var mode: String="自动泊靠" if flight.docking else ("自动巡航" if flight.cruise else ("已停靠" if not flight.dock.is_empty() else "太空悬停" if absf(flight.speed)<1 else "手动航行"))
