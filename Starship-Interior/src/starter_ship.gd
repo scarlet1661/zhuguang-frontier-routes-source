@@ -14,8 +14,15 @@ const PILOT := Vector3(0,0.12,-7.25)
 const PILOT_ACCESS := Vector3(0,0,-5.9)
 const SPAWN := Vector3(1.3,0.08,-0.2)
 var exhausts: Array[MeshInstance3D] = []
+@export_storage var authored_scene := false
 
 func _ready() -> void:
+	if authored_scene:
+		preload("res://src/ship_scene_bindings.gd").restore(self)
+		space()
+		space_atmosphere()
+		Finishes.environment(self)
+		return
 	font=Typography.ui(true)
 	palette()
 	material("hull","9ca4a2",0.25,0.68)
