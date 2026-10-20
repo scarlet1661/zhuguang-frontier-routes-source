@@ -17,7 +17,7 @@ namespace Wayfarer.Presentation
             foreach(string id in new[]{"n00088","n00130","n00210"}){
                 var face=root.Mechanism.Resolve(id);if(!face)throw new InvalidOperationException("Instrument face missing: "+id);
                 var bounds=face.GetComponent<MeshFilter>().sharedMesh.bounds;float width=bounds.size.x,height=bounds.size.y;
-                var rows=new TextMesh[5];for(int i=0;i<5;i++){var t=new GameObject("Live instrument line "+i).AddComponent<TextMesh>();t.transform.SetParent(face,false);t.font=font;t.fontSize=64;t.anchor=TextAnchor.UpperLeft;t.color=i==1?new Color(.81f,.91f,.87f):i==3?new Color(.79f,.68f,.48f):new Color(.57f,.72f,.75f);t.GetComponent<Renderer>().sharedMaterial=textMaterial;rows[i]=t;}screens.Add(rows);sizes.Add(new Vector2(width,height));
+                var rows=new TextMesh[5];for(int i=0;i<5;i++){var t=new GameObject("Live instrument line "+i).AddComponent<TextMesh>();t.transform.SetParent(face,false);t.font=font;t.fontSize=128;t.anchor=TextAnchor.UpperLeft;t.color=i==1?new Color(.81f,.91f,.87f):i==3?new Color(.79f,.68f,.48f):new Color(.57f,.72f,.75f);t.GetComponent<Renderer>().sharedMaterial=textMaterial;rows[i]=t;}screens.Add(rows);sizes.Add(new Vector2(width,height));
                 // Keep the imported dark display face and the authored glass/surround materials.
             }Font.textureRebuilt+=FontRebuilt;Refresh();
         }

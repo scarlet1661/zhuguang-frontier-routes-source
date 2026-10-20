@@ -182,6 +182,31 @@ namespace Wayfarer.Editor
                 result.message=WorldEmissionRepair.Run(r.operation=="repair_world_emission",r.expectedHash);
                 result.afterHash=WorldEmissionRepair.Hash();return result;
             }
+            if(r.operation=="verify_corridor")
+            {
+                if(BusyReason()!=null)throw new Exception("Editor busy: "+BusyReason());
+                result.message=CorridorSample.Verify();return result;
+            }
+            if(r.operation=="install_corridor")
+            {
+                if(BusyReason()!=null)throw new Exception("Editor busy: "+BusyReason());
+                result.message=CorridorSample.Install(r.expectedHash);return result;
+            }
+            if(r.operation=="inspect_corridor_model")
+            {
+                if(BusyReason()!=null)throw new Exception("Editor busy: "+BusyReason());
+                result.message=CorridorSample.InspectModel();return result;
+            }
+            if(r.operation=="snapshot_corridor"||r.operation=="snapshot_corridor_fixtures")
+            {
+                if(BusyReason()!=null)throw new Exception("Editor busy: "+BusyReason());
+                result.message=CorridorSample.SnapshotCurrent(r.operation=="snapshot_corridor_fixtures");return result;
+            }
+            if(r.operation=="inspect_last_build")
+            {
+                if(BusyReason()!=null)throw new Exception("Editor busy: "+BusyReason());
+                result.message=PlayerBuild.InspectLatest();return result;
+            }
             if(r.operation=="build_game_player")
             {
                 if(BusyReason()!=null)throw new Exception("Editor busy: "+BusyReason());

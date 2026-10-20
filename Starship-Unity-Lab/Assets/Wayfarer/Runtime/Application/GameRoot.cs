@@ -63,6 +63,7 @@ namespace Wayfarer.ApplicationModel
             var instruments=gameObject.AddComponent<InstrumentPresentation>();instruments.font=UI.font;instruments.Bind(this);
             cabinStatus=gameObject.AddComponent<CabinStatusPresentation>();cabinStatus.Bind(this);UpdateLanding(true);
             var reflections=gameObject.AddComponent<CabinReflections>();reflections.Bind(this);
+            var typography=gameObject.AddComponent<WorldTextPresentation>();typography.Bind(transform);
         }
         void RefreshUpgrades(){Mechanism.SetUpgrades(Economy.Level(Session.EconomyData,"hold"),Economy.Level(Session.EconomyData,"insulation"),Economy.Level(Session.EconomyData,"reliability"));}
         public void Notify(string message){if(string.IsNullOrEmpty(message))return;Message=message;MessageUntil=Time.unscaledTime+8;}

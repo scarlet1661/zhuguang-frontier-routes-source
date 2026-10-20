@@ -31,6 +31,14 @@ namespace Wayfarer.ApplicationModel
                 var cabin=root.GetComponent<Wayfarer.Presentation.CabinStatusPresentation>();Check("original cargo fixtures bound",cabin!=null);
                 Check("all live instruments",GetComponentsInChildren<TextMesh>().Count(t=>t.name.StartsWith("Live instrument line"))==15);
                 Check("instrument shader included in player",Resources.Load<Shader>("InstrumentText")!=null);
+                var corridor=root.Ship.Find("CorridorSample");
+                Check("Blender corridor survives packaged scene",corridor&&corridor.GetComponentsInChildren<MeshRenderer>().Length==52);
+                Check("corridor visuals add no competing collision",corridor.GetComponentsInChildren<Collider>(true).Length==0);
+                var typography=root.GetComponent<Wayfarer.Presentation.WorldTextPresentation>();
+                Check("imported world labels use live atlas binding",typography&&typography.StyledCount>50);
+                Check("world labels keep high density depth-tested font",root.GetComponentsInChildren<TextMesh>(true).Where(t=>t.font&&!t.name.StartsWith("Live instrument line")).All(t=>t.fontSize>=128&&t.GetComponent<Renderer>().sharedMaterial.shader.name=="Wayfarer/World Label"));
+                var returnSign=root.Ship.Find("Habitat return sign");
+                Check("return-side sign faces cargo approach",returnSign&&Vector3.Dot(-returnSign.forward,Vector3.back)>.999f);
                 var reflections=root.GetComponent<Wayfarer.Presentation.CabinReflections>();
                 Check("batch player never renders reflection probes",reflections&&!Wayfarer.Presentation.CabinReflections.CanCapture&&reflections.CaptureRequests==0);
                 Check("four local reflections included in player",root.Ship.GetComponentsInChildren<ReflectionProbe>().Length==4);

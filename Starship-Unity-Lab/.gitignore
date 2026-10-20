@@ -9,3 +9,4 @@
 *.csproj
 *.sln
 *.slnx
+/ArtSource/**/*.blend[1-9]
