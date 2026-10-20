@@ -10,6 +10,7 @@ namespace Wayfarer.ApplicationModel
         public bool Seated {get;private set;}
         public bool InputEnabled;
         public bool LookEnabled=true;
+        public float LookSensitivity=2.2f;
         public string Region=>transform.position.x>3.5f?"机库":transform.position.z>4.7f?"驾驶舱":transform.position.z>-.8f?"生活区":transform.position.z> -7.4f?"货舱":"维修区";
         public bool Aboard=>Mathf.Abs(transform.position.x)<3&&transform.position.y>-.8f&&Mathf.Abs(transform.position.z)<11;
         CharacterController body;Vector3 velocity,returnPosition;float yaw,pitch,orbitYaw=-.68f,elevation=.36f,distance=31;
@@ -33,12 +34,19 @@ namespace Wayfarer.ApplicationModel
             else if(Vector3.Distance(transform.position,new Vector3(0,0,5.9f))<2.1f){returnPosition=transform.position;body.enabled=false;transform.position=new Vector3(0,.12f,7.25f);Seated=true;yaw=pitch=0;transform.rotation=Quaternion.identity;InteriorCamera.transform.localPosition=Vector3.up*1.75f;}
             ApplyCursor();
         }
+        public void ResetSafePosition()
+        {
+            body.enabled=false;transform.position=new Vector3(1.3f,.08f,1.4f);transform.rotation=Quaternion.identity;
+            body.enabled=true;Seated=false;velocity=Vector3.zero;yaw=pitch=0;
+            InteriorCamera.transform.localPosition=Vector3.up*1.68f;InteriorCamera.transform.localRotation=Quaternion.identity;
+            SetExternal(false);
+        }
         public void Tick(float dt)
         {
             if(!InputEnabled)return;
             if(Input.GetKeyDown(KeyCode.F))torch.enabled=!torch.enabled;
             if(External){if(LookEnabled&&Input.GetMouseButton(1)){orbitYaw-=Input.GetAxisRaw("Mouse X")*.025f;elevation=Mathf.Clamp(elevation+Input.GetAxisRaw("Mouse Y")*.025f,-1.25f,1.25f);}if(LookEnabled)distance=Mathf.Clamp(distance*(1-Input.mouseScrollDelta.y*.1f),22,160);UpdateOrbit();return;}
-            if(LookEnabled&&(!Seated||Input.GetMouseButton(1))){yaw+=Input.GetAxisRaw("Mouse X")*2.2f;pitch=Mathf.Clamp(pitch-Input.GetAxisRaw("Mouse Y")*2.2f,-77,77);transform.localRotation=Quaternion.Euler(0,yaw,0);InteriorCamera.transform.localRotation=Quaternion.Euler(pitch,0,0);}
+            if(LookEnabled&&(!Seated||Input.GetMouseButton(1))){yaw+=Input.GetAxisRaw("Mouse X")*LookSensitivity;pitch=Mathf.Clamp(pitch-Input.GetAxisRaw("Mouse Y")*LookSensitivity,-77,77);transform.localRotation=Quaternion.Euler(0,yaw,0);InteriorCamera.transform.localRotation=Quaternion.Euler(pitch,0,0);}
             if(Seated)return;
             float x=(Input.GetKey(KeyCode.D)?1:0)-(Input.GetKey(KeyCode.A)?1:0),z=(Input.GetKey(KeyCode.W)?1:0)-(Input.GetKey(KeyCode.S)?1:0);var direction=transform.TransformDirection(new Vector3(x,0,z).normalized)*(Input.GetKey(KeyCode.LeftShift)?6.6f:4.1f);
             velocity.x=Mathf.MoveTowards(velocity.x,direction.x,22*dt);velocity.z=Mathf.MoveTowards(velocity.z,direction.z,22*dt);

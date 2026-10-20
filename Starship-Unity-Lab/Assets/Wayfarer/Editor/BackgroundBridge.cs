@@ -175,6 +175,13 @@ namespace Wayfarer.Editor
                 else result.message="Current fixed appearance asset set; use beforeHash for the repair.";
                 result.afterHash=AppearanceRepair.Hash();return result;
             }
+            if(r.operation=="inspect_world_emission"||r.operation=="repair_world_emission")
+            {
+                if(BusyReason()!=null)throw new Exception("Editor busy: "+BusyReason());
+                result.beforeHash=WorldEmissionRepair.Hash();
+                result.message=WorldEmissionRepair.Run(r.operation=="repair_world_emission",r.expectedHash);
+                result.afterHash=WorldEmissionRepair.Hash();return result;
+            }
             if(r.operation=="build_game_player")
             {
                 if(BusyReason()!=null)throw new Exception("Editor busy: "+BusyReason());

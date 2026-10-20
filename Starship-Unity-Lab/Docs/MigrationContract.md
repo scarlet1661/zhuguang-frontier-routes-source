@@ -1,5 +1,26 @@
 # MAIN-082：完整 Unity 迁移契约
 
+## MAIN-089 现有体验补齐与验收边界
+
+本轮仍由主控执行，旧 worktree 与定时暂停。对照旧版功能逐项核对，不把旧模型生成器、专项测试脚本或 Godot 编辑器工具当成必须重写的玩家功能。
+
+| 原体验 | Unity 对应入口 | 验证与边界 |
+| --- | --- | --- |
+| 一键航行、三站机库、供需/温室事件、订单/贸易/改装 | FlightController、GameSession、GameUI | 已有完整打包合成往返，新增手动接管后恢复导航；不增加出航步骤 |
+| 船壳、内饰、门梯货梯、搬运/固定装置 | Kestrel/World/Fixtures 与 Presentation | 复用 MAIN-083/085 的资产与碰撞证据，本轮不重新生成或改变几何 |
+| 任务指引、地图、实体终端 | GameUIExperience、GameUI、InstrumentPresentation | 补回目标位置/物理货量/冷链取舍，M/J 可再次关闭；旧约定检查与维修仍可操作 |
+| 市场库存/价格、预计差价、持货成本、账单/账本 | 站点服务与 J 日志 | 只读调用现有经济规则，区分报价/已成交、委托预留/实际在位及已损品质 |
+| 可选手动驾驶与离席自动制动 | FixedStep → FlightController.Tick | W/S 调速、A/D 转向、上下俯仰；停靠、未收梯、只读、面板/暂停/行走分别门禁，一键仍为默认 |
+| 灵敏度、安全位置、存档失败退出 | 暂停菜单 | 手动调整/恢复；先尝试保存，失败才提供明确的放弃选项；不静默丢弃、不修改存档格式 |
+| 原 Godot v8 导入 | 主菜单显式文件选择 | 仅合成文件验证；兼容保留固定市场的有效数据，不为补字段擅自升级个人档案 |
+| 截图、焦点与开发诊断 | F12、失焦暂停、日志/后台验证 | 普通截图已迁入；Godot 专属 Shift+F12 渲染对比诊断不复刻到 Unity，不影响运输玩法 |
+
+桌面候选改用普通 standalone 构建（BuildOptions.None），不再默认打入远程开发 PlayerConnection。此变更移除不需要的调试广播，不表示已确认用户 UAC 弹窗根因；不设置 RUNASADMIN、不关闭 Windows 安全功能。候选未通过无窗口验证前不更新桌面。
+
+本轮补修46份原有Standard发光材质的关键词/EmissiveIsBlack标记，保持原颜色、亮度、金属和光泽；固定白名单命令inspect_world_emission/repair_world_emission需哈希和无脏资产，备份后操作。无图形Null设备没有Shader颜色属性元数据，因此打包测试只检查实际绑定/关键词/标记，颜色使用编辑器原生资产核验；不能以HasProperty=false误报材质丢失。最终174731包76/76通过并更新桌面，UI80/80、材质46/46原报告均保留。
+
+着色器仍是已有 Unity 近似，GPU透明/阴影、人工操作和帧率须独立验收。最终报告、候选与已发布状态见总日志 MAIN-089；不能用逻辑检查替代实机画面或宣称两引擎逐像素一致。
+
 ## MAIN-085 材质与舱内照明修复
 
 `verify_game_appearance` 在独立 PreviewScene 检查实际游戏嵌套船资产、原金属参数/线性纹理、玻璃贴图、16盏灯、4个舱内反射探针和Shader导入错误，不渲染。`inspect_game_appearance` 返回固定资产集合的 beforeHash；`repair_game_appearance -ExpectedHash ...` 只恢复冻结导出遗漏的字段，逐资产脏状态保护，备份到 Automation/Backups/appearance-*，不会重新生成船Prefab。此操作用于本次迁移修复，不应对后续人工美术修改无条件重跑。

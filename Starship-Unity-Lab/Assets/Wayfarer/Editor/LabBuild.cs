@@ -76,7 +76,7 @@ namespace Wayfarer.Editor
             {
                 if(d.albedo>=0)m.mainTexture=Texture(d.albedo);
                 if(d.normal>=0){m.SetTexture("_BumpMap",Texture(d.normal));m.EnableKeyword("_NORMALMAP");}
-                m.SetColor("_EmissionColor",C(d.emission));if(C(d.emission).maxColorComponent>0)m.EnableKeyword("_EMISSION");
+                m.SetColor("_EmissionColor",C(d.emission));if(C(d.emission).maxColorComponent>0){m.globalIlluminationFlags&=~MaterialGlobalIlluminationFlags.EmissiveIsBlack;m.EnableKeyword("_EMISSION");}
                 if(d.transparent)
                 {
                     m.SetFloat("_Mode",3);m.SetInt("_SrcBlend",(int)BlendMode.One);m.SetInt("_DstBlend",(int)BlendMode.OneMinusSrcAlpha);

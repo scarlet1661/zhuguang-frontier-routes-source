@@ -8,7 +8,7 @@ using Map=System.Collections.Generic.Dictionary<string,object>;
 namespace Wayfarer.UI
 {
     // User-facing presentation only. Prices and eligibility come from the domain authority.
-    public sealed class GameUI:MonoBehaviour
+    public sealed partial class GameUI:MonoBehaviour
     {
         public Font font;
         public string Panel {get;private set;}="";
@@ -38,11 +38,13 @@ namespace Wayfarer.UI
             if(game.Paused||Panel!="")return true;
             float scale=Scale(screen);var canvas=screen/scale;var p=topLeftPixel/scale;
             if(new Rect(24,22,340,92).Contains(p)||new Rect(canvas.x-360,22,336,95).Contains(p))return true;
-            if(ColdChain.Broken(game.Session.Data)&&new Rect(24,132,330,100).Contains(p))return true;
+            if(!game.Player.External&&!game.Player.Seated&&ObjectiveBounds.Contains(p))return true;
+            if(ColdChain.HasCargo(game.Session.Data)&&CoolingBounds.Contains(p))return true;
             if(Time.unscaledTime<game.MessageUntil&&ToastBounds(canvas).Contains(p))return true;
             return (game.Player.External||game.Player.Seated)&&HelmBounds(canvas,game.Flight.Dock!=""&&expanded).Contains(p);
         }
-        public void OpenPanel(string panel){Panel=panel;scroll=Vector2.zero;game.Player.InputEnabled=false;game.Player.ApplyCursor();}
+        public void OpenPanel(string panel){Panel=panel;scroll=Vector2.zero;game.Flight.SuspendManual();game.Player.InputEnabled=false;game.Player.ApplyCursor();}
+        public void TogglePanel(string panel){if(Panel==panel)ClosePanel();else OpenPanel(panel);}
         public void ClosePanel(){Panel="";if(game){game.Player.InputEnabled=!game.Paused;game.Player.ApplyCursor();}}
         void Styles()
         {
@@ -65,12 +67,13 @@ namespace Wayfarer.UI
             GUILayout.BeginArea(new Rect(24,22,340,92),box);Label("K / 01 · "+game.Player.Region,small);Label("逐光：边境航线",heading);GUILayout.EndArea();
             GUILayout.BeginArea(new Rect(width-360,22,336,95),box);Label(game.Flight.Dock==""?"边境航线":Economy.PortNames[game.Flight.Dock],heading);Label("账户  "+D.I(game.Session.Data,"credits").ToString("N0")+" CR",small);GUILayout.EndArea();
             if(game.Player.External||game.Player.Seated)Helm(width,height);else{
+                GUILayout.BeginArea(ObjectiveBounds,box);Label(ObjectiveText(),body);Label(ObjectiveLocation()+" · M 导览 / J 日志",small);GUILayout.EndArea();
                 GUILayout.BeginArea(new Rect(24,height-82,630,60),box);Label("WASD 移动   E 交互   V 查看整船   F 手电   Esc 暂停",small);GUILayout.EndArea();
                 bool seat=Vector3.Distance(game.Player.transform.position,new Vector3(0,0,5.9f))<1.6f;
                 if(seat||game.Interaction!=""){GUILayout.BeginArea(new Rect(width*.5f-200,height*.58f,400,65),box);Label(seat?"E  入座":"E  "+StationName(game.Interaction));GUILayout.EndArea();}
                 GUI.Label(new Rect(width*.5f-5,height*.5f-10,20,20),"·",body);
             }
-            if(ColdChain.Broken(game.Session.Data)){GUILayout.BeginArea(new Rect(24,132,330,100),box);Label(D.S(game.Session.Voyage,"event")=="fan"?"风机停转":"冷却泵异常",heading);Label("柜温 "+D.N(game.Session.Voyage,"temperature").ToString("F1")+"°C · 可离席维修",small);GUILayout.EndArea();}
+            if(ColdChain.HasCargo(game.Session.Data)){GUILayout.BeginArea(CoolingBounds,box);Label(ColdChain.Status(game.Session.Data),heading);Label(CoolingText(),small);GUILayout.EndArea();}
             if(Time.unscaledTime<game.MessageUntil){GUILayout.BeginArea(ToastBounds(new Vector2(width,height)),box);toastScroll=GUILayout.BeginScrollView(toastScroll);Label(game.Message);GUILayout.EndScrollView();GUILayout.EndArea();}
             GUI.enabled=enabled;
             if(Panel!="")PanelWindow(width,height);
@@ -79,7 +82,13 @@ namespace Wayfarer.UI
         {
             GUILayout.BeginArea(new Rect(w*.5f-300,h*.5f-260,600,520),box);menuScroll=GUILayout.BeginScrollView(menuScroll);Label("逐光",title);Label("边境航线",heading);Label("一艘船，一条通向远方的航线。",small);GUILayout.Space(22);Rule();
             if(Button(game.Started?"继续航程":game.Session.ReadOnly?"进入（存档受保护，只读查看）":"启程"))game.Resume();
+            Label("V 双视角 · E 交互 · M 导览 · J 日志 · Esc 暂停",small);
+            Label("C / R 自动航行 · X 停船；可选 W/S 调速、A/D 转向、↑↓ 俯仰",small);
+            Label("鼠标灵敏度  "+game.Player.LookSensitivity.ToString("F1"),small);
+            game.Player.LookSensitivity=GUILayout.HorizontalSlider(game.Player.LookSensitivity,.7f,3.5f);
+            if(game.Started&&Button("回到安全位置")){game.Player.ResetSafePosition();game.Flight.SuspendManual();game.Resume();}
             if(Button("退出游戏"))game.Quit();
+            if(game.ExitSaveFailed){Label("保存失败。放弃后将从上次保存的位置继续。",small);if(Button("重试保存并退出"))game.Quit();if(Button("放弃未保存进度并退出"))game.QuitWithoutSaving();}
             if(!game.Started){GUILayout.Space(20);Label("导入旧版进度（可选）",small);importPath=GUILayout.TextField(importPath,new GUIStyle(GUI.skin.textField){font=font,fontSize=15},GUILayout.Height(32));if(Button("从所填文件导入",!string.IsNullOrWhiteSpace(importPath)))game.Import(importPath.Trim());Label("仅在你点击导入时读取所选文件；不会覆盖已有 Unity 进度。",small);}
             if(!string.IsNullOrEmpty(game.Save.Warning))Label(game.Save.Warning);if(Time.unscaledTime<game.MessageUntil)Label(game.Message);GUILayout.EndScrollView();GUILayout.EndArea();
         }
@@ -88,7 +97,7 @@ namespace Wayfarer.UI
             var s=game.Session;var e=s.EconomyData;bool docked=game.Flight.Dock!="";Rect area=HelmBounds(new Vector2(w,h),docked&&expanded);
             GUILayout.BeginArea(area,helmBox);GUILayout.BeginHorizontal();
             Column("目的地",Economy.PortNames[game.Flight.Destination],270);Column("货物",Enumerable.Range(0,5).Sum(i=>game.Cargo.SeatedUnits(i))+" / "+Economy.Capacity(e)+" U",210);
-            int contract=s.FreeFlight?0:D.I(Economy.Invoice(s.Data),"net");int margin=Economy.Goods(e).Sum(g=>Economy.ProjectedSaleTotal(s.Data,game.Flight.Destination,g))-Economy.Basis(e);Column("预计净收益",(contract+margin).ToString("N0")+" CR",240);Column("航行状态",game.Cargo.Busy?game.Cargo.Status:game.Flight.Status,260);GUILayout.EndHorizontal();
+            Column("预计净收益",ExpectedIncome().ToString("N0")+" CR",240);Column("航行状态",game.Cargo.Busy?game.Cargo.Status:game.Flight.Status,260);GUILayout.EndHorizontal();
             GUILayout.Space(HelmRowGap);GUILayout.BeginHorizontal();
             if(Button("前往目的地",game.Flight.CanTravel&&!game.Cargo.Busy&&!game.Flight.Cruise&&!game.Flight.Docking,180))RunHelmAction(()=>game.Travel());
             if(s.Allowed("accept")){if(Button("接取委托",docked&&!game.Cargo.Busy,150))RunHelmAction(()=>game.Act("accept"));}
@@ -100,29 +109,30 @@ namespace Wayfarer.UI
             if(docked&&Button(expanded?"收起站点服务":"站点服务",true,180))expanded=!expanded;
             if(Button(game.Player.External?"进入船内 · V":"查看整船 · V",true,180))RunHelmAction(()=>game.Player.SetExternal(!game.Player.External));
             GUILayout.FlexibleSpace();if(game.Flight.Dock==""){Label(game.Flight.Speed.ToString("F0")+" m/s · "+(game.Flight.Distance/1000).ToString("F1")+" km",small);if(Button("停车",true,80))RunHelmAction(()=>game.Flight.Stop());}GUILayout.EndHorizontal();
-            if(docked&&expanded){GUILayout.Space(10);Rule();GUILayout.BeginHorizontal();foreach(var entry in new[]{new[]{"orders","委托与航线"},new[]{"market","货物市场"},new[]{"upgrades","飞船改装"}})if(Button(entry[1],true,180)){tab=entry[0];scroll=Vector2.zero;}GUILayout.EndHorizontal();scroll=GUILayout.BeginScrollView(scroll);if(tab=="orders")Orders();else if(tab=="market")Market();else Upgrades();GUILayout.EndScrollView();}
+            if(docked&&expanded){GUILayout.Space(10);Rule();GUILayout.BeginHorizontal();foreach(var entry in new[]{new[]{"orders","委托与航线"},new[]{"market","货物市场"},new[]{"upgrades","飞船改装"},new[]{"ledger","货单与账目"}})if(Button(entry[1],true,180)){tab=entry[0];scroll=Vector2.zero;}GUILayout.EndHorizontal();scroll=GUILayout.BeginScrollView(scroll);if(tab=="orders")Orders();else if(tab=="market")Market();else if(tab=="ledger")CargoAndLedger();else Upgrades();GUILayout.EndScrollView();}
             GUILayout.EndArea();
         }
         void Column(string caption,string text,float width){GUILayout.BeginVertical(GUILayout.Width(width));Label(caption,small);Label(text,heading);GUILayout.EndVertical();}
         void Orders()
         {
-            var s=game.Session;GUILayout.BeginHorizontal();foreach(string port in GameSession.Ports.Keys)if(port!=game.Flight.Dock&&Button(Economy.PortNames[port],s.FreeFlight&&!game.Cargo.Busy,180))RunHelmAction(()=>game.ChooseDestination(port));GUILayout.EndHorizontal();
-            foreach(var order in Economy.Orders){if(order.Key=="greenhouse"&&!Greenhouse.Offer(s.Data)&&D.S(s.Data,"order_key")!="greenhouse")continue;var detail=(Map)order.Value;var offer=Economy.Offer(order.Key,Economy.Units(s.EconomyData),Economy.Capacity(s.EconomyData));GUILayout.BeginHorizontal();Label((D.S(s.Data,"order_key")==order.Key?"● ":"")+D.S(detail,"name"));Label(D.I(offer,"units")+" U · 最高净收入 "+D.I(offer,"maximum")+" CR",small);if(Button("选择",s.Stage=="available"&&!game.Cargo.Busy,85))RunHelmAction(()=>game.SelectOrder(order.Key));GUILayout.EndHorizontal();}
-            var frontier=D.Map(s.EconomyData,"frontier");Label("麦穗站 · "+(D.S(frontier,"phase")=="shortage"?"温室减产，缺工程配件":D.S(frontier,"phase")=="restoring"?"补给已到，温室修复中":"温室已恢复生产"),small);
+            var s=game.Session;GUILayout.BeginHorizontal();foreach(string port in Economy.Stations(s.EconomyData))if(port!=game.Flight.Dock&&Button(Economy.PortNames[port],s.FreeFlight&&!game.Cargo.Busy,180))RunHelmAction(()=>game.ChooseDestination(port));GUILayout.EndHorizontal();
+            foreach(var order in Economy.Orders){if(order.Key=="greenhouse"&&!Greenhouse.Offer(s.Data)&&D.S(s.Data,"order_key")!="greenhouse")continue;var detail=(Map)order.Value;var offer=Economy.Offer(order.Key,Economy.Units(s.EconomyData),Economy.Capacity(s.EconomyData));GUILayout.BeginHorizontal();Label((D.S(s.Data,"order_key")==order.Key?"● ":"")+D.S(detail,"name"));Label(D.I(offer,"units")+" U · "+(D.B(offer,"cold")?"冷藏":"常温")+" · 净收入上限 "+D.I(offer,"maximum")+" CR\n"+(D.I(offer,"shortfall")>0?"货位还缺 "+D.I(offer,"shortfall")+" U":"余舱 "+D.I(offer,"free")+" U")+" · → "+Economy.PortNames[order.Key=="greenhouse"?"meadow":game.Flight.Destination],small);if(Button("选择",s.Stage=="available"&&!game.Cargo.Busy&&!s.ReadOnly,85))RunHelmAction(()=>game.SelectOrder(order.Key));GUILayout.EndHorizontal();}
+            Label("委托无需本金 · 上限已扣服务费，货损与换泵另计",small);
+            if(s.EconomyData.ContainsKey("frontier")){var frontier=D.Map(s.EconomyData,"frontier");Label("麦穗站 · "+(D.S(frontier,"phase")=="shortage"?"温室减产，缺工程配件":D.S(frontier,"phase")=="restoring"?"补给已到，温室修复中":"温室已恢复生产"),small);}
         }
         void Market()
         {
-            var s=game.Session;GUILayout.BeginHorizontal();foreach(string g in Economy.Goods(s.EconomyData))if(Button(Economy.Names[g],true,130)){good=g;tradeQuote=null;}GUILayout.EndHorizontal();GUILayout.BeginHorizontal();
+            var s=game.Session;MarketOverview();GUILayout.BeginHorizontal();foreach(string g in Economy.Goods(s.EconomyData))if(Button(Economy.Names[g],true,130)){good=g;tradeQuote=null;}GUILayout.EndHorizontal();GUILayout.BeginHorizontal();
             if(Button("−",qty>1,45))SelectTradeQuantity(qty-1);Label(qty+" U",heading);if(Button("+",qty<32,45))SelectTradeQuantity(qty+1);Label("在船 "+D.I(D.Map(D.Map(s.EconomyData,"hold"),good),"units")+" U · "+Economy.Availability(s.EconomyData,game.Flight.Dock,good),small);
             if(Button("预览买入",!game.Cargo.Busy,145))tradeQuote=s.Quote(good,qty,true);if(Button("预览卖出",!game.Cargo.Busy,145))tradeQuote=s.Quote(good,qty,false);GUILayout.EndHorizontal();
-            if(tradeQuote!=null){if(D.B(tradeQuote,"ok")){Label((D.B(tradeQuote,"buying")?"买入":"卖出")+D.I(tradeQuote,"qty")+" U "+Economy.Names[D.S(tradeQuote,"good")]+" · "+D.I(tradeQuote,"total")+" CR");Label((D.B(tradeQuote,"buying")?"到站预估差价 ":"已实现利润 ")+D.I(tradeQuote,"profit")+" CR"+(D.S(tradeQuote,"good")=="medicine"?" · 途中需冷藏，损坏不可逆":""),small);if(Button("确认交易",!game.Cargo.Busy,180)){RunHelmAction(()=>game.Trade(tradeQuote));tradeQuote=null;}}else Label(D.S(tradeQuote,"message"));}
+            if(tradeQuote!=null){if(D.B(tradeQuote,"ok")){Label((D.B(tradeQuote,"buying")?"买入":"卖出")+D.I(tradeQuote,"qty")+" U "+Economy.Names[D.S(tradeQuote,"good")]+" · "+D.I(tradeQuote,"total")+" CR");Label((D.B(tradeQuote,"buying")?"到站预估差价 ":"成交后利润 ")+D.I(tradeQuote,"profit")+" CR · 维修另计"+(D.S(tradeQuote,"good")=="medicine"?" · 超温会折价":""),small);Label(QuoteDetail(tradeQuote),small);if(Button("确认交易",!game.Cargo.Busy,180)){RunHelmAction(()=>game.Trade(tradeQuote));tradeQuote=null;}}else Label(D.S(tradeQuote,"message"));}
         }
         void Upgrades()
         {
             var s=game.Session;foreach(string key in Economy.Upgrades.Keys){int level=Economy.Level(s.EconomyData,key);GUILayout.BeginHorizontal();Label(D.S(D.Map(Economy.Upgrades,key),"name")+" · Mk."+level);Label(Economy.UpgradeGain(key,level),small);if(Button("预览",!game.Cargo.Busy,85))upgradeQuote=s.UpgradeQuote(key);GUILayout.EndHorizontal();}
             if(upgradeQuote!=null){if(D.B(upgradeQuote,"ok")){Label("安装价格 "+D.I(upgradeQuote,"price")+" CR");if(Button("确认安装",!game.Cargo.Busy,180)){RunHelmAction(()=>game.Upgrade(upgradeQuote));upgradeQuote=null;}}else Label(D.S(upgradeQuote,"message"));}
         }
-        public static string StationName(string id)=>id=="cargo"?"装卸与冷藏":id=="engineering"?"系统诊断":id=="pump"?"冷却泵组":id=="equipment"?"备件柜":id=="life"?"生命保障":id=="crew"?"值班日志":id=="contracts"?"委托终端":id=="map"?"舰内导览":"航行日志";
+        public static string StationName(string id)=>id=="cargo"?"装卸与冷藏":id=="engineering"?"系统诊断":id=="pump"?"冷却泵组":id=="equipment"?"备件柜":id=="life"?"生命保障":id=="crew"?"值班日志":id=="contracts"?"委托终端":id=="map"?"舰内导览":id=="bridge"?"驾驶舱":"航行日志";
         public IEnumerable<string> StationActions(string station)
         {
             foreach(string action in ActionNames.Keys){
@@ -132,8 +142,9 @@ namespace Wayfarer.UI
         }
         public string RepairHint()
         {
-            var s=game.Session;if(!ColdChain.Broken(s.Data))return "设备运行正常。";
-            int step=D.I(s.Voyage,"step");
+            var s=game.Session;bool legacy=s.Stage=="fault";
+            if(!ColdChain.Broken(s.Data)&&!legacy)return "设备运行正常。";
+            int step=D.I(legacy?s.Data:s.Voyage,legacy?"fault_step":"step");
             if(step==0)return "维修区 · 前往系统诊断台。";
             if(D.S(s.Voyage,"event")=="fan")return "系统诊断台 · 复位风机。";
             if(step==1)return "系统诊断台 · 先隔离回路。";
@@ -143,13 +154,14 @@ namespace Wayfarer.UI
         void PanelWindow(float w,float h)
         {
             GUILayout.BeginArea(new Rect(w*.5f-350,h*.5f-260,700,520),box);GUILayout.BeginHorizontal();Label(StationName(Panel),heading);GUILayout.FlexibleSpace();if(Button("关闭",true,90))ClosePanel();GUILayout.EndHorizontal();Rule();scroll=GUILayout.BeginScrollView(scroll);
-            if(Panel=="journal"||Panel=="crew"){foreach(string line in D.List(game.Session.Data,"journal"))Label(line);}
-            else if(Panel=="map"){Label("船首 → 船尾",small);Label("驾驶舱\n↓\n生活区 · 备件柜 · 侧气闸\n↓\n货舱 · 冷藏与装卸\n↓\n维修区 · 泵组与系统诊断",heading);}
+            if(Panel=="journal"||Panel=="crew"){Label(ObjectiveText());CargoAndLedger();Label(game.Flight.Dock==""?"出发站行情 · 只读":"本站行情",heading);foreach(string g in Economy.Goods(game.Session.EconomyData))Label(MarketRow(g),small);Label("最近航行记录",heading);foreach(string line in D.List(game.Session.Data,"journal").Cast<string>().Reverse().Take(20))Label(line,small);}
+            else if(Panel=="map"){Label(ObjectiveText());Label(ObjectiveLocation(),small);DeckMap();}
             else if(Panel=="contracts"){Label("停靠服务可在整船驾驶界面办理。",body);if(Button("打开驾驶界面")){ClosePanel();game.Player.SetExternal(true);expanded=true;}}
             else{
-                Label(ColdChain.Status(game.Session.Data),heading);if(ColdChain.HasCargo(game.Session.Data))Label("柜温 "+D.N(game.Session.Voyage,"temperature").ToString("F1")+"°C · 品质 "+D.N(game.Session.Voyage,"quality").ToString("F0")+"%\n应急保冷剩余 "+D.N(game.Session.Voyage,"backup_left").ToString("F0")+" 秒",small);
+                Label(TerminalText(Panel));if(ColdChain.HasCargo(game.Session.Data))Label(CoolingText()+"\n应急保冷剩余 "+D.N(game.Session.Voyage,"backup_left").ToString("F0")+" 秒",small);
                 foreach(string action in StationActions(Panel))if(Button(ActionNames[action],!game.Cargo.Busy))game.Act(action,Panel);
                 Label(RepairHint(),small);
+                string decision=CoolingDecision();if(decision!="")Label(decision,small);
             }
             GUILayout.EndScrollView();GUILayout.EndArea();
         }
