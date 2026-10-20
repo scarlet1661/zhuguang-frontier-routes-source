@@ -32,6 +32,7 @@ namespace Wayfarer.Presentation
         static void Y(Transform t,float y){if(t){var p=t.localPosition;p.y=y;t.localPosition=p;}}
         public void Bind(Transform shipRoot)
         {
+            InnerHullCollision.Bind(shipRoot);
             nodes.Clear();foreach(var p in shipRoot.GetComponentsInChildren<ShipPart>(true))if(!string.IsNullOrEmpty(p.sourceId))nodes[p.sourceId]=p.transform;
             motion=GameJson.Parse(motionData.text) as Map;b=D.Map(motion,"boarding");f=D.Map(motion,"freight");
             foreach(var c in shipRoot.GetComponentsInChildren<Collider>(true))originalCollision[c]=c.enabled;

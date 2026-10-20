@@ -77,11 +77,16 @@ namespace Wayfarer.ApplicationModel
                 if(Input.GetKeyDown(KeyCode.E)&&!Player.External){if(Player.Seated||Vector3.Distance(Player.transform.position,new Vector3(0,0,5.9f))<1.6f)Player.ToggleSeat();else if(Interaction!="")UI.OpenPanel(Interaction);}
             }
             Player.Tick(Time.deltaTime);Interaction="";if(!Player.External&&!Player.Seated)foreach(var station in Stations)if(Vector3.Distance(Player.transform.position,station.Value)<1.65f){Interaction=station.Key;break;}
-            Cargo.Tick(Mathf.Min(Time.deltaTime,.1f));
-            Mechanism.SetDocked(Flight.Dock!="");UpdateLanding();Mechanism.Tick(Mathf.Min(Time.deltaTime,.1f));cabinStatus.Tick(Mathf.Min(Time.deltaTime,.1f));UpdateWorld();UpdateGates(Time.deltaTime);
+            SimulatePresentation(Time.deltaTime);
             uiClock+=Time.deltaTime;if(uiClock>.2f){uiClock=0;UI.RefreshText();}
         }
         void FixedUpdate(){if(Session==null||Paused)return;SimulateFlight(Time.fixedDeltaTime);}
+        // The same presentation step is used by the client and nographics checks:
+        // warehouse gates and receivers must run with the vehicle, not just its timeline.
+        internal void SimulatePresentation(float dt)
+        {
+            dt=Mathf.Min(dt,.1f);Cargo.Tick(dt);Mechanism.SetDocked(Flight.Dock!="");UpdateLanding();Mechanism.Tick(dt);cabinStatus.Tick(dt);UpdateWorld();UpdateGates(dt);
+        }
         internal void SimulateFlight(float dt){Flight.Tick(dt,Mechanism.Stowed);UpdateLanding();UpdateWorld();UpdateGates(dt);}
         void UpdateLanding(bool instant=false)=>Mechanism.SetLanding(Flight.Dock!=""||(Flight.Docking&&Flight.Distance<80),instant);
         void UpdateWorld(){Quaternion inverse=Quaternion.Inverse(Flight.UnityRotation);World.localRotation=inverse;World.localPosition=-(inverse*FlightController.Reflect(Flight.Position));if(Stars)Stars.localRotation=inverse;Player.UpdateOrbit();}

@@ -86,7 +86,9 @@ namespace Wayfarer.Presentation
             int slot=jobs.Peek().Slot;Vector3 home=homes[slot];float z=home.z;
             Vector3[] p={new Vector3(28,-1.635f,0),new Vector3(6.44f,-1.635f,0),new Vector3(6.44f,0,0),new Vector3(6.44f,0,0),new Vector3(4.55f,0,0),new Vector3(2,0,0),Vector3.zero,new Vector3(0,0,z),new Vector3(0,home.y,z),home};
             float[] times={.7f,4.9f,6.1f,6.7f,7.4f,8,8.5f,9.5f,9.8f,10.9f};
-            if(t<0){Vector3 receive=new Vector3(25.5f+2*(slot/2),-1.635f,slot%2==0?1.85f:-1.85f);return Vector3.Lerp(receive,p[0],Mathf.Clamp01((t+2)/2));}
+            // Base() subtracts the carrying clearance on every segment, including
+            // this warehouse branch. Keep it here until the pallet is set down.
+            if(t<0){Vector3 receive=new Vector3(25.5f+2*(slot/2),-1.635f,slot%2==0?1.85f:-1.85f);return Vector3.Lerp(receive,p[0],Mathf.Clamp01((t+2)/2))+Vector3.up*.12f*Mathf.Clamp01((t+2)/.5f);}
             for(int i=0;i<p.Length-1;i++)if(t<=times[i+1]||i==p.Length-2)return Vector3.Lerp(p[i],p[i+1],Mathf.Clamp01((t-times[i])/(times[i+1]-times[i])))+Vector3.up*.12f*Mathf.Min(Mathf.Clamp01((outbound?t+2:t)/.5f),Mathf.Clamp01((10.9f-t)/.5f));return home;
         }
         Vector3 Base(float t){var p=At(t);return t>=8.5f?new Vector3(0,0,p.z):p-Vector3.up*.12f*Mathf.Min(Mathf.Clamp01((outbound?t+2:t)/.5f),Mathf.Clamp01((10.9f-t)/.5f));}
@@ -116,7 +118,9 @@ namespace Wayfarer.Presentation
             if(Player){var p=Player.position;if(p.x>5.4f&&p.x<7.5f&&Mathf.Abs(p.z)<1.35f&&p.y> -1.9f&&p.y<2){Waiting=true;return;}}
             if(gripping){var home=homes[job.Slot];var gripBase=Base(10.9f);if(Occupied(gripBase,home)){Waiting=true;return;}returnClock+=dt;RoverPose(gripBase,home,true,Mathf.Clamp01(returnClock/.65f));if(returnClock>=.65f){gripping=false;returnClock=0;if(displayed[job.Slot])displayed[job.Slot].SetActive(false);carrier.SetActive(true);}return;}
             if(approaching||returning){
-                float nextClock=returnClock+dt,t=ReturnTime(nextClock);Vector3 next=ReturnPosition(nextClock);if(Occupied(rover.transform.position,next)){Waiting=true;return;}Machinery(t);RoverPose(next,returning?At(returnStart):next+Vector3.up*.02f,false,approaching?0:1-Mathf.Clamp01(nextClock/.55f));returnClock=nextClock;
+                // Only the first .55s withdraws from the old pallet. Afterwards
+                // the retracted fork travels with the chassis in all three axes.
+                float nextClock=returnClock+dt,t=ReturnTime(nextClock);Vector3 next=ReturnPosition(nextClock);if(Occupied(rover.transform.position,next)){Waiting=true;return;}Machinery(t);RoverPose(next,returning&&nextClock<.55f?At(returnStart):next+Vector3.up*.02f,false,approaching?0:1-Mathf.Clamp01(nextClock/.55f));returnClock=nextClock;
                 if(returnClock>=ReturnDuration){if(approaching){approaching=false;gripping=true;returnClock=0;}else{jobs.Dequeue();returning=false;if(Busy)StartJob();else{rover.SetActive(false);ship.SetDoor("boarding",false);ship.SetLift(-1.635f,0);ship.SetEntryGate(0);Sync(state);TransferCompleted?.Invoke();}}}return;
             }
             float timeline=outbound?10.9f-elapsed:elapsed;float nextTime=outbound?timeline-dt:timeline+dt;Vector3 nextAt=At(nextTime),baseAt=Base(nextTime);
