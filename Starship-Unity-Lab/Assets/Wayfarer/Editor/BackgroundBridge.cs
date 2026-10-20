@@ -161,6 +161,15 @@ namespace Wayfarer.Editor
                 if(BusyReason()!=null)throw new Exception("Editor busy: "+BusyReason());
                 result.message=UiVerification.Run();return result;
             }
+            if(r.operation=="inspect_game_appearance"||r.operation=="repair_game_appearance"||r.operation=="verify_game_appearance")
+            {
+                if(BusyReason()!=null)throw new Exception("Editor busy: "+BusyReason());
+                result.beforeHash=AppearanceRepair.Hash();
+                if(r.operation=="repair_game_appearance")result.message=AppearanceRepair.Repair(r.expectedHash);
+                else if(r.operation=="verify_game_appearance")result.message=AppearanceRepair.Verify();
+                else result.message="Current fixed appearance asset set; use beforeHash for the repair.";
+                result.afterHash=AppearanceRepair.Hash();return result;
+            }
             if(r.operation=="build_game_player")
             {
                 if(BusyReason()!=null)throw new Exception("Editor busy: "+BusyReason());

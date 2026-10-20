@@ -1,5 +1,13 @@
 # MAIN-082：完整 Unity 迁移契约
 
+## MAIN-085 材质与舱内照明修复
+
+`verify_game_appearance` 在独立 PreviewScene 检查实际游戏嵌套船资产、原金属参数/线性纹理、玻璃贴图、16盏灯、4个舱内反射探针和Shader导入错误，不渲染。`inspect_game_appearance` 返回固定资产集合的 beforeHash；`repair_game_appearance -ExpectedHash ...` 只恢复冻结导出遗漏的字段，逐资产脏状态保护，备份到 Automation/Backups/appearance-*，不会重新生成船Prefab。此操作用于本次迁移修复，不应对后续人工美术修改无条件重跑。
+
+玻璃使用自有原贴图及线性红通道粗糙度，透明双面、背面法线反转，不再丢失粗糙变化或投射不透明窗板阴影。工业材质仅恢复源shader明确声明的13项双面属性，保留现有漆面/金属/织物数值。原10盏投影灯恢复软阴影和逐像素照明，6盏补光仍无阴影；灯色、强度、位置、范围不改。四个原Reflection节点增加局部盒投影探针，原尺寸/强度0.55。
+
+CabinReflections只在正常图形运行且画质启用实时反射时，启动及应急灯状态改变后分帧更新探针；编辑器静态查看、PreviewScene及batchmode/nographics不会提交反射渲染。不是实时逐帧镜面，也未复制Godot所有灯光层/材质效果。实际GPU玻璃排序、阴影偏差、反射与性能仍须单独人工验收。
+
 用户明确要求将完整项目迁入Unity，后续更新以Unity为主。目录暂保留Starship-Unity-Lab避免破坏用户已打开的工程路径；对照场景和可编辑Prefab保留。Godot冻结为回退/只读对照，未经用户明确执行存档导入，不读取、复制或写入个人Godot存档。新Unity存档与旧引擎完全隔离。
 
 ## 分工与边界

@@ -28,6 +28,16 @@ namespace Wayfarer.ApplicationModel
                 var cabin=root.GetComponent<Wayfarer.Presentation.CabinStatusPresentation>();Check("original cargo fixtures bound",cabin!=null);
                 Check("all live instruments",GetComponentsInChildren<TextMesh>().Count(t=>t.name.StartsWith("Live instrument line"))==15);
                 Check("instrument shader included in player",Resources.Load<Shader>("InstrumentText")!=null);
+                var reflections=root.GetComponent<Wayfarer.Presentation.CabinReflections>();
+                Check("batch player never renders reflection probes",reflections&&!Wayfarer.Presentation.CabinReflections.CanCapture&&reflections.CaptureRequests==0);
+                Check("four local reflections included in player",root.Ship.GetComponentsInChildren<ReflectionProbe>().Length==4);
+                // The ship also contains two environment directional lights under fixture IDs.
+                // Check the sixteen authored cabin lights by ID, not the entire hierarchy count.
+                File.WriteAllText(Path.Combine(directory,"lighting-runtime.json"),GameJson.Serialize(D.M("supportsShadows",SystemInfo.supportsShadows,"graphicsDevice",SystemInfo.graphicsDeviceType.ToString(),"lights",root.Ship.GetComponentsInChildren<Light>(true).Select(l=>(object)D.M("id",l.GetComponent<ShipPart>().sourceId,"shadows",l.shadows.ToString(),"renderMode",l.renderMode.ToString(),"enabled",l.enabled,"active",l.gameObject.activeInHierarchy)).ToList())));
+                var shadowIds=new[]{"n00958","n00974","n00990","n01006","n01022","n01261","n01400","n01612","n01652","n02184"};
+                var cabinLights=root.Ship.GetComponentsInChildren<Light>(true).Where(l=>l.GetComponent<ShipPart>().sourceId.StartsWith("n",StringComparison.Ordinal)).ToArray();
+                Check("sixteen cabin lights preserve ten shadows and six fills",cabinLights.Length==16&&cabinLights.All(l=>shadowIds.Contains(l.GetComponent<ShipPart>().sourceId)?l.shadows==LightShadows.Soft&&l.renderMode==LightRenderMode.ForcePixel:l.shadows==LightShadows.None));
+                Check("cockpit optical material included",root.Mechanism.Resolve("n01811").GetComponent<Renderer>().sharedMaterial.shader.name=="Wayfarer/Canopy Glass"&&root.Mechanism.Resolve("n01811").GetComponent<Renderer>().sharedMaterial.GetTexture("_RoughnessMap")!=null);
                 Check("paused helm cannot accept",!root.UI.RunHelmAction(()=>root.Act("accept"))&&root.Session.Stage=="available");
                 root.Resume();root.UI.OpenPanel("journal");Check("journal blocks underlying helm",!root.UI.RunHelmAction(()=>root.Act("accept"))&&root.Session.Stage=="available"&&!root.Player.InputEnabled);
                 root.UI.ClosePanel();root.UI.RunHelmAction(()=>root.Act("accept"));Check("helm accepts contract",root.Session.Stage=="loading");

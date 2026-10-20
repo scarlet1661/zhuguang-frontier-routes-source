@@ -54,6 +54,7 @@ namespace Wayfarer.ApplicationModel
             Mechanism.SetDocked(Flight.Dock!="",true);RefreshUpgrades();UpdateWorld();UI.Initialize(this);Notify(Save.Warning);QualitySettings.vSyncCount=1;UnityEngine.Application.targetFrameRate=60;
             var instruments=gameObject.AddComponent<InstrumentPresentation>();instruments.font=UI.font;instruments.Bind(this);
             cabinStatus=gameObject.AddComponent<CabinStatusPresentation>();cabinStatus.Bind(this);UpdateLanding(true);
+            var reflections=gameObject.AddComponent<CabinReflections>();reflections.Bind(this);
         }
         void RefreshUpgrades(){Mechanism.SetUpgrades(Economy.Level(Session.EconomyData,"hold"),Economy.Level(Session.EconomyData,"insulation"),Economy.Level(Session.EconomyData,"reliability"));}
         public void Notify(string message){if(string.IsNullOrEmpty(message))return;Message=message;MessageUntil=Time.unscaledTime+8;}
