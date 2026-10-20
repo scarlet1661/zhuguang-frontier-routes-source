@@ -13,7 +13,7 @@ namespace Wayfarer.Editor
     }
     [Serializable] public class PartData
     {
-        public int id, parent, mesh;
+        public int id, parent, mesh, collisionLayer;
         public string name, sourcePath, bindingId, label, lightType;
         public float[] position, rotation, scale, textColor, lightColor;
         public int[] materials;

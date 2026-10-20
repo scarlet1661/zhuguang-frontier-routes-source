@@ -26,6 +26,7 @@ namespace Wayfarer.Editor
     }
     [Serializable] public class LabResult
     {
+        public string bridgeVersion="82.2";
         public string id,operation,status,message,assetPath,beforeHash,afterHash,backup,utc;
         public PartInfo[] parts;
         public int editorPid;
@@ -37,6 +38,7 @@ namespace Wayfarer.Editor
         public static string Queue=>TestQueue??"Automation";
         static double nextTick,nextHeartbeat;
         static bool working;
+        static bool refreshPending;
         static int heartbeatFailures;
         static double nextWarning;
         static BackgroundBridge(){EditorApplication.update+=Tick;}
@@ -82,6 +84,9 @@ namespace Wayfarer.Editor
             try
             {
                 EnsureDirectories();
+                // delayCall depends on inspector updates and may never run while unfocused.
+                // Execute on the next regular update, after the request receipt is committed.
+                if(refreshPending&&BusyReason()==null){refreshPending=false;AssetDatabase.Refresh(ImportAssetOptions.ForceUpdate);UnityEditor.Compilation.CompilationPipeline.RequestScriptCompilation();return;}
                 if(EditorApplication.timeSinceStartup>=nextHeartbeat)
                 {
                     bool saved=TryHeartbeat(JsonUtility.ToJson(new LabResult{status="ready",message=BusyReason()??"idle",utc=DateTime.UtcNow.ToString("o"),editorPid=System.Diagnostics.Process.GetCurrentProcess().Id},true));
@@ -124,6 +129,43 @@ namespace Wayfarer.Editor
             var result=new LabResult{id=r.id,operation=r.operation,status="ok",utc=DateTime.UtcNow.ToString("o"),editorPid=System.Diagnostics.Process.GetCurrentProcess().Id};
             if(!Regex.IsMatch(r.id??"",@"\A[A-Za-z0-9_-]{1,80}\z"))throw new Exception("Invalid request ID");
             if(r.operation=="status"){result.message=BusyReason()??"idle";return result;}
+            if(r.operation=="refresh_assets")
+            {
+                if(BusyReason()!=null)throw new Exception("Editor busy: "+BusyReason());
+                result.message="Asset refresh scheduled; query status after domain reload";
+                refreshPending=true;
+                return result;
+            }
+            if(r.operation=="verify_migration_domain")
+            {
+                if(BusyReason()!=null)throw new Exception("Editor busy: "+BusyReason());
+                result.message=MigrationVerification.RunDomain();return result;
+            }
+            if(r.operation=="import_migration_world")
+            {
+                if(BusyReason()!=null)throw new Exception("Editor busy: "+BusyReason());
+                result.message=WorldImport.Import();return result;
+            }
+            if(r.operation=="build_game_scene")
+            {
+                if(BusyReason()!=null)throw new Exception("Editor busy: "+BusyReason());
+                result.message=GameBuild.Build();return result;
+            }
+            if(r.operation=="verify_game_presentation")
+            {
+                if(BusyReason()!=null)throw new Exception("Editor busy: "+BusyReason());
+                result.message=PresentationVerification.Run();return result;
+            }
+            if(r.operation=="build_game_player")
+            {
+                if(BusyReason()!=null)throw new Exception("Editor busy: "+BusyReason());
+                result.message=PlayerBuild.Build();return result;
+            }
+            if(r.operation=="link_initial_game_scene")
+            {
+                if(BusyReason()!=null)throw new Exception("Editor busy: "+BusyReason());
+                result.message=GameBuild.LinkInitialScene(r.expectedHash);return result;
+            }
             if(r.operation=="verify_bridge_io")
             {
                 string previous=TestQueue;

@@ -1,0 +1,49 @@
+using System;
+using System.IO;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using Wayfarer.Game;
+namespace Wayfarer.ApplicationModel
+{
+    // Batch-only packaged-player acceptance. Its save directory is always a new child
+    // of this executable's Verification directory, never persistentDataPath or Godot.
+    public sealed class RuntimeVerification:MonoBehaviour
+    {
+        GameRoot root;string directory;List<object> checks=new List<object>();bool finished;
+        public static void Begin(GameRoot root)
+        {
+            if(!UnityEngine.Application.isBatchMode||UnityEngine.SystemInfo.graphicsDeviceType!=UnityEngine.Rendering.GraphicsDeviceType.Null){UnityEngine.Application.Quit(2);return;}
+            var verifier=root.gameObject.AddComponent<RuntimeVerification>();verifier.root=root;
+            verifier.directory=Path.Combine(Path.GetDirectoryName(UnityEngine.Application.dataPath),"Verification",Guid.NewGuid().ToString("N"));Directory.CreateDirectory(verifier.directory);verifier.StartCoroutine(verifier.Run());
+        }
+        void Check(string name,bool pass){checks.Add(D.M("name",name,"pass",pass));if(!pass)throw new Exception(name);}
+        IEnumerator Run()
+        {
+            yield return null;
+            try{
+                root.Initialize(Path.Combine(directory,"synthetic-campaign.json"));Check("actual scene initialization",root.Session!=null&&root.Player.InteriorCamera&&root.Player.OrbitCamera);
+                var cabin=root.GetComponent<Wayfarer.Presentation.CabinStatusPresentation>();Check("original cargo fixtures bound",cabin!=null);
+                Check("all live instruments",GetComponentsInChildren<TextMesh>().Count(t=>t.name.StartsWith("Live instrument line"))==15);
+                root.Act("accept");Check("helm accepts contract",root.Session.Stage=="loading");root.Act("load");Check("helm loads once",root.Cargo.Busy&&root.Session.Stage=="rendezvous");
+                root.Travel();Check("travel waits for load",root.Flight.Dock=="haven");
+                for(int i=0;i<10000&&root.Cargo.Busy;i++){root.Mechanism.Tick(.05f);root.Cargo.Tick(.05f);}Check("packaged cargo loaded",!root.Cargo.Busy);
+                cabin.Tick(1);Check("loaded receivers lock",root.Fixtures.Find("CargoBerths/Berth0").GetComponentsInChildren<Transform>().Where(t=>t.Find("LatchLever")!=null).All(t=>Quaternion.Angle(t.localRotation,Quaternion.identity)<.01f));
+                Check("capacity board follows actual cargo",root.Mechanism.Resolve("n01571").GetComponentInChildren<TextMesh>().text.Contains("12 / 24"));
+                root.Travel();Check("one-click departs",root.Flight.Dock=="");for(int i=0;i<7000&&root.Flight.Dock=="";i++){root.Mechanism.SetDocked(false);root.Mechanism.Tick(.1f);root.SimulateFlight(.1f);}Check("packaged ship reaches relay",root.Flight.Dock=="relay");
+                root.Mechanism.SetDocked(true,true);root.Act("deliver");Check("helm settles once",root.Session.Stage=="settled"&&D.I(root.Session.Data,"credits")==1130&&root.Cargo.Busy);
+                for(int i=0;i<10000&&root.Cargo.Busy;i++){root.Mechanism.Tick(.05f);root.Cargo.Tick(.05f);}Check("packaged unload finishes",!root.Cargo.Busy);root.Act("deliver");Check("no duplicate payment",D.I(root.Session.Data,"credits")==1130);
+                cabin.Tick(1);Check("empty receivers release",root.Fixtures.Find("CargoBerths/Berth0").GetComponentsInChildren<Transform>().Where(t=>t.Find("LatchLever")!=null).All(t=>Mathf.Abs(Quaternion.Angle(t.localRotation,Quaternion.identity)-90)<.01f));
+                root.Act("next");var quote=root.Session.Quote("ore",2,true);root.Trade(quote);Check("helm market commits",Economy.Units(root.Session.EconomyData)==2);for(int i=0;i<10000&&root.Cargo.Busy;i++){root.Mechanism.Tick(.05f);root.Cargo.Tick(.05f);}Check("trade cargo loaded",!root.Cargo.Busy);
+                root.Upgrade(root.Session.UpgradeQuote("hold"));cabin.Tick(1);var upper=root.Fixtures.Find("CargoBerths/Berth2");Check("purchased rack capacity and physical receiver",Economy.Capacity(root.Session.EconomyData)==28&&upper.gameObject.activeInHierarchy&&upper.GetComponentsInChildren<Collider>(true).All(c=>c.enabled)&&upper.GetComponentsInChildren<Renderer>().Any(r=>r.enabled));
+                root.SelectOrder("greenhouse");root.Act("accept");root.Act("load");for(int i=0;i<10000&&root.Cargo.Busy;i++){root.Mechanism.Tick(.05f);root.Cargo.Tick(.05f);}Check("greenhouse mixed shipment",!root.Cargo.Busy&&D.S(root.Session.Data,"order_key")=="greenhouse"&&Enumerable.Range(0,5).Sum(i=>root.Cargo.SeatedUnits(i))==10);
+                root.Travel();for(int i=0;i<7000&&root.Flight.Dock=="";i++){root.Mechanism.SetDocked(false);root.Mechanism.Tick(.1f);root.SimulateFlight(.1f);}Check("third station reached",root.Flight.Dock=="meadow");root.Mechanism.SetDocked(true,true);root.Act("deliver");for(int i=0;i<10000&&root.Cargo.Busy;i++){root.Mechanism.Tick(.05f);root.Cargo.Tick(.05f);}Check("meadow supplied and private cargo retained",D.S(D.Map(root.Session.EconomyData,"frontier"),"phase")=="restoring"&&!root.Cargo.Busy&&Enumerable.Range(0,5).Sum(i=>root.Cargo.SeatedUnits(i))==2);
+                Check("write packaged checkpoint",root.Flight.Checkpoint());var store=new SaveStore(root.Save.PathName);Check("packaged progress reload",D.Equal(store.Load(),root.Session.Data));
+                root.Player.SetExternal(false,false);Check("first person camera",root.Player.InteriorCamera.enabled&&!root.Player.OrbitCamera.enabled);root.Player.SetExternal(true,false);Check("third person camera",root.Player.OrbitCamera.enabled&&!root.Player.InteriorCamera.enabled);
+                Finish(0,"");
+            }catch(Exception e){Finish(1,e.ToString());}
+        }
+        void Finish(int code,string error){if(finished)return;finished=true;File.WriteAllText(Path.Combine(directory,"result.json"),GameJson.Serialize(D.M("checks",checks,"error",error,"exitCode",code,"graphicsValidated",false,"syntheticOnly",true,"graphicsDevice",UnityEngine.SystemInfo.graphicsDeviceType.ToString())));Debug.Log("WAYFARER_VERIFICATION "+directory);UnityEngine.Application.Quit(code);}
+    }
+}

@@ -4,6 +4,8 @@
 
 ## 分工与边界
 
+2026-10-20 最新控制：两个专项 worktree 已按用户要求停止；用户随后让主控继续迁移，未授权恢复专项。以下历史分工对应的本轮文件现全部由 MAIN 在主目录接管，原两个 worktree 保持不动。单写者与实际验证以总看板 MAIN-082 最新记录为准。
+
 - GAME-013：Runtime/Domain/**、Editor/Verification/DomainVerification.cs、原玩法交接/经验。逐项移植mission/economy/cold_chain/greenhouse/cargo_standard/cargo_payload数值与状态；只纯C#，不依赖UnityEngine，不操作文件。主控负责持久化IO、相机/航行/UI整合。
 - ART-013：Runtime/Presentation/**、Editor/Migration/WorldImport.cs、Editor/Verification/PresentationVerification.cs、Assets/Wayfarer/World/**、SourceData/world*、新增Godot只读导出组件scripts/unity_world_export.gd、原美术交接/经验。保留原船Prefab不覆盖；移植原站点资产和门梯/货梯/装卸/升级视觉机构，复用原网格与稳定sourceId。主控负责公共导入入口/游戏场景组装。
 - MAIN：Runtime/Application/**、Runtime/UI/**、Editor/Migration/GameBuild.cs、公共后台接口/验证入口、持久化IO、根说明/看板、集成发布。共享文件只主控修改。

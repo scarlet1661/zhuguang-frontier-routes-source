@@ -3,7 +3,7 @@ param(
  [string]$Pack='build/desktop-candidate/Wayfarer.pck',
  [string[]]$Tests=@('workbay:workbay_finish_verify.gd'),
  [switch]$Desktop,[switch]$Baseline,[switch]$CheckOnly,[switch]$LogicOnly,[switch]$BrandingOnly,[switch]$FrontierOnly,[switch]$HelmOnly,[switch]$BoardingPreview,[switch]$BoardingOnly,[switch]$CargoOnly,[switch]$HullOnly,[switch]$IntegrityOnly,[switch]$ThresholdOnly,
- [switch]$StairsOnly,[switch]$SeamsOnly,[switch]$DiagnosticsOnly,[switch]$ExportEditableShip,[switch]$EditableShipOnly,[switch]$UnityLabExport,
+ [switch]$StairsOnly,[switch]$SeamsOnly,[switch]$DiagnosticsOnly,[switch]$ExportEditableShip,[switch]$EditableShipOnly,[switch]$UnityLabExport,[switch]$UnityWorldExport,
  [int]$TimeoutSeconds=240
 )
 $ErrorActionPreference='Stop'
@@ -84,6 +84,7 @@ try {
    if($ExportEditableShip){$info.ArgumentList.Add('--export-editable-ship')}
    if($EditableShipOnly){$info.ArgumentList.Add('--editable-ship-only')}
    if($UnityLabExport){$info.ArgumentList.Add('--unity-lab-export')}
+   if($UnityWorldExport){$info.ArgumentList.Add('--unity-world-export')}
    $process=[Diagnostics.Process]::Start($info)
    $owned.Add(@{name=$name;process=$process;started=(Get-Date)})
   }

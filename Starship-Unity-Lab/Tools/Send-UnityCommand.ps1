@@ -1,7 +1,7 @@
 #requires -Version 7.0
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)][ValidateSet('status','list_parts','set_transform','set_material')][string]$Operation,
+    [Parameter(Mandatory)][ValidateSet('status','list_parts','set_transform','set_material','refresh_assets','verify_bridge_io','verify_migration_domain','verify_game_presentation','import_migration_world','build_game_scene','build_game_player')][string]$Operation,
     [string]$AssetPath='Assets/Wayfarer/Generated/Kestrel.prefab',
     [string]$TargetId,
     [float[]]$Position,

@@ -26,6 +26,9 @@ func run() -> void:
 		await audit_branding(save_path)
 		finish();return
 	await new_game()
+	if "--unity-world-export" in OS.get_cmdline_user_args():
+		await load("res://scripts/unity_world_export.gd").new().run(self)
+		finish();return
 	if "--diagnostics-only" in OS.get_cmdline_user_args() or ResourceLoader.exists("res://src/render_diagnostics.gd"):
 		await load("res://scripts/render_diagnostics_verify.gd").new().run(self)
 	if "--diagnostics-only" in OS.get_cmdline_user_args():

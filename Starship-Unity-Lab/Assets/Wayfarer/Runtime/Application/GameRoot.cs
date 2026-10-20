@@ -1,0 +1,114 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Collections.Generic;
+using UnityEngine;
+using Wayfarer.Game;
+using Wayfarer.Presentation;
+using Wayfarer.UI;
+using Map=System.Collections.Generic.Dictionary<string,object>;
+namespace Wayfarer.ApplicationModel
+{
+    public sealed class GameRoot:MonoBehaviour
+    {
+        public Transform Ship,World,Stars,Fixtures;
+        public ShipPresentation Mechanism;
+        public CargoPresentation Cargo;
+        public PlayerController Player;
+        public GameUI UI;
+        public GameSession Session {get;private set;}
+        public FlightController Flight {get;private set;}
+        public SaveStore Save {get;private set;}
+        public bool Paused {get;private set;}=true;
+        public bool Started {get;private set;}
+        public string Message {get;private set;}="";
+        public float MessageUntil;
+        public string Interaction {get;private set;}="";
+        readonly Dictionary<string,Transform> worldNodes=new Dictionary<string,Transform>();
+        readonly Dictionary<string,Vector3> gateRest=new Dictionary<string,Vector3>();
+        readonly Dictionary<string,float> apertures=new Dictionary<string,float>();
+        float uiClock;
+        CabinStatusPresentation cabinStatus;
+        public static readonly Dictionary<string,Vector3> Stations=new Dictionary<string,Vector3>{{"contracts",new Vector3(-1.15f,0,-.65f)},{"cargo",new Vector3(0,0,-3.1f)},{"life",new Vector3(1.5f,0,3)},{"equipment",new Vector3(1.6f,0,-1)},{"engineering",new Vector3(1.05f,0,-8.35f)},{"pump",new Vector3(-1.05f,0,-8.35f)},{"crew",new Vector3(-1.3f,0,2.3f)}};
+        static readonly Dictionary<string,string[]> Actions=new Dictionary<string,string[]>{{"contracts",new[]{"accept","load","deliver","next"}},{"cargo",new[]{"load","secure","cold_prepare","backup","deliver"}},{"life",new[]{"life"}},{"equipment",new[]{"spare"}},{"engineering",new[]{"power","diagnose","restart_fan","isolate","retest"}},{"pump",new[]{"replace"}},{"bridge",new[]{"test","release","deliver"}}};
+        void Start()
+        {
+            if(UnityEngine.Application.isBatchMode){enabled=false;RuntimeVerification.Begin(this);return;}
+            Initialize(Path.Combine(UnityEngine.Application.persistentDataPath,"campaign-unity.json"));
+        }
+        internal void Initialize(string savePath)
+        {
+            if(!Ship||!World||!Mechanism||!Cargo||!Player||!UI){enabled=false;Debug.LogError("Game scene is missing migration bindings.");return;}
+            RenderSettings.skybox=null;RenderSettings.fog=false;RenderSettings.ambientMode=UnityEngine.Rendering.AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor=new Color(.14f,.19f,.23f);RenderSettings.ambientEquatorColor=new Color(.08f,.11f,.13f);RenderSettings.ambientGroundColor=new Color(.035f,.04f,.05f);QualitySettings.shadowDistance=120;
+            // Editor play testing uses its own Unity campaign; never searches the Godot data directory.
+            Save=new SaveStore(savePath);Session=new GameSession(Save.Load(),Save.Persist,new System.Random()){ReadOnly=Save.ReadOnly};
+            Flight=new FlightController(Session);Flight.Notice+=Notify;Session.Notice+=Notify;
+            Mechanism.Bind(Ship);Player.Initialize();Mechanism.Player=Player.transform;
+            if(Mechanism.Motion.ContainsKey("collisionLayers"))foreach(Map item in D.List(Mechanism.Motion,"collisionLayers")){var t=Mechanism.Resolve(D.S(item,"id"));if(t&&D.I(item,"layer")==16)t.gameObject.layer=8;}
+            // The fifth upgraded tray is a runtime fixture, not part of the old base prefab.
+            if(Fixtures){var extra=Fixtures.Find("UpperCargoRight");if(extra)extra.gameObject.SetActive(false);}
+            Cargo.Bind(Ship,Mechanism);Cargo.Player=Player.transform;Cargo.Sync(Session.Data);Session.Changed+=RefreshUpgrades;
+            foreach(var p in World.GetComponentsInChildren<ShipPart>(true))worldNodes[p.sourceId]=p.transform;
+            foreach(Map h in D.List(Mechanism.Motion,"hangars")){foreach(string id in D.List(h,"leaves"))gateRest[id]=worldNodes[id].localPosition;apertures[D.S(h,"port")]=0;}
+            Mechanism.SetDocked(Flight.Dock!="",true);RefreshUpgrades();UpdateWorld();UI.Initialize(this);Notify(Save.Warning);QualitySettings.vSyncCount=1;UnityEngine.Application.targetFrameRate=60;
+            var instruments=gameObject.AddComponent<InstrumentPresentation>();instruments.font=UI.font;instruments.Bind(this);
+            cabinStatus=gameObject.AddComponent<CabinStatusPresentation>();cabinStatus.Bind(this);UpdateLanding(true);
+        }
+        void RefreshUpgrades(){Mechanism.SetUpgrades(Economy.Level(Session.EconomyData,"hold"),Economy.Level(Session.EconomyData,"insulation"),Economy.Level(Session.EconomyData,"reliability"));}
+        public void Notify(string message){if(string.IsNullOrEmpty(message))return;Message=message;MessageUntil=Time.unscaledTime+8;}
+        public void Resume(){if(Session.ReadOnly){Notify(Save.Warning);return;}Started=true;Paused=false;UI.ClosePanel();Player.InputEnabled=true;Player.ApplyCursor();}
+        public void Pause(){Paused=true;Player.InputEnabled=false;Player.ApplyCursor();if(Started&&!Session.ReadOnly&&!Flight.Checkpoint())Notify(Save.Warning);}
+        public void TogglePause(){if(Paused)Resume();else Pause();}
+        public void Import(string path){if(Started)return;var data=Save.ImportLegacy(path);if(data==null){Notify(Save.Warning);return;}Session=new GameSession(data,Save.Persist,new System.Random());Flight=new FlightController(Session);Flight.Notice+=Notify;Session.Notice+=Notify;Session.Changed+=RefreshUpgrades;Cargo.Finish(data);Mechanism.SetDocked(Flight.Dock!="",true);RefreshUpgrades();UpdateLanding(true);cabinStatus.Tick(0);UpdateWorld();Notify("旧版进度已导入 Unity，原文件未改动。");}
+        void Update()
+        {
+            if(Session==null)return;
+            if(Input.GetKeyDown(KeyCode.Escape)){if(UI.Panel!="")UI.ClosePanel();else TogglePause();}
+            if(Paused)return;
+            if(Input.GetKeyDown(KeyCode.F12))CaptureScreenshot();
+            Player.InputEnabled=UI.Panel=="";Player.LookEnabled=!UI.Hovering;
+            if(UI.Panel==""){
+                if(Input.GetKeyDown(KeyCode.V)){Player.SetExternal(!Player.External);UI.ClosePanel();}
+                if(Input.GetKeyDown(KeyCode.J))UI.OpenPanel("journal");
+                if(Input.GetKeyDown(KeyCode.M))UI.OpenPanel("map");
+                if(Input.GetKeyDown(KeyCode.C)||Input.GetKeyDown(KeyCode.R))Travel();
+                if(Input.GetKeyDown(KeyCode.X))Flight.Stop();
+                if(Input.GetKeyDown(KeyCode.E)&&!Player.External){if(Player.Seated||Vector3.Distance(Player.transform.position,new Vector3(0,0,5.9f))<1.6f)Player.ToggleSeat();else if(Interaction!="")UI.OpenPanel(Interaction);}
+            }
+            Player.Tick(Time.deltaTime);Interaction="";if(!Player.External&&!Player.Seated)foreach(var station in Stations)if(Vector3.Distance(Player.transform.position,station.Value)<1.65f){Interaction=station.Key;break;}
+            Cargo.Tick(Mathf.Min(Time.deltaTime,.1f));
+            Mechanism.SetDocked(Flight.Dock!="");UpdateLanding();Mechanism.Tick(Mathf.Min(Time.deltaTime,.1f));cabinStatus.Tick(Mathf.Min(Time.deltaTime,.1f));UpdateWorld();UpdateGates(Time.deltaTime);
+            uiClock+=Time.deltaTime;if(uiClock>.2f){uiClock=0;UI.RefreshText();}
+        }
+        void FixedUpdate(){if(Session==null||Paused)return;SimulateFlight(Time.fixedDeltaTime);}
+        internal void SimulateFlight(float dt){Flight.Tick(dt,Mechanism.Stowed);UpdateLanding();UpdateWorld();UpdateGates(dt);}
+        void UpdateLanding(bool instant=false)=>Mechanism.SetLanding(Flight.Dock!=""||(Flight.Docking&&Flight.Distance<80),instant);
+        void UpdateWorld(){Quaternion inverse=Quaternion.Inverse(Flight.UnityRotation);World.localRotation=inverse;World.localPosition=-(inverse*FlightController.Reflect(Flight.Position));if(Stars)Stars.localRotation=inverse;Player.UpdateOrbit();}
+        void UpdateGates(float dt)
+        {
+            foreach(Map h in D.List(Mechanism.Motion,"hangars")){
+                string port=D.S(h,"port");float desired=Flight.Dock!=port&&Vector3.Distance(Flight.Position,FlightController.Point(port))<380?1:0;
+                apertures[port]=Mathf.MoveTowards(apertures[port],desired,dt*.8f);int i=0;foreach(string id in D.List(h,"leaves")){var t=worldNodes[id];var rest=gateRest[id];t.localPosition=rest+Vector3.right*(i++%2==0?-1:1)*14.2f*Mathf.SmoothStep(0,1,apertures[port]);}
+                var warehouse=worldNodes[D.S(h,"warehouse")];var local=worldNodes[D.S(h,"root")].InverseTransformPoint(Player.transform.position);bool occupied=Flight.Dock==port&&local.x>21.8f&&Mathf.Abs(local.z)<3.65f&&local.y<5;
+                var p=warehouse.localPosition;p.y=Mathf.MoveTowards(p.y,(Flight.Dock==port&&Cargo.Busy||occupied)?5.5f:0,dt*9.9f);warehouse.localPosition=p;
+            }
+        }
+        public bool RemoteServices=>Flight.Dock!=""&&(Player.External||Player.Seated);
+        public void Travel(){if(!(Player.External||Player.Seated))return;if(Flight.StartJourney(Player.Aboard,Cargo.Busy))Cargo.ClearWarehouse();}
+        public void ChooseDestination(string id){if(RemoteServices&&!Cargo.Busy)Notify(Session.ChooseDestination(id).Message);}
+        public void SelectOrder(string key){if(RemoteServices&&!Cargo.Busy)Notify(Session.SelectOrder(key).Message);}
+        public void Act(string action,string station="")
+        {
+            bool remote=RemoteServices&&new[]{"accept","load","deliver","next","test","release"}.Contains(action);
+            bool nearby=Stations.ContainsKey(station)&&Vector3.Distance(Player.transform.position,Stations[station])<1.8f&&Actions.ContainsKey(station)&&Actions[station].Contains(action);
+            if(Cargo.Busy||(!remote&&!nearby))return;var before=GameJson.Clone(Session.Data);var result=Session.Act(action);Notify(result.Message);if(result.Ok){if(action=="load"||action=="deliver"||action=="handover")Cargo.Enqueue(before,Session.Data,action!="load");else if(!Cargo.Busy)Cargo.Sync(Session.Data);}
+        }
+        public void Trade(Map quote){if(!RemoteServices||Cargo.Busy)return;var before=GameJson.Clone(Session.Data);var result=Session.Trade(quote);Notify(result.Message);if(result.Ok)Cargo.Enqueue(before,Session.Data,!D.B(quote,"buying"));}
+        public void Upgrade(Map quote){if(RemoteServices&&!Cargo.Busy){var result=Session.Upgrade(quote);Notify(result.Message);if(result.Ok)Cargo.Sync(Session.Data);}}
+        void CaptureScreenshot(){if(UnityEngine.Application.isBatchMode)return;try{string folder=Path.Combine(UnityEngine.Application.persistentDataPath,"screenshots");Directory.CreateDirectory(folder);string file=Path.Combine(folder,"flight-"+DateTime.Now.ToString("yyyyMMdd-HHmmss-fff")+".png");ScreenCapture.CaptureScreenshot(file);Notify("截图已保存至 screenshots。");}catch(IOException){Notify("截图保存失败。");}}
+        public void Quit(){if(!Session.ReadOnly&&!Flight.Checkpoint()){Notify(Save.Warning);return;}UnityEngine.Application.Quit();}
+        void OnApplicationFocus(bool focused){if(!focused&&Session!=null){Pause();}/* Returning focus never captures the mouse; Resume is a player action. */}
+        void OnApplicationQuit(){if(Session!=null&&!Session.ReadOnly)Flight.Checkpoint();}
+    }
+}

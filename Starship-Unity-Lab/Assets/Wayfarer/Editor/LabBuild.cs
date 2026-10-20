@@ -13,10 +13,11 @@ namespace Wayfarer.Editor
 {
     public static class LabBuild
     {
-        public const string Generated = "Assets/Wayfarer/Generated";
-        public const string Prefab = Generated + "/Kestrel.prefab";
+        internal static string ImportGeneratedOverride,ImportSourceOverride;
+        public static string Generated => ImportGeneratedOverride??"Assets/Wayfarer/Generated";
+        public const string Prefab = "Assets/Wayfarer/Generated/Kestrel.prefab";
         public const string SceneDir = "Assets/Wayfarer/Scenes";
-        public const string Source = "Library/WayfarerSource";
+        public static string Source => ImportSourceOverride??"Library/WayfarerSource";
         [Serializable] class Cutaway { public string[] paths; }
         public static Vector3 V(float[] a) => new Vector3(a[0],a[1],-a[2]);
         public static Vector3 Scale(float[] a) => new Vector3(a[0],a[1],a[2]);
@@ -37,7 +38,7 @@ namespace Wayfarer.Editor
             float[] a=Floats(path);var v=new Vector3[a.Length/3];
             for(int i=0;i<v.Length;i++)v[i]=new Vector3(a[i*3],a[i*3+1],-a[i*3+2]);return v;
         }
-        static Mesh ConvertMesh(MeshData d)
+        internal static Mesh ConvertMesh(MeshData d)
         {
             var vertices=new List<Vector3>();var normals=new List<Vector3>();var uv=new List<Vector2>();var indices=new List<int[]>();
             foreach(var s in d.surfaces)
@@ -56,7 +57,7 @@ namespace Wayfarer.Editor
         }
         static string TexturePath(int id)=>Generated+"/Textures/texture_"+id.ToString("D4")+".png";
         static Texture2D Texture(int id)=>id<0?null:AssetDatabase.LoadAssetAtPath<Texture2D>(TexturePath(id));
-        static Material ConvertMaterial(MaterialData d)
+        internal static Material ConvertMaterial(MaterialData d)
         {
             bool industrial=d.approximation && (d.family>=0 || d.rough_tex>=0);
             var shader=Shader.Find(industrial?"Wayfarer/Industrial Finish":d.doubleSided&&!d.transparent?"Wayfarer/Double Sided PBR":"Standard");
@@ -101,7 +102,7 @@ namespace Wayfarer.Editor
             }
             if(result.Count<12)throw new Exception("Invalid convex hull");return result.ToArray();
         }
-        static void Collider(ColliderData d,GameObject go)
+        internal static void Collider(ColliderData d,GameObject go)
         {
             UnityEngine.Collider collider;
             if(d.type=="BoxShape3D"){var b=go.AddComponent<BoxCollider>();b.size=Scale(d.size);collider=b;}
