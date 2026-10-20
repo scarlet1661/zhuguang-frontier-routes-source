@@ -384,8 +384,10 @@ func audit_drive_root_seating() -> void:
 	check("drive root return reaches actual bevelled hull at all sampled stations",gap<=.005,"max lower-edge gap = "+str(gap)+"m")
 	var closed:=true
 	for side in [-1,1]:
+		# ART-016: the z=8.2 entry mid-point dropped from 2.85 to 2.62 (swept hood, no upright
+		# blade); the closure probe follows the authored section. Root points are unchanged.
 		var a:=Vector3(side*3.35,3.76,8.2);var c:=Vector3(side*6.2,1.37,8.2)
-		var b:=Vector3(side*4.7,2.85,8.2)*2-(a+c)*.5
+		var b:=Vector3(side*4.7,2.62,8.2)*2-(a+c)*.5
 		for t in [.25,.5,.75]:
 			var top: Vector3=a*(1-t)*(1-t)+b*2*t*(1-t)+c*t*t
 			var origin:=top-Vector3(0,.08,.2);var found:=false

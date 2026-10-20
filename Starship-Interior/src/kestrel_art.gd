@@ -220,7 +220,9 @@ static func body(s: Node3D) -> void:
 		var sections: Array=[]
 		# Start on the hull shoulder, bridge its taper, end on the nacelle crown.
 		# Heights must lie outside both envelopes, not buried inside the old shell.
-		for p in [[8.2,3.35,3.76,4.7,2.85,6.2,1.37],[9.4,3.35,3.42545,4.7,2.8,6.05,1.62],[10.5,2.856,2.936,4.7,2.62,5.95,1.76],[11.05,2.438,2.628,4.7,2.34,5.8,1.90]]:
+		# The z=8.2 entry lies just proud of the shoulder chamfer (15-60 mm), so the fairing
+		# rises aft as a swept hood to its z=9.4 crown instead of a 0.35 m upright blade.
+		for p in [[8.2,3.35,3.76,4.7,2.62,6.2,1.37],[9.4,3.35,3.42545,4.7,2.8,6.05,1.62],[10.5,2.856,2.936,4.7,2.62,5.95,1.76],[11.05,2.438,2.628,4.7,2.34,5.8,1.90]]:
 			var row: Array=[]
 			var a:=Vector3(side*p[1],p[2],p[0]);var c:=Vector3(side*p[5],p[6],p[0])
 			var b:=Vector3(side*p[3],p[4],p[0])*2-(a+c)*.5
