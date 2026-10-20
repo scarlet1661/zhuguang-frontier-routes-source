@@ -1,0 +1,197 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.RegularExpressions;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using Object = UnityEngine.Object;
+
+namespace Wayfarer.Editor
+{
+    [Serializable] public class LabRequest
+    {
+        public string id, operation, assetPath, targetId, expectedHash;
+        public float[] position, rotation, scale, color;
+        public float metallic=-1, roughness=-1;
+    }
+    [Serializable] public class PartInfo
+    {
+        public string id,path;
+        public float[] position,rotation,scale;
+        public string[] materials;
+    }
+    [Serializable] public class LabResult
+    {
+        public string id,operation,status,message,assetPath,beforeHash,afterHash,backup,utc;
+        public PartInfo[] parts;
+        public int editorPid;
+    }
+    [InitializeOnLoad]
+    public static class BackgroundBridge
+    {
+        internal static string TestQueue;
+        public static string Queue=>TestQueue??"Automation";
+        static double nextTick,nextHeartbeat;
+        static bool working;
+        static BackgroundBridge(){EditorApplication.update+=Tick;}
+        public static void EnsureDirectories()
+        {
+            foreach(string d in new[]{"Inbox","Processing","Results","Archive","Backups"})Directory.CreateDirectory(Queue+"/"+d);
+        }
+        public static string Hash(string path)
+        {
+            using(var sha=SHA256.Create())return BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(path))).Replace("-","").ToLowerInvariant();
+        }
+        static string HashText(string value)
+        {
+            using(var sha=SHA256.Create())return BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(value))).Replace("-","").ToLowerInvariant();
+        }
+        static void AtomicWrite(string path,string text)
+        {
+            string tmp=path+".tmp";File.WriteAllText(tmp,text,new UTF8Encoding(false));
+            if(File.Exists(path))File.Replace(tmp,path,null);else File.Move(tmp,path);
+        }
+        static void Tick()
+        {
+            // Batch tests explicitly pump their isolated queue. A build never consumes user requests.
+            if(Application.isBatchMode||working||EditorApplication.timeSinceStartup<nextTick)return;
+            nextTick=EditorApplication.timeSinceStartup+.5;
+            try
+            {
+                EnsureDirectories();
+                if(EditorApplication.timeSinceStartup>=nextHeartbeat)
+                {
+                    nextHeartbeat=EditorApplication.timeSinceStartup+5;
+                    AtomicWrite(Queue+"/editor-status.json",JsonUtility.ToJson(new LabResult{status="ready",message=BusyReason()??"idle",utc=DateTime.UtcNow.ToString("o"),editorPid=System.Diagnostics.Process.GetCurrentProcess().Id},true));
+                }
+                PumpOne();
+            }
+            catch(Exception e){Debug.LogWarning("Wayfarer bridge: "+e.Message);}
+        }
+        public static string BusyReason()
+        {
+            if(File.Exists(Queue+"/paused.flag"))return "background bridge paused";
+            if(EditorApplication.isCompiling||EditorApplication.isUpdating)return "compiling or importing";
+            if(EditorApplication.isPlayingOrWillChangePlaymode)return "Play mode";
+            if(PrefabStageUtility.GetCurrentPrefabStage()!=null)return "Prefab Mode is open; finish editing first";
+            for(int i=0;i<SceneManager.sceneCount;i++)if(SceneManager.GetSceneAt(i).isDirty)return "unsaved scene edits";
+            return null;
+        }
+        [MenuItem("Wayfarer/Pause background edits")]
+        static void Pause(){EnsureDirectories();File.WriteAllText(Queue+"/paused.flag","paused by user");}
+        [MenuItem("Wayfarer/Resume background edits")]
+        static void Resume(){if(File.Exists(Queue+"/paused.flag"))File.Delete(Queue+"/paused.flag");}
+        static string AssetPath(string path,string extension)
+        {
+            if(string.IsNullOrEmpty(path)||!path.StartsWith(LabBuild.Generated+"/",StringComparison.Ordinal)||path.Contains("\\")||path.Split('/').Any(p=>p==".."||p=="."))throw new Exception("Asset path outside editable lab assets");
+            if(!string.Equals(Path.GetExtension(path),extension,StringComparison.OrdinalIgnoreCase)||!File.Exists(path))throw new Exception("Asset does not exist or has wrong type");
+            var info=new FileInfo(Path.GetFullPath(path));
+            if((info.Attributes&FileAttributes.ReparsePoint)!=0)throw new Exception("Linked asset paths are not allowed");
+            for(var d=info.Directory;d!=null;d=d.Parent)if((d.Attributes&FileAttributes.ReparsePoint)!=0)throw new Exception("Linked directories are not allowed");
+            return path;
+        }
+        static void ValidateVector(float[] a,int length,string field,bool positive=false)
+        {
+            if(a==null||a.Length!=length||a.Any(v=>float.IsNaN(v)||float.IsInfinity(v)||Math.Abs(v)>10000||(positive&&v<.001f)))throw new Exception("Invalid "+field);
+        }
+        static float[] Vec(Vector3 a)=>new[]{a.x,a.y,a.z};
+        static float[] Quat(Quaternion q)=>new[]{q.x,q.y,q.z,q.w};
+        public static LabResult Execute(LabRequest r)
+        {
+            var result=new LabResult{id=r.id,operation=r.operation,status="ok",utc=DateTime.UtcNow.ToString("o"),editorPid=System.Diagnostics.Process.GetCurrentProcess().Id};
+            if(!Regex.IsMatch(r.id??"",@"\A[A-Za-z0-9_-]{1,80}\z"))throw new Exception("Invalid request ID");
+            if(r.operation=="status"){result.message=BusyReason()??"idle";return result;}
+            if(!new[]{"list_parts","set_transform","set_material"}.Contains(r.operation))throw new Exception("Unsupported operation");
+            bool write=r.operation.StartsWith("set_",StringComparison.Ordinal);
+            if(write&&BusyReason()!=null)throw new Exception("Editor busy: "+BusyReason());
+            string path=AssetPath(r.assetPath,r.operation=="set_material"?".mat":".prefab");result.assetPath=path;result.beforeHash=Hash(path);
+            if(write)
+            {
+                if(string.IsNullOrEmpty(r.expectedHash)||!string.Equals(r.expectedHash,result.beforeHash,StringComparison.OrdinalIgnoreCase))throw new Exception("Stale asset hash: re-read before editing");
+                if(EditorUtility.IsDirty(AssetDatabase.LoadMainAssetAtPath(path)))throw new Exception("Unsaved asset edits");
+            }
+            if(r.operation=="set_material")
+            {
+                if(r.color!=null&&r.color.Length>0){ValidateVector(r.color,4,"color");if(r.color.Any(v=>v<0||v>1))throw new Exception("Color must be 0..1");}
+                if(float.IsNaN(r.metallic)||float.IsInfinity(r.metallic)||r.metallic< -1||r.metallic>1||float.IsNaN(r.roughness)||float.IsInfinity(r.roughness)||r.roughness< -1||r.roughness>1)throw new Exception("Material values out of range");
+                var m=AssetDatabase.LoadAssetAtPath<Material>(path);if(!m)throw new Exception("Not a material");
+                if(!m.HasProperty("_Color")||!m.HasProperty("_Metallic")||!m.HasProperty("_Glossiness"))throw new Exception("Unsupported material properties");
+                Backup(r,result,path);
+                if(r.color!=null&&r.color.Length>0)m.color=LabBuild.C(r.color);
+                if(r.metallic>=0)m.SetFloat("_Metallic",r.metallic);if(r.roughness>=0)m.SetFloat("_Glossiness",1-r.roughness);
+                EditorUtility.SetDirty(m);AssetDatabase.SaveAssetIfDirty(m);
+            }
+            else
+            {
+                GameObject root=PrefabUtility.LoadPrefabContents(path);
+                try
+                {
+                    var parts=root.GetComponentsInChildren<ShipPart>(true);
+                    if(r.operation=="list_parts")
+                    {
+                        result.parts=parts.Select(p=>new PartInfo{id=p.sourceId,path=p.sourcePath,position=Vec(p.transform.localPosition),rotation=Quat(p.transform.localRotation),scale=Vec(p.transform.localScale),materials=p.GetComponent<Renderer>()?p.GetComponent<Renderer>().sharedMaterials.Select(m=>AssetDatabase.GetAssetPath(m)).ToArray():new string[0]}).ToArray();
+                    }
+                    else
+                    {
+                        var matched=parts.Where(p=>p.sourceId==r.targetId).ToArray();if(matched.Length!=1)throw new Exception("Target ID missing or ambiguous");
+                        ValidateVector(r.position,3,"position");ValidateVector(r.rotation,4,"quaternion");ValidateVector(r.scale,3,"scale",true);
+                        float norm=r.rotation.Sum(v=>v*v);if(Math.Abs(norm-1)>.01f)throw new Exception("Quaternion must be normalized");
+                        Backup(r,result,path);var t=matched[0].transform;t.localPosition=new Vector3(r.position[0],r.position[1],r.position[2]);
+                        t.localRotation=new Quaternion(r.rotation[0],r.rotation[1],r.rotation[2],r.rotation[3]);t.localScale=new Vector3(r.scale[0],r.scale[1],r.scale[2]);
+                        PrefabUtility.SaveAsPrefabAsset(root,path,out bool success);if(!success)throw new Exception("Prefab save failed");
+                    }
+                }
+                finally{PrefabUtility.UnloadPrefabContents(root);}
+            }
+            result.afterHash=Hash(path);return result;
+        }
+        static void Backup(LabRequest r,LabResult result,string path)
+        {
+            EnsureDirectories();string dir=Queue+"/Backups/"+r.id;if(Directory.Exists(dir))throw new Exception("Backup ID exists; use a new request ID");
+            Directory.CreateDirectory(dir);result.backup=dir+"/"+Path.GetFileName(path);File.Copy(path,result.backup);File.Copy(path+".meta",result.backup+".meta");
+            File.WriteAllText(dir+"/request.json",JsonUtility.ToJson(r,true));
+        }
+        public static bool PumpOne()
+        {
+            if(working)return false;EnsureDirectories();working=true;
+            try
+            {
+                // An interrupted mutation is never retried implicitly after a domain reload.
+                foreach(string interrupted in Directory.GetFiles(Queue+"/Processing","*.json"))
+                {
+                    string id=Path.GetFileNameWithoutExtension(interrupted),dest=Queue+"/Results/"+id+".json";
+                    if(!File.Exists(dest))AtomicWrite(dest,JsonUtility.ToJson(new LabResult{id=id,status="interrupted",message="Inspect asset hash and backup before retrying with a new ID",utc=DateTime.UtcNow.ToString("o")},true));
+                    File.Move(interrupted,Queue+"/Archive/"+id+"-interrupted-"+Guid.NewGuid().ToString("N")+".json");
+                }
+                string file=Directory.GetFiles(Queue+"/Inbox","*.json").OrderBy(p=>p,StringComparer.Ordinal).FirstOrDefault();if(file==null)return false;
+                string stem=Path.GetFileNameWithoutExtension(file);if(!Regex.IsMatch(stem,@"\A[A-Za-z0-9_-]{1,80}\z"))return false;
+                string payload=File.ReadAllText(file);LabRequest request=null;string parseError=null;
+                try{request=JsonUtility.FromJson<LabRequest>(payload);if(request==null||request.id!=stem)throw new Exception("Request ID must match filename");}
+                catch(Exception e){parseError=e.Message;}
+                if(parseError==null&&request.operation!="status"&&BusyReason()!=null)return false;
+                string receipt=Queue+"/Results/"+stem+".json",digest=Queue+"/Results/"+stem+".sha256";
+                if(File.Exists(receipt))
+                {
+                    bool same=File.Exists(digest)&&File.ReadAllText(digest)==HashText(payload);
+                    if(!same)AtomicWrite(Queue+"/Results/"+stem+"-duplicate-conflict.json",JsonUtility.ToJson(new LabResult{id=stem,status="error",message="ID reused with different payload; original result preserved"},true));
+                    File.Move(file,Queue+"/Archive/"+stem+"-duplicate-"+Guid.NewGuid().ToString("N")+".json");return true;
+                }
+                string processing=Queue+"/Processing/"+stem+".json";File.Move(file,processing);LabResult result;
+                try{if(parseError!=null)throw new Exception(parseError);result=Execute(request);}
+                catch(Exception e){result=new LabResult{id=stem,status="error",message=e.Message,utc=DateTime.UtcNow.ToString("o")};}
+                AtomicWrite(digest,HashText(payload));AtomicWrite(receipt,JsonUtility.ToJson(result,true));
+                File.Move(processing,Queue+"/Archive/"+stem+".json");return true;
+            }
+            finally{working=false;}
+        }
+        public static void ProcessPendingOnce()
+        {
+            if(!Application.isBatchMode)throw new Exception("Batch entry only; running editors use their update callback");
+            if(!PumpOne())throw new Exception("No executable queued request");
+        }
+    }
+}

@@ -13,6 +13,9 @@ func run() -> void:
 	output_dir=ProjectSettings.globalize_path(output_dir);DirAccess.make_dir_recursive_absolute(output_dir)
 	viewport=SubViewport.new();viewport.size=Vector2i(1440,900);viewport.own_world_3d=true;root.add_child(viewport)
 	check("display backend creates no native window",DisplayServer.get_name()=="headless")
+	if "--unity-lab-export" in OS.get_cmdline_user_args():
+		await load("res://scripts/unity_lab_export.gd").new().run(self)
+		finish(); return
 	if "--export-editable-ship" in OS.get_cmdline_user_args():
 		await load("res://scripts/ship_scene_export.gd").new().run(self)
 		finish(); return
