@@ -156,6 +156,11 @@ namespace Wayfarer.Editor
                 if(BusyReason()!=null)throw new Exception("Editor busy: "+BusyReason());
                 result.message=PresentationVerification.Run();return result;
             }
+            if(r.operation=="verify_game_ui")
+            {
+                if(BusyReason()!=null)throw new Exception("Editor busy: "+BusyReason());
+                result.message=UiVerification.Run();return result;
+            }
             if(r.operation=="build_game_player")
             {
                 if(BusyReason()!=null)throw new Exception("Editor busy: "+BusyReason());

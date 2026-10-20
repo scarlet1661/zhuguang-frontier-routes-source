@@ -64,3 +64,9 @@ public sealed class ShipPresentation : MonoBehaviour {
 范围是完整现有体验：主菜单/暂停、第一三人称、舱室交互、三站航行与机库、门梯货梯及搬运、订单与贸易、供需及温室恢复、冷链故障维修、升级及视觉效果、日志/提示/存档安全和桌面运行包。新增战斗/多人/复杂驾驶不在范围。
 
 先各自编译及合成检查，再主控逐差异整合、完整路径验证。源Godot规则和已有测试是对照依据，未端口功能必须登记，不以玩具版本冒充完整迁移。不得接触真实存档，测试只合成数据；不启动图形窗口，不输入或抢焦点，不关闭用户运行的Unity。主控当前Unity已打开，只用已配接口安全调度；各独立worktree可以通过获准-nographics入口检查，但不得启动同项目第二实例。完整GPU体验与用户人工操作需单独验收。
+
+## MAIN-084 驾驶与舱内仪表检查入口
+
+`Tools/Send-UnityCommand.ps1 -Operation verify_game_ui` 只在常驻编辑器空闲时使用独立 PreviewScene，测量实际字形边界/行距、驾驶座与生活区仪表网格视线、缩放布局和交互路由。三块屏的权威面为 n00088、n00130（驾驶舱）与 n00210（生活区）；第三块不能用驾驶座视点验收。屏幕文字使用 Resources/InstrumentText.shader，按字体实际包络适配，并跟随字体图集更新，不能再把 characterSize 当作米制字高。新原生字形或布局检查失败时保留原报告。
+
+驾驶UI的模态/暂停门禁由 RunHelmAction 与 GUI.enabled 同时实施；StationActions 由实际面板与专用检查共用，舱内维修不经驾驶门禁。鼠标区域按当前像素位置转换，不能依赖上次 OnGUI 的 Hovering 缓存。测试不调用系统输入；预览场景的 ApplyCursor/OnDisable 禁止改变光标。候选包继续由原 batchmode/nographics runner 测试，实际GPU透明度、字体观感与人工点击体验必须单列未验收。总开发日志维护在原并行开发.md，Claude接手也须续写，不另建平行看板。

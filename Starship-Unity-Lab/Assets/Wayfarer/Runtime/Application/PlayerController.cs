@@ -26,7 +26,7 @@ namespace Wayfarer.ApplicationModel
             SetExternal(true,false);
         }
         public void SetExternal(bool value,bool capture=true){External=value;InteriorCamera.enabled=!value;OrbitCamera.enabled=value;velocity=Vector3.zero;if(capture)ApplyCursor();}
-        public void ApplyCursor(){if(UnityEngine.Application.isBatchMode)return;bool locked=InputEnabled&&!External&&!Seated;Cursor.lockState=locked?CursorLockMode.Locked:CursorLockMode.None;Cursor.visible=!locked;}
+        public void ApplyCursor(){if(!UnityEngine.Application.isPlaying||UnityEngine.Application.isBatchMode)return;bool locked=InputEnabled&&!External&&!Seated;Cursor.lockState=locked?CursorLockMode.Locked:CursorLockMode.None;Cursor.visible=!locked;}
         public void ToggleSeat()
         {
             if(Seated){body.enabled=false;transform.position=returnPosition;body.enabled=true;Seated=false;InteriorCamera.transform.localPosition=Vector3.up*1.68f;}
@@ -51,6 +51,6 @@ namespace Wayfarer.ApplicationModel
             Vector3 delta=wanted-center;if(Physics.SphereCast(center,.22f,delta.normalized,out var hit,delta.magnitude,(1<<10)|(1<<12),QueryTriggerInteraction.Ignore))wanted=center+delta.normalized*Mathf.Max(1,hit.distance-.23f);
             OrbitCamera.transform.position=wanted;OrbitCamera.transform.LookAt(center);OrbitCamera.fieldOfView=52;OrbitCamera.nearClipPlane=.15f;OrbitCamera.farClipPlane=30000;
         }
-        void OnDisable(){if(!UnityEngine.Application.isBatchMode&&Cursor.lockState!=CursorLockMode.None){Cursor.lockState=CursorLockMode.None;Cursor.visible=true;}}
+        void OnDisable(){if(UnityEngine.Application.isPlaying&&!UnityEngine.Application.isBatchMode&&Cursor.lockState!=CursorLockMode.None){Cursor.lockState=CursorLockMode.None;Cursor.visible=true;}}
     }
 }

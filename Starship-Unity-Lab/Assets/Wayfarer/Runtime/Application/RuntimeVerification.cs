@@ -27,10 +27,17 @@ namespace Wayfarer.ApplicationModel
                 Check("packaged hollow hull has inner contact faces",root.Ship.GetComponentsInChildren<Wayfarer.Presentation.InnerHullCollision>().Count(c=>c.Inner&&c.Inner.enabled)==4);
                 var cabin=root.GetComponent<Wayfarer.Presentation.CabinStatusPresentation>();Check("original cargo fixtures bound",cabin!=null);
                 Check("all live instruments",GetComponentsInChildren<TextMesh>().Count(t=>t.name.StartsWith("Live instrument line"))==15);
-                root.Act("accept");Check("helm accepts contract",root.Session.Stage=="loading");root.Act("load");Check("helm loads once",root.Cargo.Busy&&root.Session.Stage=="rendezvous");
+                Check("instrument shader included in player",Resources.Load<Shader>("InstrumentText")!=null);
+                Check("paused helm cannot accept",!root.UI.RunHelmAction(()=>root.Act("accept"))&&root.Session.Stage=="available");
+                root.Resume();root.UI.OpenPanel("journal");Check("journal blocks underlying helm",!root.UI.RunHelmAction(()=>root.Act("accept"))&&root.Session.Stage=="available"&&!root.Player.InputEnabled);
+                root.UI.ClosePanel();root.UI.RunHelmAction(()=>root.Act("accept"));Check("helm accepts contract",root.Session.Stage=="loading");
+                root.UI.RunHelmAction(()=>root.Act("load"));Check("helm loads once",root.Cargo.Busy&&root.Session.Stage=="rendezvous");
+                var instruments=root.GetComponent<Wayfarer.Presentation.InstrumentPresentation>();instruments.Refresh();
+                Check("instrument waits for physical load",root.Mechanism.Resolve("n00088").GetComponentsInChildren<TextMesh>()[3].text.Contains("0 / 24"));
                 root.Travel();Check("travel waits for load",root.Flight.Dock=="haven");
                 var crewHome=root.Player.transform.position;var body=root.Player.GetComponent<CharacterController>();body.enabled=false;root.Player.transform.position=new Vector3(6.44f,-1.6f,0);root.SimulatePresentation(.05f);Check("packaged cargo yields to crew on lift",root.Cargo.Waiting);root.Player.transform.position=crewHome;body.enabled=true;
                 for(int i=0;i<10000&&root.Cargo.Busy;i++){root.SimulatePresentation(.05f);}Check("packaged cargo loaded",!root.Cargo.Busy);
+                instruments.Refresh();Check("instrument shows physically loaded cargo",root.Mechanism.Resolve("n00088").GetComponentsInChildren<TextMesh>()[3].text.Contains("12 / 24"));
                 cabin.Tick(1);Check("loaded receivers lock",root.Fixtures.Find("CargoBerths/Berth0").GetComponentsInChildren<Transform>().Where(t=>t.Find("LatchLever")!=null).All(t=>Quaternion.Angle(t.localRotation,Quaternion.identity)<.01f));
                 Check("capacity board follows actual cargo",root.Mechanism.Resolve("n01571").GetComponentInChildren<TextMesh>().text.Contains("12 / 24"));
                 root.Travel();Check("one-click departs",root.Flight.Dock=="");for(int i=0;i<7000&&root.Flight.Dock=="";i++){root.Mechanism.SetDocked(false);root.Mechanism.Tick(.1f);root.SimulateFlight(.1f);}Check("packaged ship reaches relay",root.Flight.Dock=="relay");
