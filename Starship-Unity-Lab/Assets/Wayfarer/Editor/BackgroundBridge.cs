@@ -182,6 +182,21 @@ namespace Wayfarer.Editor
                 result.message=WorldEmissionRepair.Run(r.operation=="repair_world_emission",r.expectedHash);
                 result.afterHash=WorldEmissionRepair.Hash();return result;
             }
+            if(r.operation=="inspect_world_text"||r.operation=="repair_world_text")
+            {
+                if(BusyReason()!=null)throw new Exception("Editor busy: "+BusyReason());
+                result.message=WorldTextRepair.Run(r.assetPath,r.expectedHash,r.operation=="repair_world_text");return result;
+            }
+            if(r.operation=="inspect_render_stability")
+            {
+                if(BusyReason()!=null)throw new Exception("Editor busy: "+BusyReason());
+                result.message=RenderInspection.Inspect();return result;
+            }
+            if(r.operation=="repair_game_view")
+            {
+                if(BusyReason()!=null)throw new Exception("Editor busy: "+BusyReason());
+                result.message=RenderInspection.RepairGameView();return result;
+            }
             if(r.operation=="verify_corridor")
             {
                 if(BusyReason()!=null)throw new Exception("Editor busy: "+BusyReason());

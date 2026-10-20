@@ -61,6 +61,17 @@ namespace Wayfarer.ApplicationModel
                 var crewHome=root.Player.transform.position;var body=root.Player.GetComponent<CharacterController>();body.enabled=false;root.Player.transform.position=new Vector3(6.44f,-1.6f,0);root.SimulatePresentation(.05f);Check("packaged cargo yields to crew on lift",root.Cargo.Waiting);root.Player.transform.position=crewHome;body.enabled=true;
                 for(int i=0;i<10000&&root.Cargo.Busy;i++){root.SimulatePresentation(.05f);}Check("packaged cargo loaded",!root.Cargo.Busy);
                 instruments.Refresh();Check("instrument shows physically loaded cargo",root.Mechanism.Resolve("n00088").GetComponentsInChildren<TextMesh>()[3].text.Contains("12 / 24"));
+                var worldLabels=root.GetComponentsInChildren<TextMesh>(true).Where(t=>t.font&&!t.name.StartsWith("Live instrument line")).ToArray();
+                Check("new physical cargo includes manifest labels",worldLabels.Any(t=>t.name=="Manifest"&&t.gameObject.activeInHierarchy));
+                Check("new cargo and all world labels retain depth shader",worldLabels.All(t=>t.fontSize>=128&&t.GetComponent<Renderer>().sharedMaterial.shader.name=="Wayfarer/World Label"));
+                // Exercise the native font-material reset failure after startup, not just initial Bind.
+                foreach(var t in root.GetComponentsInChildren<TextMesh>(true).Where(t=>t.font))t.GetComponent<Renderer>().sharedMaterial=t.font.material;
+                typography.RefreshBindings();instruments.RefreshBindings();
+                // Null graphics cannot validate texture bindings; the native editor check covers atlas identity.
+                Check("world text repairs default font material after atlas reset",worldLabels.All(t=>t.GetComponent<Renderer>().sharedMaterial.shader.name=="Wayfarer/World Label"));
+                Check("physical instruments repair depth binding after atlas reset",root.GetComponentsInChildren<TextMesh>(true).Where(t=>t.name.StartsWith("Live instrument line")).All(t=>t.GetComponent<Renderer>().sharedMaterial.shader.name=="Wayfarer/InstrumentText"));
+                var labelScales=worldLabels.Select(t=>t.characterSize).ToArray();typography.Register(root.transform);
+                Check("repeated text registration preserves physical glyph size",worldLabels.Select((t,i)=>Mathf.Approximately(t.characterSize,labelScales[i])).All(s=>s));
                 cabin.Tick(1);Check("loaded receivers lock",root.Fixtures.Find("CargoBerths/Berth0").GetComponentsInChildren<Transform>().Where(t=>t.Find("LatchLever")!=null).All(t=>Quaternion.Angle(t.localRotation,Quaternion.identity)<.01f));
                 Check("capacity board follows actual cargo",root.Mechanism.Resolve("n01571").GetComponentInChildren<TextMesh>().text.Contains("12 / 24"));
                 root.Travel();Check("one-click departs",root.Flight.Dock=="");

@@ -1,5 +1,11 @@
 # MAIN-082：完整 Unity 迁移契约
 
+## MAIN-097 世界文字遮挡与字体生命周期
+
+实体TextMesh统一使用WorldLabel深度材质；实时仪表使用InstrumentText，两者均ZTest LEqual/ZWrite Off，HUD仍为屏幕UI。当前船/世界/设施/货物预制体直接维护，不再绑定GUI/Text Shader。运行中新建货箱必须经WorldTextPresentation.Register登记，原有字形尺寸按字号同比保留；字体图集变化、LateUpdate与现有相机onPreCull恢复材质绑定。不得为文字另开覆盖相机或禁用墙体遮挡。
+
+原生Editor合成检查负责字体纹理/字形边界和Shader导入，Null候选检查负责新货箱/材料回退及装卸流程；均不能代表GPU遮挡观感已验收。PreviewScene检查须显式Release临时字体材质/事件，静态相机与字体事件只在Play/运行中注册，避免销毁预览后访问旧TextMesh。游戏视图禁用低分辨率预览的修复只操作既有GameView，不打开或聚焦窗口；窗口大小仍由用户决定。
+
 ## MAIN-092 贸易、供需与升级一致性
 
 GameUI保留市场完好参考价，同时显示在船药品品质与按实际质量计算并取整的首件售价。药品买入预估差价明确按新货完好品质估算；已有受损库存时，QuoteDetail预览加权混装后品质，避免将参考差价误认作实际回报。无预览写入、不改变价格/库存/货损/升级/存档规则。

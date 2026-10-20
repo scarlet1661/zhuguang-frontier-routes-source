@@ -19,14 +19,14 @@ namespace Wayfarer.Presentation
                 var bounds=face.GetComponent<MeshFilter>().sharedMesh.bounds;float width=bounds.size.x,height=bounds.size.y;
                 var rows=new TextMesh[5];for(int i=0;i<5;i++){var t=new GameObject("Live instrument line "+i).AddComponent<TextMesh>();t.transform.SetParent(face,false);t.font=font;t.fontSize=128;t.anchor=TextAnchor.UpperLeft;t.color=i==1?new Color(.81f,.91f,.87f):i==3?new Color(.79f,.68f,.48f):new Color(.57f,.72f,.75f);t.GetComponent<Renderer>().sharedMaterial=textMaterial;rows[i]=t;}screens.Add(rows);sizes.Add(new Vector2(width,height));
                 // Keep the imported dark display face and the authored glass/surround materials.
-            }Font.textureRebuilt+=FontRebuilt;Refresh();
+            }if(UnityEngine.Application.isPlaying){Font.textureRebuilt+=FontRebuilt;Camera.onPreCull+=BeforeCamera;}Refresh();
         }
         void Update(){if(!game||game.Session==null)return;clock+=Time.unscaledDeltaTime;if(clock>=.4f){clock=0;Refresh();}}
         void Text(int screen,params string[] rows)
         {
             var size=sizes[screen];
             for(int i=0;i<5;i++){
-                var t=screens[screen][i];t.text=rows[i];font.RequestCharactersInTexture(t.text,t.fontSize);
+                var t=screens[screen][i];if(t.text==rows[i])continue;t.text=rows[i];font.RequestCharactersInTexture(t.text,t.fontSize);
                 // characterSize is a font-unit multiplier, not a physical height.
                 // Fit the actual glyph mesh, including Chinese and changing numeric widths.
                 t.characterSize=1;var b=t.GetComponent<Renderer>().localBounds;
@@ -37,7 +37,11 @@ namespace Wayfarer.Presentation
             textMaterial.mainTexture=font.material.mainTexture;
         }
         void FontRebuilt(Font changed){if(changed==font&&textMaterial)textMaterial.mainTexture=font.material.mainTexture;}
-        void OnDestroy(){Font.textureRebuilt-=FontRebuilt;if(textMaterial){if(UnityEngine.Application.isPlaying)Destroy(textMaterial);else DestroyImmediate(textMaterial);}}
+        public void RefreshBindings(){if(!textMaterial)return;textMaterial.mainTexture=font.material.mainTexture;foreach(var screen in screens)foreach(var row in screen){if(!row)continue;var r=row.GetComponent<Renderer>();if(r.sharedMaterial!=textMaterial)r.sharedMaterial=textMaterial;}}
+        void LateUpdate(){RefreshBindings();}
+        void BeforeCamera(Camera camera){RefreshBindings();}
+        public void Release(){Font.textureRebuilt-=FontRebuilt;Camera.onPreCull-=BeforeCamera;if(textMaterial){if(UnityEngine.Application.isPlaying)Destroy(textMaterial);else DestroyImmediate(textMaterial);}textMaterial=null;screens.Clear();sizes.Clear();}
+        void OnDestroy(){Release();}
         public void Refresh()
         {
             var s=game.Session;var f=game.Flight;int units=Enumerable.Range(0,5).Sum(i=>game.Cargo.SeatedUnits(i));int capacity=Economy.Capacity(s.EconomyData);bool cold=ColdChain.HasCargo(s.Data);

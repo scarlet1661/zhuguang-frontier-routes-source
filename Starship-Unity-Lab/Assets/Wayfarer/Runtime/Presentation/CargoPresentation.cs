@@ -45,7 +45,9 @@ namespace Wayfarer.Presentation
             var baseSource=palletPrototypes.transform.Find("supplies_1_loose");for(int i=0;i<Math.Min(4,baseSource.childCount);i++){var copy=Instantiate(baseSource.GetChild(i).gameObject,root.transform);Reveal(copy);}
             float high=.18f;foreach(var box in bay.Cases){string name=box.Kind+"_"+(box.Units==4?"L4":"S1")+((secured||box.Role=="trade")?"_secured":"_loose");var source=casePrototypes.transform.Find(name);if(!source)throw new InvalidOperationException("Original case prototype missing: "+name);var copy=Instantiate(source.gameObject,root.transform);copy.transform.localPosition=new Vector3((float)box.X,(float)box.Y,-(float)box.Z);copy.transform.localRotation=Quaternion.identity;Reveal(copy);high=Mathf.Max(high,(float)(box.Y+box.Height));}
             var collider=root.AddComponent<BoxCollider>();collider.size=new Vector3(1.2f,high+.02f,1.1f);collider.center=Vector3.up*(high+.02f)*.5f;
-            var label=new GameObject("Manifest").AddComponent<TextMesh>();label.transform.SetParent(root.transform,false);label.transform.localPosition=new Vector3(0,high+.18f,.56f);label.font=font;label.fontSize=32;label.characterSize=.065f;label.anchor=TextAnchor.MiddleCenter;label.color=new Color(.72f,.85f,.86f);label.text=bay.Units+" U / "+CargoStandard.BayCapacity[bay.Index]+" U";label.GetComponent<Renderer>().sharedMaterial=font.material;return root;
+            var label=new GameObject("Manifest").AddComponent<TextMesh>();label.transform.SetParent(root.transform,false);label.transform.localPosition=new Vector3(0,high+.18f,.56f);label.font=font;label.fontSize=32;label.characterSize=.065f;label.anchor=TextAnchor.MiddleCenter;label.color=new Color(.72f,.85f,.86f);label.text=bay.Units+" U / "+CargoStandard.BayCapacity[bay.Index]+" U";label.GetComponent<Renderer>().sharedMaterial=font.material;
+            // Cargo is created after startup too: include every cloned case label, not just Manifest.
+            GetComponent<WorldTextPresentation>()?.Register(root.transform);return root;
         }
         void SetBay(int index,CargoBay bay)
         {
