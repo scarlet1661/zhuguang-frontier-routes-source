@@ -1,0 +1,44 @@
+#requires -Version 7.0
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory)][ValidateSet('status','list_parts','set_transform','set_material')][string]$Operation,
+    [string]$AssetPath='Assets/Wayfarer/Generated/Kestrel.prefab',
+    [string]$TargetId,
+    [float[]]$Position,
+    [float[]]$Rotation,
+    [float[]]$Scale,
+    [float[]]$Color,
+    [float]$Metallic=-1,
+    [float]$Roughness=-1,
+    [string]$ExpectedHash,
+    [switch]$NoWait,
+    [int]$TimeoutSeconds=20
+)
+$ErrorActionPreference='Stop'
+$project=Split-Path -Parent $PSScriptRoot
+$queue=Join-Path $project 'Automation'
+$inbox=Join-Path $queue 'Inbox'
+New-Item -ItemType Directory -Path $inbox -Force | Out-Null
+$id=[Guid]::NewGuid().ToString('N')
+$request=@{id=$id;operation=$Operation;assetPath=$AssetPath;metallic=$Metallic;roughness=$Roughness}
+if($Operation -like 'set_*') {
+    if(-not $ExpectedHash){throw 'Writes require -ExpectedHash from a fresh list_parts receipt or SHA256 of the material asset.'}
+    $request.expectedHash=$ExpectedHash
+}
+if($Operation -eq 'set_transform') {
+    if(-not $TargetId -or $Position.Count -ne 3 -or $Rotation.Count -ne 4 -or $Scale.Count -ne 3){throw 'set_transform requires TargetId, Position x,y,z, Rotation quaternion x,y,z,w, Scale x,y,z.'}
+    $request.targetId=$TargetId;$request.position=$Position;$request.rotation=$Rotation;$request.scale=$Scale
+}
+if($Color){$request.color=$Color}
+$temp=Join-Path $inbox ($id+'.tmp')
+$file=Join-Path $inbox ($id+'.json')
+$request | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $temp -Encoding utf8NoBOM
+Move-Item -LiteralPath $temp -Destination $file
+$result=Join-Path $queue ('Results/'+$id+'.json')
+if($NoWait){[pscustomobject]@{id=$id;status='queued';receipt=$result};return}
+$watch=[Diagnostics.Stopwatch]::StartNew()
+while($watch.Elapsed.TotalSeconds -lt $TimeoutSeconds) {
+    if(Test-Path -LiteralPath $result){Get-Content -LiteralPath $result -Raw;return}
+    Start-Sleep -Milliseconds 200
+}
+[pscustomobject]@{id=$id;status='queued';receipt=$result;message='Unity may be closed, compiling, in Play/Prefab mode, or have unsaved edits. The command remains queued; no window was opened.'}

@@ -199,7 +199,7 @@ func _process(delta: float) -> void:
 
 func refresh_displays() -> void:
 	var game: Node=ship.get_parent()
-	if not is_instance_valid(game.flight) or displays.size()<3: return
+	if not is_instance_valid(game.get("flight")) or displays.size()<3: return
 	var flight: Node3D=game.flight
 	var d: Dictionary=game.mission.data
 	var mode: String="自动泊靠" if flight.docking else ("自动巡航" if flight.cruise else ("已停靠" if not flight.dock.is_empty() else "太空悬停" if absf(flight.speed)<1 else "手动航行"))
@@ -286,6 +286,7 @@ func cockpit() -> void:
 	# Formed wall returns carry the headliner; the front corners follow the canopy opening.
 	cockpit_enclosure()
 	for side in [-1,1]:cockpit_junction_rib(side)
+	cockpit_window_head()
 	for side in [-1,1]:
 		for z in [-6.98,-4.93]:
 			var latch: MeshInstance3D=ship.cylinder(Vector3(side*1.46,2.42,z),.024,.012,"cabin_edge")
@@ -336,12 +337,62 @@ func cockpit_junction_shoulder(side: int) -> void:
 func cockpit_junction_rib(side: int) -> void:
 	# The formed edge lives on the wall/window return, not across the clear canopy.
 	# Its lower end is buried in the console shoulder; its upper end seats into the headliner.
+	# The 42 mm lip stands only at the window edge and tapers flat into the wall over 100 mm,
+	# so the post reads as part of the lining instead of a strip with a stepped back face.
 	var section: Array=[[2.035,1.035,-7.55],[2.035,1.125,-7.55],[2.17,1.285,-7.55],[2.17,1.856,-7.40],[1.96,2.164,-7.13],[1.62,2.397,-7.05],[1.66,2.446,-7.05],[2.02,2.214,-7.13],[2.25,1.883,-7.40],[2.25,1.255,-7.55],[2.115,1.095,-7.55],[2.115,1.035,-7.55]]
+	# Rear ends of the six lip points: the wall's own inner profile, set 4-5 mm into the lining.
+	var flush: Array=[[2.079,1.035],[2.0788,1.1087],[2.2158,1.2687],[2.216,1.872],[1.993,2.194],[1.643,2.43]]
 	var polygon:=PackedVector2Array();var front: Array=[];var back: Array=[]
-	for p in section:
-		polygon.append(Vector2(p[0],p[1]));front.append(Vector3(side*p[0],p[1],p[2]-.025));back.append(Vector3(side*p[0],p[1],p[2]+.055))
+	for i in section.size():
+		var p: Array=section[i];var rear: Array=flush[i] if i<flush.size() else [p[0],p[1]]
+		polygon.append(Vector2(p[0],p[1]));front.append(Vector3(side*p[0],p[1],p[2]-.025));back.append(Vector3(side*rear[0],rear[1],p[2]+.10))
 	var rib:=cockpit_enclosure_solid("CockpitJunctionRibLeft" if side<0 else "CockpitJunctionRibRight",polygon,front,back,"cabin_slate")
 	rib.remove_meta("cockpit_enclosure");rib.set_meta("cockpit_junction","rib")
+
+func cockpit_window_head() -> void:
+	# One header carries the post lip across the windscreen, following the headliner's real
+	# front edge. Same section as the posts: a 42 mm lip at the opening, tapering flat into
+	# the ceiling, with both ends buried in the formed wall coves beside the post heads.
+	var crease: Array=[Vector2(-1.74,-6.99),Vector2(-1.10,-7.47),Vector2(1.10,-7.47),Vector2(1.74,-6.99)]
+	var lip: Array=cockpit_offset_path(crease,-.003);var rear: Array=cockpit_offset_path(crease,-.131)
+	var top:=2.4305;var low:=2.3835
+	var rings: Array=[]
+	for i in crease.size():
+		rings.append([Vector3(lip[i].x,top,lip[i].y),Vector3(lip[i].x,low,lip[i].y),Vector3(rear[i].x,top,rear[i].y)])
+	var st:=SurfaceTool.new();st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for j in range(rings.size()-1):
+		var center:=Vector3.ZERO
+		for p in rings[j]+rings[j+1]:center+=p/6.0
+		for i in 3:
+			var k: int=(i+1)%3
+			cockpit_outward_quad(st,[rings[j][i],rings[j][k],rings[j+1][k],rings[j+1][i]],center)
+	for end in [[0,1],[rings.size()-1,rings.size()-2]]:
+		var cap: Array=rings[end[0]];var away: Vector3=cap[0]-rings[end[1]][0]
+		var a: Vector3=cap[0];var b: Vector3=cap[1];var c: Vector3=cap[2]
+		if (b-a).cross(c-a).dot(away)<0:cockpit_console_tri(st,a,c,b)
+		else:cockpit_console_tri(st,a,b,c)
+	st.generate_tangents()
+	var head:=MeshInstance3D.new();head.mesh=st.commit();head.material_override=ship.materials.cabin_slate
+	head.name="CockpitWindowHead";head.set_meta("cockpit_junction","window_head")
+	add_child(head);ship.finish_mesh(head)
+
+func cockpit_offset_path(points: Array, distance: float) -> Array:
+	# Offset an XZ polyline toward the cabin (+Z side of each segment), mitred at the corners.
+	var normals: Array=[]
+	for i in points.size()-1:
+		var d: Vector2=(points[i+1]-points[i]).normalized();normals.append(Vector2(d.y,-d.x) if Vector2(d.y,-d.x).y>0 else Vector2(-d.y,d.x))
+	var result: Array=[points[0]-normals[0]*distance]
+	for i in range(1,points.size()-1):
+		var hit=Geometry2D.line_intersects_line(points[i-1]-normals[i-1]*distance,points[i]-points[i-1],points[i]-normals[i]*distance,points[i+1]-points[i])
+		result.append(hit if hit is Vector2 else points[i]-normals[i]*distance)
+	result.append(points.back()-normals.back()*distance)
+	return result
+
+func cockpit_outward_quad(st: SurfaceTool, quad: Array, inside: Vector3) -> void:
+	var a: Vector3=quad[0];var b: Vector3=quad[1];var c: Vector3=quad[2];var d: Vector3=quad[3]
+	if (b-a).cross(c-a).dot((a+b+c+d)*.25-inside)<0:
+		a=quad[3];b=quad[2];c=quad[1];d=quad[0]
+	cockpit_console_tri(st,a,b,c);cockpit_console_tri(st,a,c,d)
 
 func cockpit_enclosure() -> void:
 	# Each wall is one thin formed lining: cabinet landing, vertical service face, roof cove.
@@ -354,13 +405,14 @@ func cockpit_enclosure() -> void:
 			front.append(Vector3(side*p[0],p[1],p[2]));rear.append(Vector3(side*p[0],p[1],-4.60))
 		var wall:=cockpit_enclosure_solid("CockpitWallReturnLeft" if side<0 else "CockpitWallReturnRight",outline_xy,front,rear,"cabin_slate")
 		wall.set_meta("cockpit_side_liner",true)
-		var footprint:=PackedVector2Array([Vector2(.03,-7.47),Vector2(1.10,-7.47),Vector2(1.66,-7.05),Vector2(1.66,-4.60),Vector2(.03,-4.60)])
+		# Both halves meet on the centreline: one continuous ceiling field, no exposed backing slot.
+		var footprint:=PackedVector2Array([Vector2(0,-7.47),Vector2(1.10,-7.47),Vector2(1.66,-7.05),Vector2(1.66,-4.60),Vector2(0,-4.60)])
 		var lower: Array=[];var upper: Array=[]
 		for p in footprint:
 			lower.append(Vector3(side*p.x,2.4255,p.y));upper.append(Vector3(side*p.x,2.4605,p.y))
 		var roof:=cockpit_enclosure_solid("CockpitRoofLeft" if side<0 else "CockpitRoofRight",footprint,lower,upper,"cabin_panel")
 		roof.set_meta("cockpit_headliner",true)
-	# A continuous backing seats both headliners without bridging the clipped front corners.
+	# The continuous backing above still seats both headliners; it no longer shows between them.
 	var edge:=PackedVector2Array([Vector2(-1.75,-4.60),Vector2(-1.75,-7.0),Vector2(-1.12,-7.5),Vector2(1.12,-7.5),Vector2(1.75,-7.0),Vector2(1.75,-4.60)])
 	var lower: Array=[];var upper: Array=[]
 	for p in edge:

@@ -1,0 +1,58 @@
+# 逐光：Unity 飞船对照试验
+
+独立工程，Unity **6000.6.6f1**，Built-in 渲染管线。Godot 正式游戏和存档保留原处。这里用于直接查看、编辑同一艘船的外壳、内饰与材质，不包含完整经营玩法。
+
+## 打开与编辑
+
+1. Unity Hub → Add / 从磁盘添加项目，选择这个 `Starship-Unity-Lab` 文件夹，用 6000.6.6f1 打开。
+2. 在 Project 面板打开 `Assets/Wayfarer/Scenes/ExteriorLab.unity` 看整船；`InteriorLab.unity` 看内饰剖视。不需要点 Play。
+3. 双击 `Assets/Wayfarer/Generated/Kestrel.prefab` 编辑原船。选中部件按 F 聚焦，Inspector 可改位置、旋转、尺寸和材质。材质资产在 `Generated/Materials`，网格在 `Generated/Meshes`。
+
+**若 Hub 提示“未找到项目，请选择包含 Unity 项目的文件夹”**：本机 Hub 的“扫描目录”入口只搜索下一层子文件夹。这个入口应选择上一级 `C:\Users\A\Documents\ChatGPT\游戏`，让它发现其中的 `Starship-Unity-Lab`。单项目“从磁盘添加项目”才选择 `Starship-Unity-Lab` 本身。已根据本机 Hub 日志及 `scanProjectDirectory` 实现确认这个区别；工程的 Assets、Packages 和 ProjectSettings/ProjectVersion.txt 完整，不需要重新创建或移动项目。
+
+菜单 `Wayfarer → View` 提供整船、内饰、驾驶舱、生活区、货舱和维修区定位；`Edit original ship prefab` 直接进入原船编辑。这些导航只在你手动点击时执行，后台接口不会移动视角或切换场景。
+
+两个场景实例化同一个 Prefab。改 Prefab 会同步到两者；内饰场景只保留可见性覆盖，不删除遮挡部件。在场景中移动物体形成的是场景覆盖；要影响另一场景，请在 Prefab 模式编辑，或有选择地 Apply 对应覆盖，**不要把 InteriorLab 的整套隐藏覆盖 Apply 回原船**。
+
+Unity 可以编辑部件组合、材质和灯光；逐顶点重塑网格仍适合使用 Blender 等建模工具。这里不是代码在每次启动时重建场景，人工修改会被保留。首次生成器检测到 Prefab 后拒绝覆盖。
+
+## 后台修改接口
+
+你手动打开此工程并保持编辑器运行后，后台文件队列自动工作，不需要切换窗口或开放网络端口。
+
+使用 PowerShell **7** 调用 `Tools/Send-UnityCommand.ps1`：
+
+```powershell
+# 查看编辑器是否就绪
+./Tools/Send-UnityCommand.ps1 -Operation status
+
+# 返回部件 sourceId、本地变换、材质路径与 Prefab 文件哈希
+./Tools/Send-UnityCommand.ps1 -Operation list_parts
+
+# 修改目标部件：使用上一步真实 sourceId/哈希，保留无需修改的变换值
+./Tools/Send-UnityCommand.ps1 -Operation set_transform -TargetId '实际ID' `
+  -ExpectedHash '刚读取的beforeHash' -Position 0,1,0 -Rotation 0,0,0,1 -Scale 1,1,1
+
+# 修改材质，路径使用 list_parts 返回的真实 .mat 路径
+$materialPath = 'Assets/Wayfarer/Generated/Materials/实际文件.mat'
+$revision = (Get-FileHash -LiteralPath $materialPath -Algorithm SHA256).Hash
+./Tools/Send-UnityCommand.ps1 -Operation set_material -AssetPath $materialPath `
+  -ExpectedHash $revision -Color 0.25,0.3,0.35,1 -Metallic 0.6 -Roughness 0.55
+```
+
+这些是示例模板，不要把“实际ID/实际文件”直接执行。命令使用 **Unity 本地坐标、米**；Rotation 为四元数 x,y,z,w，恒等旋转是 0,0,0,1。颜色/金属度/粗糙度范围 0..1。后台接口不运行任意 C#、系统命令或远端代码。
+
+接口是 Editor 脚本 `Assets/Wayfarer/Editor/BackgroundBridge.cs`，请求 JSON 原子写入 `Automation/Inbox`，回执在 `Automation/Results`；`editor-status.json` 每约 5 秒更新。脚本默认等回执 20 秒，可用 `-NoWait` 立即返回；超时表示仍排队，不代表执行失败。
+
+编译/导入、Play、打开 Prefab 模式、场景有未保存修改时，编辑命令等待。保存场景并离开 Prefab/Play 后继续。菜单 `Wayfarer → Pause/Resume background edits` 可以暂停/恢复。编辑器关闭时请求留在队列，不自动启动编辑器。
+
+每次写入先比对哈希；版本过期则拒绝。写前资产及 .meta 原样备份至 `Automation/Backups/<请求ID>`。回执注明修改前后哈希和备份路径。重复 ID 不重复执行；中途重载导致不确定结果时标记 interrupted，不自动重试。恢复备份前先检查后续人工编辑，不自动覆盖新工作。
+
+## 对照边界
+
+- 导入原始静态网格、部件层级、基础碰撞结构、灯光与静态标识。Z 轴反射处理两引擎坐标系，长度保持米。
+- 基础色、金属度、粗糙度、透明玻璃、发光材质可直接编辑。原程序化漆面/金属/织物映射为 Unity 材质，带部分表面变化；原边缘磨损、微法线与光照算法并非逐像素等价。对照请区分资产造型与渲染差异。
+- 舷梯、门、货梯等是导出时的静态姿态；原 Godot 动画脚本、动态仪表内容、互动、运输经营、UI 与存档没有移植。没有把本试验当作可玩替代版。
+- 自动检查验证实际 Unity 导入、持久化、场景引用、几何/碰撞结构和后台修改。无窗口环境无法确认 GPU 观感、真实行走碰撞或透明排序；这些需要你在编辑器中实际查看。
+
+开发状态与证据维护在 `../Starship-Interior/docs/并行开发.md` 的 MAIN-081。当前试验不替换桌面游戏快捷方式。

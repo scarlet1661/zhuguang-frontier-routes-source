@@ -1,0 +1,1478 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/ship/kestrel.tscn" id="1_ship"]
+
+[node name="InteriorWorkshop" type="Node3D"]
+editor_description = "内饰剖视工作台：仅在这个预览里隐藏外壳、顶板与近侧墙，不改变游戏。实际修改请打开 kestrel.tscn。"
+
+[node name="Kestrel" parent="." instance=ExtResource("1_ship")]
+
+[node name="HabitatMesh_0038" parent="Kestrel/CabinDetail"]
+visible = false
+
+[node name="HabitatMesh_0039" parent="Kestrel/CabinDetail"]
+visible = false
+
+[node name="CargoMesh_0042" parent="Kestrel/CabinDetail"]
+visible = false
+
+[node name="CargoMesh_0043" parent="Kestrel/CabinDetail"]
+visible = false
+
+[node name="CargoMesh_0046" parent="Kestrel/CabinDetail"]
+visible = false
+
+[node name="CargoMesh_0047" parent="Kestrel/CabinDetail"]
+visible = false
+
+[node name="CargoMesh_0050" parent="Kestrel/CabinDetail"]
+visible = false
+
+[node name="CargoMesh_0051" parent="Kestrel/CabinDetail"]
+visible = false
+
+[node name="ServiceMesh_0054" parent="Kestrel/CabinDetail"]
+visible = false
+
+[node name="ServiceMesh_0055" parent="Kestrel/CabinDetail"]
+visible = false
+
+[node name="ServiceMesh_0058" parent="Kestrel/CabinDetail"]
+visible = false
+
+[node name="ServiceMesh_0059" parent="Kestrel/CabinDetail"]
+visible = false
+
+[node name="CockpitRoofLeft" parent="Kestrel/CabinDetail"]
+visible = false
+
+[node name="CockpitRoofRight" parent="Kestrel/CabinDetail"]
+visible = false
+
+[node name="CockpitRoofBacking" parent="Kestrel/CabinDetail"]
+visible = false
+
+[node name="CockpitWindowHead" parent="Kestrel/CabinDetail"]
+visible = false
+
+[node name="CockpitMesh_0148" parent="Kestrel/CabinDetail"]
+visible = false
+
+[node name="CockpitMesh_0149" parent="Kestrel/CabinDetail"]
+visible = false
+
+[node name="CockpitMesh_0150" parent="Kestrel/CabinDetail"]
+visible = false
+
+[node name="HabitatMesh_0222" parent="Kestrel/CabinDetail"]
+visible = false
+
+[node name="HabitatMesh_0223" parent="Kestrel/CabinDetail"]
+visible = false
+
+[node name="HabitatMesh_0535" parent="Kestrel/ShipBoarding/ShipFreight/CargoLift/Platform/FoldingGuards/SideRailHinge"]
+visible = false
+
+[node name="HabitatMesh_0538" parent="Kestrel/ShipBoarding/ShipFreight/CargoLift/Platform/FoldingGuards/SideRailHinge"]
+visible = false
+
+[node name="HabitatMesh_0545" parent="Kestrel/ShipBoarding/ShipFreight/CargoLift/Platform/FoldingGuards/Node_0541"]
+visible = false
+
+[node name="HabitatMesh_0548" parent="Kestrel/ShipBoarding/ShipFreight/CargoLift/Platform/FoldingGuards/Node_0541"]
+visible = false
+
+[node name="HabitatMesh_0555" parent="Kestrel/ShipBoarding/ShipFreight/CargoLift/Platform/FoldingGuards/EndRailHinge"]
+visible = false
+
+[node name="HabitatMesh_0558" parent="Kestrel/ShipBoarding/ShipFreight/CargoLift/Platform/FoldingGuards/EndRailHinge"]
+visible = false
+
+[node name="HabitatMesh_0580" parent="Kestrel/ShipBoarding/ShipFreight/TransferGate"]
+visible = false
+
+[node name="HabitatMesh_0583" parent="Kestrel/ShipBoarding/ShipFreight/TransferGate"]
+visible = false
+
+[node name="HabitatMesh_0587" parent="Kestrel/ShipBoarding/ShipFreight/GateFrameHinge"]
+visible = false
+
+[node name="HabitatMesh_0590" parent="Kestrel/ShipBoarding/ShipFreight/GateFrameHinge"]
+visible = false
+
+[node name="HabitatMesh_0593" parent="Kestrel/ShipBoarding/ShipFreight/GateFrameHinge"]
+visible = false
+
+[node name="HabitatMesh_0596" parent="Kestrel/ShipBoarding/ShipFreight/GateFrameHinge"]
+visible = false
+
+[node name="HabitatMesh_0599" parent="Kestrel/ShipBoarding/ShipFreight/GateFrameHinge"]
+visible = false
+
+[node name="HabitatMesh_0602" parent="Kestrel/ShipBoarding/ShipFreight/GateFrameHinge"]
+visible = false
+
+[node name="RigidMast" parent="Kestrel/ShipBoarding/ShipFreight/LiftMastHinge"]
+visible = false
+
+[node name="RigidMast" parent="Kestrel/ShipBoarding/ShipFreight/Node_0678"]
+visible = false
+
+[node name="HabitatMesh_0735" parent="Kestrel/ShipBoarding/MechanismBay/AftCover"]
+visible = false
+
+[node name="HabitatMesh_0741" parent="Kestrel/ShipBoarding/MechanismBay/AftCover"]
+visible = false
+
+[node name="HabitatMesh_0793" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0794" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0803" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0804" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0813" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0814" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0823" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0824" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_0833" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_0834" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_0843" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_0844" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_0853" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_0854" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_0863" parent="Kestrel"]
+visible = false
+
+[node name="ServiceMesh_0864" parent="Kestrel"]
+visible = false
+
+[node name="ServiceMesh_0873" parent="Kestrel"]
+visible = false
+
+[node name="ServiceMesh_0874" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_0879" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0881" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0885" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0886" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_0891" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_0895" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_0896" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_0901" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_0905" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_0906" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_0911" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_0915" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_0916" parent="Kestrel"]
+visible = false
+
+[node name="ServiceMesh_0921" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_0925" parent="Kestrel"]
+visible = false
+
+[node name="ServiceMesh_0926" parent="Kestrel"]
+visible = false
+
+[node name="ServiceMesh_0931" parent="Kestrel"]
+visible = false
+
+[node name="ServiceMesh_0935" parent="Kestrel"]
+visible = false
+
+[node name="ServiceMesh_0936" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_0941" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0943" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0946" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0947" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0948" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0949" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0950" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0951" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0952" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0953" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0954" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0955" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0956" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0957" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0959" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0962" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0963" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0964" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0965" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0966" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0967" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0968" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0969" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0970" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0971" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0972" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0973" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_0975" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0978" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0979" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0980" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0981" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0982" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0983" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0984" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0985" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0986" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0987" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_0988" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_0989" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_0991" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0994" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0995" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0996" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0997" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0998" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_0999" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_1000" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_1001" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_1002" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_1003" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1004" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1005" parent="Kestrel"]
+visible = false
+
+[node name="ServiceMesh_1007" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_1010" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_1011" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_1012" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_1013" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_1014" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_1015" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_1016" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_1017" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_1018" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_1019" parent="Kestrel"]
+visible = false
+
+[node name="ServiceMesh_1020" parent="Kestrel"]
+visible = false
+
+[node name="ServiceMesh_1021" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_1068" parent="Kestrel/CockpitDoorPockets"]
+visible = false
+
+[node name="CargoMesh_1082" parent="Kestrel"]
+visible = false
+
+[node name="ServiceMesh_1096" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_1116" parent="Kestrel/BoardingPressureDoor/Node_1115"]
+visible = false
+
+[node name="HabitatMesh_1119" parent="Kestrel/BoardingPressureDoor/Node_1115"]
+visible = false
+
+[node name="Finish_gasket" parent="Kestrel/BoardingPressureDoor/Node_1115/PressureLeafSkin"]
+visible = false
+
+[node name="Finish_edge" parent="Kestrel/BoardingPressureDoor/Node_1115/PressureLeafSkin"]
+visible = false
+
+[node name="Finish_blue" parent="Kestrel/BoardingPressureDoor/Node_1115/PressureLeafSkin"]
+visible = false
+
+[node name="HabitatMesh_1128" parent="Kestrel/BoardingPressureDoor/Node_1127"]
+visible = false
+
+[node name="Finish_gasket" parent="Kestrel/BoardingPressureDoor/Node_1127/PressureLeafSkin"]
+visible = false
+
+[node name="Finish_edge" parent="Kestrel/BoardingPressureDoor/Node_1127/PressureLeafSkin"]
+visible = false
+
+[node name="Finish_blue" parent="Kestrel/BoardingPressureDoor/Node_1127/PressureLeafSkin"]
+visible = false
+
+[node name="BoardingJamb-1" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_1145" parent="Kestrel"]
+visible = false
+
+[node name="BoardingJamb1" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_1149" parent="Kestrel"]
+visible = false
+
+[node name="BoardingReturn1" parent="Kestrel"]
+visible = false
+
+[node name="BoardingReturn2" parent="Kestrel"]
+visible = false
+
+[node name="BoardingReturn3" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_1154" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_1158" parent="Kestrel"]
+visible = false
+
+[node name="Finish_blue_dark" parent="Kestrel/AirlockCollar"]
+visible = false
+
+[node name="Finish_edge" parent="Kestrel/AirlockCollar"]
+visible = false
+
+[node name="HabitatMesh_1165" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_1168" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_1169" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_1172" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_1173" parent="Kestrel"]
+visible = false
+
+[node name="CockpitMesh_1247" parent="Kestrel"]
+visible = false
+
+[node name="CockpitMesh_1248" parent="Kestrel"]
+visible = false
+
+[node name="CockpitMesh_1249" parent="Kestrel"]
+visible = false
+
+[node name="CockpitMesh_1250" parent="Kestrel"]
+visible = false
+
+[node name="CockpitMesh_1251" parent="Kestrel"]
+visible = false
+
+[node name="CockpitMesh_1252" parent="Kestrel"]
+visible = false
+
+[node name="CockpitMesh_1253" parent="Kestrel"]
+visible = false
+
+[node name="CockpitMesh_1254" parent="Kestrel"]
+visible = false
+
+[node name="CockpitMesh_1255" parent="Kestrel"]
+visible = false
+
+[node name="CockpitMesh_1256" parent="Kestrel"]
+visible = false
+
+[node name="CockpitMesh_1257" parent="Kestrel"]
+visible = false
+
+[node name="CockpitMesh_1258" parent="Kestrel"]
+visible = false
+
+[node name="CockpitMesh_1259" parent="Kestrel"]
+visible = false
+
+[node name="CockpitMesh_1260" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_1336" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_1337" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_1338" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_1339" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_1340" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_1341" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_1376" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1470" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1471" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1472" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1473" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1474" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1475" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1476" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1477" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1478" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1479" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1480" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1481" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1482" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1483" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1484" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1485" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_1486" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1487" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1488" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1489" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1490" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1491" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1492" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1493" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1494" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1495" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1496" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1497" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1498" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1499" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1500" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1501" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1502" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_1530" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_1531" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1533" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1534" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1535" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1536" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1537" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1538" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1539" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1540" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1541" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1542" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1543" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1544" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1545" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1546" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1547" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1548" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_1549" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1550" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1551" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1552" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1553" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1554" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1555" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1556" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1557" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1558" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1559" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1560" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1561" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1562" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1563" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1564" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1565" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_1673" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1728" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1729" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1730" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1731" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1732" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1733" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1734" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1735" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1736" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1737" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1738" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1739" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1740" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1741" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1742" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1743" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1744" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1745" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1746" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1747" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1748" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1749" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1750" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1751" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1752" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1753" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1754" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1755" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1756" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1757" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1758" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1759" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1760" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1761" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1762" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1763" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1764" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1765" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1766" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1767" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1768" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1769" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1770" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1771" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1772" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1773" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1774" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1775" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1776" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1777" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1778" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1779" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1780" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1781" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1782" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1783" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1784" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1785" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1786" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1787" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1788" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1789" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1790" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1791" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1792" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1793" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1794" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1795" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1796" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1797" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1798" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1799" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1800" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1801" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1802" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1803" parent="Kestrel"]
+visible = false
+
+[node name="CanopyStarboard" parent="Kestrel"]
+visible = false
+
+[node name="CanopyWindshield" parent="Kestrel"]
+visible = false
+
+[node name="CanopyPort" parent="Kestrel"]
+visible = false
+
+[node name="Finish_blue_dark" parent="Kestrel/HullArmor"]
+visible = false
+
+[node name="Finish_inner_shell" parent="Kestrel/HullArmor"]
+visible = false
+
+[node name="Finish_transition" parent="Kestrel/HullArmor"]
+visible = false
+
+[node name="Finish_chalk" parent="Kestrel/HullArmor"]
+visible = false
+
+[node name="Finish_blue" parent="Kestrel/HullArmor"]
+visible = false
+
+[node name="Finish_inner_navy" parent="Kestrel/HullArmor"]
+visible = false
+
+[node name="Finish_gasket" parent="Kestrel/HullArmor"]
+visible = false
+
+[node name="Finish_edge" parent="Kestrel/HullArmor"]
+visible = false
+
+[node name="Finish_caution" parent="Kestrel/HullArmor"]
+visible = false
+
+[node name="Finish_rubber" parent="Kestrel/HullArmor"]
+visible = false
+
+[node name="Finish_steel" parent="Kestrel/HullArmor"]
+visible = false
+
+[node name="Finish_canopy_inner" parent="Kestrel/HullArmor"]
+visible = false
+
+[node name="Finish_canopy_seal" parent="Kestrel/HullArmor"]
+visible = false
+
+[node name="Finish_blue_dark" parent="Kestrel/Node_1828"]
+visible = false
+
+[node name="Finish_chalk" parent="Kestrel/Node_1828"]
+visible = false
+
+[node name="Finish_blue" parent="Kestrel/Node_1828"]
+visible = false
+
+[node name="HullMesh_1833" parent="Kestrel/PortDrive"]
+visible = false
+
+[node name="HullMesh_1834" parent="Kestrel/PortDrive"]
+visible = false
+
+[node name="Finish_gasket" parent="Kestrel/PortDrive/Node_1835"]
+visible = false
+
+[node name="Finish_edge" parent="Kestrel/PortDrive/Node_1835"]
+visible = false
+
+[node name="Finish_blue_dark" parent="Kestrel/PortDrive/Node_1835"]
+visible = false
+
+[node name="Finish_orange" parent="Kestrel/PortDrive/Node_1835"]
+visible = false
+
+[node name="Finish_chalk" parent="Kestrel/PortDrive/Node_1835"]
+visible = false
+
+[node name="HullMesh_1841" parent="Kestrel/PortDrive"]
+visible = false
+
+[node name="HullMesh_1842" parent="Kestrel/PortDrive"]
+visible = false
+
+[node name="HullMesh_1843" parent="Kestrel/PortDrive"]
+visible = false
+
+[node name="HullMesh_1844" parent="Kestrel/PortDrive"]
+visible = false
+
+[node name="HullMesh_1845" parent="Kestrel/PortDrive"]
+visible = false
+
+[node name="HullMesh_1846" parent="Kestrel/PortDrive"]
+visible = false
+
+[node name="HullMesh_1847" parent="Kestrel/PortDrive"]
+visible = false
+
+[node name="HullMesh_1848" parent="Kestrel/PortDrive"]
+visible = false
+
+[node name="HullMesh_1849" parent="Kestrel/PortDrive"]
+visible = false
+
+[node name="HullMesh_1850" parent="Kestrel/PortDrive"]
+visible = false
+
+[node name="HullMesh_1851" parent="Kestrel/PortDrive"]
+visible = false
+
+[node name="HullMesh_1852" parent="Kestrel/PortDrive"]
+visible = false
+
+[node name="HullMesh_1853" parent="Kestrel/PortDrive"]
+visible = false
+
+[node name="HullMesh_1854" parent="Kestrel/PortDrive"]
+visible = false
+
+[node name="HullMesh_1855" parent="Kestrel/PortDrive"]
+visible = false
+
+[node name="HullMesh_1856" parent="Kestrel/PortDrive"]
+visible = false
+
+[node name="HullMesh_1857" parent="Kestrel/PortDrive"]
+visible = false
+
+[node name="HullMesh_1859" parent="Kestrel"]
+visible = false
+
+[node name="HullMesh_1861" parent="Kestrel/StarboardDrive"]
+visible = false
+
+[node name="HullMesh_1862" parent="Kestrel/StarboardDrive"]
+visible = false
+
+[node name="Finish_gasket" parent="Kestrel/StarboardDrive/Node_1863"]
+visible = false
+
+[node name="Finish_edge" parent="Kestrel/StarboardDrive/Node_1863"]
+visible = false
+
+[node name="Finish_chalk" parent="Kestrel/StarboardDrive/Node_1863"]
+visible = false
+
+[node name="Finish_orange" parent="Kestrel/StarboardDrive/Node_1863"]
+visible = false
+
+[node name="Finish_blue_dark" parent="Kestrel/StarboardDrive/Node_1863"]
+visible = false
+
+[node name="HullMesh_1869" parent="Kestrel/StarboardDrive"]
+visible = false
+
+[node name="HullMesh_1870" parent="Kestrel/StarboardDrive"]
+visible = false
+
+[node name="HullMesh_1871" parent="Kestrel/StarboardDrive"]
+visible = false
+
+[node name="HullMesh_1872" parent="Kestrel/StarboardDrive"]
+visible = false
+
+[node name="HullMesh_1873" parent="Kestrel/StarboardDrive"]
+visible = false
+
+[node name="HullMesh_1874" parent="Kestrel/StarboardDrive"]
+visible = false
+
+[node name="HullMesh_1875" parent="Kestrel/StarboardDrive"]
+visible = false
+
+[node name="HullMesh_1876" parent="Kestrel/StarboardDrive"]
+visible = false
+
+[node name="HullMesh_1877" parent="Kestrel/StarboardDrive"]
+visible = false
+
+[node name="HullMesh_1878" parent="Kestrel/StarboardDrive"]
+visible = false
+
+[node name="HullMesh_1879" parent="Kestrel/StarboardDrive"]
+visible = false
+
+[node name="HullMesh_1880" parent="Kestrel/StarboardDrive"]
+visible = false
+
+[node name="HullMesh_1881" parent="Kestrel/StarboardDrive"]
+visible = false
+
+[node name="HullMesh_1882" parent="Kestrel/StarboardDrive"]
+visible = false
+
+[node name="HullMesh_1883" parent="Kestrel/StarboardDrive"]
+visible = false
+
+[node name="HullMesh_1884" parent="Kestrel/StarboardDrive"]
+visible = false
+
+[node name="HullMesh_1885" parent="Kestrel/StarboardDrive"]
+visible = false
+
+[node name="HullMesh_1887" parent="Kestrel"]
+visible = false
+
+[node name="Finish_blue" parent="Kestrel/ManeuverBanks"]
+visible = false
+
+[node name="Finish_blue_dark" parent="Kestrel/ManeuverBanks"]
+visible = false
+
+[node name="Finish_edge" parent="Kestrel/ManeuverBanks"]
+visible = false
+
+[node name="Finish_steel" parent="Kestrel/ManeuverBanks"]
+visible = false
+
+[node name="Finish_gasket" parent="Kestrel/ManeuverBanks"]
+visible = false
+
+[node name="HullMesh_1894" parent="Kestrel"]
+visible = false
+
+[node name="CargoMesh_1962" parent="Kestrel/InstalledHardware/CargoRack1"]
+visible = false
+
+[node name="CargoMesh_1963" parent="Kestrel/InstalledHardware/CargoRack1"]
+visible = false
+
+[node name="CargoMesh_1969" parent="Kestrel/InstalledHardware/CargoRack1"]
+visible = false
+
+[node name="CargoMesh_1970" parent="Kestrel/InstalledHardware/CargoRack1"]
+visible = false
+
+[node name="CargoMesh_1976" parent="Kestrel/InstalledHardware/CargoRack1"]
+visible = false
+
+[node name="CargoMesh_1977" parent="Kestrel/InstalledHardware/CargoRack1"]
+visible = false
+
+[node name="CargoMesh_1983" parent="Kestrel/InstalledHardware/CargoRack1"]
+visible = false
+
+[node name="CargoMesh_1984" parent="Kestrel/InstalledHardware/CargoRack1"]
+visible = false
+
+[node name="CargoMesh_1989" parent="Kestrel/InstalledHardware/CargoRack1"]
+visible = false
+
+[node name="CargoMesh_1991" parent="Kestrel/InstalledHardware/CargoRack1"]
+visible = false
+
+[node name="CargoMesh_2011" parent="Kestrel/InstalledHardware/InsulationCassette1"]
+visible = false
+
+[node name="CargoMesh_2012" parent="Kestrel/InstalledHardware/InsulationCassette1"]
+visible = false
+
+[node name="CargoMesh_2013" parent="Kestrel/InstalledHardware/InsulationCassette1"]
+visible = false
+
+[node name="HabitatMesh_2014" parent="Kestrel/InstalledHardware/InsulationCassette1"]
+visible = false
+
+[node name="HabitatMesh_2035" parent="Kestrel/InstalledHardware/ReliabilityController1"]
+visible = false
+
+[node name="ServiceMesh_2038" parent="Kestrel/InstalledHardware/ReliabilityController1"]
+visible = false
+
+[node name="CargoMesh_2050" parent="Kestrel/InstalledHardware/CargoRack2"]
+visible = false
+
+[node name="CargoMesh_2051" parent="Kestrel/InstalledHardware/CargoRack2"]
+visible = false
+
+[node name="CargoMesh_2057" parent="Kestrel/InstalledHardware/CargoRack2"]
+visible = false
+
+[node name="CargoMesh_2058" parent="Kestrel/InstalledHardware/CargoRack2"]
+visible = false
+
+[node name="CargoMesh_2059" parent="Kestrel/InstalledHardware/CargoRack2"]
+visible = false
+
+[node name="CargoMesh_2064" parent="Kestrel/InstalledHardware/CargoRack2"]
+visible = false
+
+[node name="CargoMesh_2065" parent="Kestrel/InstalledHardware/CargoRack2"]
+visible = false
+
+[node name="CargoMesh_2066" parent="Kestrel/InstalledHardware/CargoRack2"]
+visible = false
+
+[node name="CargoMesh_2071" parent="Kestrel/InstalledHardware/CargoRack2"]
+visible = false
+
+[node name="CargoMesh_2072" parent="Kestrel/InstalledHardware/CargoRack2"]
+visible = false
+
+[node name="CargoMesh_2077" parent="Kestrel/InstalledHardware/CargoRack2"]
+visible = false
+
+[node name="CargoMesh_2079" parent="Kestrel/InstalledHardware/CargoRack2"]
+visible = false
+
+[node name="CargoMesh_2099" parent="Kestrel/InstalledHardware/InsulationCassette2"]
+visible = false
+
+[node name="CargoMesh_2100" parent="Kestrel/InstalledHardware/InsulationCassette2"]
+visible = false
+
+[node name="CargoMesh_2101" parent="Kestrel/InstalledHardware/InsulationCassette2"]
+visible = false
+
+[node name="HabitatMesh_2102" parent="Kestrel/InstalledHardware/InsulationCassette2"]
+visible = false
+
+[node name="HabitatMesh_2123" parent="Kestrel/InstalledHardware/ReliabilityController2"]
+visible = false
+
+[node name="ServiceMesh_2126" parent="Kestrel/InstalledHardware/ReliabilityController2"]
+visible = false
+
+[node name="HullMesh_2133" parent="Kestrel/LandingMechanisms"]
+visible = false
+
+[node name="HullMesh_2134" parent="Kestrel/LandingMechanisms"]
+visible = false
+
+[node name="HullMesh_2135" parent="Kestrel/LandingMechanisms"]
+visible = false
+
+[node name="HullMesh_2136" parent="Kestrel/LandingMechanisms"]
+visible = false
+
+[node name="HullMesh_2138" parent="Kestrel/LandingMechanisms/Node_2137"]
+visible = false
+
+[node name="HullMesh_2139" parent="Kestrel/LandingMechanisms/Node_2137"]
+visible = false
+
+[node name="HullMesh_2140" parent="Kestrel/LandingMechanisms/Node_2137"]
+visible = false
+
+[node name="HullMesh_2141" parent="Kestrel/LandingMechanisms/Node_2137"]
+visible = false
+
+[node name="HullMesh_2142" parent="Kestrel/LandingMechanisms/Node_2137"]
+visible = false
+
+[node name="HullMesh_2143" parent="Kestrel/LandingMechanisms/Node_2137"]
+visible = false
+
+[node name="HullMesh_2144" parent="Kestrel/LandingMechanisms"]
+visible = false
+
+[node name="HullMesh_2145" parent="Kestrel/LandingMechanisms"]
+visible = false
+
+[node name="HullMesh_2146" parent="Kestrel/LandingMechanisms"]
+visible = false
+
+[node name="HullMesh_2147" parent="Kestrel/LandingMechanisms"]
+visible = false
+
+[node name="HullMesh_2149" parent="Kestrel/LandingMechanisms/Node_2148"]
+visible = false
+
+[node name="HullMesh_2150" parent="Kestrel/LandingMechanisms/Node_2148"]
+visible = false
+
+[node name="HullMesh_2151" parent="Kestrel/LandingMechanisms/Node_2148"]
+visible = false
+
+[node name="HullMesh_2152" parent="Kestrel/LandingMechanisms/Node_2148"]
+visible = false
+
+[node name="HullMesh_2153" parent="Kestrel/LandingMechanisms/Node_2148"]
+visible = false
+
+[node name="HullMesh_2154" parent="Kestrel/LandingMechanisms/Node_2148"]
+visible = false
+
+[node name="HullMesh_2155" parent="Kestrel/LandingMechanisms"]
+visible = false
+
+[node name="HullMesh_2156" parent="Kestrel/LandingMechanisms"]
+visible = false
+
+[node name="HullMesh_2157" parent="Kestrel/LandingMechanisms"]
+visible = false
+
+[node name="HullMesh_2158" parent="Kestrel/LandingMechanisms"]
+visible = false
+
+[node name="HullMesh_2160" parent="Kestrel/LandingMechanisms/Node_2159"]
+visible = false
+
+[node name="HullMesh_2161" parent="Kestrel/LandingMechanisms/Node_2159"]
+visible = false
+
+[node name="HullMesh_2162" parent="Kestrel/LandingMechanisms/Node_2159"]
+visible = false
+
+[node name="HullMesh_2163" parent="Kestrel/LandingMechanisms/Node_2159"]
+visible = false
+
+[node name="HullMesh_2164" parent="Kestrel/LandingMechanisms/Node_2159"]
+visible = false
+
+[node name="HullMesh_2165" parent="Kestrel/LandingMechanisms/Node_2159"]
+visible = false
+
+[node name="HullMesh_2166" parent="Kestrel/LandingMechanisms"]
+visible = false
+
+[node name="HullMesh_2167" parent="Kestrel/LandingMechanisms"]
+visible = false
+
+[node name="HullMesh_2168" parent="Kestrel/LandingMechanisms"]
+visible = false
+
+[node name="HullMesh_2169" parent="Kestrel/LandingMechanisms"]
+visible = false
+
+[node name="HullMesh_2171" parent="Kestrel/LandingMechanisms/Node_2170"]
+visible = false
+
+[node name="HullMesh_2172" parent="Kestrel/LandingMechanisms/Node_2170"]
+visible = false
+
+[node name="HullMesh_2173" parent="Kestrel/LandingMechanisms/Node_2170"]
+visible = false
+
+[node name="HullMesh_2174" parent="Kestrel/LandingMechanisms/Node_2170"]
+visible = false
+
+[node name="HullMesh_2175" parent="Kestrel/LandingMechanisms/Node_2170"]
+visible = false
+
+[node name="HullMesh_2176" parent="Kestrel/LandingMechanisms/Node_2170"]
+visible = false
+
+[node name="EntryLightHousing" parent="Kestrel"]
+visible = false
+
+[node name="HabitatMesh_2183" parent="Kestrel"]
+visible = false
+
+[node name="CockpitUpperWindowReturn" parent="Kestrel"]
+visible = false
+
+[node name="PreviewCamera" type="Camera3D" parent="."]
+transform = Transform3D(-0.806405, -0.32058105, 0.49692932, 0, 0.84031093, 0.5421047, -0.59136367, 0.43715596, -0.6776309, 11, 12, -16)
+current = true
+
+[editable path="Kestrel"]

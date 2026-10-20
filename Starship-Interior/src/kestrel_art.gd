@@ -180,9 +180,13 @@ static func body(s: Node3D) -> void:
 	# The outer cheeks can stand clear of the pressure cabin: shorten the prow and widen
 	# its shoulders without moving the central windshield or changing the interior layout.
 	# Keep corresponding cheek/chamfer edges parallel, so the widened prow has planar folds.
-	var bow: Array=transport_section(-10.65,1.72,.98,-.45,1.40,.98-(1.72-1.40)*.65/(2.75-1.748))
-	bow[2]=Vector3(1.72,-.45+.48*1.72/2.75,-10.65)
-	bow[7]=Vector3(-1.72,bow[2].y,-10.65)
+	# A lower, narrower nose face turns the prow into a wedge under the fixed windscreen:
+	# the deck drops ~29 degrees from the glazing sill and the pressed cap shrinks by a third.
+	# Chamfer and bevel slopes copy the sill section (.65/1.002 and .48/.88) so every cheek stays planar.
+	var bow: Array=transport_section(-10.65,1.50,.66,-.40,1.06,.66-(1.50-1.06)*.65/(2.75-1.748))
+	bow[0]=Vector3(-1.06,-.40,-10.65);bow[1]=Vector3(1.06,-.40,-10.65)
+	bow[2]=Vector3(1.50,-.40+(1.50-1.06)*.48/.88,-10.65)
+	bow[7]=Vector3(-1.50,bow[2].y,-10.65)
 	var cabin: Array=[bow,transport_section(-9.2,2.75,1.45,-.68,1.748,.80),transport_section(-7.9,3.0,2.55,-.68,1.938,1.90),rings.front()]
 	var prow_planarity:=0.0
 	for i in 8:
@@ -311,7 +315,7 @@ static func body(s: Node3D) -> void:
 	# The continuous shell carries this transition; no protruding rubber hoop between sections.
 	# The cargo shell's own crown defines the side profile; no continuous add-on spine.
 	tube(s,[Vector3(-1.2,3.28,-2.4),Vector3(-1.2,3.85,-2.25),Vector3(-1.2,4.1,-2.1)],.025,"exterior_alloy")
-	s.sign_text("KESTREL",Vector3(0,.34,-10.705),15,Color("a7b9be"),PI)
+	s.sign_text("KESTREL",Vector3(0,.14,-10.705),15,Color("a7b9be"),PI)
 	# Deferred collection reads the final fixed remnants after the boarding-bay cut.
 	var collision:=HullCollision.new();s.add_child(collision);collision.setup(s,collision_before)
 
@@ -431,11 +435,13 @@ static func bedding(s: Node3D) -> void:
 
 static func ceiling(s: Node3D, p: Vector3, warm: bool) -> void:
 	var outline: Array=[]
-	for v in [Vector2(-.5,-1),Vector2(.5,-1),Vector2(.8,-.7),Vector2(.8,.7),Vector2(.5,1),Vector2(-.5,1),Vector2(-.8,.7),Vector2(-.8,-.7)]: outline.append(p+Vector3(v.x,0,v.y))
-	prism(s,outline,.12,"seal")
+	# A shallow tray seated 5 mm into the ceiling slab (underside y=2.90), not a 120 mm box
+	# hanging below a gap. Two flush diffusers; the luminaire keeps its position and output.
+	var top:=p+Vector3(0,.065,0)
+	for v in [Vector2(-.5,-1),Vector2(.5,-1),Vector2(.8,-.7),Vector2(.8,.7),Vector2(.5,1),Vector2(-.5,1),Vector2(-.8,.7),Vector2(-.8,-.7)]: outline.append(top+Vector3(v.x,0,v.y))
+	prism(s,outline,.045,"seal")
 	for side in [-1,1]:
-		s.box(p+Vector3(side*.62,-.135,0),Vector3(.055,.025,1.3),"warm_light" if warm else "cyan",false)
-		for z in [-.6,-.3,0,.3,.6]: s.box(p+Vector3(side*.32,-.13,z),Vector3(.3,.018,.09),"felt",false)
+		s.box(top+Vector3(side*.62,-.051,0),Vector3(.055,.012,1.3),"warm_light" if warm else "cyan",false)
 	s.Art.downlight(s,p-Vector3(0,.18,0),Color("ffe0b6") if warm else Color("c5dee5"),1.75,6.0)
 
 static func interior(s: Node3D) -> void:

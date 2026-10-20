@@ -14,8 +14,15 @@ const PILOT := Vector3(0,0.12,-7.25)
 const PILOT_ACCESS := Vector3(0,0,-5.9)
 const SPAWN := Vector3(1.3,0.08,-0.2)
 var exhausts: Array[MeshInstance3D] = []
+@export_storage var authored_scene := false
 
 func _ready() -> void:
+	if authored_scene:
+		preload("res://src/ship_scene_bindings.gd").restore(self)
+		space()
+		space_atmosphere()
+		Finishes.environment(self)
+		return
 	font=Typography.ui(true)
 	palette()
 	material("hull","9ca4a2",0.25,0.68)
@@ -138,13 +145,20 @@ func structure() -> void:
 			box(Vector3(side*3.3,1.3,z),Vector3(.18,2.6,1.57),"navy")
 			cabin.wall_panel(side,z)
 			box(Vector3(side*3.12,.35,z),Vector3(.07,.45,1.4),"seal",false)
-			beam(Vector3(side*3.18,2.25,z-.72),Vector3(side*2.65,2.83,z-.72),.12,"trim")
-			box(Vector3(side*2.8,2.68,z),Vector3(.08,.08,1.45),"warm_light" if z<2 else "cyan",false)
+			# Frame ribs and the bay light lie on the liner's sloping shoulder instead of
+			# hanging off free struts; rib ends bury in the wall top and the ceiling slab.
+			shoulder_strip(side,z-.72,.18,.03,.018,.12,"trim")
+			# The short last bay (1.2 m pitch) starts after the previous strip and stops ahead of
+			# the aft bulkhead (z 9.7): no coplanar overlap and no light piercing the bulkhead.
+			var light_start: float=z-.725 if z<9 else 8.745
+			var light_end: float=minf(z+.725,9.69)
+			shoulder_strip(side,(light_start+light_end)*.5,.16,.012,.012,light_end-light_start,"warm_light" if z<2 else "cyan",.07)
 			for y in [.65,2.15]:
 				for dz in [-.55,.55]:
 					var bolt:=cylinder(Vector3(side*3.11,y,z+dz),.025,.025,"trim")
 					bolt.rotation.z=PI/2
-		beam(Vector3(side*2.95,2.55,-4),Vector3(side*2.95,2.55,9.4),.07,"ochre")
+		# The service conduit runs tight under the wall head rather than floating mid-air.
+		beam(Vector3(side*3.17,2.52,-4),Vector3(side*3.17,2.52,9.4),.07,"ochre")
 		box(Vector3(side*.68,.035,2),Vector3(.025,.015,14.7),"amber",false)
 	for z in [-3.5,-.5,2.5,5.5,8.5]:
 		# The forward ceiling reaches into the tapered neck; its corners must stay inside the skin.
@@ -192,6 +206,24 @@ func structure() -> void:
 	box(Vector3(0,.5,-9),Vector3(4.5,1,.25),"navy")
 	# The final sloping canopy and shell now provide their own hollow collision skin.
 	# Legacy rectangular safety guards protruded beyond the visible glass and roof.
+
+func shoulder_strip(side: float, z: float, rise: float, thickness: float, offset: float, length: float, mat: String, span: float=0.0) -> MeshInstance3D:
+	# Pressure liner shoulder: (3.32, 2.60) -> (2.72, 2.98). rise is the strip centre above 2.60;
+	# span 0 runs the full slope from the wall head (y 2.58) into the ceiling slab (y 2.96).
+	var low:=Vector2(3.32,2.60);var high:=Vector2(2.72,2.98)
+	var along:Vector2=(high-low).normalized();var inward:=Vector2(-along.y,along.x)
+	if inward.y>0:inward=-inward
+	var at_y:=func(y: float) -> Vector2: return low+along*((y-low.y)/along.y)
+	var centre: Vector2;var size_along: float
+	if span<=0:
+		var a: Vector2=at_y.call(2.58);var b: Vector2=at_y.call(2.96)
+		centre=(a+b)*.5;size_along=a.distance_to(b)
+	else:
+		centre=at_y.call(2.60+rise);size_along=span
+	centre+=inward*offset
+	var strip:=box(Vector3(side*centre.x,centre.y,z),Vector3(size_along,thickness,length),mat,false)
+	strip.rotation.z=atan2(along.y,along.x*side)
+	return strip
 
 func cockpit_partition() -> void:
 	# Two skins enclose a real pocket. The leaf and its raised front trim remain inside it.
