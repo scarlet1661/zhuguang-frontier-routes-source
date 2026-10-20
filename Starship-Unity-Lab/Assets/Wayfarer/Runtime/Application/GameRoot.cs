@@ -160,7 +160,12 @@ namespace Wayfarer.ApplicationModel
         {
             bool remote=RemoteServices&&new[]{"accept","load","deliver","next","test","release"}.Contains(action);
             bool nearby=!Player.External&&!Player.Seated&&station!=""&&NearbyStation()==station&&Actions.ContainsKey(station)&&Actions[station].Contains(action);
-            if(Paused||Cargo.Busy||(!remote&&!nearby))return;var before=GameJson.Clone(Session.Data);var result=Session.Act(action);Notify(result.Message);if(result.Ok){if(action=="load"||action=="deliver"||action=="handover")Cargo.Enqueue(before,Session.Data,action!="load");else if(!Cargo.Busy)Cargo.Sync(Session.Data);}
+            if(Paused||Cargo.Busy||(!remote&&!nearby))return;
+            // Match Godot's terminal transaction boundary: persist the current voyage before
+            // committing repairs, otherwise a reload combines new repairs with an old position.
+            // Failure holds navigation and leaves the action/parts/money untouched.
+            if(Session.Allowed(action)&&!Flight.Checkpoint()){Notify("航行保存失败，本次操作未生效。");return;}
+            var before=GameJson.Clone(Session.Data);var result=Session.Act(action);Notify(result.Message);if(result.Ok){if(action=="load"||action=="deliver"||action=="handover")Cargo.Enqueue(before,Session.Data,action!="load");else if(!Cargo.Busy)Cargo.Sync(Session.Data);}
         }
         public void Trade(Map quote){if(!RemoteServices||Cargo.Busy)return;var before=GameJson.Clone(Session.Data);var result=Session.Trade(quote);Notify(result.Message);if(result.Ok)Cargo.Enqueue(before,Session.Data,!D.B(quote,"buying"));}
         public void Upgrade(Map quote){if(RemoteServices&&!Cargo.Busy){var result=Session.Upgrade(quote);Notify(result.Message);if(result.Ok)Cargo.Sync(Session.Data);}}

@@ -1,5 +1,11 @@
 # MAIN-082：完整 Unity 迁移契约
 
+## MAIN-091 航行与冷链维修事务
+
+GameRoot.Act对可执行的授权动作先调用Flight.Checkpoint，再提交Session.Act，与原Godot终端边界一致，避免新维修状态关联旧航行位置。检查点失败拒绝动作、安全停车，保留备件与钱；恢复后可重试并从驾驶位一键继续导航。非法/只读动作不额外保存。存档结构、热模型、故障概率和收费不变。
+
+VoyageVerification通过现有nographics候选入口、专用合成档验证医疗泵故障/风机故障/平静航次、自营冷货电池耗尽及受损出售，执行公共E/终端/导航/物理装卸路径。终端面板暂停航行与计时是原设计，离座行走继续巡航。包含写锁失败、重试、合成重载、货损不回升与费用只收一次。185725候选210/210并已更新桌面；修复前负向报告和首轮测试自身目标断言错误保留。GPU与人工操作未验证，个人存档未访问。
+
 ## MAIN-090 舱内交互与装卸复查
 
 GameRoot.NearbyStation保留Godot最近1.25m水平距离、0.7m高度约束，InteractionHint/Interact/Act共享实际目标；桥台与接驳通信只在voyage.legacy启用。E恢复外部返回/入座/离座/终端/后部照明开关，警示锁定与普通照明切换分开；CabinStatus和CabinReflections共用EmergencyLighting，后者仍禁止Null/编辑器检查提交渲染。RemoteServices/Travel保留暂停与模态门禁，内部终端必须站立且靠近。
