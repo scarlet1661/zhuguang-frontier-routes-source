@@ -17,7 +17,7 @@ namespace Wayfarer.Presentation
         void Update()
         {
             if(!CanCapture||!game||game.Session==null)return;
-            bool emergency=ColdChain.Broken(game.Session.Data)&&(D.B(game.Session.Voyage,"legacy")||game.Flight.Dock=="");
+            bool emergency=game.EmergencyLighting;
             if(emergency!=previousEmergency&&pending==null){previousEmergency=emergency;pending=StartCoroutine(Capture());}
         }
         IEnumerator Capture()

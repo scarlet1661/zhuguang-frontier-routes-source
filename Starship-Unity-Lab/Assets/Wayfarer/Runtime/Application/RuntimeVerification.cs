@@ -79,6 +79,7 @@ namespace Wayfarer.ApplicationModel
                 var protectedBytes=File.ReadAllBytes(root.Save.PathName);root.Session.ReadOnly=true;root.Pause();root.Resume();var refused=root.Session.Act("next");
                 Check("protected campaign opens read-only and refuses writes",root.Started&&!root.Paused&&!refused.Ok&&refused.Message==GameSession.ReadOnlyMessage&&root.ExitCheckpoint()&&File.ReadAllBytes(root.Save.PathName).SequenceEqual(protectedBytes));root.Session.ReadOnly=false;
                 root.Player.SetExternal(false,false);Check("first person camera",root.Player.InteriorCamera.enabled&&!root.Player.OrbitCamera.enabled);root.Player.SetExternal(true,false);Check("third person camera",root.Player.OrbitCamera.enabled&&!root.Player.InteriorCamera.enabled);
+                InteractionVerification.Run(root,directory,Check);
                 MigrationExperienceVerification.Run(root,directory,Check);
                 Finish(0,"");
             }catch(Exception e){Finish(1,e.ToString());}

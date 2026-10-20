@@ -136,6 +136,9 @@ namespace Wayfarer.UI
         public string TerminalText(string station)
         {
             var s=game.Session;
+            if(station=="bridge")return Economy.PortNames[game.Flight.Destination]+" · "+game.Flight.Status;
+            if(station=="observation")return s.Arrived?"接收方已进入通信范围":"尚未抵达交付地点";
+            if(station=="contracts")return ObjectiveText()+"\n"+ReceiptText();
             if(station=="life")return "101 kPa · 供氧正常 · 水循环在线";
             if(station=="equipment")return D.B(s.Data,"spare")?"备用泵芯 × 1 · 安装时才计费":"备用泵芯 · 领用免费，实际更换 120 CR";
             if(station=="cargo")return ManifestText();

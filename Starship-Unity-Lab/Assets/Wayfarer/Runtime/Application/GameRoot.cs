@@ -26,6 +26,10 @@ namespace Wayfarer.ApplicationModel
         public string Message {get;private set;}="";
         public float MessageUntil;
         public string Interaction {get;private set;}="";
+        public bool ManualEmergency {get;private set;}
+        public bool EmergencyLocked=>Session.Stage=="fault"||ColdChain.Broken(Session.Data);
+        public bool EmergencyLighting=>ManualEmergency||EmergencyLocked&&(D.B(Session.Voyage,"legacy")||Flight.Dock=="");
+        public string InteractionHint=>Interaction=="interior"?"E  进入船内":Interaction=="stand"?"E  离开驾驶位":Interaction=="seat"?"E  坐入驾驶位":Interaction=="power"?"E  切换应急 / 正常照明":Interaction==""?"":"E  "+GameUI.StationName(Interaction);
         readonly Dictionary<string,Transform> worldNodes=new Dictionary<string,Transform>();
         readonly Dictionary<string,Vector3> gateRest=new Dictionary<string,Vector3>();
         readonly Dictionary<string,float> apertures=new Dictionary<string,float>();
@@ -33,8 +37,8 @@ namespace Wayfarer.ApplicationModel
         CabinStatusPresentation cabinStatus;
         // Flight advances at the fixed step; the world is drawn between the last two states.
         Vector3 renderFrom;Quaternion rotationFrom=Quaternion.identity;
-        public static readonly Dictionary<string,Vector3> Stations=new Dictionary<string,Vector3>{{"contracts",new Vector3(-1.15f,0,-.65f)},{"cargo",new Vector3(0,0,-3.1f)},{"life",new Vector3(1.5f,0,3)},{"equipment",new Vector3(1.6f,0,-1)},{"engineering",new Vector3(1.05f,0,-8.35f)},{"pump",new Vector3(-1.05f,0,-8.35f)},{"crew",new Vector3(-1.3f,0,2.3f)}};
-        static readonly Dictionary<string,string[]> Actions=new Dictionary<string,string[]>{{"contracts",new[]{"accept","load","deliver","next"}},{"cargo",new[]{"load","secure","cold_prepare","backup","deliver"}},{"life",new[]{"life"}},{"equipment",new[]{"spare"}},{"engineering",new[]{"power","diagnose","restart_fan","isolate","retest"}},{"pump",new[]{"replace"}},{"bridge",new[]{"test","release","deliver"}}};
+        public static readonly Dictionary<string,Vector3> Stations=new Dictionary<string,Vector3>{{"contracts",new Vector3(-1.15f,0,-.65f)},{"cargo",new Vector3(0,0,-3.1f)},{"life",new Vector3(1.5f,0,3)},{"equipment",new Vector3(1.6f,0,-1)},{"engineering",new Vector3(1.05f,0,-8.35f)},{"pump",new Vector3(-1.05f,0,-8.35f)},{"crew",new Vector3(-1.3f,0,2.3f)},{"bridge",new Vector3(1.4f,0,6.2f)},{"observation",new Vector3(0,0,-6.65f)}};
+        static readonly Dictionary<string,string[]> Actions=new Dictionary<string,string[]>{{"contracts",new[]{"accept","load","deliver","settle","next"}},{"cargo",new[]{"load","secure","cold_prepare","backup","deliver","handover"}},{"life",new[]{"life"}},{"equipment",new[]{"spare"}},{"engineering",new[]{"power","diagnose","restart_fan","isolate","retest"}},{"pump",new[]{"replace"}},{"bridge",new[]{"test","release","deliver"}},{"observation",new[]{"dispatch","deliver"}}};
         void Start()
         {
             if(UnityEngine.Application.isBatchMode){enabled=false;RuntimeVerification.Begin(this);return;}
@@ -81,9 +85,9 @@ namespace Wayfarer.ApplicationModel
                 if(Input.GetKeyDown(KeyCode.V)){Player.SetExternal(!Player.External);UI.ClosePanel();}
                 if(Input.GetKeyDown(KeyCode.C)||Input.GetKeyDown(KeyCode.R))Travel();
                 if(Input.GetKeyDown(KeyCode.X)&&(Player.External||Player.Seated))Flight.Stop();
-                if(Input.GetKeyDown(KeyCode.E)&&!Player.External){if(Player.Seated||Vector3.Distance(Player.transform.position,new Vector3(0,0,5.9f))<1.6f)Player.ToggleSeat();else if(Interaction!="")UI.OpenPanel(Interaction);}
+                if(Input.GetKeyDown(KeyCode.E))Interact();
             }
-            Player.Tick(Time.deltaTime);Interaction="";if(!Player.External&&!Player.Seated)foreach(var station in Stations)if(Vector3.Distance(Player.transform.position,station.Value)<1.65f){Interaction=station.Key;break;}
+            Player.Tick(Time.deltaTime);UpdateInteraction();
             SimulatePresentation(Time.deltaTime,Mathf.Clamp01((Time.time-Time.fixedTime)/Time.fixedDeltaTime));
             uiClock+=Time.deltaTime;if(uiClock>.2f){uiClock=0;UI.RefreshText();}
         }
@@ -110,6 +114,35 @@ namespace Wayfarer.ApplicationModel
         void HoldInterpolation(){renderFrom=Flight.Position;rotationFrom=Flight.UnityRotation;}
         internal void UpdateWorld(float t=1){Quaternion inverse=Quaternion.Inverse(Quaternion.Slerp(rotationFrom,Flight.UnityRotation,t));World.localRotation=inverse;World.localPosition=-(inverse*FlightController.Reflect(Vector3.Lerp(renderFrom,Flight.Position,t)));if(Stars)Stars.localRotation=inverse;Player.UpdateOrbit();}
         internal float Aperture(string port)=>apertures[port];
+        public string NearbyStation()
+        {
+            string found="";float nearest=1.25f;
+            foreach(var station in Stations){
+                if((station.Key=="bridge"||station.Key=="observation")&&!D.B(Session.Voyage,"legacy"))continue;
+                var delta=Player.transform.position-station.Value;if(Mathf.Abs(delta.y)>.7f)continue;
+                float distance=new Vector2(delta.x,delta.z).magnitude;if(distance<nearest){nearest=distance;found=station.Key;}
+            }
+            return found;
+        }
+        internal void UpdateInteraction()
+        {
+            if(Player.External){Interaction="interior";return;}
+            if(Player.Seated){Interaction="stand";return;}
+            Interaction=NearbyStation();if(Interaction!="")return;
+            if(Vector3.Distance(Player.transform.position,new Vector3(0,0,5.9f))<1.25f)Interaction="seat";
+            else if(Vector3.Distance(Player.transform.position,new Vector3(0,0,-9.2f))<.6f)Interaction="power";
+        }
+        public void Interact()
+        {
+            if(Paused||UI.Panel!="")return;UpdateInteraction();
+            if(Interaction=="interior")Player.SetExternal(false);
+            else if(Interaction=="stand"||Interaction=="seat"){Player.ToggleSeat();Flight.SuspendManual();}
+            else if(Interaction=="power"){
+                if(EmergencyLocked){Notify("故障警示已锁定，请先完成维修。");return;}
+                ManualEmergency=!ManualEmergency;cabinStatus.Tick(0);Notify(ManualEmergency?"已切换至应急照明":"正常照明已恢复");
+            }else if(Interaction!="")UI.OpenPanel(Interaction);
+            UpdateInteraction();
+        }
         void UpdateGates(float dt)
         {
             foreach(Map h in D.List(Mechanism.Motion,"hangars")){
@@ -119,15 +152,15 @@ namespace Wayfarer.ApplicationModel
                 var p=warehouse.localPosition;p.y=Mathf.MoveTowards(p.y,(Flight.Dock==port&&Cargo.Busy||occupied)?5.5f:0,dt*9.9f);warehouse.localPosition=p;
             }
         }
-        public bool RemoteServices=>Flight.Dock!=""&&(Player.External||Player.Seated);
-        public void Travel(){if(!(Player.External||Player.Seated))return;if(Flight.StartJourney(Player.Aboard,Cargo.Busy))Cargo.ClearWarehouse();}
+        public bool RemoteServices=>!Paused&&UI.Panel==""&&Flight.Dock!=""&&(Player.External||Player.Seated);
+        public void Travel(){if(Paused||UI.Panel!=""||!(Player.External||Player.Seated))return;if(Flight.StartJourney(Player.Aboard,Cargo.Busy))Cargo.ClearWarehouse();}
         public void ChooseDestination(string id){if(RemoteServices&&!Cargo.Busy)Notify(Session.ChooseDestination(id).Message);}
         public void SelectOrder(string key){if(RemoteServices&&!Cargo.Busy)Notify(Session.SelectOrder(key).Message);}
         public void Act(string action,string station="")
         {
             bool remote=RemoteServices&&new[]{"accept","load","deliver","next","test","release"}.Contains(action);
-            bool nearby=Stations.ContainsKey(station)&&Vector3.Distance(Player.transform.position,Stations[station])<1.8f&&Actions.ContainsKey(station)&&Actions[station].Contains(action);
-            if(Cargo.Busy||(!remote&&!nearby))return;var before=GameJson.Clone(Session.Data);var result=Session.Act(action);Notify(result.Message);if(result.Ok){if(action=="load"||action=="deliver"||action=="handover")Cargo.Enqueue(before,Session.Data,action!="load");else if(!Cargo.Busy)Cargo.Sync(Session.Data);}
+            bool nearby=!Player.External&&!Player.Seated&&station!=""&&NearbyStation()==station&&Actions.ContainsKey(station)&&Actions[station].Contains(action);
+            if(Paused||Cargo.Busy||(!remote&&!nearby))return;var before=GameJson.Clone(Session.Data);var result=Session.Act(action);Notify(result.Message);if(result.Ok){if(action=="load"||action=="deliver"||action=="handover")Cargo.Enqueue(before,Session.Data,action!="load");else if(!Cargo.Busy)Cargo.Sync(Session.Data);}
         }
         public void Trade(Map quote){if(!RemoteServices||Cargo.Busy)return;var before=GameJson.Clone(Session.Data);var result=Session.Trade(quote);Notify(result.Message);if(result.Ok)Cargo.Enqueue(before,Session.Data,!D.B(quote,"buying"));}
         public void Upgrade(Map quote){if(RemoteServices&&!Cargo.Busy){var result=Session.Upgrade(quote);Notify(result.Message);if(result.Ok)Cargo.Sync(Session.Data);}}

@@ -1,5 +1,11 @@
 # MAIN-082：完整 Unity 迁移契约
 
+## MAIN-090 舱内交互与装卸复查
+
+GameRoot.NearbyStation保留Godot最近1.25m水平距离、0.7m高度约束，InteractionHint/Interact/Act共享实际目标；桥台与接驳通信只在voyage.legacy启用。E恢复外部返回/入座/离座/终端/后部照明开关，警示锁定与普通照明切换分开；CabinStatus和CabinReflections共用EmergencyLighting，后者仍禁止Null/编辑器检查提交渲染。RemoteServices/Travel保留暂停与模态门禁，内部终端必须站立且靠近。
+
+新InteractionVerification接入既有packaged verifier：完整旧终端链、灯光/交互、混装买入/部分卖出、保存失败不提交或启动装卸、忙碌时不重复交易。合成期初金额必须沿用Economy/TransitVerification的legacy_paid×1010规则，保留两次错误夹具报告，不放宽账目校验。181031运行包127/127、原生UI80/80，桌面已更新；未改CargoPresentation运动/几何或个人存档，GPU仍待人工验收。
+
 ## MAIN-089 现有体验补齐与验收边界
 
 本轮仍由主控执行，旧 worktree 与定时暂停。对照旧版功能逐项核对，不把旧模型生成器、专项测试脚本或 Godot 编辑器工具当成必须重写的玩家功能。

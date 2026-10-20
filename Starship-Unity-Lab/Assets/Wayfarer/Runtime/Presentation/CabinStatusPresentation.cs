@@ -57,7 +57,7 @@ namespace Wayfarer.Presentation
             if(valve)valve.localRotation=Quaternion.Euler(isolated?-45:0,0,0);
             if(spare)spare.gameObject.SetActive(!D.B(d,"spare_issued"));
             Color signal=ColorOf(broken?"efb571":"96d4da");
-            bool emergency=broken&&(D.B(v,"legacy")||game.Flight.Dock=="");for(int i=0;i<roomLights.Length;i++)roomLights[i].color=emergency?ColorOf("ff995e"):normalColors[i];
+            bool emergency=game.EmergencyLighting;for(int i=0;i<roomLights.Length;i++)roomLights[i].color=emergency?ColorOf("ff995e"):normalColors[i];
             if(pump){pump.text="C-02 / "+(isolated?"ISOLATED":broken?"FAULT":"ONLINE");pump.color=signal;}
             if(cold){cold.text=ColdChain.Status(d)+"\n"+D.N(v,"temperature").ToString("F1")+"°C · 应急电池 "+Math.Ceiling(D.N(v,"backup_left"))+"秒";cold.color=D.N(v,"temperature")>8?ColorOf("e48a74"):signal;}
             for(int i=0;i<2;i++){var label=Text(i==0?"n02039":"n02127");if(label)label.text="CTRL / "+(i==0?"A":"B")+" · "+(broken?"CHECK C-02":"LINKED");var light=game.Mechanism.Resolve(i==0?"n02038":"n02126");if(light)Tint(light.GetComponent<Renderer>(),signal);}
