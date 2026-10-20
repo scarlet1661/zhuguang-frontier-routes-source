@@ -141,6 +141,11 @@ namespace Wayfarer.Editor
                 if(BusyReason()!=null)throw new Exception("Editor busy: "+BusyReason());
                 result.message=MigrationVerification.RunDomain();return result;
             }
+            if(r.operation=="configure_game_scene_entry")
+            {
+                if(BusyReason()!=null)throw new Exception("Editor busy: "+BusyReason());
+                result.message=GameSceneEntry.Configure();return result;
+            }
             if(r.operation=="import_migration_world")
             {
                 if(BusyReason()!=null)throw new Exception("Editor busy: "+BusyReason());

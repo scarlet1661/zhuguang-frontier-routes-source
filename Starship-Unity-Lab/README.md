@@ -1,12 +1,12 @@
 # 逐光：边境航线 · Unity
 
-Unity **6000.6.6f1**，Built-in 渲染管线。现有运输经营玩法已接入并通过无窗口运行检查，后续开发以此工程为主；GPU画面和人工操作仍待验收。桌面“逐光：边境航线”启动 Unity；“逐光：边境航线（Godot 备用）”启动原冻结版。旧存档保留原处，两引擎存档独立。最新验收状态以 `../Starship-Interior/docs/并行开发.md` 的 MAIN-083 为准。
+Unity **6000.6.6f1**，Built-in 渲染管线。现有运输经营玩法已接入并通过无窗口运行检查，后续开发以此工程为主；GPU画面和人工操作仍待验收。桌面“逐光：边境航线”启动 Unity；“逐光：边境航线（Godot 备用）”启动原冻结版。旧存档保留原处，两引擎存档独立。最新验收和发布状态以 `../Starship-Interior/docs/并行开发.md` 为准。
 
 游戏入口是 `Assets/Wayfarer/Scenes/Wayfarer.unity`，引用 `Game/WayfarerGame.prefab`。打开后可直接编辑场景；你手动点击 Play 才会运行。整船仍引用原来的 `Generated/Kestrel.prefab`，三个站点在 `World/OrbitalWorld.prefab`，改装、门梯、货箱与搬运车使用原模型。生成器拒绝覆盖已有场景和资源。
 
 已接入第一/第三人称、驾驶界面、三站自动航行、接单/买卖/升级、冷链维修、温室供需和装卸动画。自动化检查与 GPU 人工体验分开记录；目前不把工程编译成功视为完整迁移验收。以下两个 Lab 场景保留用于美术查看，不作为游戏入口。
 
-直接运行：双击桌面“逐光：边境航线”，或上一级目录的 `逐光 - 边境航线 Unity.vbs`，启动本次通过检查的独立 Unity 运行包。两者均不启动控制台。当前候选为 `Builds/Candidate-20261020-055443/Wayfarer.exe`；Godot 备用桌面入口仍可用。
+直接运行：双击桌面“逐光：边境航线”，或上一级目录的 `逐光 - 边境航线 Unity.vbs`，启动已发布的独立 Unity 运行包。两者均不启动控制台。当前桌面候选为 `Builds/Candidate-20261020-160746/Wayfarer.exe`（MAIN-085）；源码可包含尚待验收发布的后续修复，详见总日志。Godot 备用桌面入口仍可用。
 
 本轮修复了空车回程托叉拖在原货位、卸货入仓时底盘下陷，以及船壳碰撞丢失内侧接触。反向碰撞面仅在运行实例创建，保留人工编辑的原船网格及中空舱室。舷梯两侧上下、门槛/维修通道和32U五货位装卸经过无窗口PhysX验证；详见共享日志及 `artifacts/unity-transit-v83`，不代表GPU观感已验收。
 
@@ -19,12 +19,14 @@ V 切换第一/第三人称；WASD 行走，Shift 快走，E 入座/离座或使
 ## 打开与编辑
 
 1. Unity Hub → Add / 从磁盘添加项目，选择这个 `Starship-Unity-Lab` 文件夹，用 6000.6.6f1 打开。
-2. 在 Project 面板打开 `Assets/Wayfarer/Scenes/ExteriorLab.unity` 看整船；`InteriorLab.unity` 看内饰剖视。不需要点 Play。
+2. 本机默认打开 `Assets/Wayfarer/Scenes/Wayfarer.unity`，Play 入口也是完整游戏。点击顶部 Play，切到 Game 标签，选择“启程”。只是编辑美术时，在 Project 面板打开 `ExteriorLab.unity` 看整船、`InteriorLab.unity` 看内饰剖视，无需 Play。
 3. 双击 `Assets/Wayfarer/Generated/Kestrel.prefab` 编辑原船。选中部件按 F 聚焦，Inspector 可改位置、旋转、尺寸和材质。材质资产在 `Generated/Materials`，网格在 `Generated/Meshes`。
+
+`Wayfarer → Start editor in full game` 控制本项目的编辑器启动偏好。开启时只在新编辑器会话启动时切换，脚本重新编译不会打断Lab编辑；未保存场景、Prefab或Play状态会跳过此次启动切换。取消勾选可恢复“记住上次场景”，并清除完整游戏的Play入口覆盖。后台固定命令 `configure_game_scene_entry` 可安全设置并回读这一偏好，不运行游戏、不改场景文件。
 
 **若 Hub 提示“未找到项目，请选择包含 Unity 项目的文件夹”**：本机 Hub 的“扫描目录”入口只搜索下一层子文件夹。这个入口应选择上一级 `C:\Users\A\Documents\ChatGPT\游戏`，让它发现其中的 `Starship-Unity-Lab`。单项目“从磁盘添加项目”才选择 `Starship-Unity-Lab` 本身。已根据本机 Hub 日志及 `scanProjectDirectory` 实现确认这个区别；工程的 Assets、Packages 和 ProjectSettings/ProjectVersion.txt 完整，不需要重新创建或移动项目。
 
-菜单 `Wayfarer → View` 提供整船、内饰、驾驶舱、生活区、货舱和维修区定位；`Edit original ship prefab` 直接进入原船编辑。这些导航只在你手动点击时执行，后台接口不会移动视角或切换场景。
+菜单 `Wayfarer → View` 提供整船、内饰、驾驶舱、生活区、货舱和维修区定位；`Edit original ship prefab` 直接进入原船编辑。这些视角导航只在你手动点击时执行。后台仅在明确设置入口时切换到完整游戏场景，不移动编辑器视角或操作输入。
 
 两个场景实例化同一个 Prefab。改 Prefab 会同步到两者；内饰场景只保留可见性覆盖，不删除遮挡部件。在场景中移动物体形成的是场景覆盖；要影响另一场景，请在 Prefab 模式编辑，或有选择地 Apply 对应覆盖，**不要把 InteriorLab 的整套隐藏覆盖 Apply 回原船**。
 
