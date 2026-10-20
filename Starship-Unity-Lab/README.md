@@ -8,6 +8,8 @@
 2. 在 Project 面板打开 `Assets/Wayfarer/Scenes/ExteriorLab.unity` 看整船；`InteriorLab.unity` 看内饰剖视。不需要点 Play。
 3. 双击 `Assets/Wayfarer/Generated/Kestrel.prefab` 编辑原船。选中部件按 F 聚焦，Inspector 可改位置、旋转、尺寸和材质。材质资产在 `Generated/Materials`，网格在 `Generated/Meshes`。
 
+**若 Hub 提示“未找到项目，请选择包含 Unity 项目的文件夹”**：本机 Hub 的“扫描目录”入口只搜索下一层子文件夹。这个入口应选择上一级 `C:\Users\A\Documents\ChatGPT\游戏`，让它发现其中的 `Starship-Unity-Lab`。单项目“从磁盘添加项目”才选择 `Starship-Unity-Lab` 本身。已根据本机 Hub 日志及 `scanProjectDirectory` 实现确认这个区别；工程的 Assets、Packages 和 ProjectSettings/ProjectVersion.txt 完整，不需要重新创建或移动项目。
+
 菜单 `Wayfarer → View` 提供整船、内饰、驾驶舱、生活区、货舱和维修区定位；`Edit original ship prefab` 直接进入原船编辑。这些导航只在你手动点击时执行，后台接口不会移动视角或切换场景。
 
 两个场景实例化同一个 Prefab。改 Prefab 会同步到两者；内饰场景只保留可见性覆盖，不删除遮挡部件。在场景中移动物体形成的是场景覆盖；要影响另一场景，请在 Prefab 模式编辑，或有选择地 Apply 对应覆盖，**不要把 InteriorLab 的整套隐藏覆盖 Apply 回原船**。

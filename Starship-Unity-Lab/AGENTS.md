@@ -1,6 +1,6 @@
 # 逐光 Unity 对照试验
 
-这是独立美术试验，不是正式游戏迁移。先读 ../Starship-Interior/AGENTS.md 和 ../Starship-Interior/docs/并行开发.md 顶部 MAIN-081；后者仍为唯一总开发日志，Codex 与 Claude 都需持续维护交接证据。
+用户已明确要求完整迁移至Unity，后续开发以本工程为主；迁移完成前Godot保留为冻结回退版。先读 Docs/MigrationContract.md、../Starship-Interior/AGENTS.md 和 ../Starship-Interior/docs/并行开发.md 顶部 MAIN-082；后者仍为唯一总开发日志，Codex 与 Claude 都需持续维护交接证据。下方对照试验范围限制由MAIN-082当前任务卡覆盖，数据与后台保护继续有效。
 
 - 仅修改本目录。Godot 正式包、入口、project.godot、用户存档及其它 worktree 不动。没有存档读取或迁移接口。
 - 编辑 Assets/Wayfarer/Generated/Kestrel.prefab、独立材质和场景。已有 Prefab 后禁止重新 Build 覆盖美术改动；SourceData 为冻结的原始导出。

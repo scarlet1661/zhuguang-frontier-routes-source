@@ -37,6 +37,8 @@ namespace Wayfarer.Editor
         public static string Queue=>TestQueue??"Automation";
         static double nextTick,nextHeartbeat;
         static bool working;
+        static int heartbeatFailures;
+        static double nextWarning;
         static BackgroundBridge(){EditorApplication.update+=Tick;}
         public static void EnsureDirectories()
         {
@@ -55,6 +57,23 @@ namespace Wayfarer.Editor
             string tmp=path+".tmp";File.WriteAllText(tmp,text,new UTF8Encoding(false));
             if(File.Exists(path))File.Replace(tmp,path,null);else File.Move(tmp,path);
         }
+        internal static bool TryHeartbeat(string text)
+        {
+            // Windows readers may briefly deny delete sharing. Keep the previous complete
+            // heartbeat and retry on a later editor tick, without blocking commands or the UI.
+            try{AtomicWrite(Queue+"/editor-status.json",text);heartbeatFailures=0;return true;}
+            catch(IOException)
+            {
+                heartbeatFailures++;
+                if(heartbeatFailures>=5)WarnThrottled("状态文件持续被占用；保留上次状态，稍后重试。命令队列继续处理。");
+                return false;
+            }
+        }
+        static void WarnThrottled(string message)
+        {
+            if(EditorApplication.timeSinceStartup<nextWarning)return;
+            nextWarning=EditorApplication.timeSinceStartup+60;Debug.LogWarning("Wayfarer bridge: "+message);
+        }
         static void Tick()
         {
             // Batch tests explicitly pump their isolated queue. A build never consumes user requests.
@@ -65,12 +84,12 @@ namespace Wayfarer.Editor
                 EnsureDirectories();
                 if(EditorApplication.timeSinceStartup>=nextHeartbeat)
                 {
-                    nextHeartbeat=EditorApplication.timeSinceStartup+5;
-                    AtomicWrite(Queue+"/editor-status.json",JsonUtility.ToJson(new LabResult{status="ready",message=BusyReason()??"idle",utc=DateTime.UtcNow.ToString("o"),editorPid=System.Diagnostics.Process.GetCurrentProcess().Id},true));
+                    bool saved=TryHeartbeat(JsonUtility.ToJson(new LabResult{status="ready",message=BusyReason()??"idle",utc=DateTime.UtcNow.ToString("o"),editorPid=System.Diagnostics.Process.GetCurrentProcess().Id},true));
+                    nextHeartbeat=EditorApplication.timeSinceStartup+(saved?5:1);
                 }
                 PumpOne();
             }
-            catch(Exception e){Debug.LogWarning("Wayfarer bridge: "+e.Message);}
+            catch(Exception e){WarnThrottled(e.Message);}
         }
         public static string BusyReason()
         {
@@ -105,6 +124,25 @@ namespace Wayfarer.Editor
             var result=new LabResult{id=r.id,operation=r.operation,status="ok",utc=DateTime.UtcNow.ToString("o"),editorPid=System.Diagnostics.Process.GetCurrentProcess().Id};
             if(!Regex.IsMatch(r.id??"",@"\A[A-Za-z0-9_-]{1,80}\z"))throw new Exception("Invalid request ID");
             if(r.operation=="status"){result.message=BusyReason()??"idle";return result;}
+            if(r.operation=="verify_bridge_io")
+            {
+                string previous=TestQueue;
+                try
+                {
+                    TestQueue="Automation/IOVerification/"+r.id;Directory.CreateDirectory(Queue);
+                    const string oldState="{\"generation\":1}";const string newState="{\"generation\":2}";
+                    if(!TryHeartbeat(oldState))throw new Exception("Cannot initialize synthetic heartbeat");
+                    using(var held=new FileStream(Queue+"/editor-status.json",FileMode.Open,FileAccess.Read,FileShare.ReadWrite))
+                    {
+                        if(TryHeartbeat(newState))throw new Exception("Expected Windows delete-sharing conflict");
+                        if(File.ReadAllText(Queue+"/editor-status.json")!=oldState)throw new Exception("Last complete heartbeat lost");
+                    }
+                    if(!TryHeartbeat(newState)||File.ReadAllText(Queue+"/editor-status.json")!=newState)throw new Exception("Heartbeat failed to recover after reader released file");
+                    result.message="Sharing conflict retained old complete state; retry after release succeeded; live queue unchanged";
+                }
+                finally{TestQueue=previous;}
+                return result;
+            }
             if(!new[]{"list_parts","set_transform","set_material"}.Contains(r.operation))throw new Exception("Unsupported operation");
             bool write=r.operation.StartsWith("set_",StringComparison.Ordinal);
             if(write&&BusyReason()!=null)throw new Exception("Editor busy: "+BusyReason());
