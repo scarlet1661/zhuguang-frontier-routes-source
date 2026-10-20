@@ -187,6 +187,16 @@ namespace Wayfarer.Editor
                 if(BusyReason()!=null)throw new Exception("Editor busy: "+BusyReason());
                 result.message=WorldTextRepair.Run(r.assetPath,r.expectedHash,r.operation=="repair_world_text");return result;
             }
+            if(r.operation=="repair_surface_seams")
+            {
+                if(BusyReason()!=null)throw new Exception("Editor busy: "+BusyReason());
+                result.message=SurfaceSeamRepair.Run(r.expectedHash);return result;
+            }
+            if(r.operation=="verify_envelope")
+            {
+                if(BusyReason()!=null)throw new Exception("Editor busy: "+BusyReason());
+                result.message=EnvelopeVerification.Run();return result;
+            }
             if(r.operation=="inspect_render_stability")
             {
                 if(BusyReason()!=null)throw new Exception("Editor busy: "+BusyReason());

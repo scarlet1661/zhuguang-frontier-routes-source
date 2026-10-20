@@ -1,7 +1,39 @@
-# Claude 接手入口
+# Claude 接手入口：逐光 Unity 美术
 
-先读本目录 AGENTS.md 和 README.md，再读 ../Starship-Interior/docs/并行开发.md 的 MAIN-082。沿用现有日志，不另建平行进度账本。你修改后记录具体资产、原因、已执行检查和未验证项，供 Codex 接着整合。
+先读本目录 AGENTS.md、README.md，再读 `../Starship-Interior/docs/并行开发.md` 顶部当前任务和 `Docs/MigrationContract.md`。共享日志是唯一进度账本；Codex 与 Claude 都须记录修改范围、验证、未完成项、提交 SHA 和交接，不另建私人进度日志。当前稳定性轮次为 MAIN-098；精确基线与证据见 `../Starship-Interior/artifacts/unity-stability-v98/checkpoint.json`。
 
-后续所有游戏更新以 Unity 为主；主游戏入口为 Assets/Wayfarer/Scenes/Wayfarer.unity。保留原船 Generated/Kestrel.prefab 与三站 World 资源的人工编辑，Runtime 内为玩法和表现。两个旧 worktree 已按用户要求暂停，不自行恢复派活。不要把 Lab 静态查看场景当主游戏，或用生成器重建覆盖已迁移资源。
+## 当前状态与边界
 
-直接编辑已生成 Prefab/材质/场景，不重新生成整艘船覆盖人工美术。不要改 Godot 正式版或用户存档。后台修改可使用 Tools/Send-UnityCommand.ps1；坐标/旋转/版本检查/备份规则见 README。不要抢焦点、调用原生输入、打开额外窗口或绕过编辑器忙碌保护。
+完整游戏以 Unity 6000.6.6f1 / Built-in 管线为主。Godot 保留冻结备用；不要重新迁移、重新生成整船或读取玩家个人存档。两个旧专项 worktree 和定时任务继续暂停，不自行派活。后台只使用当前编辑器的固定命令队列及既有 batchmode/nographics 验证入口，不操作鼠标键盘，不打开原生、隐藏或离屏图形窗口。
+
+MAIN-097 修正了默认字体穿墙材质、动态货箱字体生命周期和 GameView 低分辨率预览。MAIN-098 进一步移除维修侧壁和驾驶舱门框的三组可见共面重叠，未改碰撞。最终检查与构建结果以检查点为准；无窗口几何/PhysX/流程通过，不等于 GPU 动态闪烁、透明排序或观感已经通过人工验收。不得把“材质已绑定”写成“实际画面已验证”。
+
+## 编辑资源与权威位置
+
+| 内容 | 编辑位置与注意事项 |
+| --- | --- |
+| 完整游戏 | `Assets/Wayfarer/Scenes/Wayfarer.unity` → `Game/WayfarerGame.prefab`。用户手动 Play 才运行；不要从 Lab 启动来代替游戏验收。 |
+| 船壳、内饰组合 | `Assets/Wayfarer/Generated/Kestrel.prefab` 是已人工编辑的权威 Prefab。按用户指定范围编辑，不调用 LabBuild/冻结 SourceData 重建。 |
+| 原网格、共享材质 | `Assets/Wayfarer/Generated/Meshes`、`Generated/Materials`。共享材质会影响多个部件；局部设计需要独立材质时先检查引用。 |
+| 走廊 Blender 源 | `ArtSource/Corridor/CorridorSample.blend`，导入 `Assets/Wayfarer/Art/Corridor/CorridorSample.fbx`，材质在该目录 Materials。先读 `ArtSource/Corridor/README.md` 的集合、米制、轴向与导出说明。 |
+| 接缝修复网格 | `Assets/Wayfarer/Art/Stability/n00921.asset`、`n00931.asset` 是维修侧壁；`n01036.asset`、`n01058.asset` 是驾驶舱门框立柱。当前 Prefab 只替换这四处可见网格引用；不要改回旧的重叠网格。碰撞继续引用原网格/形状。 |
+| 机库与设施 | `World/OrbitalWorld.prefab`、`World/MissionFixtures.prefab`；货物与搬运模型在同目录其余 Prefab。机构绑定数据为 `World/world-presentation.json`。 |
+| 查看场景 | `Scenes/ExteriorLab.unity`、`Scenes/InteriorLab.unity`。内饰查看场景有隐藏外壳覆盖，禁止把整套隐藏状态 Apply 回 Kestrel。 |
+
+## 必须保留的接口
+
+- 保留 ShipPart.sourceId/sourcePath、现有层级引用、门/舷梯/货梯枢轴、动画绑定、交互节点与碰撞层。不因替换可见网格删除 Collider 或其旧网格资产。碰撞调整必须作为明确独立范围并重新验证。
+- 世界内 TextMesh 使用 `Wayfarer/World Label`，实体仪表使用 `Wayfarer/InstrumentText`；不要绑定 GUI/Text Shader、关闭 ZTest 或另开覆盖相机。屏幕 HUD 的叠加是正常行为。新生货物文字须 Register，预览临时字体组件须 Release。
+- 避免让两个可见外观面占同一平面；连接处做实际拼接或明确层差，不用堆板掩盖漏面。保持法线、板厚、玻璃前后关系；不对全船强制双面渲染掩盖缺面。
+- 保留工业感、大结构连续、功能分区和通道。避免碎装甲堆砌或过度圆润；不擅自改经济、操作步骤、UI 布局或存档格式。
+- Unity 资产编辑遇到 Play、Prefab 模式、编译导入、未保存场景/材质时等待。不得替用户保存、退出、覆盖；保持后台桥的哈希和备份保护。
+
+## 交付与验收
+
+1. 开始前核对当前 Git 基线、未提交改动和日志，登记单一范围/文件所有者。用户未授权的新一轮不要自行开始。
+2. 提交实际改动文件及 SHA、模型/材质/灯光具体变化、对碰撞/节点/动画的影响；保留人工改动和 .meta GUID。不要只交截图，也不要上传商业参考模型、存档或密钥。
+3. 按影响运行既有固定队列：`verify_envelope` 检查实际闭门停靠/巡航姿态和机库的可见面射线/近共面；`verify_game_presentation` 检查门梯、胶囊通行、船壳双侧接触及满载装卸；`verify_game_ui` 检查实体仪表边界/字体绑定。结果文件必须实际存在并确认成功，不把排队回执当通过。
+4. 有运行代码或资产变更需构建时使用 `build_game_player` 新候选；再用原 `../Starship-Interior/artifacts/unity-lab-v81/run-unity.ps1 -Player <候选绝对路径> -Run <新名称>`，只写独立合成数据。未验证的候选不得替换桌面入口。
+5. GPU 人工待验项保持清楚：靠近/后退/斜看墙面时文字正确被实体遮挡；缓慢转头时窗角、门框、维修墙和地板无闪烁；驾驶舱/维修区看不到不该暴露的舱外；舷梯边缘与门口往返不卡住。后台禁止输入/窗口时不冒称完成这些操作。
+
+CPU封闭性检查是有限采样，玻璃作为有意透明的边界，不能保证每个像素无缝或覆盖所有相机角度；若玩家有具体截图，保留为独立未解决项。用户确认的范围完成后交由 Codex 验收整合发布，持续维护原共享日志。

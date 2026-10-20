@@ -1,5 +1,7 @@
 # 逐光：边境航线 · Unity
 
+MAIN-098 后台稳定性基线已完成：维修侧壁与驾驶舱门框的三组共面重叠已消除，原碰撞/节点/动画未变。实际姿态14,016条可见面射线、门梯/装卸PhysX检查、84项字体/UI和549项打包流程通过。GPU动态闪烁/透明排序与人工手感仍待确认，不能据此宣称完整实机验收。Claude 开始美术工作前先读本目录 `CLAUDE.md`；其中列出了可编辑资源、四个接缝网格变体、保护接口和交付流程。本轮更新Unity工程与隔离候选，桌面入口保持MAIN-094版本。
+
 MAIN-096 走廊样板已接入当前工程的 Kestrel.prefab。Blender 可编辑源为 `ArtSource/Corridor/CorridorSample.blend`，Unity 导入为 `Assets/Wayfarer/Art/Corridor/CorridorSample.fbx`，材质在同目录 Materials；主游戏中展开船模型的 CorridorSample 查看。原碰撞、语义节点、交互和存档规则保留。使用说明见 `ArtSource/Corridor/README.md`。本轮只更新工程和验证候选，桌面仍为下述 MAIN-094 稳定包；Blender CPU 前后预览不代表 Unity GPU 实机验收。
 
 Unity **6000.6.6f1**，Built-in 渲染管线。现有运输经营玩法已接入并通过无窗口运行检查，后续开发以此工程为主；GPU画面和人工操作仍待验收。桌面“逐光：边境航线”启动 Unity；“逐光：边境航线（Godot 备用）”启动原冻结版。旧存档保留原处，两引擎存档独立。最新验收和发布状态以 `../Starship-Interior/docs/并行开发.md` 为准。
