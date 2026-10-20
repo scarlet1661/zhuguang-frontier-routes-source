@@ -85,6 +85,7 @@ namespace Wayfarer.ApplicationModel
                 InteractionVerification.Run(root,directory,Check);
                 VoyageVerification.Run(root,directory,Check);
                 CommerceVerification.Run(root,directory,Check);
+                FlowVerification.Run(root,directory,Check);
                 MigrationExperienceVerification.Run(root,directory,Check);
             }catch(Exception e){Finish(1,e.ToString());}
             if(finished)yield break;

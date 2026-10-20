@@ -22,7 +22,10 @@ namespace Wayfarer.Game
             var addresses=new List<Tuple<int,int>>();foreach(int bay in BayOrder)for(int i=0;i<BayCapacity[bay];i++)addresses.Add(Tuple.Create(bay,i));
             int contract=D.In(D.S(d,"stage"),"available","delivered","settled")?0:D.I(d,"loaded")*4;
             for(int i=0;i<contract;i++){var at=addresses[i];string order=D.S(d,"order_key");bins[at.Item1][at.Item2]=D.M("kind",order=="bulk"||(order=="greenhouse"&&i<4)?"equipment":order=="medical"?"medical":"supplies","role","contract");}
-            var trade=new List<Tuple<int,int>>();for(int i=23;i>=Math.Max(contract,Economy.Reserved(d));i--)trade.Add(addresses[i]);for(int i=24;i<Economy.Capacity(D.Map(d,"economy"));i++)trade.Add(addresses[i]);
+            // Anchor private cargo at the end of the installed hold. Contracts grow from
+            // the opposite end. Releasing a reservation must only expose empty addresses,
+            // never move private goods from upgraded racks into the unloading queue.
+            var trade=new List<Tuple<int,int>>();for(int i=Economy.Capacity(D.Map(d,"economy"))-1;i>=Math.Max(contract,Economy.Reserved(d));i--)trade.Add(addresses[i]);
             var cells=TradeCells(D.Map(d,"economy"),trade.Count);for(int i=0;i<cells.Count;i++)if(cells[i]!=""){var at=trade[i];bins[at.Item1][at.Item2]=D.M("kind",cells[i]=="medicine"?"medical":"trade","role","trade","good",cells[i]);}
             var result=new List<CargoBay>();for(int i=0;i<5;i++)result.Add(Profile(bins[i],i));return result;
         }
