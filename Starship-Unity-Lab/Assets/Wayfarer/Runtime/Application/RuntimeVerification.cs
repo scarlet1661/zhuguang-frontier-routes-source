@@ -12,9 +12,12 @@ namespace Wayfarer.ApplicationModel
     public sealed class RuntimeVerification:MonoBehaviour
     {
         GameRoot root;string directory;List<object> checks=new List<object>();bool finished;
+        // One-shot callback for a fresh scene inside the isolated batch verifier only.
+        internal static Action<GameRoot> Reentry;
         public static void Begin(GameRoot root)
         {
             if(!UnityEngine.Application.isBatchMode||UnityEngine.SystemInfo.graphicsDeviceType!=UnityEngine.Rendering.GraphicsDeviceType.Null){UnityEngine.Application.Quit(2);return;}
+            if(Reentry!=null){var initialize=Reentry;Reentry=null;initialize(root);return;}
             var verifier=root.gameObject.AddComponent<RuntimeVerification>();verifier.root=root;
             verifier.directory=Path.Combine(Path.GetDirectoryName(UnityEngine.Application.dataPath),"Verification",Guid.NewGuid().ToString("N"));Directory.CreateDirectory(verifier.directory);verifier.StartCoroutine(verifier.Run());
         }
@@ -83,8 +86,15 @@ namespace Wayfarer.ApplicationModel
                 VoyageVerification.Run(root,directory,Check);
                 CommerceVerification.Run(root,directory,Check);
                 MigrationExperienceVerification.Run(root,directory,Check);
-                Finish(0,"");
             }catch(Exception e){Finish(1,e.ToString());}
+            if(finished)yield break;
+            var persistence=PersistenceVerification.Run(root,directory,Check);
+            while(!finished){
+                object next=null;bool more=false;
+                try{more=persistence.MoveNext();if(more)next=persistence.Current;}catch(Exception e){Finish(1,e.ToString());}
+                if(finished)yield break;if(!more)break;yield return next;
+            }
+            Finish(0,"");
         }
         void Finish(int code,string error){if(finished)return;finished=true;File.WriteAllText(Path.Combine(directory,"result.json"),GameJson.Serialize(D.M("checks",checks,"error",error,"exitCode",code,"graphicsValidated",false,"syntheticOnly",true,"graphicsDevice",UnityEngine.SystemInfo.graphicsDeviceType.ToString())));Debug.Log("WAYFARER_VERIFICATION "+directory);UnityEngine.Application.Quit(code);}
     }
