@@ -227,10 +227,10 @@ namespace Wayfarer.Editor
                 if(BusyReason()!=null)throw new Exception("Editor busy: "+BusyReason());
                 result.message=BankClearance.Run(r.expectedHash,r.operation=="repair_bank_clearance");return result;
             }
-            if(r.operation=="inspect_cockpit_geometry")
+            if(r.operation=="inspect_cockpit_geometry"||r.operation=="inspect_ship_exterior")
             {
                 if(BusyReason()!=null)throw new Exception("Editor busy: "+BusyReason());
-                result.message=CockpitGeometry.Inspect();return result;
+                result.message=r.operation=="inspect_ship_exterior"?CockpitGeometry.InspectShipExterior():CockpitGeometry.Inspect();return result;
             }
             if(r.operation=="inspect_cockpit_lighting"||r.operation=="repair_cockpit_lighting")
             {
