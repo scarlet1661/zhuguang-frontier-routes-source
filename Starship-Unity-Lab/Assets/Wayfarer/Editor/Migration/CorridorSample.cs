@@ -17,7 +17,7 @@ namespace Wayfarer.Editor
         [Serializable] public class Lamp {public string id;public Vector3 position;public Color color;public float energy,range;}
         [Serializable] public class Snapshot {public string hash;public Surface[] surfaces;public Label[] labels;public Lamp[] lamps;}
         [Serializable] public class Finish {public string name;public float[] color;public float metallic,roughness;}
-        [Serializable] public class Manifest {public string sourceHash;public string[] replaced;public Finish[] materials;}
+        [Serializable] public class Manifest {public string sourceHash;public string[] replaced;public Finish[] materials;public int meshCount;}
         public static string InspectModel()
         {
             var asset=AssetDatabase.LoadAssetAtPath<GameObject>(Folder+"/CorridorSample.fbx");
@@ -86,6 +86,52 @@ namespace Wayfarer.Editor
             }finally{PrefabUtility.UnloadPrefabContents(root);}
         }
         [Serializable] class InstallReport {public string backup,sourceHash,afterHash;public string[] replaced;public bool protectedStateUnchanged;public int meshCount;}
+        // CL-100: later sample growth (new FBX parts, more replaced ids) without re-running Install.
+        // Only hides still-visible manifest ids and maps new FBX renderers to the corridor materials by name.
+        public static string Extend(string expected)
+        {
+            if(expected!=BackgroundBridge.Hash(LabBuild.Prefab))throw new Exception("Stale prefab hash");
+            if(EditorUtility.IsDirty(AssetDatabase.LoadMainAssetAtPath(LabBuild.Prefab)))throw new Exception("Unsaved ship prefab edits");
+            var plan=JsonUtility.FromJson<Manifest>(File.ReadAllText(Folder+"/manifest.json"));
+            var shader=Shader.Find("Wayfarer/Industrial Finish");
+            if(!shader||ShaderUtil.ShaderHasError(shader))throw new Exception("Industrial Finish shader missing or failed compilation");
+            string backup="Automation/Backups/corridor-extend-"+Guid.NewGuid().ToString("N");Directory.CreateDirectory(backup);
+            File.Copy(LabBuild.Prefab,backup+"/Kestrel.prefab");File.Copy(LabBuild.Prefab+".meta",backup+"/Kestrel.prefab.meta");
+            var root=PrefabUtility.LoadPrefabContents(LabBuild.Prefab);
+            try{
+                var model=root.transform.Find("CorridorSample");if(!model)throw new Exception("Sample not installed; use install_corridor");
+                if(model.GetComponentsInChildren<Collider>(true).Length!=0)throw new Exception("Imported visual sample must not add colliders");
+                int count=model.GetComponentsInChildren<MeshRenderer>(true).Length;
+                if(count!=plan.meshCount)throw new Exception("Imported FBX has "+count+" renderers, manifest expects "+plan.meshCount+"; refresh assets first");
+                string before=ProtectedState(root);var parts=root.GetComponentsInChildren<ShipPart>(true).ToDictionary(p=>p.sourceId);
+                foreach(string id in plan.replaced)if(!parts.ContainsKey(id)||!parts[id].GetComponent<MeshRenderer>())throw new Exception("Replacement target missing: "+id);
+                var hide=plan.replaced.Where(id=>parts[id].GetComponent<MeshRenderer>().enabled).ToArray();
+                var created=new List<string>();
+                var reference=AssetDatabase.LoadAssetAtPath<Material>(Directory.GetFiles(LabBuild.Generated+"/Materials","*.mat").First(p=>AssetDatabase.LoadAssetAtPath<Material>(p).shader==shader));
+                foreach(var f in plan.materials){
+                    string path=Folder+"/Materials/"+f.name+".mat";if(File.Exists(path))continue;
+                    // Same recipe as Install with the CL-099 corridor wear values; authored materials are never rewritten.
+                    var m=new Material(shader){name=f.name,color=new Color(f.color[0],f.color[1],f.color[2],1)};
+                    m.SetFloat("_Metallic",f.metallic);m.SetFloat("_Glossiness",1-f.roughness);
+                    m.SetFloat("_Family",f.name=="FrameMetal"?1:f.name=="DeckGrip"?3:f.name=="Seals"?4:0);
+                    m.SetFloat("_Broad",.06f);m.SetFloat("_Stain",.05f);m.SetFloat("_RoughVariation",.20f);
+                    m.SetTexture("_Detail",reference.GetTexture("_Detail"));AssetDatabase.CreateAsset(m,path);created.Add(f.name);
+                }
+                var mapped=new List<string>();
+                foreach(var r in model.GetComponentsInChildren<MeshRenderer>(true)){
+                    if(r.sharedMaterials.All(m=>m&&m.shader==shader))continue;
+                    r.sharedMaterials=r.sharedMaterials.Select(m=>{var mat=m?AssetDatabase.LoadAssetAtPath<Material>(Folder+"/Materials/"+m.name+".mat"):null;if(!mat)throw new Exception("No corridor material for "+r.name);return mat;}).ToArray();
+                    mapped.Add(r.name);
+                }
+                if(hide.Length==0&&mapped.Count==0)throw new Exception("Nothing to extend; sample already matches manifest");
+                foreach(string id in hide)parts[id].GetComponent<MeshRenderer>().enabled=false;
+                if(before!=ProtectedState(root))throw new Exception("Protected source nodes or collision changed");
+                PrefabUtility.SaveAsPrefabAsset(root,LabBuild.Prefab);
+                File.WriteAllText(Evidence+"/extend.json",JsonUtility.ToJson(new ExtendReport{backup=backup,sourceHash=expected,afterHash=BackgroundBridge.Hash(LabBuild.Prefab),hidden=hide,mapped=mapped.ToArray(),createdMaterials=created.ToArray(),protectedStateUnchanged=true,meshCount=count},true));
+                return "Extended corridor sample: hid "+hide.Length+" originals, mapped "+mapped.Count+" new renderers, created "+created.Count+" materials; collision/semantic-state invariants passed. Backup: "+backup;
+            }finally{PrefabUtility.UnloadPrefabContents(root);}
+        }
+        [Serializable] class ExtendReport {public string backup,sourceHash,afterHash;public string[] hidden,mapped,createdMaterials;public bool protectedStateUnchanged;public int meshCount;}
         public static string Verify()
         {
             var checks=new List<string>();
@@ -97,7 +143,7 @@ namespace Wayfarer.Editor
                 var plan=JsonUtility.FromJson<Manifest>(File.ReadAllText(Folder+"/manifest.json"));
                 var parts=root.GetComponentsInChildren<ShipPart>(true).ToDictionary(p=>p.sourceId);
                 Check("old static faces hidden, semantic nodes retained",plan.replaced.All(id=>parts[id].gameObject.activeInHierarchy&&!parts[id].GetComponent<Renderer>().enabled));
-                Check("52 imported editable renderer parts",model.GetComponentsInChildren<MeshRenderer>().Length==52);
+                Check(plan.meshCount+" imported editable renderer parts",model.GetComponentsInChildren<MeshRenderer>().Length==plan.meshCount);
                 Check("all imported materials use existing industrial shader",model.GetComponentsInChildren<Renderer>().All(r=>r.sharedMaterials.All(m=>m&&m.shader.name=="Wayfarer/Industrial Finish")));
                 var labels=root.GetComponentsInChildren<TextMesh>(true);
                 Check("all static text uses depth-tested one-sided shader",labels.All(t=>t.GetComponent<Renderer>().sharedMaterial.shader.name=="Wayfarer/World Label"));
