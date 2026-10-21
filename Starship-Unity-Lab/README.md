@@ -1,8 +1,10 @@
 # 逐光：边境航线 · Unity
 
-MAIN-098 后台稳定性基线已完成：维修侧壁与驾驶舱门框的三组共面重叠已消除，原碰撞/节点/动画未变。实际姿态14,016条可见面射线、门梯/装卸PhysX检查、84项字体/UI和549项打包流程通过。GPU动态闪烁/透明排序与人工手感仍待确认，不能据此宣称完整实机验收。Claude 开始美术工作前先读本目录 `CLAUDE.md`；其中列出了可编辑资源、四个接缝网格变体、保护接口和交付流程。本轮更新Unity工程与隔离候选，桌面入口保持MAIN-094版本。
+MAIN-102 已验收并发布 Claude 的走廊、货舱/生活区侧墙和顶灯盘改动。原碰撞、动画、灯光节点与玩法保持；当前桌面与工作区 Unity.vbs 均指向 Candidate-20261021-013719。已核实原生几何/通行/UI及549项无窗口运行报告，GPU动态闪烁和灯光最终观感仍待人工确认。存档未访问，旧包和Godot备用保留，详见共享日志。
 
-MAIN-096 走廊样板已接入当前工程的 Kestrel.prefab。Blender 可编辑源为 `ArtSource/Corridor/CorridorSample.blend`，Unity 导入为 `Assets/Wayfarer/Art/Corridor/CorridorSample.fbx`，材质在同目录 Materials；主游戏中展开船模型的 CorridorSample 查看。原碰撞、语义节点、交互和存档规则保留。使用说明见 `ArtSource/Corridor/README.md`。本轮只更新工程和验证候选，桌面仍为下述 MAIN-094 稳定包；Blender CPU 前后预览不代表 Unity GPU 实机验收。
+MAIN-098（历史基线）后台稳定性基线已完成：维修侧壁与驾驶舱门框的三组共面重叠已消除，原碰撞/节点/动画未变。实际姿态14,016条可见面射线、门梯/装卸PhysX检查、84项字体/UI和549项打包流程通过。GPU动态闪烁/透明排序与人工手感仍待确认，不能据此宣称完整实机验收。Claude 开始美术工作前先读本目录 `CLAUDE.md`；其中列出了可编辑资源、四个接缝网格变体、保护接口和交付流程。当时仅更新Unity工程与隔离候选；当前桌面发布见MAIN-102。
+
+MAIN-096 走廊样板已接入当前工程的 Kestrel.prefab。Blender 可编辑源为 `ArtSource/Corridor/CorridorSample.blend`，Unity 导入为 `Assets/Wayfarer/Art/Corridor/CorridorSample.fbx`，材质在同目录 Materials；主游戏中展开船模型的 CorridorSample 查看。原碰撞、语义节点、交互和存档规则保留。使用说明见 `ArtSource/Corridor/README.md`。当时只更新工程和验证候选；当前桌面发布见 MAIN-102；Blender CPU 前后预览不代表 Unity GPU 实机验收。
 
 Unity **6000.6.6f1**，Built-in 渲染管线。现有运输经营玩法已接入并通过无窗口运行检查，后续开发以此工程为主；GPU画面和人工操作仍待验收。桌面“逐光：边境航线”启动 Unity；“逐光：边境航线（Godot 备用）”启动原冻结版。旧存档保留原处，两引擎存档独立。最新验收和发布状态以 `../Starship-Interior/docs/并行开发.md` 为准。
 
@@ -10,7 +12,7 @@ Unity **6000.6.6f1**，Built-in 渲染管线。现有运输经营玩法已接入
 
 已接入第一/第三人称、驾驶界面、三站自动航行、接单/买卖/升级、冷链维修、温室供需和装卸动画。自动化检查与 GPU 人工体验分开记录；目前不把工程编译成功视为完整迁移验收。以下两个 Lab 场景保留用于美术查看，不作为游戏入口。
 
-直接运行：双击桌面“逐光：边境航线”，或上一级目录的 `逐光 - 边境航线 Unity.vbs`，启动已发布的独立 Unity 运行包。两者均不启动控制台。当前桌面候选为 `Builds/Candidate-20261020-211300/Wayfarer.exe`（MAIN-094），完整无窗口539项检查通过；实际GPU画面和人工操作尚未验收，详见总日志。Godot 备用桌面入口仍可用。
+直接运行：双击桌面“逐光：边境航线”，或上一级目录的 `逐光 - 边境航线 Unity.vbs`，启动已发布的独立 Unity 运行包。两者均不启动控制台。当前桌面候选为 `Builds/Candidate-20261021-013719/Wayfarer.exe`（MAIN-102 验收 CL-099/100/101），完整无窗口549项检查通过；实际GPU画面和人工操作尚未验收，详见总日志。Godot 备用桌面入口仍可用。
 
 此版修复未开局退出误写存档、受保护存档无法只读进入、打开日志等面板时航行与冷链仍推进、闸门重复加速，以及固定步航行缺少画面插值。插值逻辑已验证，实际GPU流畅度和人工操作仍待体验；开发验收仅使用独立合成存档。
 

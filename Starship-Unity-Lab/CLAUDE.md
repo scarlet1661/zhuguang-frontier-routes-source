@@ -1,6 +1,6 @@
 # Claude 接手入口：逐光 Unity 美术
 
-先读本目录 AGENTS.md、README.md，再读 `../Starship-Interior/docs/并行开发.md` 顶部当前任务和 `Docs/MigrationContract.md`。共享日志是唯一进度账本；Codex 与 Claude 都须记录修改范围、验证、未完成项、提交 SHA 和交接，不另建私人进度日志。当前稳定性轮次为 MAIN-098；精确基线与证据见 `../Starship-Interior/artifacts/unity-stability-v98/checkpoint.json`。
+先读本目录 AGENTS.md、README.md，再读 `../Starship-Interior/docs/并行开发.md` 顶部当前任务和 `Docs/MigrationContract.md`。共享日志是唯一进度账本；Codex 与 Claude 都须记录修改范围、验证、未完成项、提交 SHA 和交接，不另建私人进度日志。当前美术已由 MAIN-102 验收并发布 CL-099/100/101；精确基线与证据见 `../Starship-Interior/artifacts/corridor-acceptance-v102/checkpoint.json`。MAIN-098 为此前稳定性基线，原证据保留。
 
 ## 当前状态与边界
 
