@@ -4,6 +4,8 @@
 
 ## 当前状态与边界
 
+当前为 **MAIN-113**：Claude CL-112 `6277082`（确认记录`50b3d71`）已审查接纳，桌面及Unity.vbs启动 Candidate-20261021-172226。两份驾驶舱漆面磨损配方与走廊统一、三盏灯形成朝下主光与补光层次；碰撞/玩法/玻璃/文字资源未改。原生检查和三次候选运行各592项通过；用户Play认可记录见共享日志，逐项GPU边界仍保留。接手检查点为 `../Starship-Interior/artifacts/cockpit-acceptance-v113/checkpoint.json`；下方 MAIN-112 是管线迁移基线，不是当前桌面版本。
+
 MAIN-112 已迁入 **Unity 6000.6.6f1 / URP 17.6.0 Forward+**，接纳 CL-111 驾驶舱 a19ae8c 的原有修改，未覆盖模型、四份 Industrial 材质、碰撞或玩法。桌面与 Unity.vbs 已指向 Candidate-20261021-164028。URP384、UI92、Presentation34、Transit38、Corridor13、封闭性及打包592项自动化通过；GPU观感未验。最新证据为 `../Starship-Interior/artifacts/urp-migration-v112/checkpoint.json`，上方 MAIN-111 为历史入口。
 
 后续材质使用 URP/Lit 或保留 GUID 的 Wayfarer 自定义 Shader。工业漆/织物仍用 Industrial Finish，驾驶舱玻璃仍用 Canopy Glass；不要重新批量转换这些资源。URP/Lit 光泽字段是 `_Smoothness`，工业材质仍为 `_Glossiness`；原 `set_material` 后台命令已适配两者。实体文字保留 LEqual 深度测试及 SRP 相机事件回调，不要换成 Overlay。管线及验证细节见 `Docs/MigrationContract.md` MAIN-112。
