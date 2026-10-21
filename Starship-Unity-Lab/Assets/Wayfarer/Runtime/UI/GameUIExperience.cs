@@ -114,7 +114,86 @@ namespace Wayfarer.UI
             }
             return string.Join("\n",lines);
         }
-        void CargoAndLedger(){Label("货物清单",heading);Label(ManifestText(),small);GUILayout.Space(12);Label(ReceiptText());GUILayout.Space(12);Label("经营账目",heading);Label(LedgerText(),small);}
+        // CL-107: waybill, receipt and ledger as tables. The string forms above stay unchanged (checks and terminal screens read them);
+        // these draw the same data with fixed columns, Barlow right-aligned figures and an ochre document mark.
+        void CargoAndLedger(){Waybill();GUILayout.Space(18);ReceiptTable();GUILayout.Space(18);LedgerTables();}
+        static string Signed(int v)=>(v>0?"+":"")+v.ToString("N0");
+        Rect TableRow(float[] widths,string[] cells,bool[] numeric,bool header=false,bool selected=false,int index=0,Color[] colors=null)
+        {
+            float total=widths.Sum();var r=GUILayoutUtility.GetRect(total,header?24:30,GUILayout.Width(total));
+            if(selected){Bar(r,new Color(accent.r,accent.g,accent.b,.12f));Bar(new Rect(r.x,r.y,2,r.height),accent);}
+            else if(!header&&index%2==1)Bar(r,new Color(1,1,1,.025f));
+            float x=r.x;
+            for(int i=0;i<widths.Length;i++){
+                var style=header?(numeric[i]?tableHeadRight:tableHead):numeric[i]?cellNum:cellText;var old=style.normal.textColor;
+                if(colors!=null&&colors[i].a>0)style.normal.textColor=colors[i];
+                GUI.Label(new Rect(x+8,r.y,widths[i]-16,r.height),cells[i],style);style.normal.textColor=old;x+=widths[i];
+            }
+            Bar(new Rect(r.x,r.yMax-1,total,1),new Color(edge.r,edge.g,edge.b,header?1:.5f));return r;
+        }
+        void DocHeader(string name,string code,string note)
+        {
+            var r=GUILayoutUtility.GetRect(1,34,GUILayout.ExpandWidth(true));Bar(new Rect(r.x,r.y+5,3,24),accent);
+            float nw=heading.CalcSize(new GUIContent(name)).x;GUI.Label(new Rect(r.x+12,r.y,nw+4,34),name,heading);
+            if(code!="")GUI.Label(new Rect(r.x+24+nw,r.y+8,240,22),code,docCode);
+            if(note!="")GUI.Label(new Rect(r.x,r.y+8,r.width,22),note,tableHeadRight);
+        }
+        bool RectButton(Rect r,string text,bool enabled){bool was=GUI.enabled;GUI.enabled=was&&enabled;bool clicked=GUI.Button(r,text,button);GUI.enabled=was;return clicked;}
+        void Waybill()
+        {
+            var s=game.Session;var e=s.EconomyData;int reserved=Economy.Reserved(s.Data),capacity=Economy.Capacity(e);int level=Economy.Level(e,"hold");
+            var bays=Enumerable.Range(0,5).Where(i=>(i!=2||level>=1)&&(i!=4||level>=2)).ToList();int seated=bays.Sum(i=>game.Cargo.SeatedUnits(i));
+            string from=Economy.PortNames.TryGetValue(game.Flight.MarketPort,out var a)?a:"—";
+            DocHeader("运单","K/01",from+" → "+Economy.PortNames[game.Flight.Destination]+" · 在位 "+seated+" / "+capacity+" U");
+            var w=new[]{280f,110,150,260};var num=new[]{false,true,true,false};
+            TableRow(w,new[]{"品名","数量 U","成本 CR","状态"},num,true);int row=0;
+            if(reserved>0)TableRow(w,new[]{D.S(s.Order,"name"),reserved.ToString(),"—","委托 · "+(ColdChain.HasContract(s.Data)?"冷藏 2–8°C":"常温")},num,false,false,row++);
+            foreach(string g in Economy.Goods(e)){var held=D.Map(D.Map(e,"hold"),g);int units=D.I(held,"units");if(units<=0)continue;
+                TableRow(w,new[]{Economy.Names[g],units.ToString(),D.I(held,"cost").ToString("N0"),g=="medicine"?"自营 · 品质 "+D.N(held,"quality").ToString("F1")+"%":"自营"},num,false,false,row++);}
+            if(row==0)TableRow(w,new[]{"空舱","0","—",""},num,false,false,row++);
+            TableRow(w,new[]{"合计",(reserved+Economy.Units(e)).ToString(),Economy.Basis(e).ToString("N0"),"在船成本尚未兑现"},num,false,false,row,new[]{bright,bright,bright,muted});
+            // Bay cards: each installed bay with its own count and unit cells, the same rack language as the helm strip.
+            GUILayout.Space(10);GUILayout.BeginHorizontal();
+            foreach(int i in bays){int n=CargoStandard.BayCapacity[i],full=game.Cargo.SeatedUnits(i);var r=GUILayoutUtility.GetRect(150,54,GUILayout.Width(150));
+                GUI.Label(new Rect(r.x,r.y,80,20),"货位 "+(i+1),tableHead);GUI.Label(new Rect(r.x+60,r.y,84,20),full+"/"+n,tableHeadRight);
+                float cw=(r.width-6)/n;for(int u=0;u<n;u++){var c=new Rect(r.x+u*cw,r.y+26,cw-2,18);if(u<full)Bar(c,accent);else{Bar(new Rect(c.x,c.y,c.width,1),edge);Bar(new Rect(c.x,c.yMax-1,c.width,1),edge);Bar(new Rect(c.x,c.y,1,c.height),edge);Bar(new Rect(c.xMax-1,c.y,1,c.height),edge);}}
+                GUILayout.Space(14);}
+            GUILayout.EndHorizontal();Label("S-1 · 1 U / 0.54×0.50×0.50 m　·　L-4 · 4 U / 1.115×1.035×0.50 m",small);
+        }
+        void ReceiptTable()
+        {
+            var s=game.Session;var bill=D.Map(s.Data,"receipt");bool paid=bill.Count>0&&D.In(s.Stage,"available","settled");
+            if(!paid){if(s.FreeFlight){DocHeader("结算单","","暂无结算单");return;}bill=Economy.Invoice(s.Data);}
+            DocHeader("结算单",paid?D.S(bill,"id"):"",paid?"已结算":"本单预计结算");
+            var w=new[]{280f,170};var num=new[]{false,true};int row=0;
+            void Item(string name,int value,bool deduct){TableRow(w,new[]{name,deduct?(value>0?"-"+value.ToString("N0"):"0"):Signed(value)},num,false,false,row++,new[]{default(Color),deduct&&value>0?signal:default(Color)});}
+            Item("报酬",D.I(bill,"gross"),false);Item("服务费",D.I(bill,"service"),true);Item("泵芯",D.I(bill,"parts"),true);Item("货损",D.I(bill,"loss"),true);
+            TableRow(w,new[]{"品质",D.I(bill,"quality")+"%"},num,false,false,row++);
+            int net=D.I(bill,"net");TableRow(w,new[]{"净收入 CR",Signed(net)},num,false,true,row++,new[]{bright,net>=0?teal:signal});
+            Label("自营货物另行出售",small);
+        }
+        void LedgerTables()
+        {
+            var e=game.Session.EconomyData;var entries=D.List(e,"ledger").Cast<Map>().ToList();
+            int freight=entries.Where(x=>D.S(x,"kind")=="contract").Sum(x=>D.I(x,"delta")),profit=entries.Where(x=>D.S(x,"kind")=="sell").Sum(x=>D.I(x,"profit"));
+            int upkeep=-entries.Where(x=>D.S(x,"kind")=="maintenance").Sum(x=>D.I(x,"delta")),investment=-entries.Where(x=>D.S(x,"kind")=="upgrade").Sum(x=>D.I(x,"delta"));
+            DocHeader("经营账目","","单位 CR");GUILayout.BeginHorizontal();
+            foreach(var tile in new[]{("运输净收入",freight),("已实现贸易利润",profit),("维护支出",upkeep),("改装投入",investment),("在船成本 · 未兑现",Economy.Basis(e))}){
+                GUILayout.BeginVertical(GUILayout.Width(170));Label(tile.Item1,small);Label(tile.Item2.ToString("N0"),bigNum);GUILayout.EndVertical();}
+            GUILayout.EndHorizontal();GUILayout.Space(6);
+            var w=new[]{300f,120,90,150,130};var num=new[]{false,false,true,true,true};TableRow(w,new[]{"条目","港口","数量","金额","利润"},num,true);int row=0;
+            foreach(var item in entries.AsEnumerable().Reverse().Take(20)){
+                string kind=D.S(item,"kind"),port=Economy.PortNames.TryGetValue(D.S(item,"port"),out var p)?p:"";int delta=D.I(item,"delta");string[] cells;
+                if(kind=="buy"||kind=="sell")cells=new[]{(kind=="buy"?"买入 ":"卖出 ")+Economy.Names[D.S(item,"good")],port,D.I(item,"qty").ToString(),Signed(delta),kind=="sell"?Signed(D.I(item,"profit")):""};
+                else if(kind=="contract")cells=new[]{"运输 · "+D.S(item,"id"),port,"",Signed(delta),""};
+                else if(kind=="upgrade")cells=new[]{D.S(D.Map(Economy.Upgrades,D.S(item,"key")),"name")+" Mk."+D.I(item,"level"),port,"",Signed(delta),""};
+                else if(kind=="maintenance")cells=new[]{"换泵维护",port,"",Signed(delta),""};
+                else if(kind=="market_tick")cells=new[]{"抵达 · 行情更新",port,"","",""};
+                else continue;
+                TableRow(w,cells,num,false,false,row++,new[]{default(Color),default(Color),default(Color),delta>0?teal:delta<0?signal:default(Color),default(Color)});
+            }
+            if(row==0)Label("暂无账目",small);
+        }
         public string MarketRow(string g)
         {
             var e=game.Session.EconomyData;string port=game.Flight.MarketPort;var held=D.Map(D.Map(e,"hold"),g);
@@ -127,10 +206,26 @@ namespace Wayfarer.UI
         }
         void MarketOverview()
         {
-            var e=game.Session.EconomyData;string port=game.Flight.Dock;Label(Economy.PortNames[port]+" → "+Economy.PortNames[game.Flight.Destination],heading);
-            Label("余舱 "+(Economy.Capacity(e)-Economy.Reserved(game.Session.Data)-Economy.Units(e))+" U · "+Economy.MarketNote(e,port),small);
-            foreach(string g in Economy.Goods(e))Label(MarketRow(g),small);
-            Label("到站首单位差价："+Economy.RouteMargins(port,e,game.Flight.Destination)+"\n整批价格以报价为准；到站更新行情，货损与维修另计。",small);
+            var e=game.Session.EconomyData;string port=game.Flight.Dock;
+            DocHeader("行情","",Economy.PortNames[port]+" → "+Economy.PortNames[game.Flight.Destination]+" · 余舱 "+(Economy.Capacity(e)-Economy.Reserved(game.Session.Data)-Economy.Units(e))+" U · "+Economy.MarketNote(e,port));
+            MarketTable(port,true);
+            Label("点击一行选择货物 · 差价为到站首单位预估 · 整批价格以报价为准；到站更新行情，货损与维修另计。",small);
+        }
+        // Market as columns: buy/sell/stock/supply/held/margin at destination (same formula as Economy.RouteMargins).
+        void MarketTable(string port,bool selectable)
+        {
+            var e=game.Session.EconomyData;string target=game.Flight.Destination;var projected=Economy.ProjectedMarket(e,target);
+            var w=new[]{150f,100,100,100,90,130,140};var num=new[]{false,true,true,true,false,true,true};
+            TableRow(w,new[]{"货物","买入","卖出","库存","供应","持货 U","到站差价"},num,true);int row=0;bool medicine=false;
+            foreach(string g in Economy.Goods(e)){
+                var held=D.Map(D.Map(e,"hold"),g);int units=D.I(held,"units"),margin=Economy.UnitPrice(projected,target,g,false)-Economy.UnitPrice(e,port,g,true);string supply=Economy.Availability(e,port,g);
+                var r=TableRow(w,new[]{Economy.Names[g]+(g=="medicine"?" · 冷藏":""),Economy.UnitPrice(e,port,g,true).ToString(),Economy.UnitPrice(e,port,g,false).ToString(),D.I(D.Map(D.Map(e,"stocks"),port),g).ToString(),supply,
+                    units>0&&g=="medicine"?units+" · "+D.N(held,"quality").ToString("F0")+"%":units.ToString(),Signed(margin)},num,false,selectable&&g==good,row++,
+                    new[]{default(Color),default(Color),default(Color),default(Color),supply=="紧缺"?signal:supply=="富余"?teal:default(Color),default(Color),margin>0?teal:margin<0?signal:default(Color)});
+                if(selectable&&GUI.Button(r,GUIContent.none,GUIStyle.none)){good=g;tradeQuote=null;}
+                medicine|=g=="medicine";
+            }
+            if(medicine)Label("药品参考价按完好品质；在船药品按当前品质折价出售。",small);
         }
         public string QuoteDetail(Map q)
         {

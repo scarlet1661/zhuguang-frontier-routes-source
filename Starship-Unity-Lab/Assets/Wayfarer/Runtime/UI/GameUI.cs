@@ -21,7 +21,7 @@ namespace Wayfarer.UI
         // signal orange-red = fault/loss, warm "逐光" gold = titles and log (round 3). Ochre is the ship's own equipment/guide colour.
         readonly Color ink=new Color(.85f,.89f,.88f),muted=new Color(.47f,.58f,.60f),accent=new Color(.85f,.60f,.24f),gold=new Color(.85f,.60f,.24f),edge=new Color(.22f,.28f,.30f),bright=new Color(.94f,.96f,.95f);
         static readonly Color teal=new Color(.50f,.84f,.78f),signal=new Color(.88f,.38f,.23f),warm=new Color(.95f,.77f,.54f),graphite=new Color(.03f,.045f,.055f);
-        Font numerals,numeralsBold;GUIStyle hudCode,hudNumRight,hudTemp,helmNum,helmCode;
+        Font numerals,numeralsBold;GUIStyle hudCode,hudNumRight,hudTemp,helmNum,helmCode,tableHead,tableHeadRight,cellText,cellNum,docCode,bigNum;
         static readonly Dictionary<string,string> ActionNames=new Dictionary<string,string>{{"accept","接取委托"},{"load","一键装货"},{"deliver","卸货并结算"},{"next","查看新订单"},{"backup","开启应急保冷"},{"diagnose","诊断设备"},{"isolate","隔离回路"},{"replace","更换泵芯 · 120 CR"},{"retest","恢复供电并复测"},{"restart_fan","复位风机"},{"spare","领取备用泵芯"},{"life","检查生命保障"},{"power","检查供电"},{"secure","固定货物"},{"cold_prepare","准备冷藏"},{"test","启动自检"},{"release","签发许可"},{"dispatch","联系接收方"},{"handover","移交货物"},{"settle","结算委托"}};
         public void Initialize(GameRoot root){game=root;}
         public void RefreshText()
@@ -125,6 +125,13 @@ namespace Wayfarer.UI
             hudCode=new GUIStyle(body){font=numeralsBold,fontSize=15,wordWrap=false,margin=new RectOffset(),padding=new RectOffset()};
             hudNumRight=new GUIStyle(hudCode){fontSize=28,alignment=TextAnchor.UpperRight};hudTemp=new GUIStyle(hudCode){fontSize=30};
             helmNum=new GUIStyle(heading){font=numeralsBold,fontSize=26,wordWrap=false};helmCode=new GUIStyle(small){font=numerals,fontSize=15,wordWrap=false};
+            // CL-107 tables: grey small headers, Noto text cells, Barlow right-aligned figures; document code in ochre Barlow.
+            tableHead=new GUIStyle(small){fontSize=13,wordWrap=false,alignment=TextAnchor.MiddleLeft,clipping=TextClipping.Clip,margin=new RectOffset(),padding=new RectOffset()};
+            tableHeadRight=new GUIStyle(tableHead){alignment=TextAnchor.MiddleRight};
+            cellText=new GUIStyle(body){fontSize=16,wordWrap=false,alignment=TextAnchor.MiddleLeft,clipping=TextClipping.Clip,margin=new RectOffset(),padding=new RectOffset()};
+            cellNum=new GUIStyle(cellText){font=numeralsBold,fontSize=19,alignment=TextAnchor.MiddleRight};
+            docCode=new GUIStyle(hudCode){alignment=TextAnchor.MiddleLeft};docCode.normal.textColor=accent;
+            bigNum=new GUIStyle(helmNum){fontSize=34};bigNum.normal.textColor=bright;
             // Same insets as before; no plate background — the strip draws its own translucent band (round 3 intent).
             helmBox=new GUIStyle(box){padding=new RectOffset(22,22,HelmInsetY,HelmInsetY)};helmBox.normal.background=null;
             field=new GUIStyle(skin.textField){font=font,fontSize=15,padding=new RectOffset(10,10,6,6),border=new RectOffset(4,4,4,4)};
@@ -336,22 +343,44 @@ namespace Wayfarer.UI
         void Column(string caption,string text,float width,GUIStyle value=null){GUILayout.BeginVertical(GUILayout.Width(width));Label(caption,small);Label(text,value??heading);GUILayout.EndVertical();}
         void Orders()
         {
-            var s=game.Session;GUILayout.BeginHorizontal();foreach(string port in Economy.Stations(s.EconomyData))if(port!=game.Flight.Dock&&Button(Economy.PortNames[port],s.FreeFlight&&!game.Cargo.Busy,180,port==game.Flight.Destination))RunHelmAction(()=>game.ChooseDestination(port));GUILayout.EndHorizontal();
-            foreach(var order in Economy.Orders){if(order.Key=="greenhouse"&&!Greenhouse.Offer(s.Data)&&D.S(s.Data,"order_key")!="greenhouse")continue;var detail=(Map)order.Value;var offer=Economy.Offer(order.Key,Economy.Units(s.EconomyData),Economy.Capacity(s.EconomyData));GUILayout.BeginHorizontal();Label((D.S(s.Data,"order_key")==order.Key?"● ":"")+D.S(detail,"name"));Label(D.I(offer,"units")+" U · "+(D.B(offer,"cold")?"冷藏":"常温")+" · 净收入上限 "+D.I(offer,"maximum")+" CR\n"+(D.I(offer,"shortfall")>0?"货位还缺 "+D.I(offer,"shortfall")+" U":"余舱 "+D.I(offer,"free")+" U")+" · → "+Economy.PortNames[order.Key=="greenhouse"?"meadow":game.Flight.Destination],small);if(Button("选择",s.Stage=="available"&&!game.Cargo.Busy&&!s.ReadOnly,85))RunHelmAction(()=>game.SelectOrder(order.Key));GUILayout.EndHorizontal();}
+            var s=game.Session;DocHeader("航线","","自由航次可直接选择目的地");GUILayout.BeginHorizontal();foreach(string port in Economy.Stations(s.EconomyData))if(port!=game.Flight.Dock&&Button(Economy.PortNames[port],s.FreeFlight&&!game.Cargo.Busy,180,port==game.Flight.Destination))RunHelmAction(()=>game.ChooseDestination(port));GUILayout.EndHorizontal();
+            // CL-107: contracts as one table row each; the select button sits in its own column. Same eligibility and action as before.
+            GUILayout.Space(14);DocHeader("委托","","上限已扣服务费 · 货损与换泵另计");
+            var w=new[]{220f,90,110,150,150,130,110};var num=new[]{false,true,false,true,false,false,false};
+            TableRow(w,new[]{"委托","货量 U","温控","净收入上限","货位","目的地",""},num,true);int row=0;
+            foreach(var order in Economy.Orders){if(order.Key=="greenhouse"&&!Greenhouse.Offer(s.Data)&&D.S(s.Data,"order_key")!="greenhouse")continue;var detail=(Map)order.Value;var offer=Economy.Offer(order.Key,Economy.Units(s.EconomyData),Economy.Capacity(s.EconomyData));
+                bool current=D.S(s.Data,"order_key")==order.Key,cold=D.B(offer,"cold");int shortfall=D.I(offer,"shortfall");
+                var r=TableRow(w,new[]{D.S(detail,"name"),D.I(offer,"units").ToString(),cold?"冷藏 2–8°C":"常温",D.I(offer,"maximum").ToString("N0")+" CR",shortfall>0?"还缺 "+shortfall+" U":"余舱 "+D.I(offer,"free")+" U",Economy.PortNames[order.Key=="greenhouse"?"meadow":game.Flight.Destination],""},num,false,current,row++,
+                    new[]{default(Color),default(Color),cold?teal:default(Color),default(Color),shortfall>0?signal:default(Color),default(Color),default(Color)});
+                if(RectButton(new Rect(r.xMax-w[6]+6,r.y+2,w[6]-12,r.height-4),current?"已选":"选择",s.Stage=="available"&&!game.Cargo.Busy&&!s.ReadOnly))RunHelmAction(()=>game.SelectOrder(order.Key));}
             Label("委托无需本金 · 上限已扣服务费，货损与换泵另计",small);
             if(s.EconomyData.ContainsKey("frontier")){var frontier=D.Map(s.EconomyData,"frontier");Label("麦穗站 · "+(D.S(frontier,"phase")=="shortage"?"温室减产，缺工程配件":D.S(frontier,"phase")=="restoring"?"补给已到，温室修复中":"温室已恢复生产"),small);}
         }
         void Market()
         {
-            var s=game.Session;MarketOverview();GUILayout.BeginHorizontal();foreach(string g in Economy.Goods(s.EconomyData))if(Button(Economy.Names[g],true,130,g==good)){good=g;tradeQuote=null;}GUILayout.EndHorizontal();GUILayout.BeginHorizontal();
-            if(Button("−",qty>1,45))SelectTradeQuantity(qty-1);Label(qty+" U",heading);if(Button("+",qty<32,45))SelectTradeQuantity(qty+1);Label("在船 "+D.I(D.Map(D.Map(s.EconomyData,"hold"),good),"units")+" U · "+Economy.Availability(s.EconomyData,game.Flight.Dock,good),small);
+            var s=game.Session;MarketOverview();GUILayout.Space(14);
+            // Order slip: selected good, quantity stepper, preview buttons; then the quote as a document with the total as the big figure.
+            DocHeader("交易","",Economy.Names[good]+" · 在船 "+D.I(D.Map(D.Map(s.EconomyData,"hold"),good),"units")+" U · "+Economy.Availability(s.EconomyData,game.Flight.Dock,good));
+            GUILayout.BeginHorizontal();
+            if(Button("−",qty>1,45))SelectTradeQuantity(qty-1);GUILayout.Label(qty+" U",helmNum,GUILayout.Width(70));if(Button("+",qty<32,45))SelectTradeQuantity(qty+1);GUILayout.Space(20);
             if(Button("预览买入",!game.Cargo.Busy,145))tradeQuote=s.Quote(good,qty,true);if(Button("预览卖出",!game.Cargo.Busy,145))tradeQuote=s.Quote(good,qty,false);GUILayout.EndHorizontal();
-            if(tradeQuote!=null){if(D.B(tradeQuote,"ok")){Label((D.B(tradeQuote,"buying")?"买入":"卖出")+D.I(tradeQuote,"qty")+" U "+Economy.Names[D.S(tradeQuote,"good")]+" · "+D.I(tradeQuote,"total")+" CR");Label((D.B(tradeQuote,"buying")?(D.S(tradeQuote,"good")=="medicine"?"新货预估差价（完好品质） ":"到站预估差价 "):"成交后利润 ")+D.I(tradeQuote,"profit")+" CR · 维修另计"+(D.S(tradeQuote,"good")=="medicine"?" · 超温会折价":""),small);Label(QuoteDetail(tradeQuote),small);if(Button("确认交易",!game.Cargo.Busy,180)){RunHelmAction(()=>game.Trade(tradeQuote));tradeQuote=null;}}else Label(D.S(tradeQuote,"message"));}
+            if(tradeQuote!=null){if(D.B(tradeQuote,"ok")){
+                bool buying=D.B(tradeQuote,"buying");int profit=D.I(tradeQuote,"profit");GUILayout.Space(10);
+                DocHeader("报价单","",(buying?"买入 ":"卖出 ")+D.I(tradeQuote,"qty")+" U "+Economy.Names[D.S(tradeQuote,"good")]);
+                GUILayout.BeginHorizontal();GUILayout.BeginVertical(GUILayout.Width(220));Label(buying?"应付":"应收",small);GUILayout.Label(D.I(tradeQuote,"total").ToString("N0")+" CR",bigNum);GUILayout.EndVertical();
+                GUILayout.BeginVertical(GUILayout.Width(260));Label(buying?(D.S(tradeQuote,"good")=="medicine"?"新货预估差价（完好品质）":"到站预估差价"):"成交后利润",small);
+                var old=bigNum.normal.textColor;bigNum.normal.textColor=profit>=0?teal:signal;GUILayout.Label(Signed(profit)+" CR",bigNum);bigNum.normal.textColor=old;GUILayout.EndVertical();GUILayout.EndHorizontal();
+                Label("维修另计"+(D.S(tradeQuote,"good")=="medicine"?" · 超温会折价":"")+" · "+QuoteDetail(tradeQuote),small);
+                if(Button("确认交易",!game.Cargo.Busy,180,true)){RunHelmAction(()=>game.Trade(tradeQuote));tradeQuote=null;}}else Label(D.S(tradeQuote,"message"));}
         }
         void Upgrades()
         {
-            var s=game.Session;foreach(string key in Economy.Upgrades.Keys){int level=Economy.Level(s.EconomyData,key);GUILayout.BeginHorizontal();Label(D.S(D.Map(Economy.Upgrades,key),"name")+" · Mk."+level);Label(Economy.UpgradeGain(key,level),small);if(Button("预览",!game.Cargo.Busy,85))upgradeQuote=s.UpgradeQuote(key);GUILayout.EndHorizontal();}
-            if(upgradeQuote!=null){if(D.B(upgradeQuote,"ok")){Label("安装价格 "+D.I(upgradeQuote,"price")+" CR");if(Button("确认安装",!game.Cargo.Busy,180)){RunHelmAction(()=>game.Upgrade(upgradeQuote));upgradeQuote=null;}}else Label(D.S(upgradeQuote,"message"));}
+            var s=game.Session;DocHeader("改装","","升级不恢复已损品质");
+            var w=new[]{220f,90,480,110};var num=new[]{false,true,false,false};TableRow(w,new[]{"系统","等级","下一级效果",""},num,true);int row=0;
+            foreach(string key in Economy.Upgrades.Keys){int level=Economy.Level(s.EconomyData,key);
+                var r=TableRow(w,new[]{D.S(D.Map(Economy.Upgrades,key),"name"),"Mk."+level,Economy.UpgradeGain(key,level),""},num,false,false,row++);
+                if(RectButton(new Rect(r.xMax-w[3]+6,r.y+2,w[3]-12,r.height-4),"预览",!game.Cargo.Busy))upgradeQuote=s.UpgradeQuote(key);}
+            if(upgradeQuote!=null){if(D.B(upgradeQuote,"ok")){GUILayout.Space(10);DocHeader("改装报价","","");Label("安装价格",small);GUILayout.Label(D.I(upgradeQuote,"price").ToString("N0")+" CR",bigNum);if(Button("确认安装",!game.Cargo.Busy,180,true)){RunHelmAction(()=>game.Upgrade(upgradeQuote));upgradeQuote=null;}}else Label(D.S(upgradeQuote,"message"));}
         }
         public static string StationName(string id)=>id=="cargo"?"装卸与冷藏":id=="engineering"?"系统诊断":id=="pump"?"冷却泵组":id=="equipment"?"备件柜":id=="life"?"生命保障":id=="crew"?"值班日志":id=="contracts"?"委托终端":id=="map"?"舰内导览":id=="bridge"?"驾驶舱":id=="observation"?"接驳通信":"航行日志";
         public IEnumerable<string> StationActions(string station)
@@ -375,7 +404,7 @@ namespace Wayfarer.UI
         }
         void PanelBody()
         {
-            if(Panel=="journal"||Panel=="crew"){Label(ObjectiveText());CargoAndLedger();Label(game.Flight.Dock==""?"出发站行情 · 只读":"本站行情",heading);foreach(string g in Economy.Goods(game.Session.EconomyData))Label(MarketRow(g),small);Label("最近航行记录",heading);foreach(string line in D.List(game.Session.Data,"journal").Cast<string>().Reverse().Take(20))Label(line,small);}
+            if(Panel=="journal"||Panel=="crew"){Label(ObjectiveText());CargoAndLedger();GUILayout.Space(18);DocHeader(game.Flight.Dock==""?"出发站行情":"本站行情","",game.Flight.Dock==""?"只读":"");MarketTable(game.Flight.MarketPort,false);GUILayout.Space(18);DocHeader("最近航行记录","","");foreach(string line in D.List(game.Session.Data,"journal").Cast<string>().Reverse().Take(20))Label(line,small);}
             else if(Panel=="map"){Label(ObjectiveText());Label(ObjectiveLocation(),small);DeckMap();}
             else if(Panel=="contracts"&&!D.B(game.Session.Voyage,"legacy")){Label("停靠服务可在整船驾驶界面办理。",body);if(Button("打开驾驶界面")){ClosePanel();game.Player.SetExternal(true);expanded=true;}}
             else{
