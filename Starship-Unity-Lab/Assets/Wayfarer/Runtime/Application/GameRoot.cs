@@ -78,7 +78,7 @@ namespace Wayfarer.ApplicationModel
         void Update()
         {
             if(Session==null)return;
-            if(Input.GetKeyDown(KeyCode.Escape)){if(UI.Panel!="")UI.ClosePanel();else TogglePause();}
+            if(Input.GetKeyDown(KeyCode.Escape)){if(UI.Panel!="")UI.ClosePanel();else if(UI.ServicesOpen)UI.CloseServices();else TogglePause();}
             if(Paused)return;
             if(Input.GetKeyDown(KeyCode.F12))CaptureScreenshot();
             if(Input.GetKeyDown(KeyCode.J))UI.TogglePanel("journal");

@@ -14,7 +14,7 @@ namespace Wayfarer.UI
         public Font font;
         public string Panel {get;private set;}="";
         public bool Hovering=>CapturesPointer(new Vector2(Input.mousePosition.x,Screen.height-Input.mousePosition.y),new Vector2(Screen.width,Screen.height));
-        GameRoot game;GUIStyle body,title,small,button,buttonLit,box,boxAccent,boxWarn,helmBox,heading,field,hudBody,hudSmall,hudSmallRight,hudValueRight,keycap,menuTitle,menuItem,menuItemLit;GUISkin skin;readonly List<Texture2D> textures=new List<Texture2D>();bool expanded;
+        GameRoot game;GUIStyle body,title,small,button,buttonLit,box,consoleTitle,boxWarn,helmBox,heading,field,hudBody,hudSmall,hudSmallRight,hudValueRight,keycap,menuTitle,menuItem,menuItemLit;GUISkin skin;readonly List<Texture2D> textures=new List<Texture2D>();bool expanded;
         public const int HelmInsetY=12,HelmRowGap=6;
         string tab="orders",good="water",importPath="",quoteContext="";int qty=1;Map tradeQuote,upgradeQuote;Vector2 scroll,menuScroll,toastScroll;
         readonly Color ink=new Color(.77f,.87f,.88f),muted=new Color(.44f,.61f,.64f),accent=new Color(.64f,.86f,.80f),gold=new Color(.87f,.70f,.42f),edge=new Color(.20f,.34f,.36f),bright=new Color(.92f,.97f,.96f);
@@ -28,7 +28,12 @@ namespace Wayfarer.UI
         public void SelectTradeQuantity(int value){value=Mathf.Clamp(value,1,32);if(value!=qty){qty=value;tradeQuote=null;}}
         public bool RunHelmAction(Action action){if(game.Paused||Panel!="")return false;action();return true;}
         public static float Scale(Vector2 screen)=>Mathf.Max(.01f,Mathf.Min(screen.x/1440f,screen.y/900f));
-        public static Rect HelmBounds(Vector2 canvas,bool services){float h=services?450:146;return new Rect(canvas.x*.5f-610,canvas.y-h-22,1220,h);}
+        public static Rect HelmBounds(Vector2 canvas)=>new Rect(canvas.x*.5f-610,canvas.y-146-22,1220,146);
+        // CL-104 round 3: station services, journal and map use one full-screen ship console.
+        public const float RailWidth=300,ConsoleContentX=340;
+        public static Rect ConsoleBounds(Vector2 canvas)=>new Rect(0,0,canvas.x,canvas.y);
+        public bool ServicesOpen=>expanded&&game.Flight.Dock!=""&&(game.Player.External||game.Player.Seated);
+        public void CloseServices(){expanded=false;}
         public Rect ToastBounds(Vector2 canvas)
         {
             var style=body??new GUIStyle{font=font,fontSize=18,wordWrap=true,richText=false};
@@ -36,13 +41,13 @@ namespace Wayfarer.UI
         }
         public bool CapturesPointer(Vector2 topLeftPixel,Vector2 screen)
         {
-            if(game.Paused||Panel!="")return true;
+            if(game.Paused||Panel!=""||ServicesOpen)return true;
             float scale=Scale(screen);var canvas=screen/scale;var p=topLeftPixel/scale;
             if(new Rect(24,22,340,92).Contains(p)||new Rect(canvas.x-360,22,336,95).Contains(p))return true;
             if(!game.Player.External&&!game.Player.Seated&&ObjectiveBounds.Contains(p))return true;
             if(ColdChain.HasCargo(game.Session.Data)&&CoolingBounds.Contains(p))return true;
             if(Time.unscaledTime<game.MessageUntil&&ToastBounds(canvas).Contains(p))return true;
-            return (game.Player.External||game.Player.Seated)&&HelmBounds(canvas,game.Flight.Dock!=""&&expanded).Contains(p);
+            return (game.Player.External||game.Player.Seated)&&HelmBounds(canvas).Contains(p);
         }
         // CL-104 round 2: maintenance terminals keep the same open/held state but draw on their in-ship screen.
         TerminalScreenPresentation screens;int openedFrame=-1;
@@ -107,7 +112,7 @@ namespace Wayfarer.UI
             button.focused=button.normal;button.onNormal=button.normal;button.onHover=button.hover;button.onActive=button.active;
             buttonLit=new GUIStyle(button);buttonLit.normal.background=Plate(12,3,new Color(.10f,.21f,.21f,.98f),accent,Color.clear);buttonLit.normal.textColor=accent;buttonLit.focused=buttonLit.normal;
             box=new GUIStyle(skin.box){normal={background=Plate(16,4,face,edge,new Color(.30f,.52f,.52f))},border=new RectOffset(6,6,6,6),padding=new RectOffset(22,22,16,16)};
-            boxAccent=new GUIStyle(box){normal={background=Plate(16,4,face,new Color(.30f,.50f,.50f),accent)}};
+            consoleTitle=new GUIStyle(title){fontSize=30};
             boxWarn=new GUIStyle(box){normal={background=Plate(16,4,new Color(.06f,.05f,.04f,.93f),new Color(.45f,.36f,.22f),gold)}};
             helmBox=new GUIStyle(box){padding=new RectOffset(22,22,HelmInsetY,HelmInsetY)};
             field=new GUIStyle(skin.textField){font=font,fontSize=15,padding=new RectOffset(10,10,6,6),border=new RectOffset(4,4,4,4)};
@@ -185,10 +190,11 @@ namespace Wayfarer.UI
             if(game.Paused){Shade(width,height,.55f);Menu(width,height);return;}
             bool enabled=GUI.enabled;GUI.enabled=enabled&&Panel=="";
             Hud(width,height);
-            if(game.Player.External||game.Player.Seated)Helm(width,height);
-            if(Time.unscaledTime<game.MessageUntil){GUILayout.BeginArea(ToastBounds(new Vector2(width,height)),boxWarn);toastScroll=GUILayout.BeginScrollView(toastScroll);Label(game.Message);GUILayout.EndScrollView();GUILayout.EndArea();}
+            if(ServicesOpen)Services(width,height);else if(game.Player.External||game.Player.Seated)Helm(width,height);
             GUI.enabled=enabled;
-            if(OnScreen)ScreenHint(width,height);else if(Panel!=""){Shade(width,height,.35f);PanelWindow(width,height);}
+            if(OnScreen)ScreenHint(width,height);else if(Panel!="")PanelConsole(width,height);
+            // Notices stay on top of every layer, including the full-screen console.
+            if(Time.unscaledTime<game.MessageUntil){GUILayout.BeginArea(ToastBounds(new Vector2(width,height)),boxWarn);toastScroll=GUILayout.BeginScrollView(toastScroll);Label(game.Message);GUILayout.EndScrollView();GUILayout.EndArea();}
         }
         void Menu(float w,float h)
         {
@@ -208,7 +214,9 @@ namespace Wayfarer.UI
         }
         void Helm(float w,float h)
         {
-            var s=game.Session;var e=s.EconomyData;bool docked=game.Flight.Dock!="";Rect area=HelmBounds(new Vector2(w,h),docked&&expanded);
+            var s=game.Session;var e=s.EconomyData;bool docked=game.Flight.Dock!="";Rect area=HelmBounds(new Vector2(w,h));
+            // CL-104 round 3: HUD-style strip (translucent band, 1px accent top line) instead of a boxed panel; same insets.
+            Bar(area,new Color(.012f,.03f,.04f,.62f));Bar(new Rect(area.x,area.y,area.width,1),new Color(accent.r,accent.g,accent.b,.7f));
             GUILayout.BeginArea(area,helmBox);GUILayout.BeginHorizontal();
             Column("目的地",Economy.PortNames[game.Flight.Destination],270);Column("货物",Enumerable.Range(0,5).Sum(i=>game.Cargo.SeatedUnits(i))+" / "+Economy.Capacity(e)+" U",210);
             Column("预计净收益",ExpectedIncome().ToString("N0")+" CR",240);Column("航行状态",game.Cargo.Busy?game.Cargo.Status:game.Flight.Status,260);GUILayout.EndHorizontal();
@@ -220,11 +228,36 @@ namespace Wayfarer.UI
             else if(s.Allowed("release")){if(Button("签发许可",!game.Cargo.Busy,150))RunHelmAction(()=>game.Act("release"));}
             else if(s.Allowed("deliver")){if(Button("卸货并结算",!game.Cargo.Busy,180))RunHelmAction(()=>game.Act("deliver"));}
             else if(s.Allowed("next")){if(Button("查看新单",!game.Cargo.Busy,150))RunHelmAction(()=>game.Act("next"));}
-            if(docked&&Button(expanded?"收起站点服务":"站点服务",true,180))expanded=!expanded;
+            if(docked&&Button("站点服务",true,180,true))expanded=true;
             if(Button(game.Player.External?"进入船内 · V":"查看整船 · V",true,180))RunHelmAction(()=>game.Player.SetExternal(!game.Player.External));
             GUILayout.FlexibleSpace();if(game.Flight.Dock==""){Label(game.Flight.Speed.ToString("F0")+" m/s · "+(game.Flight.Distance/1000).ToString("F1")+" km",small);if(Button("停车",true,80))RunHelmAction(()=>game.Flight.Stop());}GUILayout.EndHorizontal();
-            if(docked&&expanded){GUILayout.Space(10);Rule();GUILayout.BeginHorizontal();foreach(var entry in new[]{new[]{"orders","委托与航线"},new[]{"market","货物市场"},new[]{"upgrades","飞船改装"},new[]{"ledger","货单与账目"}})if(Button(entry[1],true,180,tab==entry[0])){tab=entry[0];scroll=Vector2.zero;}GUILayout.EndHorizontal();scroll=GUILayout.BeginScrollView(scroll);if(tab=="orders")Orders();else if(tab=="market")Market();else if(tab=="ledger")CargoAndLedger();else Upgrades();GUILayout.EndScrollView();}
             GUILayout.EndArea();
+        }
+        static readonly string[][] ServiceTabs={new[]{"orders","委托与航线"},new[]{"market","货物市场"},new[]{"upgrades","飞船改装"},new[]{"ledger","货单与账目"}};
+        static readonly string[][] LogTabs={new[]{"journal","航行日志"},new[]{"map","舰内导览"}};
+        // Left rail (same text rows as the pause menu, active tab lit, close at the bottom); right title and scrolling body.
+        void ShipConsole(float w,float h,string title,string[] facts,string[][] tabs,string active,Action<string> select,string closeLabel,Action close,Action body)
+        {
+            Bar(new Rect(0,0,w,h),new Color(.012f,.026f,.034f,.94f));Bar(new Rect(0,0,RailWidth,h),new Color(.02f,.045f,.058f,.97f));Bar(new Rect(RailWidth,0,1,h),new Color(accent.r,accent.g,accent.b,.6f));
+            GUILayout.BeginArea(new Rect(32,40,RailWidth-56,h-80));Label(title,heading);foreach(string fact in facts)Label(fact,small);GUILayout.Space(16);Rule();
+            foreach(var t in tabs)if(MenuItem(t[1],true,t[0]==active))select(t[0]);
+            GUILayout.FlexibleSpace();if(MenuItem(closeLabel))close();GUILayout.EndArea();
+            var current=tabs.FirstOrDefault(t=>t[0]==active);
+            GUILayout.BeginArea(new Rect(ConsoleContentX,40,w-ConsoleContentX-48,h-80));Label(current!=null?current[1]:title,consoleTitle);Rule();
+            scroll=GUILayout.BeginScrollView(scroll);body();GUILayout.EndScrollView();GUILayout.EndArea();
+        }
+        void Services(float w,float h)
+        {
+            var e=game.Session.EconomyData;
+            ShipConsole(w,h,"站点服务",new[]{Economy.PortNames[game.Flight.Dock]+" → "+Economy.PortNames[game.Flight.Destination],"货物 "+Enumerable.Range(0,5).Sum(i=>game.Cargo.SeatedUnits(i))+" / "+Economy.Capacity(e)+" U","账户 "+D.I(game.Session.Data,"credits").ToString("N0")+" CR"},
+                ServiceTabs,tab,t=>{tab=t;scroll=Vector2.zero;},"收起站点服务 · Esc",CloseServices,
+                ()=>{if(tab=="orders")Orders();else if(tab=="market")Market();else if(tab=="ledger")CargoAndLedger();else Upgrades();});
+        }
+        void PanelConsole(float w,float h)
+        {
+            bool log=Panel=="journal"||Panel=="map"||Panel=="crew";
+            ShipConsole(w,h,log?"船务记录":StationName(Panel),new[]{game.Player.Region+" · K/01",ObjectiveText()},log?LogTabs:new[]{new[]{Panel,StationName(Panel)}},Panel=="crew"?"journal":Panel,
+                t=>{if(t!=Panel)OpenPanel(t);},"关闭 · Esc",ClosePanel,PanelBody);
         }
         void Column(string caption,string text,float width){GUILayout.BeginVertical(GUILayout.Width(width));Label(caption,small);Label(text,heading);GUILayout.EndVertical();}
         void Orders()
@@ -266,9 +299,8 @@ namespace Wayfarer.UI
             if(step==2)return D.B(s.Data,"spare")?"冷却泵组 · 更换泵芯。":"生活区备件柜 · 领取泵芯。";
             return "系统诊断台 · 恢复供电并复测。";
         }
-        void PanelWindow(float w,float h)
+        void PanelBody()
         {
-            GUILayout.BeginArea(new Rect(w*.5f-350,h*.5f-260,700,520),boxAccent);GUILayout.BeginHorizontal();Label(StationName(Panel),heading);GUILayout.FlexibleSpace();if(Button("关闭",true,90))ClosePanel();GUILayout.EndHorizontal();Rule();scroll=GUILayout.BeginScrollView(scroll);
             if(Panel=="journal"||Panel=="crew"){Label(ObjectiveText());CargoAndLedger();Label(game.Flight.Dock==""?"出发站行情 · 只读":"本站行情",heading);foreach(string g in Economy.Goods(game.Session.EconomyData))Label(MarketRow(g),small);Label("最近航行记录",heading);foreach(string line in D.List(game.Session.Data,"journal").Cast<string>().Reverse().Take(20))Label(line,small);}
             else if(Panel=="map"){Label(ObjectiveText());Label(ObjectiveLocation(),small);DeckMap();}
             else if(Panel=="contracts"&&!D.B(game.Session.Voyage,"legacy")){Label("停靠服务可在整船驾驶界面办理。",body);if(Button("打开驾驶界面")){ClosePanel();game.Player.SetExternal(true);expanded=true;}}
@@ -278,7 +310,6 @@ namespace Wayfarer.UI
                 Label(RepairHint(),small);
                 string decision=CoolingDecision();if(decision!="")Label(decision,small);
             }
-            GUILayout.EndScrollView();GUILayout.EndArea();
         }
         void OnDestroy(){foreach(var t in textures)if(t)Destroy(t);if(skin)Destroy(skin);}
     }
