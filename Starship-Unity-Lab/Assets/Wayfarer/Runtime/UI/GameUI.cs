@@ -14,10 +14,14 @@ namespace Wayfarer.UI
         public Font font;
         public string Panel {get;private set;}="";
         public bool Hovering=>CapturesPointer(new Vector2(Input.mousePosition.x,Screen.height-Input.mousePosition.y),new Vector2(Screen.width,Screen.height));
-        GameRoot game;GUIStyle body,title,small,button,buttonLit,box,consoleTitle,boxWarn,helmBox,heading,field,hudBody,hudSmall,hudSmallRight,hudValueRight,keycap,menuTitle,menuItem,menuItemLit;GUISkin skin;readonly List<Texture2D> textures=new List<Texture2D>();bool expanded;
+        GameRoot game;GUIStyle body,title,small,button,buttonLit,box,consoleTitle,boxWarn,helmBox,heading,field,hudBody,hudSmall,hudSmallRight,keycap,menuTitle,menuItem,menuItemLit;GUISkin skin;readonly List<Texture2D> textures=new List<Texture2D>();bool expanded;
         public const int HelmInsetY=12,HelmRowGap=6;
         string tab="orders",good="water",importPath="",quoteContext="";int qty=1;Map tradeQuote,upgradeQuote;Vector2 scroll,menuScroll,toastScroll;
-        readonly Color ink=new Color(.77f,.87f,.88f),muted=new Color(.44f,.61f,.64f),accent=new Color(.64f,.86f,.80f),gold=new Color(.87f,.70f,.42f),edge=new Color(.20f,.34f,.36f),bright=new Color(.92f,.97f,.96f);
+        // CL-106 palette by meaning: graphite ground, fog text, safety ochre = actionable, cold-chain teal = system data,
+        // signal orange-red = fault/loss, warm "逐光" gold = titles and log (round 3). Ochre is the ship's own equipment/guide colour.
+        readonly Color ink=new Color(.85f,.89f,.88f),muted=new Color(.47f,.58f,.60f),accent=new Color(.85f,.60f,.24f),gold=new Color(.85f,.60f,.24f),edge=new Color(.22f,.28f,.30f),bright=new Color(.94f,.96f,.95f);
+        static readonly Color teal=new Color(.50f,.84f,.78f),signal=new Color(.88f,.38f,.23f),warm=new Color(.95f,.77f,.54f),graphite=new Color(.03f,.045f,.055f);
+        Font numerals,numeralsBold;GUIStyle hudCode,hudNumRight,hudTemp,helmNum,helmCode;
         static readonly Dictionary<string,string> ActionNames=new Dictionary<string,string>{{"accept","接取委托"},{"load","一键装货"},{"deliver","卸货并结算"},{"next","查看新订单"},{"backup","开启应急保冷"},{"diagnose","诊断设备"},{"isolate","隔离回路"},{"replace","更换泵芯 · 120 CR"},{"retest","恢复供电并复测"},{"restart_fan","复位风机"},{"spare","领取备用泵芯"},{"life","检查生命保障"},{"power","检查供电"},{"secure","固定货物"},{"cold_prepare","准备冷藏"},{"test","启动自检"},{"release","签发许可"},{"dispatch","联系接收方"},{"handover","移交货物"},{"settle","结算委托"}};
         public void Initialize(GameRoot root){game=root;}
         public void RefreshText()
@@ -81,6 +85,7 @@ namespace Wayfarer.UI
         }
         void Update()
         {
+            SampleCooling();
             if(!OnScreen||game.Paused||Time.frameCount==openedFrame)return;
             if(Input.GetKeyDown(KeyCode.E)){ClosePanel();return;}
             for(int i=1;i<=5;i++)if(Input.GetKeyDown(KeyCode.Alpha0+i)||Input.GetKeyDown(KeyCode.Keypad0+i)){RunScreenAction(i);return;}
@@ -102,19 +107,26 @@ namespace Wayfarer.UI
         {
             if(body!=null)return;
             skin=Instantiate(GUI.skin);skin.hideFlags=HideFlags.DontSave;
-            var face=new Color(.025f,.055f,.069f,.93f);
+            var face=new Color(graphite.r,graphite.g,graphite.b,.93f);
+            // Barlow Semi Condensed (OFL, from the Godot build) for numerals and codes only; Noto Sans SC keeps all Chinese.
+            numerals=Resources.Load<Font>("Fonts/BarlowSemiCondensed-Regular");numeralsBold=Resources.Load<Font>("Fonts/BarlowSemiCondensed-SemiBold");
+            if(!numerals)numerals=font;if(!numeralsBold)numeralsBold=font;
             body=new GUIStyle(skin.label){font=font,fontSize=18,wordWrap=true,richText=false};body.normal.textColor=ink;
-            title=new GUIStyle(body){fontSize=34};title.normal.textColor=bright;heading=new GUIStyle(body){fontSize=24};heading.normal.textColor=new Color(.86f,.94f,.94f);small=new GUIStyle(body){fontSize=14};small.normal.textColor=muted;
+            title=new GUIStyle(body){fontSize=34};title.normal.textColor=bright;heading=new GUIStyle(body){fontSize=24};heading.normal.textColor=new Color(.90f,.93f,.92f);small=new GUIStyle(body){fontSize=14};small.normal.textColor=muted;
             button=new GUIStyle(skin.button){font=font,fontSize=17,wordWrap=true,padding=new RectOffset(12,12,8,8),border=new RectOffset(4,4,4,4)};
-            button.normal.background=Plate(12,3,new Color(.055f,.105f,.12f,.96f),new Color(.22f,.37f,.39f),Color.clear);button.normal.textColor=ink;
-            button.hover.background=Plate(12,3,new Color(.085f,.165f,.18f,.98f),new Color(.46f,.70f,.66f),Color.clear);button.hover.textColor=bright;
-            button.active.background=Plate(12,3,new Color(.15f,.30f,.29f),accent,Color.clear);button.active.textColor=Color.white;
+            button.normal.background=Plate(12,3,new Color(.05f,.072f,.082f,.96f),new Color(.26f,.32f,.33f),Color.clear);button.normal.textColor=ink;
+            button.hover.background=Plate(12,3,new Color(.09f,.10f,.10f,.98f),new Color(.78f,.56f,.26f),Color.clear);button.hover.textColor=bright;
+            button.active.background=Plate(12,3,new Color(.24f,.17f,.08f),accent,Color.clear);button.active.textColor=Color.white;
             button.focused=button.normal;button.onNormal=button.normal;button.onHover=button.hover;button.onActive=button.active;
-            buttonLit=new GUIStyle(button);buttonLit.normal.background=Plate(12,3,new Color(.10f,.21f,.21f,.98f),accent,Color.clear);buttonLit.normal.textColor=accent;buttonLit.focused=buttonLit.normal;
-            box=new GUIStyle(skin.box){normal={background=Plate(16,4,face,edge,new Color(.30f,.52f,.52f))},border=new RectOffset(6,6,6,6),padding=new RectOffset(22,22,16,16)};
+            buttonLit=new GUIStyle(button);buttonLit.normal.background=Plate(12,3,new Color(.13f,.10f,.06f,.98f),accent,Color.clear);buttonLit.normal.textColor=accent;buttonLit.focused=buttonLit.normal;
+            box=new GUIStyle(skin.box){normal={background=Plate(16,4,face,edge,new Color(.40f,.47f,.48f))},border=new RectOffset(6,6,6,6),padding=new RectOffset(22,22,16,16)};
             consoleTitle=new GUIStyle(title){fontSize=30};
-            boxWarn=new GUIStyle(box){normal={background=Plate(16,4,new Color(.06f,.05f,.04f,.93f),new Color(.45f,.36f,.22f),gold)}};
-            helmBox=new GUIStyle(box){padding=new RectOffset(22,22,HelmInsetY,HelmInsetY)};
+            boxWarn=new GUIStyle(box){normal={background=Plate(16,4,new Color(.06f,.05f,.035f,.93f),new Color(.45f,.34f,.18f),accent)}};
+            hudCode=new GUIStyle(body){font=numeralsBold,fontSize=15,wordWrap=false,margin=new RectOffset(),padding=new RectOffset()};
+            hudNumRight=new GUIStyle(hudCode){fontSize=28,alignment=TextAnchor.UpperRight};hudTemp=new GUIStyle(hudCode){fontSize=30};
+            helmNum=new GUIStyle(heading){font=numeralsBold,fontSize=26,wordWrap=false};helmCode=new GUIStyle(small){font=numerals,fontSize=15,wordWrap=false};
+            // Same insets as before; no plate background — the strip draws its own translucent band (round 3 intent).
+            helmBox=new GUIStyle(box){padding=new RectOffset(22,22,HelmInsetY,HelmInsetY)};helmBox.normal.background=null;
             field=new GUIStyle(skin.textField){font=font,fontSize=15,padding=new RectOffset(10,10,6,6),border=new RectOffset(4,4,4,4)};
             field.normal.background=button.normal.background;field.hover.background=button.normal.background;field.focused.background=button.hover.background;
             field.normal.textColor=field.hover.textColor=field.focused.textColor=ink;
@@ -123,20 +135,20 @@ namespace Wayfarer.UI
             var track=new Texture2D(4,6,TextureFormat.RGBA32,false){filterMode=FilterMode.Bilinear,wrapMode=TextureWrapMode.Clamp,hideFlags=HideFlags.DontSave};
             for(int y=0;y<6;y++)for(int x=0;x<4;x++)track.SetPixel(x,y,y==2||y==3?edge:Color.clear);track.Apply();textures.Add(track);
             skin.horizontalSlider.normal.background=track;skin.horizontalSlider.border=new RectOffset(2,2,0,0);skin.horizontalSlider.fixedHeight=16;
-            var thumb=Plate(10,2,new Color(.36f,.60f,.57f),accent,Color.clear);
+            var thumb=Plate(10,2,new Color(.55f,.40f,.18f),accent,Color.clear);
             foreach(var state in new[]{skin.horizontalSliderThumb.normal,skin.horizontalSliderThumb.hover,skin.horizontalSliderThumb.active})state.background=thumb;
             skin.horizontalSliderThumb.border=new RectOffset(3,3,3,3);skin.horizontalSliderThumb.fixedWidth=10;skin.horizontalSliderThumb.fixedHeight=16;
-            var gutter=Plate(8,0,new Color(.03f,.07f,.08f,.75f),new Color(.03f,.07f,.08f,.75f),Color.clear);var grip=Plate(8,2,new Color(.22f,.38f,.39f),new Color(.32f,.52f,.51f),Color.clear);
+            var gutter=Plate(8,0,new Color(.03f,.045f,.055f,.75f),new Color(.03f,.045f,.055f,.75f),Color.clear);var grip=Plate(8,2,new Color(.26f,.31f,.32f),new Color(.36f,.42f,.43f),Color.clear);
             skin.verticalScrollbar.normal.background=gutter;skin.verticalScrollbar.border=new RectOffset(2,2,2,2);skin.verticalScrollbar.fixedWidth=8;
             skin.verticalScrollbarThumb.normal.background=grip;skin.verticalScrollbarThumb.border=new RectOffset(3,3,3,3);skin.verticalScrollbarThumb.fixedWidth=8;
             skin.horizontalScrollbar.normal.background=gutter;skin.horizontalScrollbar.border=new RectOffset(2,2,2,2);skin.horizontalScrollbar.fixedHeight=8;
             skin.horizontalScrollbarThumb.normal.background=grip;skin.horizontalScrollbarThumb.border=new RectOffset(3,3,3,3);skin.horizontalScrollbarThumb.fixedHeight=8;
             // CL-104 minimal HUD: unboxed shadowed text; menu items are text rows with an accent wash on hover.
             hudBody=new GUIStyle(body){margin=new RectOffset(),padding=new RectOffset()};hudSmall=new GUIStyle(hudBody){fontSize=14};
-            hudSmallRight=new GUIStyle(hudSmall){alignment=TextAnchor.UpperRight};hudValueRight=new GUIStyle(hudBody){fontSize=22,alignment=TextAnchor.UpperRight};
-            keycap=new GUIStyle(hudBody){fontSize=16,alignment=TextAnchor.MiddleCenter,border=new RectOffset(4,4,4,4)};keycap.normal.background=button.hover.background;keycap.normal.textColor=bright;
+            hudSmallRight=new GUIStyle(hudSmall){alignment=TextAnchor.UpperRight};
+            keycap=new GUIStyle(hudBody){font=numeralsBold,fontSize=17,alignment=TextAnchor.MiddleCenter,border=new RectOffset(4,4,4,4)};keycap.normal.background=button.hover.background;keycap.normal.textColor=accent;
             menuTitle=new GUIStyle(title){fontSize=56};
-            var wash=Plate(16,0,new Color(.64f,.86f,.80f,.10f),new Color(.64f,.86f,.80f,.10f),accent);
+            var wash=Plate(16,0,new Color(.85f,.60f,.24f,.11f),new Color(.85f,.60f,.24f,.11f),accent);
             menuItem=new GUIStyle(body){fontSize=20,alignment=TextAnchor.MiddleLeft,padding=new RectOffset(20,12,10,10),margin=new RectOffset(0,0,2,2),border=new RectOffset(6,6,6,6)};
             menuItem.normal.textColor=ink;menuItem.hover.background=wash;menuItem.hover.textColor=bright;menuItem.active.background=wash;menuItem.active.textColor=Color.white;
             menuItemLit=new GUIStyle(menuItem);menuItemLit.normal.background=wash;menuItemLit.normal.textColor=accent;
@@ -154,19 +166,22 @@ namespace Wayfarer.UI
         void Hud(float w,float h)
         {
             bool walking=!game.Player.External&&!game.Player.Seated;
-            // Top left: where you are and what to do next; a thin bar anchors each block instead of a panel.
-            float y=Line(44,24,460,game.Player.Region+" · K/01",hudSmall,hudMuted);
-            if(walking){float top=y+2;y=Line(44,top,460,ObjectiveText(),hudBody,bright);y=Line(44,y,460,ObjectiveLocation(),hudSmall,hudMuted);Bar(new Rect(32,top+3,2,y-top-3),accent);}
-            if(ColdChain.HasCargo(game.Session.Data)){bool broken=ColdChain.Broken(game.Session.Data);float top=y+14;y=Line(44,top,460,"冷链 · "+ColdChain.Status(game.Session.Data),hudBody,broken?gold:accent);y=Line(44,y,460,CoolingText(),hudSmall,hudMuted);Bar(new Rect(32,top+3,2,y-top-3),broken?gold:accent);}
+            // Top left: hull mark, then where you are and what to do next; a thin bar anchors each block instead of a panel.
+            float mark=hudCode.CalcSize(new GUIContent("K/01")).x;Shadow(new Rect(44,23,mark+4,20),"K/01",hudCode,accent);
+            float y=Line(52+mark,24,420,"红隼 · "+game.Player.Region,hudSmall,hudMuted);
+            if(walking){float top=y+4;y=Line(44,top,460,ObjectiveText(),hudBody,bright);y=Line(44,y,460,ObjectiveLocation(),hudSmall,hudMuted);Bar(new Rect(32,top+3,2,y-top-3),accent);}
+            if(ColdChain.HasCargo(game.Session.Data))y=ColdGauge(y+16);
+            // Top right: port and balance; numerals in Barlow, unit small.
             Line(w-484,24,452,game.Flight.Dock==""?"航行中 · 边境航线":"停靠 · "+Economy.PortNames[game.Flight.Dock],hudSmallRight,hudMuted);
-            Line(w-484,44,452,D.I(game.Session.Data,"credits").ToString("N0")+" CR",hudValueRight,bright);
+            float cr=hudSmall.CalcSize(new GUIContent("CR")).x;Shadow(new Rect(w-32-cr,54,cr+2,20),"CR",hudSmall,hudMuted);
+            Shadow(new Rect(w-484,40,452-cr-6,34),D.I(game.Session.Data,"credits").ToString("N0"),hudNumRight,bright);
             if(!walking||Panel!="")return;
             // Center: a dot, and a key-cap prompt only while something is in reach.
             Bar(new Rect(w*.5f-2,h*.5f-2,4,4),new Color(0,0,0,.5f));Bar(new Rect(w*.5f-1.5f,h*.5f-1.5f,3,3),new Color(.92f,.97f,.96f,.85f));
             if(game.Interaction!=""){
                 string hint=game.InteractionHint,label=hint.StartsWith("E  ")?hint.Substring(3):hint;
                 float lw=hudBody.CalcSize(new GUIContent(label)).x,x=w*.5f-(42+lw)*.5f,cy=h*.5f+48;
-                Bar(new Rect(x-10,cy-6,lw+64,42),new Color(.01f,.03f,.04f,.45f));
+                Bar(new Rect(x-10,cy-6,lw+64,42),new Color(.012f,.016f,.02f,.48f));
                 GUI.Label(new Rect(x,cy,30,30),"E",keycap);Shadow(new Rect(x+42,cy+3,lw+4,28),label,hudBody,bright);
             }
             Line(w-632,h-44,600,"Esc 菜单 · J 日志 · M 导览 · V 查看整船 · F 手电",hudSmallRight,hudMuted);
@@ -176,8 +191,37 @@ namespace Wayfarer.UI
             int count=StationActions(Panel).Take(5).Count();
             string keys=count==0?"E / Esc 离开":(count==1?"1":"1–"+count)+" 执行  ·  E / Esc 离开";
             if(game.Cargo.Busy)keys="装卸进行中，请稍候  ·  "+keys;
-            float lw=hudBody.CalcSize(new GUIContent(keys)).x;Bar(new Rect(w*.5f-lw*.5f-16,h-104,lw+32,38),new Color(.01f,.03f,.04f,.45f));
+            float lw=hudBody.CalcSize(new GUIContent(keys)).x;Bar(new Rect(w*.5f-lw*.5f-16,h-104,lw+32,38),new Color(.012f,.016f,.02f,.48f));
             Shadow(new Rect(w*.5f-lw*.5f,h-98,lw+4,28),keys,hudBody,bright);
+        }
+        // CL-106 cold-chain instrument: 0–12°C scale with the 2–8°C safe band, live marker, readout and a 60 s trend.
+        const float ScaleMax=12;
+        readonly float[] temps=new float[60];int tempCount;float tempClock;
+        void SampleCooling()
+        {
+            if(!game||game.Session==null)return;if(!ColdChain.HasCargo(game.Session.Data)){tempCount=0;return;}
+            if(game.Paused)return;tempClock+=Time.unscaledDeltaTime;if(tempClock<1)return;tempClock=0;
+            Array.Copy(temps,1,temps,0,temps.Length-1);temps[temps.Length-1]=(float)D.N(game.Session.Voyage,"temperature");tempCount=Mathf.Min(tempCount+1,temps.Length);
+        }
+        float ColdGauge(float top)
+        {
+            var s=game.Session;bool broken=ColdChain.Broken(s.Data);float t=(float)D.N(s.Voyage,"temperature");bool safe=t>=2&&t<=8;
+            Color tone=broken||!safe?signal:teal;
+            float y=Line(44,top,300,"冷链 · "+ColdChain.Status(s.Data),hudBody,tone);
+            Rect bar=new Rect(44,y+8,300,10);float X(float c)=>bar.x+bar.width*Mathf.Clamp(c,0,ScaleMax)/ScaleMax;
+            Bar(bar,new Color(graphite.r,graphite.g,graphite.b,.6f));Bar(new Rect(X(2),bar.y,X(8)-X(2),bar.height),new Color(teal.r,teal.g,teal.b,.28f));
+            Bar(new Rect(bar.x,bar.y,bar.width,1),edge);Bar(new Rect(bar.x,bar.yMax-1,bar.width,1),edge);
+            foreach(int c in new[]{0,2,4,6,8,10,12})Bar(new Rect(X(c)-.5f,bar.yMax,1,c==2||c==8?6:3),c==2||c==8?teal:muted);
+            foreach(int c in new[]{2,8}){var g=new GUIContent(c.ToString());float gw=helmCode.CalcSize(g).x;Shadow(new Rect(X(c)-gw*.5f,bar.yMax+6,gw+2,18),c.ToString(),helmCode,hudMuted);}
+            Bar(new Rect(X(t)-1.5f,bar.y-4,3,bar.height+8),new Color(0,0,0,.6f));Bar(new Rect(X(t)-1,bar.y-3,2,bar.height+6),tone);
+            Shadow(new Rect(bar.xMax+14,bar.y-12,110,34),t.ToString("F1")+"°C",hudTemp,tone);
+            string detail="品质 "+CoolingQuality().ToString("F1")+"%"+(D.B(s.Voyage,"backup_on")?" · 保冷剩余 "+D.N(s.Voyage,"backup_left").ToString("F0")+" 秒":"")+(broken?" · 可离席维修":"");
+            y=Line(44,bar.yMax+24,420,detail,hudSmall,hudMuted);
+            // Trend: one dot per second, dashed 8°C limit line; samples are UI-only and never saved.
+            Rect trend=new Rect(44,y+6,300,24);for(float x=trend.x;x<trend.xMax;x+=8)Bar(new Rect(x,trend.y+trend.height*(1-8/ScaleMax),4,1),new Color(signal.r,signal.g,signal.b,.55f));
+            for(int i=0;i<tempCount;i++){float v=temps[temps.Length-tempCount+i];float px=trend.x+trend.width*(temps.Length-tempCount+i)/(temps.Length-1f);float py=trend.y+trend.height*(1-Mathf.Clamp(v,0,ScaleMax)/ScaleMax);Bar(new Rect(px-1,py-1,2.5f,2.5f),v>8||v<2?signal:teal);}
+            Bar(new Rect(32,top+3,2,trend.yMax-top-3),tone);
+            return trend.yMax;
         }
         bool MenuItem(string text,bool enabled=true,bool lit=false){bool was=GUI.enabled;GUI.enabled=was&&enabled;bool clicked=GUILayout.Button(text,lit?menuItemLit:menuItem,GUILayout.MinHeight(46));GUI.enabled=was;return clicked;}
         void Label(string text,GUIStyle style=null)=>GUILayout.Label(text,style??body);
@@ -199,7 +243,7 @@ namespace Wayfarer.UI
         void Menu(float w,float h)
         {
             // CL-104: left column over the dimmed scene instead of a centred box; same entries and actions.
-            Bar(new Rect(0,0,560,h),new Color(.015f,.035f,.045f,.86f));Bar(new Rect(560,0,1,h),new Color(accent.r,accent.g,accent.b,.6f));
+            Bar(new Rect(0,0,560,h),new Color(.016f,.022f,.027f,.88f));Bar(new Rect(560,0,1,h),new Color(accent.r,accent.g,accent.b,.6f));
             GUILayout.BeginArea(new Rect(72,64,440,h-128));menuScroll=GUILayout.BeginScrollView(menuScroll);Label("逐光",menuTitle);Label("边境航线",heading);Label("一艘船，一条通向远方的航线。",small);GUILayout.Space(22);Rule();
             if(MenuItem(game.Started?"继续航程":game.Session.ReadOnly?"进入（存档受保护，只读查看）":"启程",true,true))game.Resume();
             if(game.Started&&MenuItem("回到安全位置")){game.Player.ResetSafePosition();game.Flight.SuspendManual();game.Resume();}
@@ -215,11 +259,11 @@ namespace Wayfarer.UI
         void Helm(float w,float h)
         {
             var s=game.Session;var e=s.EconomyData;bool docked=game.Flight.Dock!="";Rect area=HelmBounds(new Vector2(w,h));
-            // CL-104 round 3: HUD-style strip (translucent band, 1px accent top line) instead of a boxed panel; same insets.
-            Bar(area,new Color(.012f,.03f,.04f,.62f));Bar(new Rect(area.x,area.y,area.width,1),new Color(accent.r,accent.g,accent.b,.7f));
+            // HUD-style strip (translucent band) with the route line as its top edge; same size, insets and column widths.
+            Bar(area,new Color(.016f,.022f,.026f,.62f));RouteLine(area);
             GUILayout.BeginArea(area,helmBox);GUILayout.BeginHorizontal();
-            Column("目的地",Economy.PortNames[game.Flight.Destination],270);Column("货物",Enumerable.Range(0,5).Sum(i=>game.Cargo.SeatedUnits(i))+" / "+Economy.Capacity(e)+" U",210);
-            Column("预计净收益",ExpectedIncome().ToString("N0")+" CR",240);Column("航行状态",game.Cargo.Busy?game.Cargo.Status:game.Flight.Status,260);GUILayout.EndHorizontal();
+            Column("目的地",Economy.PortNames[game.Flight.Destination],270);CargoColumn(210);
+            Column("预计净收益",ExpectedIncome().ToString("N0")+" CR",240,helmNum);Column("航行状态",game.Cargo.Busy?game.Cargo.Status:game.Flight.Status,260);GUILayout.EndHorizontal();
             GUILayout.Space(HelmRowGap);GUILayout.BeginHorizontal();
             if(Button("前往目的地",game.Flight.CanTravel&&!game.Cargo.Busy&&!game.Flight.Cruise&&!game.Flight.Docking,180))RunHelmAction(()=>game.Travel());
             if(s.Allowed("accept")){if(Button("接取委托",docked&&!game.Cargo.Busy,150))RunHelmAction(()=>game.Act("accept"));}
@@ -230,15 +274,45 @@ namespace Wayfarer.UI
             else if(s.Allowed("next")){if(Button("查看新单",!game.Cargo.Busy,150))RunHelmAction(()=>game.Act("next"));}
             if(docked&&Button("站点服务",true,180,true))expanded=true;
             if(Button(game.Player.External?"进入船内 · V":"查看整船 · V",true,180))RunHelmAction(()=>game.Player.SetExternal(!game.Player.External));
-            GUILayout.FlexibleSpace();if(game.Flight.Dock==""){Label(game.Flight.Speed.ToString("F0")+" m/s · "+(game.Flight.Distance/1000).ToString("F1")+" km",small);if(Button("停车",true,80))RunHelmAction(()=>game.Flight.Stop());}GUILayout.EndHorizontal();
+            GUILayout.FlexibleSpace();if(game.Flight.Dock==""){Label(game.Flight.Speed.ToString("F0")+" m/s · "+(game.Flight.Distance/1000).ToString("F1")+" km",helmCode);if(Button("停车",true,80))RunHelmAction(()=>game.Flight.Stop());}GUILayout.EndHorizontal();
             GUILayout.EndArea();
+        }
+        // Route line (planned in the v0.22 helm spec): origin → destination progress in ochre along the strip's top edge.
+        public float RouteProgress()
+        {
+            var f=game.Flight;if(f.Dock!="")return f.Dock==f.Destination?1:0;
+            if(!GameSession.Ports.ContainsKey(f.MarketPort)||!GameSession.Ports.ContainsKey(f.Destination))return 0;
+            float total=Vector3.Distance(FlightController.Point(f.MarketPort),FlightController.Point(f.Destination));
+            return total<1?0:Mathf.Clamp01(1-f.Distance/total);
+        }
+        void RouteLine(Rect area)
+        {
+            var f=game.Flight;float p=RouteProgress();
+            Bar(new Rect(area.x,area.y,area.width,2),edge);Bar(new Rect(area.x,area.y,area.width*p,2),accent);
+            Bar(new Rect(area.x+area.width*p-3,area.y-3,6,8),accent);
+            string from=Economy.PortNames.TryGetValue(f.MarketPort,out var a)?a:"",to=Economy.PortNames[f.Destination];
+            Line(area.x,area.y-22,300,from,hudSmall,hudMuted);Line(area.xMax-300,area.y-22,300,(p*100).ToString("F0")+"% · "+to,hudSmallRight,hudMuted);
+        }
+        // Cargo rack: one cell per unit, grouped by installed bay (8/8/4/8/4 → 24/28/32 with upgrades), filled ochre.
+        void CargoColumn(float width)
+        {
+            var e=game.Session.EconomyData;int level=Economy.Level(e,"hold");var bays=Enumerable.Range(0,5).Where(i=>(i!=2||level>=1)&&(i!=4||level>=2)).ToList();
+            int seated=bays.Sum(i=>game.Cargo.SeatedUnits(i)),capacity=bays.Sum(i=>CargoStandard.BayCapacity[i]);
+            // Count rides in the caption so the rack can use the whole column without touching the next column's figures.
+            GUILayout.BeginVertical(GUILayout.Width(width));Label("货物 · "+seated+" / "+capacity+" U",small);
+            Rect r=GUILayoutUtility.GetRect(width-12,30);
+            float rack=r.width,gap=5,cell=(rack-gap*(bays.Count-1))/capacity,x=r.x;
+            foreach(int i in bays){int n=CargoStandard.BayCapacity[i],full=game.Cargo.SeatedUnits(i);
+                for(int u=0;u<n;u++){var c=new Rect(x+u*cell+.5f,r.y+8,Mathf.Max(1,cell-1.5f),14);if(u<full)Bar(c,accent);else{Bar(new Rect(c.x,c.y,c.width,1),edge);Bar(new Rect(c.x,c.yMax-1,c.width,1),edge);Bar(new Rect(c.x,c.y,1,c.height),edge);}}
+                x+=n*cell+gap;}
+            GUILayout.EndVertical();
         }
         static readonly string[][] ServiceTabs={new[]{"orders","委托与航线"},new[]{"market","货物市场"},new[]{"upgrades","飞船改装"},new[]{"ledger","货单与账目"}};
         static readonly string[][] LogTabs={new[]{"journal","航行日志"},new[]{"map","舰内导览"}};
         // Left rail (same text rows as the pause menu, active tab lit, close at the bottom); right title and scrolling body.
         void ShipConsole(float w,float h,string title,string[] facts,string[][] tabs,string active,Action<string> select,string closeLabel,Action close,Action body)
         {
-            Bar(new Rect(0,0,w,h),new Color(.012f,.026f,.034f,.94f));Bar(new Rect(0,0,RailWidth,h),new Color(.02f,.045f,.058f,.97f));Bar(new Rect(RailWidth,0,1,h),new Color(accent.r,accent.g,accent.b,.6f));
+            Bar(new Rect(0,0,w,h),new Color(.014f,.019f,.023f,.95f));Bar(new Rect(0,0,RailWidth,h),new Color(.026f,.034f,.040f,.97f));Bar(new Rect(RailWidth,0,1,h),new Color(accent.r,accent.g,accent.b,.6f));
             GUILayout.BeginArea(new Rect(32,40,RailWidth-56,h-80));Label(title,heading);foreach(string fact in facts)Label(fact,small);GUILayout.Space(16);Rule();
             foreach(var t in tabs)if(MenuItem(t[1],true,t[0]==active))select(t[0]);
             GUILayout.FlexibleSpace();if(MenuItem(closeLabel))close();GUILayout.EndArea();
@@ -259,7 +333,7 @@ namespace Wayfarer.UI
             ShipConsole(w,h,log?"船务记录":StationName(Panel),new[]{game.Player.Region+" · K/01",ObjectiveText()},log?LogTabs:new[]{new[]{Panel,StationName(Panel)}},Panel=="crew"?"journal":Panel,
                 t=>{if(t!=Panel)OpenPanel(t);},"关闭 · Esc",ClosePanel,PanelBody);
         }
-        void Column(string caption,string text,float width){GUILayout.BeginVertical(GUILayout.Width(width));Label(caption,small);Label(text,heading);GUILayout.EndVertical();}
+        void Column(string caption,string text,float width,GUIStyle value=null){GUILayout.BeginVertical(GUILayout.Width(width));Label(caption,small);Label(text,value??heading);GUILayout.EndVertical();}
         void Orders()
         {
             var s=game.Session;GUILayout.BeginHorizontal();foreach(string port in Economy.Stations(s.EconomyData))if(port!=game.Flight.Dock&&Button(Economy.PortNames[port],s.FreeFlight&&!game.Cargo.Busy,180,port==game.Flight.Destination))RunHelmAction(()=>game.ChooseDestination(port));GUILayout.EndHorizontal();

@@ -55,11 +55,15 @@ namespace Wayfarer.UI
             int maintenance=s.Stage=="available"&&game.Flight.Dock==""?D.I(s.Voyage,"parts"):0;
             return contract+Economy.Goods(e).Sum(g=>Economy.ProjectedSaleTotal(s.Data,game.Flight.Destination,g))-Economy.Basis(e)-maintenance;
         }
-        public string CoolingText()
+        public double CoolingQuality()
         {
             var s=game.Session;var med=D.Map(D.Map(s.EconomyData,"hold"),"medicine");
-            double quality=Math.Min(ColdChain.HasContract(s.Data)?D.N(s.Voyage,"quality"):100,D.I(med,"units")>0?D.N(med,"quality"):100);
-            return D.N(s.Voyage,"temperature").ToString("F1")+"°C / 2–8°C · 品质 "+quality.ToString("F1")+"%\n"+(ColdChain.Broken(s.Data)?"可离席维修 · 货舱可应急保冷":"冷却运行中");
+            return Math.Min(ColdChain.HasContract(s.Data)?D.N(s.Voyage,"quality"):100,D.I(med,"units")>0?D.N(med,"quality"):100);
+        }
+        public string CoolingText()
+        {
+            var s=game.Session;
+            return D.N(s.Voyage,"temperature").ToString("F1")+"°C / 2–8°C · 品质 "+CoolingQuality().ToString("F1")+"%\n"+(ColdChain.Broken(s.Data)?"可离席维修 · 货舱可应急保冷":"冷却运行中");
         }
         public string CoolingDecision()
         {
