@@ -1,5 +1,7 @@
 # 逐光：边境航线 · Unity
 
+**当前 MAIN-114** 已验收 CL-113，桌面及 Unity.vbs 更新为 **Candidate-20261021-182959**。侧窗下角的亮缝改为裁去穿入驾驶舱的外部推进器网格，不再加压条；原碰撞、玻璃、材质、灯光及玩法保持。39项差异/证据核验通过，候选三次原始无窗口检查各592/592；用户Play确认墙面平整、亮缝消失，主控未执行逐项GPU操作。存档和旧包保留，详见 `../Starship-Interior/artifacts/cockpit-seam-acceptance-v114/checkpoint.json`。以下为历史沿革。
+
 MAIN-113 已验收 Claude CL-112 驾驶舱材质/灯光并发布 **Candidate-20261021-172226**：窗框/内衬和屏幕壳磨损与走廊配方统一，主灯改朝下聚光，调整补光以减少顶板与屏面光斑。模型、碰撞、玩法、玻璃/文字着色器不变。已审查源码差异、资源哈希与原始 Appearance51/URP384/UI92/几何34/通行38/封闭性报告，候选三次运行各592/592通过。共享日志记录用户Play认可；主控未进行逐项GPU实机验收，详细边界见总日志。桌面及 Unity.vbs 均已更新，旧包/Godot备用与个人存档保留。检查点：`../Starship-Interior/artifacts/cockpit-acceptance-v113/checkpoint.json`。
 
 MAIN-112 已迁到 **URP 17.6.0 / Forward+**，保留 Claude CL-111 的驾驶舱模型、材质参数和灯光修改。95份旧材质完成参数核对，工业漆/玻璃/实体字体已适配；原玩法、碰撞和存档保持。当时桌面及 Unity.vbs 启动 **Candidate-20261021-164028**（当前见 MAIN-113）。URP384、UI92、Presentation34、Transit38、Corridor13、封闭性以及独立合成存档运行592项通过；构建0错误/504项既有警告。GPU玻璃反射、灯光与动态闪烁尚未人工验收。编辑器仍打开 `Assets/Wayfarer/Scenes/Wayfarer.unity`，手动点击 Play 查看；美术查看场景保留。接手先读 CLAUDE.md 与 Docs/MigrationContract.md 的 MAIN-112；证据在 `../Starship-Interior/artifacts/urp-migration-v112/checkpoint.json`。
@@ -20,7 +22,7 @@ Unity **6000.6.6f1**，**URP 17.6.0 Forward+** 渲染管线。现有运输经营
 
 已接入第一/第三人称、驾驶界面、三站自动航行、接单/买卖/升级、冷链维修、温室供需和装卸动画。自动化检查与 GPU 人工体验分开记录；目前不把工程编译成功视为完整迁移验收。以下两个 Lab 场景保留用于美术查看，不作为游戏入口。
 
-直接运行：双击桌面“逐光：边境航线”，或上一级目录的 `逐光 - 边境航线 Unity.vbs`，启动已发布的独立 Unity 运行包。两者均不启动控制台。当前桌面候选为 `Builds/Candidate-20261021-172226/Wayfarer.exe`（MAIN-113），完整无窗口592项检查通过；实际GPU画面和人工操作尚未验收，详见总日志。Godot 备用桌面入口仍可用。
+直接运行：双击桌面“逐光：边境航线”，或上一级目录的 `逐光 - 边境航线 Unity.vbs`，启动已发布的独立 Unity 运行包。两者均不启动控制台。当前桌面候选为 `Builds/Candidate-20261021-182959/Wayfarer.exe`（MAIN-114），完整无窗口592项检查通过；实际GPU画面和人工操作尚未验收，详见总日志。Godot 备用桌面入口仍可用。
 
 此版修复未开局退出误写存档、受保护存档无法只读进入、打开日志等面板时航行与冷链仍推进、闸门重复加速，以及固定步航行缺少画面插值。插值逻辑已验证，实际GPU流畅度和人工操作仍待体验；开发验收仅使用独立合成存档。
 

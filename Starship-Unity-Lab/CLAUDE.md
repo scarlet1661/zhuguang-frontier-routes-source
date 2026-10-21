@@ -4,7 +4,9 @@
 
 ## 当前状态与边界
 
-当前为 **MAIN-113**：Claude CL-112 `6277082`（确认记录`50b3d71`）已审查接纳，桌面及Unity.vbs启动 Candidate-20261021-172226。两份驾驶舱漆面磨损配方与走廊统一、三盏灯形成朝下主光与补光层次；碰撞/玩法/玻璃/文字资源未改。原生检查和三次候选运行各592项通过；用户Play认可记录见共享日志，逐项GPU边界仍保留。接手检查点为 `../Starship-Interior/artifacts/cockpit-acceptance-v113/checkpoint.json`；下方 MAIN-112 是管线迁移基线，不是当前桌面版本。
+当前为 **MAIN-114**：已验收 CL-113 `7023c60`（用户确认记录`21f8d8b`），桌面及Unity.vbs启动 **Candidate-20261021-182959**。侧窗下角亮缝由外部推进器n01889穿入内衬导致；仅替换该可见网格，裁去穿入部分，已撤回压条方案。碰撞/玻璃/材质/灯光/玩法不变。39项主控核验通过，候选原始三次运行各592/592通过；用户Play确认与GPU未验细项见共享日志。检查点 `../Starship-Interior/artifacts/cockpit-seam-acceptance-v114/checkpoint.json`；下方MAIN-113为历史发布。
+
+此前 **MAIN-113**：Claude CL-112 `6277082`（确认记录`50b3d71`）已审查接纳，桌面及Unity.vbs启动 Candidate-20261021-172226。两份驾驶舱漆面磨损配方与走廊统一、三盏灯形成朝下主光与补光层次；碰撞/玩法/玻璃/文字资源未改。原生检查和三次候选运行各592项通过；用户Play认可记录见共享日志，逐项GPU边界仍保留。接手检查点为 `../Starship-Interior/artifacts/cockpit-acceptance-v113/checkpoint.json`；下方 MAIN-112 是管线迁移基线，不是当前桌面版本。
 
 MAIN-112 已迁入 **Unity 6000.6.6f1 / URP 17.6.0 Forward+**，接纳 CL-111 驾驶舱 a19ae8c 的原有修改，未覆盖模型、四份 Industrial 材质、碰撞或玩法。桌面与 Unity.vbs 已指向 Candidate-20261021-164028。URP384、UI92、Presentation34、Transit38、Corridor13、封闭性及打包592项自动化通过；GPU观感未验。最新证据为 `../Starship-Interior/artifacts/urp-migration-v112/checkpoint.json`，上方 MAIN-111 为历史入口。
 
@@ -22,7 +24,7 @@ MAIN-097 修正了默认字体穿墙材质、动态货箱字体生命周期和 G
 | 船壳、内饰组合 | `Assets/Wayfarer/Generated/Kestrel.prefab` 是已人工编辑的权威 Prefab。按用户指定范围编辑，不调用 LabBuild/冻结 SourceData 重建。 |
 | 原网格、共享材质 | `Assets/Wayfarer/Generated/Meshes`、`Generated/Materials`。共享材质会影响多个部件；局部设计需要独立材质时先检查引用。 |
 | 走廊 Blender 源 | `ArtSource/Corridor/CorridorSample.blend`，导入 `Assets/Wayfarer/Art/Corridor/CorridorSample.fbx`，材质在该目录 Materials。先读 `ArtSource/Corridor/README.md` 的集合、米制、轴向与导出说明。 |
-| 接缝修复网格 | `Assets/Wayfarer/Art/Stability/n00921.asset`、`n00931.asset` 是维修侧壁；`n01036.asset`、`n01058.asset` 是驾驶舱门框立柱。当前 Prefab 只替换这四处可见网格引用；不要改回旧的重叠网格。碰撞继续引用原网格/形状。 |
+| 接缝修复网格 | `Assets/Wayfarer/Art/Stability/n00921.asset`、`n00931.asset` 是维修侧壁；`n01036.asset`、`n01058.asset` 是驾驶舱门框立柱。新增 `n01889.asset` 为侧窗下方推进器穿入面的裁切副本；当前 Prefab 共替换这五处可见网格引用；不要改回旧的重叠网格。碰撞继续引用原网格/形状。 |
 | 机库与设施 | `World/OrbitalWorld.prefab`、`World/MissionFixtures.prefab`；货物与搬运模型在同目录其余 Prefab。机构绑定数据为 `World/world-presentation.json`。 |
 | 查看场景 | `Scenes/ExteriorLab.unity`、`Scenes/InteriorLab.unity`。内饰查看场景有隐藏外壳覆盖，禁止把整套隐藏状态 Apply 回 Kestrel。 |
 
