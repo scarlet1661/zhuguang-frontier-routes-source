@@ -1,5 +1,7 @@
 # 逐光 Unity 开发约定
 
+当前 MAIN-112：渲染管线已为 URP 17.6.0 Forward+。模型、场景、碰撞、玩法与存档沿用原项目，不重新生成。自定义工业/玻璃/文字 Shader 保留 GUID 并有 URP 分支，文字须保留场景深度和 SRP 字体回调。后续材质不得重新引入 Standard；细节先读 Docs/MigrationContract.md 的 MAIN-112。CLI 的 set_material 已区分 URP/Lit `_Smoothness` 与工业 `_Glossiness`。历史导出器仅留档，不用于覆盖当前资源。
+
 用户已明确要求完整迁移至Unity，后续开发以本工程为主；迁移完成前Godot保留为冻结回退版。先读 Docs/MigrationContract.md、../Starship-Interior/AGENTS.md 和 ../Starship-Interior/docs/并行开发.md 顶部 MAIN-082；后者仍为唯一总开发日志，Codex 与 Claude 都需持续维护交接证据。下方对照试验范围限制由MAIN-082当前任务卡覆盖，数据与后台保护继续有效。
 
 MAIN-082 当前运行入口为 Scenes/Wayfarer.unity，模型仍以原 Generated/Kestrel.prefab 为权威，不重新生成覆盖。World 与 Game 是迁入的独立资产。Unity 存档独立；可选导入只能由用户在主菜单明确选择文件执行，开发检查禁止使用个人档案。后台队列新增固定的刷新、合成检查、一次性导入/组装及构建操作，仍无任意代码或系统命令入口。Builds 下候选的运行验证通过原 run-unity.ps1 的 -Player 分支，只接受本工程候选路径、-batchmode -nographics 和独立合成目录，不启动第二个编辑器、不触碰输入。旧专项继续暂停。

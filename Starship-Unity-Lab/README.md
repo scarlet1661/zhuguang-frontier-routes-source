@@ -1,6 +1,8 @@
 # 逐光：边境航线 · Unity
 
-MAIN-111 已验收并发布 Claude CL-110：两处浅色面板标签改为深色字，舰内导览按全屏内容区等比例适配。当前桌面与 Unity.vbs 启动 Candidate-20261021-050347。已核验本版原始 UI92/92、几何34/34、通行38/38及三次无窗口运行各592/592；构建0错误，既有Sentis/碰撞预烘焙警告保留。用户Play确认见总日志；主控未执行GPU或逐分辨率实机复验。碰撞、玩法及存档未改，旧包和Godot备用保留。
+MAIN-112 已迁到 **URP 17.6.0 / Forward+**，保留 Claude CL-111 的驾驶舱模型、材质参数和灯光修改。95份旧材质完成参数核对，工业漆/玻璃/实体字体已适配；原玩法、碰撞和存档保持。桌面及 Unity.vbs 当前启动 **Candidate-20261021-164028**。URP384、UI92、Presentation34、Transit38、Corridor13、封闭性以及独立合成存档运行592项通过；构建0错误/504项既有警告。GPU玻璃反射、灯光与动态闪烁尚未人工验收。编辑器仍打开 `Assets/Wayfarer/Scenes/Wayfarer.unity`，手动点击 Play 查看；美术查看场景保留。接手先读 CLAUDE.md 与 Docs/MigrationContract.md 的 MAIN-112；证据在 `../Starship-Interior/artifacts/urp-migration-v112/checkpoint.json`。
+
+MAIN-111（历史版本）已验收并发布 Claude CL-110：两处浅色面板标签改为深色字，舰内导览按全屏内容区等比例适配。当时桌面与 Unity.vbs 启动 Candidate-20261021-050347，当前见 MAIN-112。已核验本版原始 UI92/92、几何34/34、通行38/38及三次无窗口运行各592/592；构建0错误，既有Sentis/碰撞预烘焙警告保留。用户Play确认见总日志；主控未执行GPU或逐分辨率实机复验。碰撞、玩法及存档未改，旧包和Godot备用保留。
 
 MAIN-110 已验收 Claude CL-103～109 的 HUD、船务表格、实体终端屏、屏幕底色和保存短暂占用重试，并修复终端 E 键双监听导致的退出重开风险。当时桌面和 Unity.vbs 启动 Candidate-20261021-044005（当前见 MAIN-111）；本轮实际 UI85/85、无窗口运行592/592通过，构建0错误/0警告。用户Play确认见共享日志，主控未执行GPU/逐分辨率实机验收。存档未动，旧包/Godot备用保留。
 
@@ -10,13 +12,13 @@ MAIN-098（历史基线）后台稳定性基线已完成：维修侧壁与驾驶
 
 MAIN-096 走廊样板已接入当前工程的 Kestrel.prefab。Blender 可编辑源为 `ArtSource/Corridor/CorridorSample.blend`，Unity 导入为 `Assets/Wayfarer/Art/Corridor/CorridorSample.fbx`，材质在同目录 Materials；主游戏中展开船模型的 CorridorSample 查看。原碰撞、语义节点、交互和存档规则保留。使用说明见 `ArtSource/Corridor/README.md`。当时只更新工程和验证候选；当前桌面发布见 MAIN-102；Blender CPU 前后预览不代表 Unity GPU 实机验收。
 
-Unity **6000.6.6f1**，Built-in 渲染管线。现有运输经营玩法已接入并通过无窗口运行检查，后续开发以此工程为主；GPU画面和人工操作仍待验收。桌面“逐光：边境航线”启动 Unity；“逐光：边境航线（Godot 备用）”启动原冻结版。旧存档保留原处，两引擎存档独立。最新验收和发布状态以 `../Starship-Interior/docs/并行开发.md` 为准。
+Unity **6000.6.6f1**，**URP 17.6.0 Forward+** 渲染管线。现有运输经营玩法已接入并通过无窗口运行检查，后续开发以此工程为主；GPU画面和人工操作仍待验收。桌面“逐光：边境航线”启动 Unity；“逐光：边境航线（Godot 备用）”启动原冻结版。旧存档保留原处，两引擎存档独立。最新验收和发布状态以 `../Starship-Interior/docs/并行开发.md` 为准。
 
 游戏入口是 `Assets/Wayfarer/Scenes/Wayfarer.unity`，引用 `Game/WayfarerGame.prefab`。打开后可直接编辑场景；你手动点击 Play 才会运行。整船仍引用原来的 `Generated/Kestrel.prefab`，三个站点在 `World/OrbitalWorld.prefab`，改装、门梯、货箱与搬运车使用原模型。生成器拒绝覆盖已有场景和资源。
 
 已接入第一/第三人称、驾驶界面、三站自动航行、接单/买卖/升级、冷链维修、温室供需和装卸动画。自动化检查与 GPU 人工体验分开记录；目前不把工程编译成功视为完整迁移验收。以下两个 Lab 场景保留用于美术查看，不作为游戏入口。
 
-直接运行：双击桌面“逐光：边境航线”，或上一级目录的 `逐光 - 边境航线 Unity.vbs`，启动已发布的独立 Unity 运行包。两者均不启动控制台。当前桌面候选为 `Builds/Candidate-20261021-050347/Wayfarer.exe`（MAIN-111），完整无窗口592项检查通过；实际GPU画面和人工操作尚未验收，详见总日志。Godot 备用桌面入口仍可用。
+直接运行：双击桌面“逐光：边境航线”，或上一级目录的 `逐光 - 边境航线 Unity.vbs`，启动已发布的独立 Unity 运行包。两者均不启动控制台。当前桌面候选为 `Builds/Candidate-20261021-164028/Wayfarer.exe`（MAIN-112），完整无窗口592项检查通过；实际GPU画面和人工操作尚未验收，详见总日志。Godot 备用桌面入口仍可用。
 
 此版修复未开局退出误写存档、受保护存档无法只读进入、打开日志等面板时航行与冷链仍推进、闸门重复加速，以及固定步航行缺少画面插值。插值逻辑已验证，实际GPU流畅度和人工操作仍待体验；开发验收仅使用独立合成存档。
 

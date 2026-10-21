@@ -290,10 +290,11 @@ namespace Wayfarer.Editor
                 if(r.color!=null&&r.color.Length>0){ValidateVector(r.color,4,"color");if(r.color.Any(v=>v<0||v>1))throw new Exception("Color must be 0..1");}
                 if(float.IsNaN(r.metallic)||float.IsInfinity(r.metallic)||r.metallic< -1||r.metallic>1||float.IsNaN(r.roughness)||float.IsInfinity(r.roughness)||r.roughness< -1||r.roughness>1)throw new Exception("Material values out of range");
                 var m=AssetDatabase.LoadAssetAtPath<Material>(path);if(!m)throw new Exception("Not a material");
-                if(!m.HasProperty("_Color")||!m.HasProperty("_Metallic")||!m.HasProperty("_Glossiness"))throw new Exception("Unsupported material properties");
+                string smoothness=m.shader.name=="Universal Render Pipeline/Lit"?"_Smoothness":"_Glossiness";
+                if(!m.HasProperty("_Color")||!m.HasProperty("_Metallic")||!m.HasProperty(smoothness))throw new Exception("Unsupported material properties");
                 Backup(r,result,path);
                 if(r.color!=null&&r.color.Length>0)m.color=LabBuild.C(r.color);
-                if(r.metallic>=0)m.SetFloat("_Metallic",r.metallic);if(r.roughness>=0)m.SetFloat("_Glossiness",1-r.roughness);
+                if(r.metallic>=0)m.SetFloat("_Metallic",r.metallic);if(r.roughness>=0)m.SetFloat(smoothness,1-r.roughness);
                 EditorUtility.SetDirty(m);AssetDatabase.SaveAssetIfDirty(m);
             }
             else

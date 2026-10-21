@@ -1,5 +1,17 @@
 # MAIN-082：完整 Unity 迁移契约
 
+## MAIN-112 URP 渲染迁移
+
+Unity 6000.6.6f1 自带的 URP 17.6.0 为当前管线，Graphics 与全部 Quality 档引用 `Assets/Wayfarer/RenderPipeline/WayfarerURP.asset`，配套 `WayfarerRenderer.asset` 使用 Forward+。保留1.0渲染比例、HDR、4xMSAA；逐像素主光/附加光与阴影、探针混合/盒投影。附加阴影图集4096，分档128/256/512以容纳现有点光源；没有修改场景的灯光节点/位置/颜色/强度。显示器与GameView实际尺寸仍由用户控制。
+
+95份原 Standard 独立材质已增量改为 URP/Lit，GUID、原颜色/贴图/金属/光泽/发光参数保留并逐份核对。`_Color/_MainTex/_Glossiness` 映射到 `_BaseColor/_BaseMap/_Smoothness`；发光材质必须同时保留 `_EMISSION` 与非黑的 Emissive GI 标记，否则 URP 导入器会清掉发光关键字。BakedEmissive 仅用于保留原可见发光，不会自动烘焙场景。不要调用旧 LabBuild 重新生成当前资产。
+
+IndustrialFinish、CanopyGlass、DoubleSidedPBR、WorldLabel、InstrumentText 保留原属性/GUID与旧 Built-in 后备分支，新增 URP 首选分支。工业磨损/织物算法沿用；金属接入 URP PBR、反射和灯光。玻璃预乘透明、双面、不写深度、不投不透明影；两种文字继续 ZTest LEqual / ZWrite Off，世界标签背面剔除、镜像仪表双面。WorldTextPresentation/InstrumentPresentation 通过 `RenderPipelineManager.beginCameraRendering` 维护动态图集及绑定，并在 Release 注销。
+
+固定迁移队列 `Tools/Send-UrpCommand.ps1` 只接受 inspect/migrate/persist/repair_keywords/verify，复用原 BusyReason，不操作场景或输入。写操作需要最新plan哈希及备份，不调用 Save Project；dirty材质仅在完整序列化值与磁盘副本经URP自身校验后的结果完全相同时接受，否则拒绝。配置落盘只精确替换管线引用字段。迁移后日常只用 inspect/verify，migrate 拒绝覆盖已有管线。
+
+验收分层：95份参数审计、URP384项原生检查、原有几何/通行/UI检查及打包592项合成运行已通过；额外打包检查确认管线、光照设置与玻璃/字体Shader存在。所有运行使用Null图形设备，不代表玻璃反射、动态闪烁、实际深度遮挡或灯光观感已验收。证据见 `../Starship-Interior/artifacts/urp-migration-v112/`。游戏/经济/碰撞/存档协议未改，真实存档未访问；CL-111驾驶舱资源与a19ae8c保持一致。
+
 ## MAIN-097 世界文字遮挡与字体生命周期
 
 实体TextMesh统一使用WorldLabel深度材质；实时仪表使用InstrumentText，两者均ZTest LEqual/ZWrite Off，HUD仍为屏幕UI。当前船/世界/设施/货物预制体直接维护，不再绑定GUI/Text Shader。运行中新建货箱必须经WorldTextPresentation.Register登记，原有字形尺寸按字号同比保留；字体图集变化、LateUpdate与现有相机onPreCull恢复材质绑定。不得为文字另开覆盖相机或禁用墙体遮挡。

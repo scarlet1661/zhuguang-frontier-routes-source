@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
 namespace Wayfarer.Presentation
 {
     // Retains TextMesh objects/IDs so existing capacity and fault readouts keep updating.
@@ -12,7 +13,7 @@ namespace Wayfarer.Presentation
         public void Bind(Transform root)
         {
             Register(root);
-            if(UnityEngine.Application.isPlaying){Font.textureRebuilt+=Rebuilt;Camera.onPreCull+=BeforeCamera;}
+            if(UnityEngine.Application.isPlaying){Font.textureRebuilt+=Rebuilt;Camera.onPreCull+=BeforeCamera;RenderPipelineManager.beginCameraRendering+=BeforeSrpCamera;}
         }
         public void Register(Transform root)
         {
@@ -34,8 +35,9 @@ namespace Wayfarer.Presentation
         }
         void LateUpdate(){RefreshBindings();}
         void BeforeCamera(Camera camera){RefreshBindings();}
+        void BeforeSrpCamera(ScriptableRenderContext context,Camera camera){RefreshBindings();}
         void Rebuilt(Font font){if(materials.TryGetValue(font,out var m)){m.mainTexture=font.material.mainTexture;RefreshBindings();}}
-        public void Release(){Font.textureRebuilt-=Rebuilt;Camera.onPreCull-=BeforeCamera;foreach(var m in materials.Values){if(UnityEngine.Application.isPlaying)Destroy(m);else DestroyImmediate(m);}materials.Clear();labels.Clear();}
+        public void Release(){Font.textureRebuilt-=Rebuilt;Camera.onPreCull-=BeforeCamera;RenderPipelineManager.beginCameraRendering-=BeforeSrpCamera;foreach(var m in materials.Values){if(UnityEngine.Application.isPlaying)Destroy(m);else DestroyImmediate(m);}materials.Clear();labels.Clear();}
         void OnDestroy(){Release();}
     }
 }
