@@ -18,14 +18,23 @@ namespace Wayfarer.ApplicationModel
             void Move(Vector3 p){if(player.Seated)player.ToggleSeat();body.enabled=false;player.transform.position=p;body.enabled=true;player.SetExternal(false,false);root.UpdateInteraction();}
             void Install(Map data){var s=new GameSession(data,root.Save.Persist,new System.Random(90));Set(root,"Session",s);Set(root,"Flight",new FlightController(s));root.UI.ClosePanel();root.Cargo.Finish(s.Data);root.Mechanism.SetDocked(true,true);}
             void Drain(){Move(new Vector3(1.3f,.08f,1.4f));for(int i=0;i<12000&&root.Cargo.Busy;i++)root.SimulatePresentation(.05f);}
+            var screens=root.GetComponent<TerminalScreenPresentation>();
             void Terminal(string station,string action){
                 Move(GameRoot.Stations[station]);root.Interact();
                 check("legacy terminal offers "+station+"/"+action,root.UI.Panel==station&&root.UI.StationActions(station).Contains(action));
-                string before=GameJson.Serialize(root.Session.Data);root.Act(action,station);
+                string before=GameJson.Serialize(root.Session.Data);
+                if(screens.Has(station)){
+                    // CL-104 round 2: the page is on the terminal's own screen and the number key path commits it.
+                    check("terminal page on its own screen "+station,root.UI.OnScreen&&screens.Shown==station&&screens.RowsVisible(station)&&!screens.LabelsVisible(station)&&player.Focused&&screens.Lines(station).Any(l=>l.Contains(Wayfarer.UI.GameUI.ActionLabel(action))));
+                    check("screen number key runs "+action,root.UI.RunScreenAction(root.UI.StationActions(station).ToList().IndexOf(action)+1));
+                }else root.Act(action,station);
                 check("legacy terminal commits "+action,before!=GameJson.Serialize(root.Session.Data)&&GameSession.Valid(root.Session.Data));
-                root.UI.ClosePanel();if(root.Cargo.Busy)Drain();
+                root.UI.ClosePanel();
+                if(screens.Has(station))check("leaving restores static screen and view "+station,screens.Shown==""&&screens.LabelsVisible(station)&&!screens.RowsVisible(station)&&!player.Focused);
+                if(root.Cargo.Busy)Drain();
             }
             try{
+                check("five maintenance terminals bound to their screen faces",TerminalScreenPresentation.Terminals.Keys.All(screens.Has));
                 player.SetExternal(true,false);root.Interact();check("E from exterior returns to interior",!player.External&&player.InteriorCamera.enabled);
                 player.SetExternal(true,false);root.UI.OpenPanel("journal");root.Interact();
                 check("modal refuses E view switch",player.External&&root.UI.Panel=="journal");root.UI.ClosePanel();

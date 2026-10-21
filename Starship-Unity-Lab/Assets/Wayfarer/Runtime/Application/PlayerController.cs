@@ -14,6 +14,10 @@ namespace Wayfarer.ApplicationModel
         public string Region=>transform.position.x>3.5f?"机库":transform.position.z>4.7f?"驾驶舱":transform.position.z>-.8f?"生活区":transform.position.z> -7.4f?"货舱":"维修区";
         public bool Aboard=>Mathf.Abs(transform.position.x)<3&&transform.position.y>-.8f&&Mathf.Abs(transform.position.z)<11;
         CharacterController body;Vector3 velocity,returnPosition;float yaw,pitch,orbitYaw=-.68f,elevation=.36f,distance=31;
+        // CL-104 round 2: an engaged in-ship terminal turns the view to its screen and narrows the field of view.
+        Vector3? focus;
+        public bool Focused=>focus.HasValue;
+        public void Focus(Vector3? point){focus=point;ApplyCursor();}
         Light torch;
         public void Initialize()
         {
@@ -27,7 +31,7 @@ namespace Wayfarer.ApplicationModel
             SetExternal(true,false);
         }
         public void SetExternal(bool value,bool capture=true){External=value;InteriorCamera.enabled=!value;OrbitCamera.enabled=value;velocity=Vector3.zero;if(capture)ApplyCursor();}
-        public void ApplyCursor(){if(!UnityEngine.Application.isPlaying||UnityEngine.Application.isBatchMode)return;bool locked=InputEnabled&&!External&&!Seated;Cursor.lockState=locked?CursorLockMode.Locked:CursorLockMode.None;Cursor.visible=!locked;}
+        public void ApplyCursor(){if(!UnityEngine.Application.isPlaying||UnityEngine.Application.isBatchMode)return;bool locked=(InputEnabled||focus.HasValue)&&!External&&!Seated;Cursor.lockState=locked?CursorLockMode.Locked:CursorLockMode.None;Cursor.visible=!locked;}
         public void ToggleSeat()
         {
             if(Seated){body.enabled=false;transform.position=returnPosition;body.enabled=true;Seated=false;InteriorCamera.transform.localPosition=Vector3.up*1.68f;}
@@ -37,12 +41,18 @@ namespace Wayfarer.ApplicationModel
         public void ResetSafePosition()
         {
             body.enabled=false;transform.position=new Vector3(1.3f,.08f,1.4f);transform.rotation=Quaternion.identity;
-            body.enabled=true;Seated=false;velocity=Vector3.zero;yaw=pitch=0;
+            body.enabled=true;Seated=false;velocity=Vector3.zero;yaw=pitch=0;focus=null;
             InteriorCamera.transform.localPosition=Vector3.up*1.68f;InteriorCamera.transform.localRotation=Quaternion.identity;
             SetExternal(false);
         }
         public void Tick(float dt)
         {
+            InteriorCamera.fieldOfView=Mathf.MoveTowards(InteriorCamera.fieldOfView,focus.HasValue?42:76,170*dt);
+            if(focus.HasValue&&!External&&!Seated){
+                var d=focus.Value-InteriorCamera.transform.position;if(transform.parent)d=transform.parent.InverseTransformDirection(d);
+                float k=1-Mathf.Exp(-10*dt);yaw=Mathf.LerpAngle(yaw,Mathf.Atan2(d.x,d.z)*Mathf.Rad2Deg,k);pitch=Mathf.Lerp(pitch,-Mathf.Atan2(d.y,new Vector2(d.x,d.z).magnitude)*Mathf.Rad2Deg,k);
+                transform.localRotation=Quaternion.Euler(0,yaw,0);InteriorCamera.transform.localRotation=Quaternion.Euler(pitch,0,0);
+            }
             if(!InputEnabled)return;
             if(Input.GetKeyDown(KeyCode.F))torch.enabled=!torch.enabled;
             if(External){if(LookEnabled&&Input.GetMouseButton(1)){orbitYaw-=Input.GetAxisRaw("Mouse X")*.025f;elevation=Mathf.Clamp(elevation+Input.GetAxisRaw("Mouse Y")*.025f,-1.25f,1.25f);}if(LookEnabled)distance=Mathf.Clamp(distance*(1-Input.mouseScrollDelta.y*.1f),22,160);UpdateOrbit();return;}

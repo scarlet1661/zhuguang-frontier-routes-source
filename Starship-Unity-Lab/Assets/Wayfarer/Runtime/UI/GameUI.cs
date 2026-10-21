@@ -4,6 +4,7 @@ using System.Linq;
 using UnityEngine;
 using Wayfarer.Game;
 using Wayfarer.ApplicationModel;
+using Wayfarer.Presentation;
 using Map=System.Collections.Generic.Dictionary<string,object>;
 namespace Wayfarer.UI
 {
@@ -43,9 +44,42 @@ namespace Wayfarer.UI
             if(Time.unscaledTime<game.MessageUntil&&ToastBounds(canvas).Contains(p))return true;
             return (game.Player.External||game.Player.Seated)&&HelmBounds(canvas,game.Flight.Dock!=""&&expanded).Contains(p);
         }
-        public void OpenPanel(string panel){Panel=panel;scroll=Vector2.zero;game.Flight.SuspendManual();game.Player.InputEnabled=false;game.Player.ApplyCursor();}
+        // CL-104 round 2: maintenance terminals keep the same open/held state but draw on their in-ship screen.
+        TerminalScreenPresentation screens;int openedFrame=-1;
+        TerminalScreenPresentation Screens{get{if(!screens&&game)screens=game.GetComponent<TerminalScreenPresentation>();return screens;}}
+        public bool OnScreen=>Panel!=""&&Screens&&Screens.Has(Panel);
+        public void OpenPanel(string panel)
+        {
+            Panel=panel;scroll=Vector2.zero;openedFrame=Time.frameCount;game.Flight.SuspendManual();game.Player.InputEnabled=false;
+            bool screen=Screens&&Screens.Has(panel);if(Screens)Screens.Show(screen?panel:"");
+            game.Player.Focus(screen?Screens.Center(panel):(Vector3?)null);
+        }
         public void TogglePanel(string panel){if(Panel==panel)ClosePanel();else OpenPanel(panel);}
-        public void ClosePanel(){Panel="";if(game){game.Player.InputEnabled=!game.Paused;game.Player.ApplyCursor();}}
+        public void ClosePanel(){Panel="";if(game){if(Screens)Screens.Show("");game.Player.InputEnabled=!game.Paused;game.Player.Focus(null);}}
+        public static string ActionLabel(string action)=>ActionNames[action];
+        public bool RepairPending=>game.Session!=null&&(ColdChain.Broken(game.Session.Data)||game.Session.Stage=="fault");
+        // Number keys map to the listed actions; the page shows at most five.
+        public bool RunScreenAction(int number)
+        {
+            if(!OnScreen||game.Cargo.Busy)return false;var list=StationActions(Panel).Take(5).ToList();
+            if(number<1||number>list.Count)return false;game.Act(list[number-1],Panel);Screens.Refresh();return true;
+        }
+        public string[] TerminalPage(string station)
+        {
+            var s=game.Session;var page=new string[TerminalScreenPresentation.Rows];var status=TerminalText(station).Split('\n');
+            page[0]=StationName(station);page[1]=status[0];page[2]=status.Length>1?status[1]:"";
+            if(ColdChain.HasCargo(s.Data))page[2]=CoolingText().Split('\n')[0]+(D.B(s.Voyage,"backup_on")?" · 保冷剩余 "+D.N(s.Voyage,"backup_left").ToString("F0")+" 秒":"");
+            var actions=StationActions(station).Take(5).ToList();
+            for(int i=0;i<5;i++)page[3+i]=i<actions.Count?(i+1)+"  "+ActionNames[actions[i]]+(game.Cargo.Busy?" · 装卸中":""):i==0?"无待执行操作":"";
+            string decision=CoolingDecision();page[8]=decision!=""?decision.Split('\n')[0]:RepairHint();
+            return page;
+        }
+        void Update()
+        {
+            if(!OnScreen||game.Paused||Time.frameCount==openedFrame)return;
+            if(Input.GetKeyDown(KeyCode.E)){ClosePanel();return;}
+            for(int i=1;i<=5;i++)if(Input.GetKeyDown(KeyCode.Alpha0+i)||Input.GetKeyDown(KeyCode.Keypad0+i)){RunScreenAction(i);return;}
+        }
         // CL-103 skin: chamfered 9-slice plates in the ship palette. Sizes, paddings and font sizes are unchanged
         // (UiVerification measures the helm and toast against them); only backgrounds and colours differ.
         Texture2D Plate(int size,int cut,Color face,Color line,Color stripe)
@@ -121,7 +155,7 @@ namespace Wayfarer.UI
             if(ColdChain.HasCargo(game.Session.Data)){bool broken=ColdChain.Broken(game.Session.Data);float top=y+14;y=Line(44,top,460,"冷链 · "+ColdChain.Status(game.Session.Data),hudBody,broken?gold:accent);y=Line(44,y,460,CoolingText(),hudSmall,hudMuted);Bar(new Rect(32,top+3,2,y-top-3),broken?gold:accent);}
             Line(w-484,24,452,game.Flight.Dock==""?"航行中 · 边境航线":"停靠 · "+Economy.PortNames[game.Flight.Dock],hudSmallRight,hudMuted);
             Line(w-484,44,452,D.I(game.Session.Data,"credits").ToString("N0")+" CR",hudValueRight,bright);
-            if(!walking)return;
+            if(!walking||Panel!="")return;
             // Center: a dot, and a key-cap prompt only while something is in reach.
             Bar(new Rect(w*.5f-2,h*.5f-2,4,4),new Color(0,0,0,.5f));Bar(new Rect(w*.5f-1.5f,h*.5f-1.5f,3,3),new Color(.92f,.97f,.96f,.85f));
             if(game.Interaction!=""){
@@ -131,6 +165,14 @@ namespace Wayfarer.UI
                 GUI.Label(new Rect(x,cy,30,30),"E",keycap);Shadow(new Rect(x+42,cy+3,lw+4,28),label,hudBody,bright);
             }
             Line(w-632,h-44,600,"Esc 菜单 · J 日志 · M 导览 · V 查看整船 · F 手电",hudSmallRight,hudMuted);
+        }
+        void ScreenHint(float w,float h)
+        {
+            int count=StationActions(Panel).Take(5).Count();
+            string keys=count==0?"E / Esc 离开":(count==1?"1":"1–"+count)+" 执行  ·  E / Esc 离开";
+            if(game.Cargo.Busy)keys="装卸进行中，请稍候  ·  "+keys;
+            float lw=hudBody.CalcSize(new GUIContent(keys)).x;Bar(new Rect(w*.5f-lw*.5f-16,h-104,lw+32,38),new Color(.01f,.03f,.04f,.45f));
+            Shadow(new Rect(w*.5f-lw*.5f,h-98,lw+4,28),keys,hudBody,bright);
         }
         bool MenuItem(string text,bool enabled=true,bool lit=false){bool was=GUI.enabled;GUI.enabled=was&&enabled;bool clicked=GUILayout.Button(text,lit?menuItemLit:menuItem,GUILayout.MinHeight(46));GUI.enabled=was;return clicked;}
         void Label(string text,GUIStyle style=null)=>GUILayout.Label(text,style??body);
@@ -146,7 +188,7 @@ namespace Wayfarer.UI
             if(game.Player.External||game.Player.Seated)Helm(width,height);
             if(Time.unscaledTime<game.MessageUntil){GUILayout.BeginArea(ToastBounds(new Vector2(width,height)),boxWarn);toastScroll=GUILayout.BeginScrollView(toastScroll);Label(game.Message);GUILayout.EndScrollView();GUILayout.EndArea();}
             GUI.enabled=enabled;
-            if(Panel!=""){Shade(width,height,.35f);PanelWindow(width,height);}
+            if(OnScreen)ScreenHint(width,height);else if(Panel!=""){Shade(width,height,.35f);PanelWindow(width,height);}
         }
         void Menu(float w,float h)
         {
