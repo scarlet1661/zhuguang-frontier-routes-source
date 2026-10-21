@@ -115,6 +115,7 @@ namespace Wayfarer.Editor
                     float energy=n.energy,range=n.range,angle=n.angle;
                     if(CockpitLighting.TryExpected(n.bindingId,out var authored)){energy=authored.intensity;range=authored.range;angle=authored.spotAngle;}
                     else if(n.bindingId=="n00974"||n.bindingId=="n00990")energy=.86f;
+                    else if(n.bindingId=="n01022")energy=MaintenanceP1a.Intensity; // CL-114 P1a authored height/illuminance adjustment.
                     Check(n.bindingId+" original shadows and light shape",l&&((l.shadows!=LightShadows.None)==cast)&&(!cast||l.renderMode==LightRenderMode.ForcePixel)&&Mathf.Abs(l.intensity-energy)<.0001f&&Mathf.Abs(l.range-range)<.0001f&&l.color==LabBuild.C(n.lightColor)&&(l.type!=LightType.Spot||Mathf.Abs(l.spotAngle-angle)<.0001f));
                 }
                 foreach(string id in GlassIds)Check(id+" transparent glass does not cast opaque shadow",parts[id].GetComponent<Renderer>().shadowCastingMode==ShadowCastingMode.Off);

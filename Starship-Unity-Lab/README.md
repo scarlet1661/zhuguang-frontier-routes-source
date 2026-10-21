@@ -1,5 +1,7 @@
 # 逐光：边境航线 · Unity
 
+**Unity工程已安装 MAIN-116 维修区降顶（P1a）**：在 `Assets/Wayfarer/Scenes/Wayfarer.unity` 点击 Play，走到维修区查看新顶、两根顶部管线和2.40m净高门楣。后台通行/封闭性/交互已通过，实际灯光观感待用户确认。其它舱室、碰撞和存档未改；桌面仍启动182959，不包含本次待目视验收内容。检查点 `../Starship-Interior/artifacts/maintenance-install-v116/checkpoint.json`。
+
 **当前 MAIN-114** 已验收 CL-113，桌面及 Unity.vbs 更新为 **Candidate-20261021-182959**。侧窗下角的亮缝改为裁去穿入驾驶舱的外部推进器网格，不再加压条；原碰撞、玻璃、材质、灯光及玩法保持。39项差异/证据核验通过，候选三次原始无窗口检查各592/592；用户Play确认墙面平整、亮缝消失，主控未执行逐项GPU操作。存档和旧包保留，详见 `../Starship-Interior/artifacts/cockpit-seam-acceptance-v114/checkpoint.json`。以下为历史沿革。
 
 MAIN-113 已验收 Claude CL-112 驾驶舱材质/灯光并发布 **Candidate-20261021-172226**：窗框/内衬和屏幕壳磨损与走廊配方统一，主灯改朝下聚光，调整补光以减少顶板与屏面光斑。模型、碰撞、玩法、玻璃/文字着色器不变。已审查源码差异、资源哈希与原始 Appearance51/URP384/UI92/几何34/通行38/封闭性报告，候选三次运行各592/592通过。共享日志记录用户Play认可；主控未进行逐项GPU实机验收，详细边界见总日志。桌面及 Unity.vbs 均已更新，旧包/Godot备用与个人存档保留。检查点：`../Starship-Interior/artifacts/cockpit-acceptance-v113/checkpoint.json`。
