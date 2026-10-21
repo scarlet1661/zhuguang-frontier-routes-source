@@ -217,6 +217,11 @@ namespace Wayfarer.Editor
                 if(BusyReason()!=null)throw new Exception("Editor busy: "+BusyReason());
                 result.message=CorridorSample.Install(r.expectedHash);return result;
             }
+            if(r.operation=="inspect_label_contrast"||r.operation=="repair_label_contrast")
+            {
+                if(BusyReason()!=null)throw new Exception("Editor busy: "+BusyReason());
+                result.message=LabelContrastRepair.Run(r.expectedHash,r.operation=="repair_label_contrast");return result;
+            }
             if(r.operation=="extend_corridor")
             {
                 if(BusyReason()!=null)throw new Exception("Editor busy: "+BusyReason());

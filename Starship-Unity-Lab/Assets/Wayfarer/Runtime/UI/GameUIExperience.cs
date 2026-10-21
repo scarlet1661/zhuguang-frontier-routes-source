@@ -253,20 +253,39 @@ namespace Wayfarer.UI
             if(station=="pump")return ColdChain.Broken(s.Data)||s.Stage=="fault"?RepairHint():"冷却泵组运行正常";
             return ColdChain.Broken(s.Data)||s.Stage=="fault"?RepairHint():"供电 48 V · 储能 92% · 设备正常";
         }
-        public static Vector2 DeckPoint(Vector3 position,Rect area)=>new Vector2(area.center.x+position.x*30,area.yMin+(10-position.z)*13);
-        void DeckMap()
+        // CL-110: one uniform scale for both axes (the old map used 30 px/m across and 13 px/m along, squashing the hull),
+        // bow up as before, the whole deck fitted and centred into whatever area it is given, capped so it never grows huge.
+        // Labels and markers are fixed pixel sizes; only the hull outline scales.
+        public const float DeckXMin=-3.4f,DeckXMax=3.4f,DeckZMin=-10.2f,DeckZMax=9.6f,DeckScaleMax=60,MapLabelSize=15,MapMarker=10,MapLegend=28;
+        public static readonly (string name,Rect plan)[] DeckRooms={("驾驶舱",new Rect(-2.3f,4.7f,4.6f,4.7f)),("生活区",new Rect(-3.25f,-.8f,6.5f,5.5f)),("货舱",new Rect(-3.25f,-7.4f,6.5f,6.6f)),("维修区",new Rect(-3.25f,-10,6.5f,2.6f))};
+        public static float DeckScale(Rect area)=>Mathf.Min(DeckScaleMax,Mathf.Min(area.width/(DeckXMax-DeckXMin),area.height/(DeckZMax-DeckZMin)));
+        public static Rect DeckRect(Rect area){float s=DeckScale(area);var size=new Vector2((DeckXMax-DeckXMin)*s,(DeckZMax-DeckZMin)*s);return new Rect(area.center-size*.5f,size);}
+        public static Vector2 DeckPoint(Vector3 position,Rect area){var r=DeckRect(area);float s=DeckScale(area);return new Vector2(r.x+(position.x-DeckXMin)*s,r.y+(DeckZMax-position.z)*s);}
+        // Map viewport inside the console content area for a given canvas: content width less the scrollbar; height less the
+        // console title/rule, the two objective lines above the map and the legend below it (no scrolling needed).
+        public static Vector2 MapViewport(Vector2 canvas)=>new Vector2(canvas.x-ConsoleContentX-48-20,canvas.y-80-60-56-24-MapLegend-14);
+        public static Rect RoomRect(Rect plan,Rect area){float s=DeckScale(area);var p=DeckPoint(new Vector3(plan.xMin,0,plan.yMax),area);return new Rect(p.x,p.y,plan.width*s,plan.height*s-3);}
+        void DeckMap(Rect area)
         {
-            Rect area=GUILayoutUtility.GetRect(580,300);
-            var saved=GUI.color;
-            foreach(var room in new[]{new Rect(-2.3f,4.7f,4.6f,4.7f),new Rect(-3.25f,-.8f,6.5f,5.5f),new Rect(-3.25f,-7.4f,6.5f,6.6f),new Rect(-3.25f,-10,6.5f,2.6f)}){
-                var p=DeckPoint(new Vector3(room.xMin,0,room.yMax),area);GUI.color=new Color(.12f,.23f,.27f);GUI.DrawTexture(new Rect(p,new Vector2(room.width*30,room.height*13-3)),Texture2D.whiteTexture);
+            var saved=GUI.color;var deck=DeckRect(area);string goal=ObjectiveStation();var target=goal=="bridge"?new Vector3(0,0,5.9f):GameRoot.Stations[goal];
+            foreach(var room in DeckRooms){
+                var r=RoomRect(room.plan,area);bool hasTarget=target.z>=room.plan.yMin&&target.z<room.plan.yMax;
+                Bar(r,hasTarget?new Color(teal.r*.25f,teal.g*.25f,teal.b*.25f,1):new Color(.07f,.10f,.115f,1));
+                Bar(new Rect(r.x,r.y,r.width,1),edge);Bar(new Rect(r.x,r.yMax-1,r.width,1),edge);Bar(new Rect(r.x,r.y,1,r.height),edge);Bar(new Rect(r.xMax-1,r.y,1,r.height),edge);
+                GUI.Label(r,room.name,mapLabel);
             }
-            GUI.color=saved;int i=0;foreach(float z in new[]{7f,2f,-4f,-8.5f}){var p=DeckPoint(new Vector3(-2,0,z),area);GUI.Label(new Rect(p,new Vector2(150,24)),new[]{"驾驶舱","生活区","货舱","维修区"}[i++],small);}
-            string goal=ObjectiveStation();var target=goal=="bridge"?new Vector3(0,0,5.9f):GameRoot.Stations[goal];
-            // CL-109: legend says gold = you, teal = target; CL-106 had made both dots ochre.
-            var dot=DeckPoint(target,area);GUI.color=teal;GUI.DrawTexture(new Rect(dot-Vector2.one*5,Vector2.one*10),Texture2D.whiteTexture);
-            var player=DeckPoint(game.Player.transform.position,area);player.x=Mathf.Clamp(player.x,area.xMin+8,area.xMax-8);player.y=Mathf.Clamp(player.y,area.yMin+8,area.yMax-8);
-            GUI.color=warm;GUI.DrawTexture(new Rect(player-Vector2.one*3,Vector2.one*6),Texture2D.whiteTexture);GUI.color=saved;Label("金色：你的位置 · 青色：当前目标 · 右舷为气闸",small);
+            GUI.Label(new Rect(deck.x,deck.y-22,deck.width,20),"船首 ▲",mapCaption);
+            var dot=DeckPoint(target,area);Bar(new Rect(dot-Vector2.one*(MapMarker*.5f+2),Vector2.one*(MapMarker+4)),new Color(0,0,0,.7f));Bar(new Rect(dot-Vector2.one*MapMarker*.5f,Vector2.one*MapMarker),teal);
+            var player=DeckPoint(game.Player.transform.position,area);player.x=Mathf.Clamp(player.x,deck.xMin+6,deck.xMax-6);player.y=Mathf.Clamp(player.y,deck.yMin+6,deck.yMax-6);
+            Bar(new Rect(player-Vector2.one*(MapMarker*.4f+2),Vector2.one*(MapMarker*.8f+4)),new Color(0,0,0,.7f));Bar(new Rect(player-Vector2.one*MapMarker*.4f,Vector2.one*MapMarker*.8f),warm);
+            GUI.color=saved;
+        }
+        void DrawMapLegend()
+        {
+            var r=GUILayoutUtility.GetRect(1,MapLegend,GUILayout.ExpandWidth(true));float x=r.x;
+            Bar(new Rect(x,r.y+9,9,9),warm);x+=16;GUI.Label(new Rect(x,r.y,200,MapLegend),"暖金色：你的位置",mapCaption);x+=150;
+            Bar(new Rect(x,r.y+8,11,11),teal);x+=18;GUI.Label(new Rect(x,r.y,200,MapLegend),"冷链青：当前目标",mapCaption);x+=150;
+            GUI.Label(new Rect(x,r.y,360,MapLegend),"船首朝上 · 右舷为气闸 · 高亮舱室含目标",mapCaption);
         }
     }
 }

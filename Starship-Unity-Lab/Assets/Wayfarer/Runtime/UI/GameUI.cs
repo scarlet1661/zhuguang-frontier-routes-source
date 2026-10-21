@@ -16,7 +16,7 @@ namespace Wayfarer.UI
         public bool Hovering=>CapturesPointer(new Vector2(Input.mousePosition.x,Screen.height-Input.mousePosition.y),new Vector2(Screen.width,Screen.height));
         GameRoot game;GUIStyle body,title,small,button,buttonLit,box,consoleTitle,boxWarn,helmBox,heading,field,hudBody,hudSmall,hudSmallRight,keycap,menuTitle,menuItem,menuItemLit;GUISkin skin;readonly List<Texture2D> textures=new List<Texture2D>();bool expanded;
         public const int HelmInsetY=12,HelmRowGap=6;
-        string tab="orders",good="water",importPath="",quoteContext="";int qty=1;Map tradeQuote,upgradeQuote;Vector2 scroll,menuScroll,toastScroll;
+        string tab="orders",good="water",importPath="",quoteContext="";int qty=1;Map tradeQuote,upgradeQuote;Vector2 scroll,menuScroll,toastScroll,canvasSize;GUIStyle mapLabel,mapCaption;
         // CL-106 palette by meaning: graphite ground, fog text, safety ochre = actionable, cold-chain teal = system data,
         // signal orange-red = fault/loss, warm "逐光" gold = titles and log (round 3). Ochre is the ship's own equipment/guide colour.
         readonly Color ink=new Color(.85f,.89f,.88f),muted=new Color(.47f,.58f,.60f),accent=new Color(.85f,.60f,.24f),edge=new Color(.22f,.28f,.30f),bright=new Color(.94f,.96f,.95f);
@@ -134,6 +134,9 @@ namespace Wayfarer.UI
             // CL-107 tables: grey small headers, Noto text cells, Barlow right-aligned figures; document code in ochre Barlow.
             tableHead=new GUIStyle(small){fontSize=13,wordWrap=false,alignment=TextAnchor.MiddleLeft,clipping=TextClipping.Clip,margin=new RectOffset(),padding=new RectOffset()};
             tableHeadRight=new GUIStyle(tableHead){alignment=TextAnchor.MiddleRight};
+            // CL-110 deck map: fixed-size room names and captions (they never scale with the hull outline).
+            mapLabel=new GUIStyle(body){fontSize=(int)MapLabelSize,wordWrap=false,alignment=TextAnchor.MiddleCenter,clipping=TextClipping.Clip,margin=new RectOffset(),padding=new RectOffset()};mapLabel.normal.textColor=new Color(.72f,.82f,.84f);
+            mapCaption=new GUIStyle(tableHead){fontSize=13};
             cellText=new GUIStyle(body){fontSize=16,wordWrap=false,alignment=TextAnchor.MiddleLeft,clipping=TextClipping.Clip,margin=new RectOffset(),padding=new RectOffset()};
             cellNum=new GUIStyle(cellText){font=numeralsBold,fontSize=19,alignment=TextAnchor.MiddleRight};
             docCode=new GUIStyle(hudCode){alignment=TextAnchor.MiddleLeft};docCode.normal.textColor=accent;
@@ -247,7 +250,7 @@ namespace Wayfarer.UI
         void Shade(float w,float h,float alpha){var old=GUI.color;GUI.color=new Color(.01f,.02f,.03f,alpha);GUI.DrawTexture(new Rect(0,0,w,h),Texture2D.whiteTexture);GUI.color=old;}
         void OnGUI()
         {
-            if(game==null||game.Session==null)return;Styles();GUI.skin=skin;RefreshText();float scale=Scale(new Vector2(Screen.width,Screen.height));GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1));float width=Screen.width/scale,height=Screen.height/scale;
+            if(game==null||game.Session==null)return;Styles();GUI.skin=skin;RefreshText();float scale=Scale(new Vector2(Screen.width,Screen.height));GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1));float width=Screen.width/scale,height=Screen.height/scale;canvasSize=new Vector2(width,height);
             if(game.Paused){Shade(width,height,.55f);Menu(width,height);return;}
             bool enabled=GUI.enabled;GUI.enabled=enabled&&Panel=="";
             Hud(width,height);
@@ -420,7 +423,7 @@ namespace Wayfarer.UI
             if(Panel=="journal"||Panel=="crew"){Label(ObjectiveText());CargoAndLedger();GUILayout.Space(18);DocHeader(game.Flight.Dock==""?"出发站行情":"本站行情","",game.Flight.Dock==""?"只读":"");MarketTable(game.Flight.MarketPort,false);GUILayout.Space(18);DocHeader("航行记录","K/01","最近 20 条",warm);
                 // Logbook entries: a short warm mark per line; the journal text itself is unchanged.
                 foreach(string line in D.List(game.Session.Data,"journal").Cast<string>().Reverse().Take(20)){var r=GUILayoutUtility.GetRect(new GUIContent(line),logEntry,GUILayout.ExpandWidth(true));Bar(new Rect(r.x,r.y+6,2,Mathf.Max(4,r.height-12)),new Color(warm.r,warm.g,warm.b,.7f));GUI.Label(r,line,logEntry);}}
-            else if(Panel=="map"){Label(ObjectiveText());Label(ObjectiveLocation(),small);DeckMap();}
+            else if(Panel=="map"){Label(ObjectiveText());Label(ObjectiveLocation(),small);GUILayout.Space(24);var view=MapViewport(canvasSize);DeckMap(GUILayoutUtility.GetRect(view.x,view.y,GUILayout.Width(view.x),GUILayout.Height(view.y)));DrawMapLegend();}
             else if(Panel=="contracts"&&!D.B(game.Session.Voyage,"legacy")){Label("停靠服务可在整船驾驶界面办理。",body);if(Button("打开驾驶界面")){ClosePanel();game.Player.SetExternal(true);expanded=true;}}
             else{
                 Label(TerminalText(Panel));if(ColdChain.HasCargo(game.Session.Data))Label(CoolingText()+"\n应急保冷剩余 "+D.N(game.Session.Voyage,"backup_left").ToString("F0")+" 秒",small);
