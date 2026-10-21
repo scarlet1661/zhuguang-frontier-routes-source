@@ -122,7 +122,22 @@
     "n00039",
     "n00884",
     "n01165",
-    "n01168"
+    "n01168",
+    "n00103",
+    "n00107",
+    "n00105",
+    "n00108",
+    "n00106",
+    "n00114",
+    "n00118",
+    "n00116",
+    "n00119",
+    "n00117",
+    "n00075",
+    "n01179",
+    "n00141",
+    "n00143",
+    "n00148"
   ],
   "materials": [
     {
@@ -227,5 +242,5 @@
     ]
   ],
   "preview": "Blender Cycles CPU; current prefab geometry, approximate original materials/lights; not Unity GPU",
-  "meshCount": 142
+  "meshCount": 170
 }

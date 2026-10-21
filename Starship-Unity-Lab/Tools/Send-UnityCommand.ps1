@@ -1,7 +1,7 @@
 #requires -Version 7.0
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)][ValidateSet('status','list_parts','set_transform','set_material','refresh_assets','configure_game_scene_entry','verify_bridge_io','verify_migration_domain','verify_game_presentation','verify_game_ui','inspect_game_appearance','repair_game_appearance','verify_game_appearance','inspect_world_emission','repair_world_emission','import_migration_world','build_game_scene','build_game_player','snapshot_corridor','snapshot_corridor_fixtures','inspect_corridor_model','install_corridor','extend_corridor','verify_corridor','inspect_label_contrast','repair_label_contrast','inspect_last_build','inspect_render_stability','repair_game_view','inspect_world_text','repair_world_text','verify_envelope','repair_surface_seams')][string]$Operation,
+    [Parameter(Mandatory)][ValidateSet('status','list_parts','set_transform','set_material','refresh_assets','configure_game_scene_entry','verify_bridge_io','verify_migration_domain','verify_game_presentation','verify_game_ui','inspect_game_appearance','repair_game_appearance','verify_game_appearance','inspect_world_emission','repair_world_emission','import_migration_world','build_game_scene','build_game_player','snapshot_corridor','snapshot_corridor_fixtures','inspect_corridor_model','install_corridor','extend_corridor','verify_corridor','inspect_label_contrast','repair_label_contrast','inspect_cockpit_lighting','repair_cockpit_lighting','inspect_last_build','inspect_render_stability','repair_game_view','inspect_world_text','repair_world_text','verify_envelope','repair_surface_seams')][string]$Operation,
     [string]$AssetPath='Assets/Wayfarer/Generated/Kestrel.prefab',
     [string]$TargetId,
     [float[]]$Position,
@@ -21,7 +21,7 @@ $inbox=Join-Path $queue 'Inbox'
 New-Item -ItemType Directory -Path $inbox -Force | Out-Null
 $id=[Guid]::NewGuid().ToString('N')
 $request=@{id=$id;operation=$Operation;assetPath=$AssetPath;metallic=$Metallic;roughness=$Roughness}
-if($Operation -like 'set_*' -or $Operation -in @('repair_game_appearance','repair_world_emission','install_corridor','extend_corridor','repair_label_contrast','repair_world_text','repair_surface_seams')) {
+if($Operation -like 'set_*' -or $Operation -in @('repair_game_appearance','repair_world_emission','install_corridor','extend_corridor','repair_label_contrast','repair_cockpit_lighting','repair_world_text','repair_surface_seams')) {
     if(-not $ExpectedHash){throw 'Writes require -ExpectedHash from a fresh list_parts receipt or SHA256 of the material asset.'}
     $request.expectedHash=$ExpectedHash
 }

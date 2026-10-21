@@ -33,8 +33,8 @@ namespace Wayfarer.ApplicationModel
                 Check("all live instruments",GetComponentsInChildren<TextMesh>().Count(t=>t.name.StartsWith("Live instrument line"))==15);
                 Check("instrument shader included in player",Resources.Load<Shader>("InstrumentText")!=null);
                 var corridor=root.Ship.Find("CorridorSample");
-                // Matches Art/Corridor/manifest.json meshCount (52 corridor + 67 cargo wall/light tray CL-100 + 23 habitat wall CL-101).
-                Check("Blender corridor survives packaged scene",corridor&&corridor.GetComponentsInChildren<MeshRenderer>().Length==142);
+                // Matches Art/Corridor/manifest.json meshCount (52 corridor + 67 cargo wall/light tray CL-100 + 23 habitat wall CL-101 + 28 cockpit CL-111).
+                Check("Blender corridor survives packaged scene",corridor&&corridor.GetComponentsInChildren<MeshRenderer>().Length==170);
                 Check("corridor visuals add no competing collision",corridor.GetComponentsInChildren<Collider>(true).Length==0);
                 var typography=root.GetComponent<Wayfarer.Presentation.WorldTextPresentation>();
                 Check("imported world labels use live atlas binding",typography&&typography.StyledCount>50);

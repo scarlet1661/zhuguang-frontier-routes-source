@@ -222,6 +222,11 @@ namespace Wayfarer.Editor
                 if(BusyReason()!=null)throw new Exception("Editor busy: "+BusyReason());
                 result.message=LabelContrastRepair.Run(r.expectedHash,r.operation=="repair_label_contrast");return result;
             }
+            if(r.operation=="inspect_cockpit_lighting"||r.operation=="repair_cockpit_lighting")
+            {
+                if(BusyReason()!=null)throw new Exception("Editor busy: "+BusyReason());
+                result.message=CockpitLighting.Run(r.expectedHash,r.operation=="repair_cockpit_lighting");return result;
+            }
             if(r.operation=="extend_corridor")
             {
                 if(BusyReason()!=null)throw new Exception("Editor busy: "+BusyReason());
