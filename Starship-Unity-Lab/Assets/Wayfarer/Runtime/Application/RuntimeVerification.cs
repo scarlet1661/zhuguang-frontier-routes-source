@@ -21,7 +21,8 @@ namespace Wayfarer.ApplicationModel
             var verifier=root.gameObject.AddComponent<RuntimeVerification>();verifier.root=root;
             verifier.directory=Path.Combine(Path.GetDirectoryName(UnityEngine.Application.dataPath),"Verification",Guid.NewGuid().ToString("N"));Directory.CreateDirectory(verifier.directory);verifier.StartCoroutine(verifier.Run());
         }
-        void Check(string name,bool pass){checks.Add(D.M("name",name,"pass",pass));if(!pass)throw new Exception(name);}
+        // CL-105: a failed check also records the save layer's last error, so intermittent failures carry their cause.
+        void Check(string name,bool pass){var entry=D.M("name",name,"pass",pass);if(!pass&&root&&root.Save!=null){entry["saveWarning"]=root.Save.Warning;entry["saveError"]=root.Save.LastError;entry["message"]=root.Message;}checks.Add(entry);if(!pass)throw new Exception(name);}
         IEnumerator Run()
         {
             yield return null;

@@ -42,7 +42,10 @@ namespace Wayfarer.ApplicationModel
             }
             void Launch(){
                 Move(new Vector3(0,0,5.9f));root.Interact();root.Travel();
-                check("cold shipment leaves with one helm action",player.Seated&&root.Flight.Cruise&&root.Flight.Dock=="");
+                bool left=player.Seated&&root.Flight.Cruise&&root.Flight.Dock=="";
+                // CL-105: record why a departure did not happen, so intermittent failures carry their cause.
+                if(!left)File.AppendAllText(Path.Combine(directory,"launch-diagnostics.txt"),"seated="+player.Seated+" cruise="+root.Flight.Cruise+" dock="+root.Flight.Dock+" saveFailed="+root.Flight.SaveFailed+" cargoBusy="+root.Cargo.Busy+" canTravel="+root.Flight.CanTravel+" aboard="+player.Aboard+" interaction="+root.Interaction+" warning="+root.Save.Warning+" lastError="+root.Save.LastError+" message="+root.Message+"\n");
+                check("cold shipment leaves with one helm action",left);
                 root.Interact();var position=root.Flight.Position;Step(70);
                 check("leaving helm keeps automatic voyage moving",!player.Seated&&body.enabled&&root.Flight.Cruise&&root.Flight.Position!=position);
             }

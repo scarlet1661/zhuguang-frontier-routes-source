@@ -12,6 +12,11 @@ namespace Wayfarer.ApplicationModel
         public readonly string PathName;
         public bool ReadOnly {get;private set;}
         public string Warning {get;private set;}="";
+        // Diagnostic only: the last write failure's exception type and HResult; never shown to players.
+        public string LastError {get;private set;}="";
+        public int Retries {get;private set;}
+        // CL-105: real-time scanners briefly hold freshly written files; these Win32 codes clear within milliseconds.
+        static bool Transient(Exception e){int code=e.HResult&0xFFFF;return e is IOException&&(e.HResult>>16&0x1FFF)==7&&(code==32||code==33||code==1175);}
         string token;
         static string Digest(byte[] bytes){using(var sha=SHA256.Create())return BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-","").ToLowerInvariant();}
         static string TextDigest(string text)=>Digest(Encoding.UTF8.GetBytes(text));
@@ -40,6 +45,7 @@ namespace Wayfarer.ApplicationModel
         public bool Persist(Map data)
         {
             if(ReadOnly||!GameSession.Valid(data))return false;
+            for(int attempt=0;;attempt++)
             try{
                 Directory.CreateDirectory(Path.GetDirectoryName(PathName));
                 // Coordinates simultaneous processes; optimistic token protects progress from older sessions.
@@ -54,10 +60,14 @@ namespace Wayfarer.ApplicationModel
                             string backup=Read(PathName)!=null?PathName+".bak":PathName+".corrupt-"+Guid.NewGuid().ToString("N");
                             File.Replace(tmp,PathName,backup);
                         }else File.Move(tmp,PathName);
-                        token=Token();Warning="";return true;
+                        token=Token();Warning="";LastError="";return true;
                     }finally{if(File.Exists(tmp))File.Delete(tmp);}
                 }
-            }catch(Exception e) when(e is IOException||e is UnauthorizedAccessException){Warning="保存失败，操作未生效；原进度保留。";return false;}
+            }catch(Exception e) when(e is IOException||e is UnauthorizedAccessException){
+                // The whole atomic write repeats; each attempt stages a fresh temp file and re-checks the token.
+                if(attempt<4&&Transient(e)){Retries++;System.Threading.Thread.Sleep(20<<attempt);continue;}
+                Warning="保存失败，操作未生效；原进度保留。";LastError=e.GetType().Name+" 0x"+e.HResult.ToString("X8")+" "+e.Message;return false;
+            }
         }
         // Only called after an explicit in-game import button using the player's chosen path.
         // Source is read-only; a valid existing Unity campaign is never overwritten by import.

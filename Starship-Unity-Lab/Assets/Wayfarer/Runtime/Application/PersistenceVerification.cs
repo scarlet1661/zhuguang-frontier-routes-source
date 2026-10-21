@@ -25,6 +25,10 @@ namespace Wayfarer.ApplicationModel
             var seed=GameSession.Initial();var paid=Enumerable.Range(1,100).Select(i=>(object)("SYNTHETIC-93-"+i)).ToList();
             seed["credits"]=101000;seed["paid"]=paid;seed["economy"]=Economy.Initial(101000,paid);
             check("reentry seed persists in dedicated directory",store.Persist(seed));
+            // CL-105: an outside reader briefly holding the save without delete sharing must be retried, not reported as failure.
+            var holder=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read);int retries=store.Retries;
+            var release=System.Threading.Tasks.Task.Delay(60).ContinueWith(_=>holder.Dispose());bool persisted=store.Persist(seed);release.Wait();
+            check("transient outside file handle is retried, not failed",persisted&&store.Retries>retries&&D.Equal(new SaveStore(path).Load(),seed));
             Map expected=GameJson.Clone(seed);int maintenanceBalance=0,settledBalance=0;double damagedQuality=100;
             for(int phase=0;phase<8;phase++){
                 GameRoot game=null;Exception startError=null;
