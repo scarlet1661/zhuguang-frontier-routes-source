@@ -1,6 +1,6 @@
 # Claude 接手入口：逐光 Unity 美术
 
-先读本目录 AGENTS.md、README.md，再读 `../Starship-Interior/docs/并行开发.md` 顶部当前任务和 `Docs/MigrationContract.md`。共享日志是唯一进度账本；Codex 与 Claude 都须记录修改范围、验证、未完成项、提交 SHA 和交接，不另建私人进度日志。当前美术已由 MAIN-102 验收并发布 CL-099/100/101；精确基线与证据见 `../Starship-Interior/artifacts/corridor-acceptance-v102/checkpoint.json`。MAIN-098 为此前稳定性基线，原证据保留。
+先读本目录 AGENTS.md、README.md，再读 `../Starship-Interior/docs/并行开发.md` 顶部当前任务和 `Docs/MigrationContract.md`。共享日志是唯一进度账本；Codex 与 Claude 都须记录修改范围、验证、未完成项、提交 SHA 和交接，不另建私人进度日志。当前已由 MAIN-110 验收并发布 CL-103～109，承接 MAIN-102 的走廊资源；精确基线与证据见 `../Starship-Interior/artifacts/ui-acceptance-v110/checkpoint.json`。MAIN-098 为此前稳定性基线，原证据保留。
 
 ## 当前状态与边界
 
@@ -21,6 +21,9 @@ MAIN-097 修正了默认字体穿墙材质、动态货箱字体生命周期和 G
 | 查看场景 | `Scenes/ExteriorLab.unity`、`Scenes/InteriorLab.unity`。内饰查看场景有隐藏外壳覆盖，禁止把整套隐藏状态 Apply 回 Kestrel。 |
 
 ## 必须保留的接口
+
+MAIN-110：E 键由 GameRoot.HandleInteractKey 单一入口处理；GameUI.Update 不再监听 E，避免同帧关闭后重开。数字动作仍走 RunScreenAction，字体继续深度测试。不要重新引入双监听；保存重试只能针对既有瞬时IO错误，保留锁和token保护。
+
 
 - 保留 ShipPart.sourceId/sourcePath、现有层级引用、门/舷梯/货梯枢轴、动画绑定、交互节点与碰撞层。不因替换可见网格删除 Collider 或其旧网格资产。碰撞调整必须作为明确独立范围并重新验证。
 - 世界内 TextMesh 使用 `Wayfarer/World Label`，实体仪表使用 `Wayfarer/InstrumentText`；不要绑定 GUI/Text Shader、关闭 ZTest 或另开覆盖相机。屏幕 HUD 的叠加是正常行为。新生货物文字须 Register，预览临时字体组件须 Release。

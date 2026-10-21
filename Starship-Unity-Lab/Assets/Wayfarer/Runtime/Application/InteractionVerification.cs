@@ -35,6 +35,14 @@ namespace Wayfarer.ApplicationModel
             }
             try{
                 check("five maintenance terminals bound to their screen faces",TerminalScreenPresentation.Terminals.Keys.All(screens.Has));
+                foreach(string station in TerminalScreenPresentation.Terminals.Keys){
+                    Move(GameRoot.Stations[station]);root.HandleInteractKey();
+                    check("E opens focused screen "+station,root.UI.Panel==station&&player.Focused&&screens.Shown==station);
+                    string snapshot=GameJson.Serialize(root.Session.Data);root.HandleInteractKey();
+                    check("E closes screen without changing campaign "+station,root.UI.Panel==""&&!player.Focused&&screens.Shown==""&&snapshot==GameJson.Serialize(root.Session.Data));
+                }
+                root.UI.OpenPanel("journal");root.HandleInteractKey();
+                check("E cannot dismiss or interact behind journal",root.UI.Panel=="journal"&&!player.Focused);root.UI.ClosePanel();
                 player.SetExternal(true,false);root.Interact();check("E from exterior returns to interior",!player.External&&player.InteriorCamera.enabled);
                 player.SetExternal(true,false);root.UI.OpenPanel("journal");root.Interact();
                 check("modal refuses E view switch",player.External&&root.UI.Panel=="journal");root.UI.ClosePanel();

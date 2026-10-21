@@ -87,7 +87,6 @@ namespace Wayfarer.UI
         {
             SampleCooling();
             if(!OnScreen||game.Paused||Time.frameCount==openedFrame)return;
-            if(Input.GetKeyDown(KeyCode.E)){ClosePanel();return;}
             for(int i=1;i<=5;i++)if(Input.GetKeyDown(KeyCode.Alpha0+i)||Input.GetKeyDown(KeyCode.Keypad0+i)){RunScreenAction(i);return;}
         }
         // CL-103 skin: chamfered 9-slice plates in the ship palette. Sizes, paddings and font sizes are unchanged

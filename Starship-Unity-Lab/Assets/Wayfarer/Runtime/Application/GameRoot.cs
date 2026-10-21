@@ -88,8 +88,9 @@ namespace Wayfarer.ApplicationModel
                 if(Input.GetKeyDown(KeyCode.V)){Player.SetExternal(!Player.External);UI.ClosePanel();}
                 if(Input.GetKeyDown(KeyCode.C)||Input.GetKeyDown(KeyCode.R))Travel();
                 if(Input.GetKeyDown(KeyCode.X)&&(Player.External||Player.Seated))Flight.Stop();
-                if(Input.GetKeyDown(KeyCode.E))Interact();
             }
+            // One owner for E: a terminal close must not be followed by a second listener reopening it.
+            if(Input.GetKeyDown(KeyCode.E))HandleInteractKey();
             Player.Tick(Time.deltaTime);UpdateInteraction();
             SimulatePresentation(Time.deltaTime,Mathf.Clamp01((Time.time-Time.fixedTime)/Time.fixedDeltaTime));
             uiClock+=Time.deltaTime;if(uiClock>.2f){uiClock=0;UI.RefreshText();}
@@ -134,6 +135,11 @@ namespace Wayfarer.ApplicationModel
             Interaction=NearbyStation();if(Interaction!="")return;
             if(Vector3.Distance(Player.transform.position,new Vector3(0,0,5.9f))<1.25f)Interaction="seat";
             else if(Vector3.Distance(Player.transform.position,new Vector3(0,0,-9.2f))<.6f)Interaction="power";
+        }
+        internal void HandleInteractKey()
+        {
+            if(Paused)return;
+            if(UI.OnScreen)UI.ClosePanel();else Interact();
         }
         public void Interact()
         {
