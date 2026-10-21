@@ -1,5 +1,7 @@
 # 逐光：边境航线 · Unity
 
+**工程当前 MAIN-117 / CL-114 P1b**：191件生活区降顶与指定灯位已安装，可在Wayfarer场景Play查看。Corridor13/Appearance51/Presentation34/Transit63、无窗口运行592项通过，碰撞/交互/动画/存档未改。**新顶与登船凹龛收边共面，Envelope仍失败，不可报完整验收通过**；Claude返修契约见Docs/ArtRequests.md，当前待返修，勿重复移灯或直接覆盖Assets。桌面仍182959；234650仅隔离检查。证据 `../Starship-Interior/artifacts/habitat-install-v117/checkpoint.json`。P2不在本轮。
+
 **Unity工程已安装 MAIN-116 维修区降顶（P1a）**：在 `Assets/Wayfarer/Scenes/Wayfarer.unity` 点击 Play，走到维修区查看新顶、两根顶部管线和2.40m净高门楣。后台通行/封闭性/交互已通过，实际灯光观感待用户确认。其它舱室、碰撞和存档未改；桌面仍启动182959，不包含本次待目视验收内容。检查点 `../Starship-Interior/artifacts/maintenance-install-v116/checkpoint.json`。
 
 **当前 MAIN-114** 已验收 CL-113，桌面及 Unity.vbs 更新为 **Candidate-20261021-182959**。侧窗下角的亮缝改为裁去穿入驾驶舱的外部推进器网格，不再加压条；原碰撞、玻璃、材质、灯光及玩法保持。39项差异/证据核验通过，候选三次原始无窗口检查各592/592；用户Play确认墙面平整、亮缝消失，主控未执行逐项GPU操作。存档和旧包保留，详见 `../Starship-Interior/artifacts/cockpit-seam-acceptance-v114/checkpoint.json`。以下为历史沿革。

@@ -227,6 +227,10 @@ namespace Wayfarer.Editor
                 if(BusyReason()!=null)throw new Exception("Editor busy: "+BusyReason());
                 result.message=BankClearance.Run(r.expectedHash,r.operation=="repair_bank_clearance");return result;
             }
+            if(r.operation=="stage_habitat_p1b"||r.operation=="apply_habitat_p1b_lights")
+            {
+                result.message=r.operation=="stage_habitat_p1b"?HabitatP1b.Stage(r.expectedHash):HabitatP1b.ApplyLights(r.expectedHash);return result;
+            }
             if(r.operation=="stage_maintenance_p1a"||r.operation=="apply_maintenance_p1a_lights")
             {
                 result.message=r.operation=="stage_maintenance_p1a"?MaintenanceP1a.Stage(r.expectedHash):MaintenanceP1a.ApplyLights(r.expectedHash);return result;

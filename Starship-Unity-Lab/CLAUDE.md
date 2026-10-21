@@ -10,7 +10,7 @@
 
 ## 当前状态与边界
 
-**工程当前 MAIN-116 / CL-114 P1a**：维修区185件最终FBX已安装，灯条/灯位下移0.465m、n01022强度×0.685；碰撞、其它舱室、交互和存档不变。Transit46/Presentation34/Envelope/Interaction打包592项通过，待用户Play确认维修区；在用户确认前不要开始P1b或修改本次源/staging。桌面仍MAIN-114的182959，225907只用于无窗口验收。详见共享日志和 `../Starship-Interior/artifacts/maintenance-install-v116/checkpoint.json`。外形方案基准现为已批准D4，不再按旧D2造型直接制作。
+**工程当前 MAIN-117 / CL-114 P1b**：191件生活区降顶与指定灯位已安装，可在Wayfarer场景Play查看。Corridor13/Appearance51/Presentation34/Transit63、无窗口运行592项通过，碰撞/交互/动画/存档未改。**新顶与登船凹龛收边共面，Envelope仍失败，不可报完整验收通过**；Claude返修契约见Docs/ArtRequests.md，当前待返修，勿重复移灯或直接覆盖Assets。桌面仍182959；234650仅隔离检查。证据 `../Starship-Interior/artifacts/habitat-install-v117/checkpoint.json`。P2不在本轮。
 
 当前为 **MAIN-114**：已验收 CL-113 `7023c60`（用户确认记录`21f8d8b`），桌面及Unity.vbs启动 **Candidate-20261021-182959**。侧窗下角亮缝由外部推进器n01889穿入内衬导致；仅替换该可见网格，裁去穿入部分，已撤回压条方案。碰撞/玻璃/材质/灯光/玩法不变。39项主控核验通过，候选原始三次运行各592/592通过；用户Play确认与GPU未验细项见共享日志。检查点 `../Starship-Interior/artifacts/cockpit-seam-acceptance-v114/checkpoint.json`；下方MAIN-113为历史发布。
 

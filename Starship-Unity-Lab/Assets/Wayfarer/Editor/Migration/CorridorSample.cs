@@ -78,7 +78,7 @@ namespace Wayfarer.Editor
                     if(t.fontSize>0&&t.fontSize<128){t.characterSize*=t.fontSize/128f;t.fontSize=128;}
                     t.GetComponent<Renderer>().sharedMaterial=textMat;
                 }
-                foreach(string id in new[]{"n00974","n00990"})parts[id].GetComponent<Light>().intensity=.86f;
+                foreach(string id in new[]{"n00974","n00990"})parts[id].GetComponent<Light>().intensity=id=="n00974"?HabitatP1b.RoomIntensity:.86f;
                 if(before!=ProtectedState(root))throw new Exception("Protected source nodes or collision changed");
                 PrefabUtility.SaveAsPrefabAsset(root,LabBuild.Prefab);
                 File.WriteAllText(Evidence+"/install.json",JsonUtility.ToJson(new InstallReport{backup=backup,sourceHash=expected,afterHash=BackgroundBridge.Hash(LabBuild.Prefab),replaced=plan.replaced,protectedStateUnchanged=true,meshCount=model.GetComponentsInChildren<MeshRenderer>().Length},true));
@@ -154,7 +154,7 @@ namespace Wayfarer.Editor
                 var front=parts["n01571"].GetComponentInChildren<TextMesh>();
                 Check("two signs face opposite approach directions",Vector3.Dot(-rear.transform.forward,Vector3.back)>.999f&&Vector3.Dot(-front.transform.forward,Vector3.forward)>.999f);
                 Check("rear glyph plane outside opaque backing",rear.transform.localPosition.z< -2.134f);
-                Check("room lamp refinement retains soft shadow sources",new[]{"n00974","n00990"}.All(id=>parts[id].GetComponent<Light>().shadows==LightShadows.Soft&&Mathf.Approximately(parts[id].GetComponent<Light>().intensity,.86f)));
+                Check("room lamp refinement retains soft shadow sources",new[]{"n00974","n00990"}.All(id=>parts[id].GetComponent<Light>().shadows==LightShadows.Soft&&Mathf.Approximately(parts[id].GetComponent<Light>().intensity,id=="n00974"?HabitatP1b.RoomIntensity:.86f)));
                 Check("cockpit lights at CL-112 state (downward key spot, lowered fill, dash glow behind screen), key still soft-shadowed",CockpitLighting.Applied(root)&&parts["n01261"].GetComponent<Light>().shadows==LightShadows.Soft&&parts["n02177"].GetComponent<Light>().shadows==LightShadows.None&&parts["n01262"].GetComponent<Light>().shadows==LightShadows.None);
                 Check("font shader compiled",!ShaderUtil.ShaderHasError(Resources.Load<Shader>("WorldLabel")));
                 File.WriteAllLines(Evidence+"/verification.txt",checks);
