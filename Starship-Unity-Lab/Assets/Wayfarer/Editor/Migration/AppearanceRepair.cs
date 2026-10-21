@@ -110,7 +110,12 @@ namespace Wayfarer.Editor
                 }
                 foreach(var n in source.nodes.Where(n=>!string.IsNullOrEmpty(n.lightType))){
                     var l=parts[n.bindingId].GetComponent<Light>();bool cast=ShadowIds.Contains(n.bindingId);
-                    Check(n.bindingId+" original shadows and light shape",l&&((l.shadows!=LightShadows.None)==cast)&&(!cast||l.renderMode==LightRenderMode.ForcePixel)&&Mathf.Abs(l.intensity-n.energy)<.0001f&&Mathf.Abs(l.range-n.range)<.0001f&&l.color==LabBuild.C(n.lightColor)&&(l.type!=LightType.Spot||Mathf.Abs(l.spotAngle-n.angle)<.0001f));
+                    // Authored refinements replace the export values only for their own lights: the two corridor lamps
+                    // (MAIN-096 CorridorSample.Install) and the three cockpit lights (CockpitLighting, CL-111/112).
+                    float energy=n.energy,range=n.range,angle=n.angle;
+                    if(CockpitLighting.TryExpected(n.bindingId,out var authored)){energy=authored.intensity;range=authored.range;angle=authored.spotAngle;}
+                    else if(n.bindingId=="n00974"||n.bindingId=="n00990")energy=.86f;
+                    Check(n.bindingId+" original shadows and light shape",l&&((l.shadows!=LightShadows.None)==cast)&&(!cast||l.renderMode==LightRenderMode.ForcePixel)&&Mathf.Abs(l.intensity-energy)<.0001f&&Mathf.Abs(l.range-range)<.0001f&&l.color==LabBuild.C(n.lightColor)&&(l.type!=LightType.Spot||Mathf.Abs(l.spotAngle-angle)<.0001f));
                 }
                 foreach(string id in GlassIds)Check(id+" transparent glass does not cast opaque shadow",parts[id].GetComponent<Renderer>().shadowCastingMode==ShadowCastingMode.Off);
                 foreach(int id in TwoSided)Check(id+" original industrial backfaces retained",AssetDatabase.LoadAssetAtPath<Material>(Mat(id)).GetFloat("_Cull")==0);
