@@ -1,5 +1,11 @@
 # Claude 接手入口：逐光 Unity 美术
 
+## 最新分工：Claude 制作美术，Codex 负责代码与整合
+
+用户要求后续由 Codex 推进代码和验证，缺失美术资源交给 Claude。每次开始先读 `Docs/ArtRequests.md` 的资产契约及共享日志中的同任务ID/文件占用；领取后记录，交付可编辑源、Unity资源、GUID/枢轴变化清单、检查证据与提交SHA。不要顺手改运行玩法、碰撞、存档或公共检查代码；所需代码支持写进共享日志交回 Codex。美术制作仍遵守既有授权，CL-114 方案阶段不自动变成全船替换授权。
+
+单一总日志与保留存档约束同样适用于 Claude；遇到实际版本/契约不一致先记录再协调，不覆盖他人的未提交工作。`Docs/ArtRequests.md` 是给本机 Claude 阅读的工作材料，不表示已自动向 Claude 聊天发送或调用模型。
+
 先读本目录 AGENTS.md、README.md，再读 `../Starship-Interior/docs/并行开发.md` 顶部当前任务和 `Docs/MigrationContract.md`。共享日志是唯一进度账本；Codex 与 Claude 都须记录修改范围、验证、未完成项、提交 SHA 和交接，不另建私人进度日志。当前已由 MAIN-111 验收并发布 CL-110 的两处浅底标签及等比例全屏导览图，承接 MAIN-110 的 UI 和 MAIN-102 的走廊资源；精确基线与证据见 `../Starship-Interior/artifacts/label-map-acceptance-v111/checkpoint.json`。MAIN-098 为此前稳定性基线，原证据保留。
 
 ## 当前状态与边界

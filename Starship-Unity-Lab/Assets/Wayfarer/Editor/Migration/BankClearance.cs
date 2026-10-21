@@ -15,6 +15,7 @@ namespace Wayfarer.Editor
     public static class BankClearance
     {
         const string Path="Assets/Wayfarer/Art/Stability/n01889.asset";
+        const string OriginalPath="Assets/Wayfarer/Generated/Meshes/Mesh_1263.asset";
         // n02189 side face (two coplanar triangles per side, measured from the exported mesh): n.p+d > 0 is the cabin.
         static readonly Vector3 SkinNormal=new Vector3(-.9869f,.148f,-.0645f);const float SkinD=3.1891f,Tolerance=.003f;
         struct V {public Vector3 p,local,n;public Vector4 t;public Vector2 uv;}
@@ -45,7 +46,12 @@ namespace Wayfarer.Editor
             var root=PrefabUtility.LoadPrefabContents(prefab);
             try{
                 var part=root.GetComponentsInChildren<ShipPart>(true).First(p=>p.sourceId=="n01889");var mf=part.GetComponent<MeshFilter>();var source=mf.sharedMesh;
-                if(!AssetDatabase.GetAssetPath(source).StartsWith(LabBuild.Generated+"/Meshes/",StringComparison.Ordinal)||source.vertexCount!=1536||part.GetComponents<Collider>().Length!=0)throw new Exception("Unexpected n01889 mesh or collider: "+AssetDatabase.GetAssetPath(source));
+                string sourcePath=AssetDatabase.GetAssetPath(source);
+                bool installed=string.Equals(sourcePath,Path,StringComparison.Ordinal);
+                // Inspection must measure the installed visual mesh, not silently substitute the old one.
+                // Repair stays limited to the original input and cannot overwrite an artist's replacement.
+                bool original=string.Equals(sourcePath,OriginalPath,StringComparison.Ordinal)&&source&&source.vertexCount==1536;
+                if(!source||(!original&&!installed)||(repair&&!original)||part.GetComponents<Collider>().Length!=0)throw new Exception("Unexpected n01889 mesh or collider: "+sourcePath);
                 string before=ProtectedState(root);
                 var toRoot=root.transform.worldToLocalMatrix*part.transform.localToWorldMatrix;
                 var pos=source.vertices;var nrm=source.normals;var uv=source.uv;var tan=source.tangents;
@@ -78,6 +84,12 @@ namespace Wayfarer.Editor
                 var flat=subs.SelectMany(s=>s).ToList();bool outside=true;
                 for(int i=0;i<flat.Count;i+=3){var c=(verts[flat[i]].p+verts[flat[i+1]].p+verts[flat[i+2]].p)/3;if(regions.Any(r=>r.All(f=>f(c)>1e-4f)))outside=false;}
                 var result=D.M("repair",repair,"source",AssetDatabase.GetAssetPath(source),"cutTriangles",cut,"removedArea",(double)removed,"keptArea",(double)kept,"keptOutsideCabin",outside,"vertices",verts.Count,"beforeHash",beforeHash);
+                // keptOutsideCabin describes the hypothetical clipping output, not the input being inspected.
+                // Report the input's actual remaining overlap separately so a bad installed mesh cannot pass.
+                result["installedVisualMesh"]=installed;
+                result["inputVertices"]=source.vertexCount;
+                result["inputOverlapArea"]=(double)removed;
+                result["inputClearancePass"]=removed<=.000001f;
                 if(repair){
                     if(cut==0||removed<1e-4f||!outside)throw new Exception("Clearance did not remove a clean region; nothing written");
                     var mesh=new Mesh{name="n01889 cockpit-clear visual shell",indexFormat=source.indexFormat};
