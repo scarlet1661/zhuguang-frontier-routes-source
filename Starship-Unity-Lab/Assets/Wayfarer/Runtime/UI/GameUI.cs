@@ -13,7 +13,7 @@ namespace Wayfarer.UI
         public Font font;
         public string Panel {get;private set;}="";
         public bool Hovering=>CapturesPointer(new Vector2(Input.mousePosition.x,Screen.height-Input.mousePosition.y),new Vector2(Screen.width,Screen.height));
-        GameRoot game;GUIStyle body,title,small,button,buttonLit,box,boxAccent,boxWarn,helmBox,heading,field;GUISkin skin;readonly List<Texture2D> textures=new List<Texture2D>();bool expanded;
+        GameRoot game;GUIStyle body,title,small,button,buttonLit,box,boxAccent,boxWarn,helmBox,heading,field,hudBody,hudSmall,hudSmallRight,hudValueRight,keycap,menuTitle,menuItem,menuItemLit;GUISkin skin;readonly List<Texture2D> textures=new List<Texture2D>();bool expanded;
         public const int HelmInsetY=12,HelmRowGap=6;
         string tab="orders",good="water",importPath="",quoteContext="";int qty=1;Map tradeQuote,upgradeQuote;Vector2 scroll,menuScroll,toastScroll;
         readonly Color ink=new Color(.77f,.87f,.88f),muted=new Color(.44f,.61f,.64f),accent=new Color(.64f,.86f,.80f),gold=new Color(.87f,.70f,.42f),edge=new Color(.20f,.34f,.36f),bright=new Color(.92f,.97f,.96f);
@@ -92,7 +92,47 @@ namespace Wayfarer.UI
             skin.verticalScrollbarThumb.normal.background=grip;skin.verticalScrollbarThumb.border=new RectOffset(3,3,3,3);skin.verticalScrollbarThumb.fixedWidth=8;
             skin.horizontalScrollbar.normal.background=gutter;skin.horizontalScrollbar.border=new RectOffset(2,2,2,2);skin.horizontalScrollbar.fixedHeight=8;
             skin.horizontalScrollbarThumb.normal.background=grip;skin.horizontalScrollbarThumb.border=new RectOffset(3,3,3,3);skin.horizontalScrollbarThumb.fixedHeight=8;
+            // CL-104 minimal HUD: unboxed shadowed text; menu items are text rows with an accent wash on hover.
+            hudBody=new GUIStyle(body){margin=new RectOffset(),padding=new RectOffset()};hudSmall=new GUIStyle(hudBody){fontSize=14};
+            hudSmallRight=new GUIStyle(hudSmall){alignment=TextAnchor.UpperRight};hudValueRight=new GUIStyle(hudBody){fontSize=22,alignment=TextAnchor.UpperRight};
+            keycap=new GUIStyle(hudBody){fontSize=16,alignment=TextAnchor.MiddleCenter,border=new RectOffset(4,4,4,4)};keycap.normal.background=button.hover.background;keycap.normal.textColor=bright;
+            menuTitle=new GUIStyle(title){fontSize=56};
+            var wash=Plate(16,0,new Color(.64f,.86f,.80f,.10f),new Color(.64f,.86f,.80f,.10f),accent);
+            menuItem=new GUIStyle(body){fontSize=20,alignment=TextAnchor.MiddleLeft,padding=new RectOffset(20,12,10,10),margin=new RectOffset(0,0,2,2),border=new RectOffset(6,6,6,6)};
+            menuItem.normal.textColor=ink;menuItem.hover.background=wash;menuItem.hover.textColor=bright;menuItem.active.background=wash;menuItem.active.textColor=Color.white;
+            menuItemLit=new GUIStyle(menuItem);menuItemLit.normal.background=wash;menuItemLit.normal.textColor=accent;
         }
+        // Unboxed HUD text sits on any scene brightness: a two-offset dark shadow and a lighter secondary colour keep it legible.
+        static readonly Color hudMuted=new Color(.68f,.80f,.82f);
+        void Shadow(Rect r,string text,GUIStyle style,Color color)
+        {
+            var old=style.normal.textColor;style.normal.textColor=new Color(0,0,0,.8f);
+            GUI.Label(new Rect(r.x+1,r.y+1,r.width,r.height),text,style);GUI.Label(new Rect(r.x,r.y+1,r.width,r.height),text,style);GUI.Label(new Rect(r.x+1,r.y,r.width,r.height),text,style);
+            style.normal.textColor=color;GUI.Label(r,text,style);style.normal.textColor=old;
+        }
+        float Line(float x,float y,float w,string text,GUIStyle style,Color color){float h=style.CalcHeight(new GUIContent(text),w);Shadow(new Rect(x,y,w,h),text,style,color);return y+h;}
+        void Bar(Rect r,Color color){var old=GUI.color;GUI.color=color;GUI.DrawTexture(r,Texture2D.whiteTexture);GUI.color=old;}
+        void Hud(float w,float h)
+        {
+            bool walking=!game.Player.External&&!game.Player.Seated;
+            // Top left: where you are and what to do next; a thin bar anchors each block instead of a panel.
+            float y=Line(44,24,460,game.Player.Region+" · K/01",hudSmall,hudMuted);
+            if(walking){float top=y+2;y=Line(44,top,460,ObjectiveText(),hudBody,bright);y=Line(44,y,460,ObjectiveLocation(),hudSmall,hudMuted);Bar(new Rect(32,top+3,2,y-top-3),accent);}
+            if(ColdChain.HasCargo(game.Session.Data)){bool broken=ColdChain.Broken(game.Session.Data);float top=y+14;y=Line(44,top,460,"冷链 · "+ColdChain.Status(game.Session.Data),hudBody,broken?gold:accent);y=Line(44,y,460,CoolingText(),hudSmall,hudMuted);Bar(new Rect(32,top+3,2,y-top-3),broken?gold:accent);}
+            Line(w-484,24,452,game.Flight.Dock==""?"航行中 · 边境航线":"停靠 · "+Economy.PortNames[game.Flight.Dock],hudSmallRight,hudMuted);
+            Line(w-484,44,452,D.I(game.Session.Data,"credits").ToString("N0")+" CR",hudValueRight,bright);
+            if(!walking)return;
+            // Center: a dot, and a key-cap prompt only while something is in reach.
+            Bar(new Rect(w*.5f-2,h*.5f-2,4,4),new Color(0,0,0,.5f));Bar(new Rect(w*.5f-1.5f,h*.5f-1.5f,3,3),new Color(.92f,.97f,.96f,.85f));
+            if(game.Interaction!=""){
+                string hint=game.InteractionHint,label=hint.StartsWith("E  ")?hint.Substring(3):hint;
+                float lw=hudBody.CalcSize(new GUIContent(label)).x,x=w*.5f-(42+lw)*.5f,cy=h*.5f+48;
+                Bar(new Rect(x-10,cy-6,lw+64,42),new Color(.01f,.03f,.04f,.45f));
+                GUI.Label(new Rect(x,cy,30,30),"E",keycap);Shadow(new Rect(x+42,cy+3,lw+4,28),label,hudBody,bright);
+            }
+            Line(w-632,h-44,600,"Esc 菜单 · J 日志 · M 导览 · V 查看整船 · F 手电",hudSmallRight,hudMuted);
+        }
+        bool MenuItem(string text,bool enabled=true,bool lit=false){bool was=GUI.enabled;GUI.enabled=was&&enabled;bool clicked=GUILayout.Button(text,lit?menuItemLit:menuItem,GUILayout.MinHeight(46));GUI.enabled=was;return clicked;}
         void Label(string text,GUIStyle style=null)=>GUILayout.Label(text,style??body);
         bool Button(string text,bool enabled=true,float width=0,bool lit=false){bool was=GUI.enabled;GUI.enabled=was&&enabled;var style=lit?buttonLit:button;bool clicked=width>0?GUILayout.Button(text,style,GUILayout.Width(width),GUILayout.MinHeight(40)):GUILayout.Button(text,style,GUILayout.MinHeight(40));GUI.enabled=was;return clicked;}
         void Rule(){var rect=GUILayoutUtility.GetRect(1,2,GUILayout.ExpandWidth(true));var old=GUI.color;GUI.color=edge;GUI.DrawTexture(new Rect(rect.x,rect.y+1,rect.width,1),Texture2D.whiteTexture);GUI.color=accent;GUI.DrawTexture(new Rect(rect.x,rect.y,Mathf.Min(56,rect.width),2),Texture2D.whiteTexture);GUI.color=old;GUILayout.Space(12);}
@@ -102,30 +142,25 @@ namespace Wayfarer.UI
             if(game==null||game.Session==null)return;Styles();GUI.skin=skin;RefreshText();float scale=Scale(new Vector2(Screen.width,Screen.height));GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1));float width=Screen.width/scale,height=Screen.height/scale;
             if(game.Paused){Shade(width,height,.55f);Menu(width,height);return;}
             bool enabled=GUI.enabled;GUI.enabled=enabled&&Panel=="";
-            GUILayout.BeginArea(new Rect(24,22,340,92),box);Label("K / 01 · "+game.Player.Region,small);Label("逐光：边境航线",heading);GUILayout.EndArea();
-            GUILayout.BeginArea(new Rect(width-360,22,336,95),box);Label(game.Flight.Dock==""?"边境航线":Economy.PortNames[game.Flight.Dock],heading);Label("账户  "+D.I(game.Session.Data,"credits").ToString("N0")+" CR",small);GUILayout.EndArea();
-            if(game.Player.External||game.Player.Seated)Helm(width,height);else{
-                GUILayout.BeginArea(ObjectiveBounds,box);Label(ObjectiveText(),body);Label(ObjectiveLocation()+" · M 导览 / J 日志",small);GUILayout.EndArea();
-                GUILayout.BeginArea(new Rect(24,height-82,630,60),box);Label("WASD 移动   E 交互   V 查看整船   F 手电   Esc 暂停",small);GUILayout.EndArea();
-                if(game.Interaction!=""){GUILayout.BeginArea(new Rect(width*.5f-200,height*.58f,400,65),boxAccent);Label(game.InteractionHint);GUILayout.EndArea();}
-                GUI.Label(new Rect(width*.5f-5,height*.5f-10,20,20),"·",body);
-            }
-            if(ColdChain.HasCargo(game.Session.Data)){GUILayout.BeginArea(CoolingBounds,ColdChain.Broken(game.Session.Data)?boxWarn:box);Label(ColdChain.Status(game.Session.Data),heading);Label(CoolingText(),small);GUILayout.EndArea();}
+            Hud(width,height);
+            if(game.Player.External||game.Player.Seated)Helm(width,height);
             if(Time.unscaledTime<game.MessageUntil){GUILayout.BeginArea(ToastBounds(new Vector2(width,height)),boxWarn);toastScroll=GUILayout.BeginScrollView(toastScroll);Label(game.Message);GUILayout.EndScrollView();GUILayout.EndArea();}
             GUI.enabled=enabled;
             if(Panel!=""){Shade(width,height,.35f);PanelWindow(width,height);}
         }
         void Menu(float w,float h)
         {
-            GUILayout.BeginArea(new Rect(w*.5f-300,h*.5f-260,600,520),boxAccent);menuScroll=GUILayout.BeginScrollView(menuScroll);Label("逐光",title);Label("边境航线",heading);Label("一艘船，一条通向远方的航线。",small);GUILayout.Space(22);Rule();
-            if(Button(game.Started?"继续航程":game.Session.ReadOnly?"进入（存档受保护，只读查看）":"启程",true,0,true))game.Resume();
-            Label("V 双视角 · E 交互 · M 导览 · J 日志 · Esc 暂停",small);
-            Label("C / R 自动航行 · X 停船；可选 W/S 调速、A/D 转向、↑↓ 俯仰",small);
-            Label("鼠标灵敏度  "+game.Player.LookSensitivity.ToString("F1"),small);
+            // CL-104: left column over the dimmed scene instead of a centred box; same entries and actions.
+            Bar(new Rect(0,0,560,h),new Color(.015f,.035f,.045f,.86f));Bar(new Rect(560,0,1,h),new Color(accent.r,accent.g,accent.b,.6f));
+            GUILayout.BeginArea(new Rect(72,64,440,h-128));menuScroll=GUILayout.BeginScrollView(menuScroll);Label("逐光",menuTitle);Label("边境航线",heading);Label("一艘船，一条通向远方的航线。",small);GUILayout.Space(22);Rule();
+            if(MenuItem(game.Started?"继续航程":game.Session.ReadOnly?"进入（存档受保护，只读查看）":"启程",true,true))game.Resume();
+            if(game.Started&&MenuItem("回到安全位置")){game.Player.ResetSafePosition();game.Flight.SuspendManual();game.Resume();}
+            if(MenuItem("退出游戏"))game.Quit();
+            if(game.ExitSaveFailed){Label("保存失败。放弃后将从上次保存的位置继续。",small);if(MenuItem("重试保存并退出"))game.Quit();if(MenuItem("放弃未保存进度并退出"))game.QuitWithoutSaving();}
+            GUILayout.Space(22);Label("鼠标灵敏度  "+game.Player.LookSensitivity.ToString("F1"),small);
             game.Player.LookSensitivity=GUILayout.HorizontalSlider(game.Player.LookSensitivity,.7f,3.5f);
-            if(game.Started&&Button("回到安全位置")){game.Player.ResetSafePosition();game.Flight.SuspendManual();game.Resume();}
-            if(Button("退出游戏"))game.Quit();
-            if(game.ExitSaveFailed){Label("保存失败。放弃后将从上次保存的位置继续。",small);if(Button("重试保存并退出"))game.Quit();if(Button("放弃未保存进度并退出"))game.QuitWithoutSaving();}
+            GUILayout.Space(14);Label("V 双视角 · E 交互 · M 导览 · J 日志 · Esc 暂停",small);
+            Label("C / R 自动航行 · X 停船；可选 W/S 调速、A/D 转向、↑↓ 俯仰",small);
             if(!game.Started){GUILayout.Space(20);Label("导入旧版进度（可选）",small);importPath=GUILayout.TextField(importPath,field,GUILayout.Height(32));if(Button("从所填文件导入",!string.IsNullOrWhiteSpace(importPath)))game.Import(importPath.Trim());Label("仅在你点击导入时读取所选文件；不会覆盖已有 Unity 进度。",small);}
             if(!string.IsNullOrEmpty(game.Save.Warning))Label(game.Save.Warning);if(Time.unscaledTime<game.MessageUntil)Label(game.Message);GUILayout.EndScrollView();GUILayout.EndArea();
         }
