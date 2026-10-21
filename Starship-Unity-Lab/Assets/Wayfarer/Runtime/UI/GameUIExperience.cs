@@ -131,9 +131,9 @@ namespace Wayfarer.UI
             }
             Bar(new Rect(r.x,r.yMax-1,total,1),new Color(edge.r,edge.g,edge.b,header?1:.5f));return r;
         }
-        void DocHeader(string name,string code,string note)
+        void DocHeader(string name,string code,string note,Color? mark=null)
         {
-            var r=GUILayoutUtility.GetRect(1,34,GUILayout.ExpandWidth(true));Bar(new Rect(r.x,r.y+5,3,24),accent);
+            var r=GUILayoutUtility.GetRect(1,34,GUILayout.ExpandWidth(true));Bar(new Rect(r.x,r.y+5,3,24),mark??accent);
             float nw=heading.CalcSize(new GUIContent(name)).x;GUI.Label(new Rect(r.x+12,r.y,nw+4,34),name,heading);
             if(code!="")GUI.Label(new Rect(r.x+24+nw,r.y+8,240,22),code,docCode);
             if(note!="")GUI.Label(new Rect(r.x,r.y+8,r.width,22),note,tableHeadRight);
@@ -164,7 +164,8 @@ namespace Wayfarer.UI
         {
             var s=game.Session;var bill=D.Map(s.Data,"receipt");bool paid=bill.Count>0&&D.In(s.Stage,"available","settled");
             if(!paid){if(s.FreeFlight){DocHeader("结算单","","暂无结算单");return;}bill=Economy.Invoice(s.Data);}
-            DocHeader("结算单",paid?D.S(bill,"id"):"",paid?"已结算":"本单预计结算");
+            // A settled delivery is one of the "逐光" moments: warm document mark. Estimates keep the ochre mark.
+            DocHeader("结算单",paid?D.S(bill,"id"):"",paid?"已结算":"本单预计结算",paid?warm:(Color?)null);
             var w=new[]{280f,170};var num=new[]{false,true};int row=0;
             void Item(string name,int value,bool deduct){TableRow(w,new[]{name,deduct?(value>0?"-"+value.ToString("N0"):"0"):Signed(value)},num,false,false,row++,new[]{default(Color),deduct&&value>0?signal:default(Color)});}
             Item("报酬",D.I(bill,"gross"),false);Item("服务费",D.I(bill,"service"),true);Item("泵芯",D.I(bill,"parts"),true);Item("货损",D.I(bill,"loss"),true);
@@ -262,9 +263,10 @@ namespace Wayfarer.UI
             }
             GUI.color=saved;int i=0;foreach(float z in new[]{7f,2f,-4f,-8.5f}){var p=DeckPoint(new Vector3(-2,0,z),area);GUI.Label(new Rect(p,new Vector2(150,24)),new[]{"驾驶舱","生活区","货舱","维修区"}[i++],small);}
             string goal=ObjectiveStation();var target=goal=="bridge"?new Vector3(0,0,5.9f):GameRoot.Stations[goal];
-            var dot=DeckPoint(target,area);GUI.color=accent;GUI.DrawTexture(new Rect(dot-Vector2.one*5,Vector2.one*10),Texture2D.whiteTexture);
+            // CL-109: legend says gold = you, teal = target; CL-106 had made both dots ochre.
+            var dot=DeckPoint(target,area);GUI.color=teal;GUI.DrawTexture(new Rect(dot-Vector2.one*5,Vector2.one*10),Texture2D.whiteTexture);
             var player=DeckPoint(game.Player.transform.position,area);player.x=Mathf.Clamp(player.x,area.xMin+8,area.xMax-8);player.y=Mathf.Clamp(player.y,area.yMin+8,area.yMax-8);
-            GUI.color=gold;GUI.DrawTexture(new Rect(player-Vector2.one*3,Vector2.one*6),Texture2D.whiteTexture);GUI.color=saved;Label("金色：你的位置 · 青色：当前目标 · 右舷为气闸",small);
+            GUI.color=warm;GUI.DrawTexture(new Rect(player-Vector2.one*3,Vector2.one*6),Texture2D.whiteTexture);GUI.color=saved;Label("金色：你的位置 · 青色：当前目标 · 右舷为气闸",small);
         }
     }
 }

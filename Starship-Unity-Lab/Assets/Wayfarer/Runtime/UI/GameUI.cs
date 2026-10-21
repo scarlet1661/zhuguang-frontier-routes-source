@@ -19,9 +19,9 @@ namespace Wayfarer.UI
         string tab="orders",good="water",importPath="",quoteContext="";int qty=1;Map tradeQuote,upgradeQuote;Vector2 scroll,menuScroll,toastScroll;
         // CL-106 palette by meaning: graphite ground, fog text, safety ochre = actionable, cold-chain teal = system data,
         // signal orange-red = fault/loss, warm "逐光" gold = titles and log (round 3). Ochre is the ship's own equipment/guide colour.
-        readonly Color ink=new Color(.85f,.89f,.88f),muted=new Color(.47f,.58f,.60f),accent=new Color(.85f,.60f,.24f),gold=new Color(.85f,.60f,.24f),edge=new Color(.22f,.28f,.30f),bright=new Color(.94f,.96f,.95f);
-        static readonly Color teal=new Color(.50f,.84f,.78f),signal=new Color(.88f,.38f,.23f),warm=new Color(.95f,.77f,.54f),graphite=new Color(.03f,.045f,.055f);
-        Font numerals,numeralsBold;GUIStyle hudCode,hudNumRight,hudTemp,helmNum,helmCode,tableHead,tableHeadRight,cellText,cellNum,docCode,bigNum;
+        readonly Color ink=new Color(.85f,.89f,.88f),muted=new Color(.47f,.58f,.60f),accent=new Color(.85f,.60f,.24f),edge=new Color(.22f,.28f,.30f),bright=new Color(.94f,.96f,.95f);
+        static readonly Color teal=new Color(.50f,.84f,.78f),signal=new Color(.88f,.38f,.23f),warm=new Color(.95f,.77f,.54f),warmDim=new Color(.78f,.66f,.50f),graphite=new Color(.03f,.045f,.055f);
+        Font numerals,numeralsBold;GUIStyle hudCode,hudNumRight,hudTemp,helmNum,helmCode,tableHead,tableHeadRight,cellText,cellNum,docCode,bigNum,warmHeading,logEntry;Texture2D glow;
         static readonly Dictionary<string,string> ActionNames=new Dictionary<string,string>{{"accept","接取委托"},{"load","一键装货"},{"deliver","卸货并结算"},{"next","查看新订单"},{"backup","开启应急保冷"},{"diagnose","诊断设备"},{"isolate","隔离回路"},{"replace","更换泵芯 · 120 CR"},{"retest","恢复供电并复测"},{"restart_fan","复位风机"},{"spare","领取备用泵芯"},{"life","检查生命保障"},{"power","检查供电"},{"secure","固定货物"},{"cold_prepare","准备冷藏"},{"test","启动自检"},{"release","签发许可"},{"dispatch","联系接收方"},{"handover","移交货物"},{"settle","结算委托"}};
         public void Initialize(GameRoot root){game=root;}
         public void RefreshText()
@@ -103,6 +103,13 @@ namespace Wayfarer.UI
             }
             t.Apply();textures.Add(t);return t;
         }
+        // Soft radial light (smoothstep falloff, squared alpha) for the menu's "逐光" glow; tinted at draw time.
+        Texture2D Radial(int size,Color c)
+        {
+            var t=new Texture2D(size,size,TextureFormat.RGBA32,false){filterMode=FilterMode.Bilinear,wrapMode=TextureWrapMode.Clamp,hideFlags=HideFlags.DontSave};float r=size*.5f;
+            for(int y=0;y<size;y++)for(int x=0;x<size;x++){float a=Mathf.Clamp01(1-Vector2.Distance(new Vector2(x+.5f,y+.5f),new Vector2(r,r))/r);a=a*a*(3-2*a);t.SetPixel(x,y,new Color(c.r,c.g,c.b,a*a));}
+            t.Apply();textures.Add(t);return t;
+        }
         void Styles()
         {
             if(body!=null)return;
@@ -132,6 +139,10 @@ namespace Wayfarer.UI
             cellNum=new GUIStyle(cellText){font=numeralsBold,fontSize=19,alignment=TextAnchor.MiddleRight};
             docCode=new GUIStyle(hudCode){alignment=TextAnchor.MiddleLeft};docCode.normal.textColor=accent;
             bigNum=new GUIStyle(helmNum){fontSize=34};bigNum.normal.textColor=bright;
+            // CL-109 "逐光" warm: titles, journal and settled receipts only; actions stay ochre, data stays teal.
+            warmHeading=new GUIStyle(heading);warmHeading.normal.textColor=warmDim;
+            logEntry=new GUIStyle(small){fontSize=15,padding=new RectOffset(14,0,4,4)};logEntry.normal.textColor=new Color(.80f,.84f,.82f);
+            glow=Radial(128,warm);
             // Same insets as before; no plate background — the strip draws its own translucent band (round 3 intent).
             helmBox=new GUIStyle(box){padding=new RectOffset(22,22,HelmInsetY,HelmInsetY)};helmBox.normal.background=null;
             field=new GUIStyle(skin.textField){font=font,fontSize=15,padding=new RectOffset(10,10,6,6),border=new RectOffset(4,4,4,4)};
@@ -154,7 +165,7 @@ namespace Wayfarer.UI
             hudBody=new GUIStyle(body){margin=new RectOffset(),padding=new RectOffset()};hudSmall=new GUIStyle(hudBody){fontSize=14};
             hudSmallRight=new GUIStyle(hudSmall){alignment=TextAnchor.UpperRight};
             keycap=new GUIStyle(hudBody){font=numeralsBold,fontSize=17,alignment=TextAnchor.MiddleCenter,border=new RectOffset(4,4,4,4)};keycap.normal.background=button.hover.background;keycap.normal.textColor=accent;
-            menuTitle=new GUIStyle(title){fontSize=56};
+            menuTitle=new GUIStyle(title){fontSize=56};menuTitle.normal.textColor=warm;
             var wash=Plate(16,0,new Color(.85f,.60f,.24f,.11f),new Color(.85f,.60f,.24f,.11f),accent);
             menuItem=new GUIStyle(body){fontSize=20,alignment=TextAnchor.MiddleLeft,padding=new RectOffset(20,12,10,10),margin=new RectOffset(0,0,2,2),border=new RectOffset(6,6,6,6)};
             menuItem.normal.textColor=ink;menuItem.hover.background=wash;menuItem.hover.textColor=bright;menuItem.active.background=wash;menuItem.active.textColor=Color.white;
@@ -251,7 +262,8 @@ namespace Wayfarer.UI
         {
             // CL-104: left column over the dimmed scene instead of a centred box; same entries and actions.
             Bar(new Rect(0,0,560,h),new Color(.016f,.022f,.027f,.88f));Bar(new Rect(560,0,1,h),new Color(accent.r,accent.g,accent.b,.6f));
-            GUILayout.BeginArea(new Rect(72,64,440,h-128));menuScroll=GUILayout.BeginScrollView(menuScroll);Label("逐光",menuTitle);Label("边境航线",heading);Label("一艘船，一条通向远方的航线。",small);GUILayout.Space(22);Rule();
+            var tint=GUI.color;GUI.color=new Color(1,1,1,.30f);GUI.DrawTexture(new Rect(-90,-150,560,560),glow);GUI.color=tint;
+            GUILayout.BeginArea(new Rect(72,64,440,h-128));menuScroll=GUILayout.BeginScrollView(menuScroll);Label("逐光",menuTitle);Label("边境航线",warmHeading);Label("一艘船，一条通向远方的航线。",small);GUILayout.Space(22);Rule();
             if(MenuItem(game.Started?"继续航程":game.Session.ReadOnly?"进入（存档受保护，只读查看）":"启程",true,true))game.Resume();
             if(game.Started&&MenuItem("回到安全位置")){game.Player.ResetSafePosition();game.Flight.SuspendManual();game.Resume();}
             if(MenuItem("退出游戏"))game.Quit();
@@ -317,14 +329,16 @@ namespace Wayfarer.UI
         static readonly string[][] ServiceTabs={new[]{"orders","委托与航线"},new[]{"market","货物市场"},new[]{"upgrades","飞船改装"},new[]{"ledger","货单与账目"}};
         static readonly string[][] LogTabs={new[]{"journal","航行日志"},new[]{"map","舰内导览"}};
         // Left rail (same text rows as the pause menu, active tab lit, close at the bottom); right title and scrolling body.
-        void ShipConsole(float w,float h,string title,string[] facts,string[][] tabs,string active,Action<string> select,string closeLabel,Action close,Action body)
+        void ShipConsole(float w,float h,string title,string[] facts,string[][] tabs,string active,Action<string> select,string closeLabel,Action close,Action body,bool warmTitle=false)
         {
+            var titleColor=consoleTitle.normal.textColor;if(warmTitle)consoleTitle.normal.textColor=warm;
             Bar(new Rect(0,0,w,h),new Color(.014f,.019f,.023f,.95f));Bar(new Rect(0,0,RailWidth,h),new Color(.026f,.034f,.040f,.97f));Bar(new Rect(RailWidth,0,1,h),new Color(accent.r,accent.g,accent.b,.6f));
             GUILayout.BeginArea(new Rect(32,40,RailWidth-56,h-80));Label(title,heading);foreach(string fact in facts)Label(fact,small);GUILayout.Space(16);Rule();
             foreach(var t in tabs)if(MenuItem(t[1],true,t[0]==active))select(t[0]);
             GUILayout.FlexibleSpace();if(MenuItem(closeLabel))close();GUILayout.EndArea();
             var current=tabs.FirstOrDefault(t=>t[0]==active);
             GUILayout.BeginArea(new Rect(ConsoleContentX,40,w-ConsoleContentX-48,h-80));Label(current!=null?current[1]:title,consoleTitle);Rule();
+            consoleTitle.normal.textColor=titleColor;
             scroll=GUILayout.BeginScrollView(scroll);body();GUILayout.EndScrollView();GUILayout.EndArea();
         }
         void Services(float w,float h)
@@ -338,7 +352,7 @@ namespace Wayfarer.UI
         {
             bool log=Panel=="journal"||Panel=="map"||Panel=="crew";
             ShipConsole(w,h,log?"船务记录":StationName(Panel),new[]{game.Player.Region+" · K/01",ObjectiveText()},log?LogTabs:new[]{new[]{Panel,StationName(Panel)}},Panel=="crew"?"journal":Panel,
-                t=>{if(t!=Panel)OpenPanel(t);},"关闭 · Esc",ClosePanel,PanelBody);
+                t=>{if(t!=Panel)OpenPanel(t);},"关闭 · Esc",ClosePanel,PanelBody,log);
         }
         void Column(string caption,string text,float width,GUIStyle value=null){GUILayout.BeginVertical(GUILayout.Width(width));Label(caption,small);Label(text,value??heading);GUILayout.EndVertical();}
         void Orders()
@@ -404,7 +418,9 @@ namespace Wayfarer.UI
         }
         void PanelBody()
         {
-            if(Panel=="journal"||Panel=="crew"){Label(ObjectiveText());CargoAndLedger();GUILayout.Space(18);DocHeader(game.Flight.Dock==""?"出发站行情":"本站行情","",game.Flight.Dock==""?"只读":"");MarketTable(game.Flight.MarketPort,false);GUILayout.Space(18);DocHeader("最近航行记录","","");foreach(string line in D.List(game.Session.Data,"journal").Cast<string>().Reverse().Take(20))Label(line,small);}
+            if(Panel=="journal"||Panel=="crew"){Label(ObjectiveText());CargoAndLedger();GUILayout.Space(18);DocHeader(game.Flight.Dock==""?"出发站行情":"本站行情","",game.Flight.Dock==""?"只读":"");MarketTable(game.Flight.MarketPort,false);GUILayout.Space(18);DocHeader("航行记录","K/01","最近 20 条",warm);
+                // Logbook entries: a short warm mark per line; the journal text itself is unchanged.
+                foreach(string line in D.List(game.Session.Data,"journal").Cast<string>().Reverse().Take(20)){var r=GUILayoutUtility.GetRect(new GUIContent(line),logEntry,GUILayout.ExpandWidth(true));Bar(new Rect(r.x,r.y+6,2,Mathf.Max(4,r.height-12)),new Color(warm.r,warm.g,warm.b,.7f));GUI.Label(r,line,logEntry);}}
             else if(Panel=="map"){Label(ObjectiveText());Label(ObjectiveLocation(),small);DeckMap();}
             else if(Panel=="contracts"&&!D.B(game.Session.Voyage,"legacy")){Label("停靠服务可在整船驾驶界面办理。",body);if(Button("打开驾驶界面")){ClosePanel();game.Player.SetExternal(true);expanded=true;}}
             else{

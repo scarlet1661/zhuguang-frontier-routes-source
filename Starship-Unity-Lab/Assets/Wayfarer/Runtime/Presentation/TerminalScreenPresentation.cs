@@ -62,11 +62,13 @@ namespace Wayfarer.Presentation
         public void Refresh()
         {
             if(Shown=="")return;var f=faces[Shown];var page=game.UI.TerminalPage(Shown);
-            var accent=new Color(.64f,.86f,.80f);var ink=new Color(.80f,.90f,.90f);var muted=new Color(.50f,.66f,.68f);var gold=new Color(.90f,.72f,.42f);
+            // CL-109 palette on the screen: title teal (data), first status row fog, numbered actions ochre (actionable),
+            // fault hint signal orange-red, the rest muted teal. Screen face is dark since CL-108.
+            var teal=new Color(.50f,.84f,.78f);var fog=new Color(.88f,.92f,.91f);var ochre=new Color(.88f,.64f,.30f);var muted=new Color(.55f,.70f,.72f);var signal=new Color(.92f,.42f,.28f);
             float rowStep=.106f,refScale=0;
             for(int i=0;i<Rows;i++){
                 var t=f.rows[i];string text=i<page.Length?page[i]:"";
-                t.color=i==0?accent:i>=3&&i<8?ink:i==8&&game.UI.RepairPending?gold:muted;
+                t.color=i==0?teal:i==1?fog:i>=3&&i<8?ochre:i==8&&game.UI.RepairPending?signal:muted;
                 if(t.text==text&&i>0)continue;
                 // One glyph height for every row (measured on a CJK reference), shrunk only when a row is too wide.
                 if(refScale==0){t.text="冷Ag";font.RequestCharactersInTexture(t.text,t.fontSize);t.characterSize=1;refScale=f.size.y*.075f/Mathf.Max(t.GetComponent<Renderer>().localBounds.size.y,.0001f);}
