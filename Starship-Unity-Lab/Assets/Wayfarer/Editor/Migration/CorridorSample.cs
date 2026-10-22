@@ -123,10 +123,11 @@ namespace Wayfarer.Editor
                     r.sharedMaterials=r.sharedMaterials.Select(m=>{var mat=m?AssetDatabase.LoadAssetAtPath<Material>(Folder+"/Materials/"+m.name+".mat"):null;if(!mat)throw new Exception("No corridor material for "+r.name);return mat;}).ToArray();
                     mapped.Add(r.name);
                 }
-                if(hide.Length==0&&mapped.Count==0)throw new Exception("Nothing to extend; sample already matches manifest");
+                // Geometry-only FBX repairs keep the same node/material mapping. Validate without rewriting the prefab.
+                bool changed=hide.Length!=0||mapped.Count!=0;
                 foreach(string id in hide)parts[id].GetComponent<MeshRenderer>().enabled=false;
                 if(before!=ProtectedState(root))throw new Exception("Protected source nodes or collision changed");
-                PrefabUtility.SaveAsPrefabAsset(root,LabBuild.Prefab);
+                if(changed)PrefabUtility.SaveAsPrefabAsset(root,LabBuild.Prefab);
                 File.WriteAllText(Evidence+"/extend.json",JsonUtility.ToJson(new ExtendReport{backup=backup,sourceHash=expected,afterHash=BackgroundBridge.Hash(LabBuild.Prefab),hidden=hide,mapped=mapped.ToArray(),createdMaterials=created.ToArray(),protectedStateUnchanged=true,meshCount=count},true));
                 return "Extended corridor sample: hid "+hide.Length+" originals, mapped "+mapped.Count+" new renderers, created "+created.Count+" materials; collision/semantic-state invariants passed. Backup: "+backup;
             }finally{PrefabUtility.UnloadPrefabContents(root);}

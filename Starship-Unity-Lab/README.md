@@ -1,6 +1,6 @@
 # 逐光：边境航线 · Unity
 
-**工程当前 MAIN-117 / CL-114 P1b**：191件生活区降顶与指定灯位已安装，可在Wayfarer场景Play查看。Corridor13/Appearance51/Presentation34/Transit63、无窗口运行592项通过，碰撞/交互/动画/存档未改。**新顶与登船凹龛收边共面，Envelope仍失败，不可报完整验收通过**；Claude返修契约见Docs/ArtRequests.md，当前待返修，勿重复移灯或直接覆盖Assets。桌面仍182959；234650仅隔离检查。证据 `../Starship-Interior/artifacts/habitat-install-v117/checkpoint.json`。P2不在本轮。
+**工程当前 MAIN-117 / CL-114 P1b（含9611d7d返修）**：191件生活区降顶已安装，共面接缝修复已通过Envelope；Presentation34/Transit63/Corridor13及两门132姿态检查通过。只换两件可见网格，Prefab/灯位/碰撞/交互/动画/存档不变。可在Wayfarer场景Play查看，GPU观感待用户确认。桌面仍182959，未重新发布。证据 `../Starship-Interior/artifacts/habitat-install-v117/fix/checkpoint.json`，原始失败报告保留。不要重复移灯或继续P2。
 
 **Unity工程已安装 MAIN-116 维修区降顶（P1a）**：在 `Assets/Wayfarer/Scenes/Wayfarer.unity` 点击 Play，走到维修区查看新顶、两根顶部管线和2.40m净高门楣。后台通行/封闭性/交互已通过，实际灯光观感待用户确认。其它舱室、碰撞和存档未改；桌面仍启动182959，不包含本次待目视验收内容。检查点 `../Starship-Interior/artifacts/maintenance-install-v116/checkpoint.json`。
 
