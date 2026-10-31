@@ -204,8 +204,9 @@ for n in TER:
                 'keep': {'SM_W03_Near_NW': 'pit crest / toe lines (steps per turn 180 -> 90 -> 45), rim spiral, floor loop, dam crest',
                          'SM_W03_Near_NE': 'dump tier crests / toes (LOD0 - LOD1), ramp edges (all LODs)', 'SM_W03_Far_N': '石脊 crest and scarp ledges (LOD0 - LOD1)'}.get(n, 'border nodes only')})
 json.dump({'source': PK, 'rule': 'every node below is shared with another block or lies on the +-8 km outer border: identical position in every LOD of every block',
-           'lockedNodesB': {n: [[round(float(c), 4) for c in P[v]] for v in vs] for n, vs in locked.items()},
-           'lodBudgets': lod, 'totals': {'nearLOD0': sum(x['LOD0_P0'] for x in lod if 'Near' in x['unit']), 'farLOD0': sum(x['LOD0_P0'] for x in lod if 'Far' in x['unit']),
+           'lockedNodesB': {n: [[float(c) for c in P[v]] for v in vs] for n, vs in locked.items()},
+           'lockedNodesPrecision': 'full float64 of the float32 FBX values (compare exactly)',
+           'lodCaps': lod, 'lodCapsNote': 'upper caps only (LOD1 <= 50 %, LOD2 <= 25 % of LOD0); the per-unit / per-region budgets are in lod-plan.json', 'totals': {'nearLOD0': sum(x['LOD0_P0'] for x in lod if 'Near' in x['unit']), 'farLOD0': sum(x['LOD0_P0'] for x in lod if 'Far' in x['unit']),
                                          'nearLOD1Max': sum(x['LOD1Max'] for x in lod if 'Near' in x['unit']), 'farLOD1Max': sum(x['LOD1Max'] for x in lod if 'Far' in x['unit']),
                                          'nearLOD2Max': sum(x['LOD2Max'] for x in lod if 'Near' in x['unit']), 'farLOD2Max': sum(x['LOD2Max'] for x in lod if 'Far' in x['unit'])},
            'switchDistances': '待 Codex（取决于真实进近机位与流送）', 'paintAndRefs': 'GroundPaint single LOD (26 triangles); NearRefs single LOD, cull candidate ~1.5 km'},
