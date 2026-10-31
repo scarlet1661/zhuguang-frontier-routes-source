@@ -8,6 +8,7 @@ sys.path.insert(0, os.path.join(PKG, 'source')); sys.dont_write_bytecode = True
 import w03_kit as K
 sha = lambda p: hashlib.sha256(open(p, 'rb').read()).hexdigest()
 M = json.load(open(os.path.join(PKG, 'manifest.json'), encoding='utf-8')); os.makedirs(os.path.join(OUT, 'data'), exist_ok=True)
+CFG = json.load(open(os.path.join(OUT, 'config', 'p1_params.json'), encoding='utf-8'))
 PK = {'path': os.path.relpath(PKG, ROOT).replace(os.sep, '/'), 'SHA256SUMS': sha(os.path.join(PKG, 'SHA256SUMS'))}
 U = {}
 for pc in M['pieces']:
@@ -88,7 +89,7 @@ json.dump({'source': PK, 'frame': M['frame']['name'], 'rule': 'P1 keeps every sh
            'featuresCrossingBorders': cross}, open(os.path.join(OUT, 'data', 'chunk-borders.json'), 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
 
 # ---------------------------------------------------------------- 2 hard edges (dihedral > 32 deg, the P0 normal crease) -> classified polylines
-CREASE = 32.0; tri_owner = []; FN = []; TT = []
+CREASE = CFG['normals']['creaseDeg']; FN = []; TT = []
 for n in TER:
     F = gid[n][U[n]['F']]; T3 = P[F]; nn = np.cross(T3[:, 1] - T3[:, 0], T3[:, 2] - T3[:, 0]); nn /= np.linalg.norm(nn, axis=1)[:, None]; FN.append(nn); TT.append(F)
 FN = np.vstack(FN); TT = np.vstack(TT); ef = {}
@@ -146,6 +147,18 @@ ra_, rb_ = np.array(K.DUMP_RAMP['a']), np.array(K.DUMP_RAMP['b']); uu = (rb_ - r
 s_ = np.linspace(K.DUMP_RAMP['flat'], np.linalg.norm(rb_ - ra_), 60)
 for side, sg in (('left', 1), ('right', -1)):
     p2 = ra_ + s_[:, None] * uu + sg * K.DUMP_RAMP['hw'] * nn_; ana['dumpRamp_%s_edge' % side] = np.c_[p2, G.height(p2)]
+# ramp cut crest (uphill side) and fill toe (downhill side): where the ramp clamp stops changing the dump layer, per station
+R_ = K.DUMP_RAMP; free_ = lambda Q: K.smooth(K.FLAT_IN, K.FLAT_IN + K.FLAT_BLEND, G.zone_distance(Q, skip=('pond',)))
+for side, sg in (('left', 1), ('right', -1)):
+    crest, toe = [], []
+    for s in np.linspace(R_['flat'] + 2.0, np.linalg.norm(rb_ - ra_) - 2.0, 48):
+        l = np.arange(R_['hw'], R_['hw'] + 60.0, 0.25); Q = ra_ + s * uu + sg * l[:, None] * nn_
+        a = G.dump(Q) * free_(Q); b = G.ramp_clamp(Q, a); act = np.abs(a - b) > 1e-3
+        if act.any():
+            k = int(np.nonzero(act)[0].max()); p = Q[k]; (crest if b[k] < a[k] else toe).append(p)
+    for nm_, pts_ in (('dumpRamp_%s_cutCrest' % side, crest), ('dumpRamp_%s_fillToe' % side, toe)):
+        if len(pts_) >= 2:
+            p2 = np.array(pts_); ana[nm_] = np.c_[p2, G.height(p2)]
 from w03_kit import poly_dist
 gx = np.linspace(-400, -120, 561); gy = np.linspace(120, 360, 481); GXY = np.array(np.meshgrid(gx, gy)).reshape(2, -1).T
 dd = poly_dist(GXY, G.pond)

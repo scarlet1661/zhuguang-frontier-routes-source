@@ -13,7 +13,7 @@ for d in (PREP, P0):
         raise SystemExit('the report must be written outside %s' % d)
 sys.path.insert(0, os.path.join(P0, 'source')); sys.dont_write_bytecode = True
 import w03_kit as K, w03_verify as VF, fbx_raw as FR
-FROZEN_P0 = 'd9e6c04315d528c1dfa86cad5fa43518930d13b3561b859e298cd7dcd8d08de0'
+CFG = json.load(open(os.path.join(PREP, 'config', 'p1_params.json'), encoding='utf-8')); FROZEN_P0 = CFG['pins']['frozenP0SHA256SUMS']
 J = lambda n: json.load(open(os.path.join(PREP, 'data', n), encoding='utf-8'))
 LB, BE, SN, LP = J('locked-borders-lod.json'), J('bench-edges.json'), J('seam-normals.json'), J('lod-plan.json')
 R = []
@@ -52,27 +52,34 @@ elif A.mutate == 'normal':
 # locked border nodes (bit-identical)
 miss = {n: sum(1 for v in vs if not (U[n]['V'] == np.array(v)).all(1).any()) for n, vs in LB['lockedNodesB'].items()}
 chk('lockedNodes', not any(miss.values()), {'missingOrMoved': miss})
+# no T-junctions: every vertex on a unit's open boundary must be a locked node (an extra border vertex in one unit would crack the seam)
+tj = {}
+for n, u in U.items():
+    E = np.sort(np.vstack([u['F'][:, [0, 1]], u['F'][:, [1, 2]], u['F'][:, [2, 0]]]), axis=1); ue, c = np.unique(E, axis=0, return_counts=True)
+    bv = np.unique(ue[c == 1]); locked = {tuple(v) for v in LB['lockedNodesB'][n]}; tj[n] = int(sum(1 for i in bv if tuple(u['V'][i]) not in locked))
+chk('noTJunction', not any(tj.values()), {'unlockedBorderVertices': tj})
 # pit contours at this LOD's angular step
-step = 2 ** A.lod; nw = U['SM_W03_Near_NW']['V']; key = {tuple(np.round(v, 3)) for v in nw.tolist()}; pm = {}
+spt = CFG['pit']['stepsPerTurnByLod']; step = spt[0] // spt[A.lod]; nw = U['SM_W03_Near_NW']['V']; key = {tuple(np.round(v, 3)) for v in nw.tolist()}; pm = {}
 for kind in ('crest', 'toe'):
     lines = BE['classes']['pit'][kind]['polylinesB']; pts = [p for l in lines for p in l[::step]]
     pm[kind] = {'required': len(pts), 'missing': sum(1 for p in pts if tuple(np.round(p, 3)) not in key)}
-chk('pitCrestToe', all(v['missing'] == 0 for v in pm.values()), {'lod': A.lod, 'stepsPerTurn': 180 // step, **pm})
+chk('pitCrestToe', all(v['missing'] == 0 for v in pm.values()), {'lod': A.lod, 'stepsPerTurn': spt[A.lod], **pm})
 # analytic dump / dam lines: surface height along each line (enforced for P1 only)
 S = VF.Surface(U, cell=1.0); dev = {}
 need = [c for c in LP['contours'] if A.lod in c['lods']]; ids = {c['id'] for c in need}
 for nm, ln in BE['analyticLines'].items():
-    if ('dumpTier' in nm and 'dumpTierCrestToe' not in ids and not nm.endswith('3_crest')) or (nm.startswith('dam') and 'damCrest+innerToe' not in ids):
+    lod01 = ('dumpTier' in nm and not nm.endswith('3_crest')) or nm.endswith(('cutCrest', 'fillToe'))
+    if (lod01 and 'dumpTierCrestToe' not in ids) or (nm.startswith('dam') and 'damCrest+innerToe' not in ids):
         continue
     P = np.array(ln['pointsB']); h = S.height(P[:, :2]); ok = np.isfinite(h); dev[nm] = round(float(np.abs(h[ok] - P[ok, 2]).max()), 3) if ok.any() else None
-tol = 0.25 if A.lod <= 1 else 1.0
+tol = CFG['analyticLineToleranceM'][A.lod]
 chk('analyticLines', all(v is not None and v <= tol for v in dev.values()), {'toleranceM': tol, 'maxVerticalDeviationM': dev}, enforced=A.mode == 'p1')
 # budgets
 bud = {u['unit']: u['LOD%d' % A.lod] for u in LP['units']}; over = {n: (len(U[n]['F']), bud[n]) for n in U if len(U[n]['F']) > bud[n]}
 chk('budget', not over, {'lod': A.lod, 'over': over, 'total': sum(len(u['F']) for u in U.values())})
 ok, det = VF.watertight(U); chk('watertight', ok, det)
 pr = K.raw_mesh(os.path.join(P0, 'fbx', 'SM_W03_GroundPaint.fbx')); UP = dict(U); UP['SM_W03_GroundPaint'] = {'rec': {'unit': 'SM_W03_GroundPaint', 'group': 'paint'}, 'V': pr['B'], 'F': np.array(pr['polys'])}
-ok, det = VF.paint_above(UP, S); chk('paintGap', ok, det)
+ok, det = VF.paint_above(UP, S); lo, hi = CFG['paintGapM']; chk('paintGap', det['minGapM'] >= lo - 1e-9 and det['maxGapM'] <= hi, dict(det, boundsM=[lo, hi]))
 G = K.Ground(A.root); ok, det = VF.preserved_flat(U, G); chk('preservedGG', ok, det)
 ok, det = VF.keepout_hits(U, K.keepouts(A.root)); chk('keepouts', ok, det)
 # seam normals at smooth locked nodes: every corner normal within 0.1 deg of the reference
@@ -86,7 +93,8 @@ for n, u in U.items():
         i = Vt.get(p)
         for k in (inv.get(i, []) if i is not None else []):
             nn = NN[k] / np.linalg.norm(NN[k]); worst = max(worst, math.degrees(math.acos(min(1.0, float(nn @ ref) / np.linalg.norm(ref)))))
-chk('seamNormals', worst <= 0.1, {'smoothLockedNodes': len(nodes), 'worstDeg': round(worst, 4), 'toleranceDeg': 0.1, 'creaseNodes': len(SN['creaseNodes'])})
+st = CFG['normals']['seamToleranceDeg']
+chk('seamNormals', worst <= st, {'smoothLockedNodes': len(nodes), 'worstDeg': round(worst, 4), 'toleranceDeg': st, 'creaseNodes': len(SN['creaseNodes'])})
 ok1, d1 = VF.upward(U); ok2, d2 = VF.ue_degenerate(U); chk('facesUpUeDegenerate', ok1 and ok2, {'down': d1, 'ueDropped': d2})
 ok = all(r['ok'] for r in R if r['enforced'])
 json.dump({'lod': A.lod, 'mode': A.mode, 'mutate': A.mutate, 'ok': ok, 'checks': R}, open(REP, 'w', encoding='utf-8'), indent=1, ensure_ascii=False, default=str)

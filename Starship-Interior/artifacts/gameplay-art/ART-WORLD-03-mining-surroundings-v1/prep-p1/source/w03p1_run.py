@@ -7,14 +7,20 @@
 #   5 negatives     the same check with an in-memory defect (moved locked node, over budget, ground under paint raised, seam normal
 #                   turned 1 deg): each must exit 1 on its own check
 #   6 readme        w03_prep_readme.py (README.md + SHA256SUMS of prep-p1)
-# Usage: python w03p1_run.py <staging-p0 dir> <游戏 root> <prep-p1 dir> <report dir outside>
-import sys, os, json, subprocess, hashlib, time
-P0, ROOT, PREP, REP = [os.path.abspath(a) for a in sys.argv[1:5]]
-FROZEN_P0 = 'd9e6c04315d528c1dfa86cad5fa43518930d13b3561b859e298cd7dcd8d08de0'
+# Parameters and relative paths: prep-p1/config/p1_params.json (paths relative to prep-p1).
+# Usage: python prep-p1/source/w03p1_run.py --report <dir outside prep-p1 and staging-p0> [--prep DIR] [--p0 DIR] [--root DIR]
+import sys, os, json, subprocess, hashlib, time, argparse
+SRC = os.path.dirname(os.path.abspath(__file__))
+ap = argparse.ArgumentParser(); ap.add_argument('--report', required=True); ap.add_argument('--prep', default=os.path.dirname(SRC)); ap.add_argument('--p0'); ap.add_argument('--root')
+A = ap.parse_args(); PREP = os.path.abspath(A.prep); CFG = json.load(open(os.path.join(PREP, 'config', 'p1_params.json'), encoding='utf-8'))
+P0 = os.path.abspath(A.p0 or os.path.join(PREP, CFG['paths']['p0'])); ROOT = os.path.abspath(A.root or os.path.join(PREP, CFG['paths']['root'])); REP = os.path.abspath(A.report)
+FROZEN_P0 = CFG['pins']['frozenP0SHA256SUMS']
+if not os.path.isfile(os.path.join(ROOT, CFG['pins']['contract'][0])):
+    raise SystemExit('root does not resolve to the 游戏 directory: %s' % ROOT)
 for d in (PREP, P0):
     if os.path.commonpath([d, REP]) == d:
         raise SystemExit('reports must stay outside %s' % d)
-os.makedirs(REP, exist_ok=True); SRC = os.path.dirname(os.path.abspath(__file__)); sha = lambda p: hashlib.sha256(open(p, 'rb').read()).hexdigest(); log = []
+os.makedirs(REP, exist_ok=True); sha = lambda p: hashlib.sha256(open(p, 'rb').read()).hexdigest(); log = []
 
 
 def step(name, ok, detail):
@@ -32,7 +38,10 @@ def run(script, *args):
 t0 = time.time()
 rows = [l.split('  ', 1) for l in open(os.path.join(P0, 'SHA256SUMS'), encoding='utf-8').read().splitlines() if l.strip()]
 bad = [p for h, p in rows if sha(os.path.join(P0, p)) != h]
-step('frozenP0', sha(os.path.join(P0, 'SHA256SUMS')) == FROZEN_P0 and not bad, {'SHA256SUMS': FROZEN_P0, 'files': len(rows), 'mismatch': bad[:3]})
+extra = sorted(os.path.relpath(os.path.join(dp, f), P0).replace(os.sep, '/') for dp, _, fs in os.walk(P0) for f in fs)
+extra = [p for p in extra if p != 'SHA256SUMS' and p not in {r[1] for r in rows}]
+step('frozenP0', sha(os.path.join(P0, 'SHA256SUMS')) == FROZEN_P0 and not bad and not extra and sha(os.path.join(ROOT, CFG['pins']['contract'][0])) == CFG['pins']['contract'][1],
+     {'SHA256SUMS': FROZEN_P0, 'files': len(rows), 'mismatch': bad[:3], 'unlisted': extra[:3]})
 c, o = run('w03_prep_p1.py', P0, ROOT, PREP); step('prepData', c == 0, o.strip().splitlines()[-1] if o.strip() else c)
 c, o = run('w03p1_plan.py', P0, ROOT, PREP); step('plan', c == 0, o.strip().splitlines()[-1] if o.strip() else c)
 base = ['--lod', '0', '--fbx', os.path.join(P0, 'fbx'), '--prep', PREP, '--p0', P0, '--root', ROOT, '--mode', 'p0-baseline']
