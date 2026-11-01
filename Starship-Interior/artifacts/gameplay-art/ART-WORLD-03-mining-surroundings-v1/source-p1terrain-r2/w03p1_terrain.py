@@ -13,8 +13,12 @@
 #   - corner normals over all 8 chunks of one LOD (angle weighted, 32 deg crease); smooth locked nodes take the shared reference
 #     normal of prep-p1/data/seam-normals.json, so any LOD mix shades continuously across a seam
 #   - FBX per chunk and LOD: the P0 / build_agp005b.py convention (RZ(-90), -Y forward, FBX_SCALE_UNITS) plus tangents
+#   r2 (MAIN277): the height function carries the 10 m ramp-top fade (w03p1_formula.py), so the ramp-end step lines find nothing;
+#   near LOD0 candidates take their heights from it; dump faces get the delivered MI_W03_DumpRock; budgets come from the prep
+#   candidate given (accepted near budgets), near and far caps are arguments (1.0 = hold the budget); zero tangents of the export are
+#   repaired afterwards by the driver (w03p1_fbx_tangents.py, E277-01)
 # Outputs: <work>/lod<N>/mesh/<unit>.npz + data/build.json, <work>/fbx/<unit>_LOD<N>.fbx, <work>/data/trial-lods.json
-# Usage: blender -b --python w03p1_terrain.py -- <P0 source dir> <prep-p1 dir> <work dir> <游戏 root> [far cap, default 2.0]
+# Usage: blender -b --python w03p1_terrain.py -- <P0 source dir> <prep dir> <work dir> <游戏 root> [far cap 2.0] [near cap 2.0] [fade m 0]
 import bpy, sys, os, json, math, time
 import numpy as np
 from mathutils import Vector
@@ -22,13 +26,14 @@ from mathutils.geometry import delaunay_2d_cdt
 from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 argv = sys.argv[sys.argv.index('--') + 1:]; P0SRC, PREP, WORK, ROOT = argv[:4]
-sys.path.insert(0, P0SRC); sys.dont_write_bytecode = True
-import w03_kit as K
-G = K.Ground(ROOT)
+sys.path.insert(0, P0SRC); sys.path.insert(0, os.path.dirname(os.path.realpath(__file__))); sys.dont_write_bytecode = True
+import w03_kit as K, w03p1_formula as WF
+FADE = float(argv[6]) if len(argv) > 6 else 0.0
+G = WF.fade_ground(K, ROOT, FADE)
 CFG = json.load(open(os.path.join(PREP, 'config', 'p1_params.json'), encoding='utf-8'))
 J = lambda n: json.load(open(os.path.join(PREP, 'data', n), encoding='utf-8'))
 LB, BE, SN, LP = J('locked-borders-lod.json'), J('bench-edges.json'), J('seam-normals.json'), J('lod-plan.json')
-B0 = json.load(open(os.path.join(WORK, 'base', 'data', 'build.json'), encoding='utf-8')); SLOTS = B0['slots']
+B0 = json.load(open(os.path.join(WORK, 'base', 'data', 'build.json'), encoding='utf-8')); SLOTS = dict(B0['slots'], dumprock='MI_W03_DumpRock')
 BUD = {u['unit']: [u['LOD0'], u['LOD1'], u['LOD2']] for u in LP['units']}
 STRIDE = [CFG['pit']['stepsPerTurnByLod'][0] // s for s in CFG['pit']['stepsPerTurnByLod']]
 # vertical tolerances (m) per LOD: natural ground near / far = the prep height-error budget (LOD0: trial choice), flat zones exact,
@@ -38,9 +43,9 @@ TOL = {'near': [0.15] + CFG['heightErrorBudgetM']['near'][1:], 'far': [0.5] + CF
 LINE_DP, RIDGE_DP = [0.05, 0.1, 0.5], [0.25, 1.0, 4.0]       # Douglas-Peucker (3D, m) of the analytic lines / 石脊 lines per LOD
 KEEP_OFF = 1.0                                              # constraint lines stay >= 1 m inside the chunk / outside the pit hole
 MARGIN = 0.75                                               # LOD1 / LOD2 insert at 75 % of the budget: room for the error between samples
-CAP = 2.0                                                   # safety cap = 2 x the prep plan budget: the trial builds to tolerance and reports
-                                                            # the triangles each chunk needs (the plan budgets are checked separately)
-FAR_CAP = float(argv[4]) if len(argv) > 4 else CAP          # far chunks: 1.0 = hold the plan budget and report the error it leaves
+CAP = float(argv[5]) if len(argv) > 5 else 2.0              # near cap as a multiple of the prep budget (2.0 = build to tolerance and report
+                                                            # the triangles needed; 1.0 = hold the budget)
+FAR_CAP = float(argv[4]) if len(argv) > 4 else 2.0          # far chunks: 1.0 = hold the plan budget and report the error it leaves
 REF = {}                                                    # LOD0 chunk meshes: the reference surface of LOD1 / LOD2
 UVM, CREASE = 4.0, CFG['normals']['creaseDeg']
 base = {}
@@ -224,7 +229,34 @@ def ramp_end_steps():
     return out
 
 
-RAMP_STEPS = ramp_end_steps()
+RAMP_STEPS = ramp_end_steps() if FADE <= 0 else []        # with the fade there is no step; the 0.6 m pair test would only flag steep slope
+
+
+def fade_kink_lines():
+    """r2: inside the ramp-top fade the clamp's slope breaks (road edges, cut crest / fill toe) fade out gradually but stay kinks; carry
+    them from s = L + 0.5 m (just past the end of the P0 analytic lines at s <= L: no near-coincident constraint points, which is what
+    made the E277-01 slivers) to the end of the fade as constraint lines"""
+    if FADE <= 0:
+        return []
+    R = K.DUMP_RAMP; a, b = np.array(R['a']), np.array(R['b']); L = float(np.linalg.norm(b - a)); u = (b - a) / L; nv = np.array([-u[1], u[0]])
+    ss = np.arange(L + 0.5, L + 5.0 + FADE + 0.01, 1.0); ls = np.arange(0.0, 60.0, 0.05); out = []
+    for side in (1.0, -1.0):
+        edge, clipb = [], []
+        for s in ss:
+            P = a + s * u + side * (R['hw'] + ls)[:, None] * nv
+            free = 1 - np.maximum(1 - K.smooth(K.FLAT_IN, K.FLAT_IN + K.FLAT_BLEND, G.zone_distance(P, skip=('pond',))), 0); H = G.dump(P) * free
+            rh = R['h0'] + (R['h1'] - R['h0']) * np.clip((s - R['flat']) / (L - R['flat']), 0, 1); lo, hi = rh - ls * R['fill'], rh + ls * R['cut']
+            inside = (H >= lo - 1e-9) & (H <= hi + 1e-9) & (ls > 0)
+            edge.append(P[0])
+            if inside.any():
+                clipb.append(P[int(np.argmax(inside))])
+        for nm, pts in (('fadeRoadEdge', edge), ('fadeClipBreak', clipb)):
+            if len(pts) >= 2:
+                Q = np.array(pts); out.append(('%s%+d' % (nm, int(side)), np.c_[Q, G.height(Q)]))
+    return out
+
+
+RAMP_STEPS = RAMP_STEPS + fade_kink_lines()                 # every LOD (the step lines are empty once the fade is in the function)
 
 
 def line_lods(nm):
@@ -266,7 +298,7 @@ def classify(V, F, base_slots):
     R = K.DUMP_RAMP; a, b = np.array(R['a']), np.array(R['b']); u = (b - a) / np.linalg.norm(b - a); s = (c[:, :2] - a) @ u
     ramp = (np.abs((c[:, :2] - a) @ np.array([-u[1], u[0]])) <= R['hw']) & (s >= 0) & (s <= np.linalg.norm(b - a))
     dpond = K.poly_dist(c[:, :2], G.pond); dam = (dpond > K.DAM['flat']) & (dpond < K.DAM['flat'] + K.DAM['rise'] + K.DAM['crest'] + K.DAM['fall'])
-    S[free & dump_in] = np.where(sl[free & dump_in] > 20, 'rock', 'dumptop'); S[free & ramp] = 'bench'; S[free & ~dump_in & ~ramp & dam] = 'dumptop'
+    S[free & dump_in] = np.where(sl[free & dump_in] > 20, 'dumprock', 'dumptop'); S[free & ramp] = 'bench'; S[free & ~dump_in & ~ramp & dam] = 'dumptop'
     rest = free & ~dump_in & ~ramp & ~dam; S[rest] = np.where(sl[rest] > 28, 'rock', 'regolith')
     return list(S)
 
@@ -310,8 +342,8 @@ def build_chunk(unit, lod):
     # far range is sharper than any 8948-triangle chunk); LOD1 / LOD2 = the LOD0 chunk. Flat-zone lattice points always take the
     # height function (exactly GG there), never an interpolated surface.
     Lp = lattice(poly, hole, 2.0 if near else 16.0); lflat = tol_class(Lp, near) == 'flat'
-    if lod == 0 and near:
-        inner = np.setdiff1d(np.arange(len(V0)), b['loop']); C = np.vstack([V0[inner], np.c_[Lp, G.height(Lp)]])
+    if lod == 0 and near:                                  # heights from the candidate function (equal to P0 outside the ramp-top fade)
+        inner = np.setdiff1d(np.arange(len(V0)), b['loop']); C = np.vstack([np.c_[V0[inner, :2], G.height(V0[inner, :2])], np.c_[Lp, G.height(Lp)]])
     else:
         RV, RF = (V0, b['F']) if lod == 0 else REF[unit]; onb = {tuple(V0[i]) for i in b['loop']}; rv = RV[[tuple(v) not in onb for v in RV.tolist()]]
         tree0 = BVHTree.FromPolygons([tuple(v) for v in RV.tolist()], RF.tolist(), all_triangles=True); zt = float(RV[:, 2].max() + 50.0); zl = np.full(len(Lp), np.nan)
@@ -465,6 +497,6 @@ for lod in (0, 1, 2):
     stats.append({'lod': lod, 'smoothSeamCornersSet': hits})
     json.dump({'schema': 'w03p1-trial-lod/1', 'lod': lod, 'units': recs, 'slots': SLOTS}, open(os.path.join(d, 'data', 'build.json'), 'w', encoding='utf-8'), indent=1)
 json.dump({'schema': 'w03p1-trial/1', 'note': 'trial on the P0 layout, not formal P1 geometry', 'tolerancesM': TOL, 'lineDP': LINE_DP, 'ridgeDP': RIDGE_DP,
-           'nearCapOfPlan': CAP, 'farCapOfPlan': FAR_CAP, 'rampEndStepLines': [n for n, _ in RAMP_STEPS],
+           'nearCapOfPlan': CAP, 'farCapOfPlan': FAR_CAP, 'rampTopFadeM': FADE, 'rampEndStepLines': [n for n, _ in RAMP_STEPS],
            'pitStride': STRIDE, 'chunks': stats}, open(os.path.join(WORK, 'data', 'trial-lods.json'), 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
 print('W03P1_TERRAIN_OK', sum(1 for s in stats if 'unit' in s), flush=True)

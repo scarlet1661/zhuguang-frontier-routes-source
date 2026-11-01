@@ -4,6 +4,8 @@
 #   heightVsLod0     LOD1 / LOD2 against LOD0 on a dense plan raster (near 1 m, far 8 m cell centres), not just at vertices:
 #                    natural ground within the prep budget (near 0.3 / 1.2 m, far 2 / 8 m), works (dump / ramp / dam) within the
 #                    analytic-line tolerance (0.25 / 1.0 m), flat zones within 5 mm; pit block excluded (own checks below)
+#                    r2 (MAIN277 b): the far rows are information only - far LODs are governed by the screen-error switch
+#                    (w03p1_switch_check.py), not by a 2 / 8 m height budget; near rows stay enforced
 #   pitChords        crest / toe chords of the kept spiral steps against the 180-step spiral: lateral <= 0.25 m (LOD1) / 1.0 m (LOD2)
 #   pitFaceAngle     every pit face triangle (slope > 45 deg inside the rim) within 64 - 76 deg
 #   shijiCrest       石脊 crest line points: LOD surface height within 2 m (LOD1) / 8 m (LOD2) of the P0 crest
@@ -86,7 +88,9 @@ for lod in (1, 2):
     out['far'] = {'cells': int(far.sum()), 'maxM': round(float(df[far].max()), 3), 'p99M': round(float(np.percentile(df[far], 99)), 3), 'budgetM': CFG['heightErrorBudgetM']['far'][lod],
                   'atB': [float(XF[jf, if_]), float(YF[jf, if_])]}
     hz['LOD%d' % lod] = out
-chk('heightVsLod0', all(v['maxM'] <= v['budgetM'] + 1e-9 for o in hz.values() for v in o.values()), hz)
+for o in hz.values():
+    o['far']['enforced'] = False; o['far']['note'] = 'information: far LODs follow the MAIN277 screen-error switch (w03p1_switch_check.py)'
+chk('heightVsLod0', all(v['maxM'] <= v['budgetM'] + 1e-9 for o in hz.values() for k, v in o.items() if k != 'far'), hz)
 # ---- pit chords and face angles
 ring, th0, delta = K.pit_block(); Kn = len(ring); Jn = K.PIT['turns'] * Kn; jj = np.arange(Jn + 1); ph = 2 * np.pi * (jj // Kn) + delta[jj % Kn]
 ang = th0 + K.PIT['dir'] * np.mod(ph, 2 * np.pi); rho_o = K.PIT['rho0'] - K.PIT['P'] * ph / (2 * np.pi); Bp, Pp = K.PIT['B'], K.PIT['P']
