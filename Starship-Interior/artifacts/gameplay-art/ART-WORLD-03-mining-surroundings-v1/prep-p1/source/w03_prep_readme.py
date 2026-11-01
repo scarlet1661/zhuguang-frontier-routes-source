@@ -27,7 +27,8 @@ SNCN = {'author the two tiling texture sets (regolith, rock) and the three MI pa
         'keep this preparation reproducible: w03p1_run.py after any parameter change': '任何参数改动后重跑 w03p1_run.py，保持本准备可复现'}
 NRCN = {'formal P1 terrain geometry (pit position / terrain refinement follow the real approach camera and sweeps)': '正式 P1 地形几何（坑位和细化跟真实进近机位与扫掠走）',
         'any pit move or sun change': '任何挪坑或改太阳方向', 'LOD switch distances, streaming / loading range, Nanite choice (Q1)': 'LOD 切换距离、流送 / 加载范围、是否 Nanite（Q1）',
-        'terrain collision channel (Q5)': '地形碰撞通道（Q5）', 'VistaGround / VistaRidges replacement at runtime (no duplicate ground)': '运行时替换 VistaGround / VistaRidges（不出现重复地面）'}
+        'terrain collision channel (Q5)': '地形碰撞通道（Q5）', 'LOD switch distances and streaming / loading range (traditional LOD0-2, no Nanite: Q1 answered)': 'LOD 切换距离与流送 / 加载范围（已定传统 LOD0–2、不用 Nanite）',
+'VistaGround / VistaRidges replacement at runtime (no duplicate ground)': '运行时替换 VistaGround / VistaRidges（不出现重复地面）'}
 PNCN = {'native FBX axis / unit / normal correspondence': '原生 FBX 轴向 / 单位 / 法线对应', 'current approach / whole-ship / camera sweep': '当前进近、整船与相机扫掠',
         '19-degree sun and pit readability in actual cockpit / chase views': '19° 太阳下实际驾驶舱 / 追尾视角的矿坑可读性', 'runtime replacement / loading without duplicate ground': '运行时替换 / 加载不出现重复地面'}
 src = CB['source']; CNK = {'nearTerrain': '近区', 'farTerrain': '远区'}; KIND = {'near-far seam': '近远接缝', 'near quadrant line': '近区象限线', 'far sector line': '远区扇区线'}
@@ -69,9 +70,10 @@ rows9 = '\n'.join('| `%s` | %s | %s | %s |' % (m['mi'], STCN.get(m['status'], m[
 QCN = {'Q1': '矿港地形导入走 Nanite，还是传统 LOD0–2 链？', 'Q2': '地形导入时是否原样保留 FBX 角点法线（不重算），保证分块接缝两侧一致？',
        'Q3': '地形材质能否读取顶点色（R 岩面 / G 扬尘 / B 矿粉）？', 'Q4': '矿港新增两套 2048 平铺贴图（含 mip 约 %.0f MB）是否在预算内？' % MP['newTextureMB'],
        'Q5': 'P1 地形碰撞保持 NoCollision，还是近区 4 块只对 Camera 通道做 complex-as-simple（追尾吊臂）？'}
-QWHY = {'Q1': '若用 Nanite，只做 LOD0 + 回退网格，本表 LOD 预算改作回退预算', 'Q2': '接缝规则要求两侧差 ≤ 0.1°；WORLD02 回执的最小点积 0.9815 是全部站件的统计，不针对地形接缝',
-        'Q3': '不能读则分区混合只靠两种 MI 和坡度分槽', 'Q4': '不行则岩面套降到 1024', 'Q5': 'P0 碰撞提案默认关闭'}
-rows10 = '\n'.join('| %s | %s | %s |' % (q['id'], QCN[q['id']], QWHY[q['id']]) for q in QQ['questions'])
+ACN = {'Q1': '传统 LOD0/1/2，不用 Nanite；屏幕阈值由 Codex 在运行时定', 'Q2': '导入作者提供的角点法线和切线，不重算；源头接缝 ≤ 0.1°，原生接缝由 Codex 导入后验证',
+       'Q3': '允许顶点色遮罩：R 岩面混合、G 扬尘、B 矿粉、A = 1；三个通道独立（不要求加和为 1），材质适配由 Codex 实现',
+       'Q4': '批准两套共享 2048（月壤、岩面），估算约 21.3 MiB；不设第三套，废石场复用岩面', 'Q5': '本次交付地形保持 NoCollision；相机查询代理要等原生航路复核后单独做，不用复杂碰撞顶替'}
+rows10 = '\n'.join('| %s | %s | %s |' % (q['id'], QCN[q['id']], ACN[q['id']]) for q in QQ['questions'])
 base = neg = None
 if REPD and os.path.isfile(os.path.join(REPD, 'lodcheck-p0-baseline.json')):
     base = json.load(open(os.path.join(REPD, 'lodcheck-p0-baseline.json'), encoding='utf-8')); neg = {}
@@ -114,7 +116,7 @@ README = f"""# ART-WORLD-03 石脊矿港 · P1 制作准备（准备清单 + 可
 
 **最小工程待定清单：**
 - Codex 回执中的待验项：{'；'.join(PNCN[x] for x in QQ['pendingNativeReceipt']['items'])}（`{QQ['pendingNativeReceipt']['source']}`）。
-- 另有 5 个问题，见 §8。
+- Q1–Q5 已由 Codex 答复（`{QQ['answeredBy']['path']}`，SHA `{QQ['answeredBy']['sha256']}`），见 §8；其中贴图样板已放行，在 `staging-p1-material-sample` 制作。
 
 ## 2 八块地形、边界锁点与接缝法线（`data/locked-borders-lod.json`、`data/seam-normals.json`）
 
@@ -241,9 +243,9 @@ python prep-p1/source/w03p1_run.py --report <包外报告目录>
 
 **正式 P1 的流程（等回执后）：** 按公式重建 → 插入约束轮廓 → 8 块合算法线 → 逐档减面（锁点和轮廓不动）→ 按 AGP005B 约定导出 → 逐档运行 `w03p1_lodcheck.py --mode p1` → 打包 + 负测试 → 冻结。
 
-## 8 需要 Codex 回答的问题（`data/codex-questions.json`）
+## 8 Codex 已答复的问题（`data/codex-questions.json`，答复见 `{QQ['answeredBy']['path']}`）
 
-| 编号 | 问题 | 为什么要问 |
+| 编号 | 问题 | Codex 答复（MAIN271） |
 |---|---|---|
 {rows10}
 

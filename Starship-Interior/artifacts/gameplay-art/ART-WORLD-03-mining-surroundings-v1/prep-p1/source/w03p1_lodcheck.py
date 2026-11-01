@@ -7,9 +7,10 @@ import numpy as np
 ap = argparse.ArgumentParser(); ap.add_argument('--lod', type=int, required=True); ap.add_argument('--fbx', required=True); ap.add_argument('--prep', required=True)
 ap.add_argument('--p0', required=True); ap.add_argument('--root', required=True); ap.add_argument('--report', required=True)
 ap.add_argument('--mode', default='p1', choices=('p0-baseline', 'p1')); ap.add_argument('--mutate', default='none', choices=('none', 'locked', 'budget', 'paint', 'normal'))
-A = ap.parse_args(); PREP, P0, REP = (os.path.abspath(x) for x in (A.prep, A.p0, A.report))
+A = ap.parse_args(); PREP, P0 = (os.path.realpath(x) for x in (A.prep, A.p0))
+REP = os.path.join(os.path.realpath(os.path.dirname(os.path.abspath(A.report))), os.path.basename(A.report))   # real directory: links resolved
 for d in (PREP, P0):
-    if os.path.commonpath([d, REP]) == d:
+    if os.path.normcase(os.path.commonpath([d, REP])) == os.path.normcase(d):
         raise SystemExit('the report must be written outside %s' % d)
 sys.path.insert(0, os.path.join(P0, 'source')); sys.dont_write_bytecode = True
 import w03_kit as K, w03_verify as VF, fbx_raw as FR

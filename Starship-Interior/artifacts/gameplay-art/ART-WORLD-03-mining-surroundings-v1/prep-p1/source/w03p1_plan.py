@@ -2,7 +2,7 @@
 # rules, material zones and the shared-texture plan, and the minimal Codex question list. Reads the frozen staging-p0 FBX (raw) and the
 # prep data of w03_prep_p1.py; writes prep-p1/data/{seam-normals, lod-plan, material-plan, codex-questions}.json only.
 # Usage: python w03p1_plan.py <staging-p0 dir> <游戏 root> <prep-p1 dir>
-import sys, os, json, math
+import sys, os, json, math, hashlib
 import numpy as np
 PKG, ROOT, OUT = [os.path.abspath(a) for a in sys.argv[1:4]]
 sys.path.insert(0, os.path.join(PKG, 'source')); sys.dont_write_bytecode = True
@@ -10,6 +10,8 @@ import w03_kit as K, fbx_raw as FR
 M = json.load(open(os.path.join(PKG, 'manifest.json'), encoding='utf-8')); J = lambda n: json.load(open(os.path.join(OUT, 'data', n), encoding='utf-8'))
 LB, BE, CB, MR = J('locked-borders-lod.json'), J('bench-edges.json'), J('chunk-borders.json'), J('material-reuse.json')
 CFG = json.load(open(os.path.join(OUT, 'config', 'p1_params.json'), encoding='utf-8'))
+AP, AH = CFG['pins']['answers']; assert hashlib.sha256(open(os.path.join(ROOT, AP), 'rb').read()).hexdigest() == AH, 'MAIN271 answer contract changed'
+AC = json.load(open(os.path.join(ROOT, AP), encoding='utf-8'))['decisions']                     # Codex answers to Q1 - Q5 (MAIN271)
 G = K.Ground(ROOT); src = CB['source']; CC = math.cos(math.radians(CFG['normals']['creaseDeg']))
 TER = [p for p in M['pieces'] if p['group'] in ('nearTerrain', 'farTerrain')]
 U = {}
@@ -146,7 +148,7 @@ json.dump({'source': src, 'zones': zones, 'paintZones': paint, 'materials': MI_P
            'mustCreate': ['T_W03_Regolith_BC / _N / _ORM', 'T_W03_Rock_BC / _N / _ORM', 'MI_W01_MoonRegolith', 'MI_W01_MinePitRock', 'MI_W03_DumpRock'],
            'directReuse': ['MI_AGP005B_VHaulRoad', 'MI_AGP005B_VGravel', 'MI_AGP005B_VPond', 'MI_AGP005B_VRock', 'MI_AGP005B_VRockDark', 'MI_AGP005B_VTyre',
                            'MI_AGP005B_HazardYellow', 'MI_AGP005B_HazardBlack', '现装 AGP005B 场坪 / 护栏 / 服务台 / 引导 / 场地材质（不动）'],
-           'colourReferences': MR['colourReferences'], 'vertexColourCandidate': MR['vertexColourProposal'],
+           'colourReferences': MR['colourReferences'], 'vertexColourMasks': dict(AC['Q3']['channels'], range=AC['Q3']['range'], note=AC['Q3']['note'], source=AP),
            'rules': ['no baked lighting or brightening in any texture (19 deg sun stays a runtime decision)', 'no new factory / dock / ship / mining-gameplay materials',
                      'texture conventions as accepted for WORLD02: DirectX normal (no green flip), ORM linear, slot binding by name']},
           open(os.path.join(OUT, 'data', 'material-plan.json'), 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
@@ -199,5 +201,9 @@ Q = {'source': src,
                   'keep this preparation reproducible: w03p1_run.py after any parameter change'],
      'needsRelease': ['formal P1 terrain geometry (pit position / terrain refinement follow the real approach camera and sweeps)', 'any pit move or sun change',
                       'LOD switch distances, streaming / loading range, Nanite choice (Q1)', 'terrain collision channel (Q5)', 'VistaGround / VistaRidges replacement at runtime (no duplicate ground)']}
+Q['answeredBy'] = {'path': AP, 'sha256': AH}
+for q in Q['questions']:
+    q['answer'] = AC[q['id']]
+Q['needsRelease'] = [x for x in Q['needsRelease'] if 'Nanite' not in x and 'collision' not in x] + ['LOD switch distances and streaming / loading range (traditional LOD0-2, no Nanite: Q1 answered)']
 json.dump(Q, open(os.path.join(OUT, 'data', 'codex-questions.json'), 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
 print('W03P1_PLAN seam smooth', len(smooth), 'crease', len(crease), 'maxGap %.4f' % gaps.max(), 'near', near, 'far', far, 'zones', len(zones), 'texMB', round(sum(t['approxMBWithMips'] for t in TEX), 1), flush=True)

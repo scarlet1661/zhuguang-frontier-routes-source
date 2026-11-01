@@ -12,15 +12,19 @@
 import sys, os, json, subprocess, hashlib, time, argparse
 SRC = os.path.dirname(os.path.abspath(__file__))
 ap = argparse.ArgumentParser(); ap.add_argument('--report', required=True); ap.add_argument('--prep', default=os.path.dirname(SRC)); ap.add_argument('--p0'); ap.add_argument('--root')
-A = ap.parse_args(); PREP = os.path.abspath(A.prep); CFG = json.load(open(os.path.join(PREP, 'config', 'p1_params.json'), encoding='utf-8'))
-P0 = os.path.abspath(A.p0 or os.path.join(PREP, CFG['paths']['p0'])); ROOT = os.path.abspath(A.root or os.path.join(PREP, CFG['paths']['root'])); REP = os.path.abspath(A.report)
+A = ap.parse_args(); PREP = os.path.realpath(A.prep); CFG = json.load(open(os.path.join(PREP, 'config', 'p1_params.json'), encoding='utf-8'))
+# real paths (links / junctions resolved) so a report directory can never point back into prep-p1 or the frozen P0
+P0 = os.path.realpath(A.p0 or os.path.join(PREP, CFG['paths']['p0'])); ROOT = os.path.realpath(A.root or os.path.join(PREP, CFG['paths']['root'])); REP = os.path.realpath(A.report)
 FROZEN_P0 = CFG['pins']['frozenP0SHA256SUMS']
 if not os.path.isfile(os.path.join(ROOT, CFG['pins']['contract'][0])):
     raise SystemExit('root does not resolve to the 游戏 directory: %s' % ROOT)
 for d in (PREP, P0):
-    if os.path.commonpath([d, REP]) == d:
+    if os.path.normcase(os.path.commonpath([d, REP])) == os.path.normcase(d):
         raise SystemExit('reports must stay outside %s' % d)
-os.makedirs(REP, exist_ok=True); sha = lambda p: hashlib.sha256(open(p, 'rb').read()).hexdigest(); log = []
+os.makedirs(REP, exist_ok=True)
+if any(os.path.normcase(os.path.commonpath([d, os.path.realpath(REP)])) == os.path.normcase(d) for d in (PREP, P0)):
+    raise SystemExit('report directory resolves into an input directory')
+sha =lambda p: hashlib.sha256(open(p, 'rb').read()).hexdigest(); log = []
 
 
 def step(name, ok, detail):
