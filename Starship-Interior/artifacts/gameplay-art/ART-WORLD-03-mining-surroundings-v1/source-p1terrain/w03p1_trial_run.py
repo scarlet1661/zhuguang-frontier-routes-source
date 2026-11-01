@@ -9,13 +9,15 @@
 #               the lodCapRatio totals; the same LOD checks again against that proposal
 #   6 extra     w03p1_trialcheck.py on all LODs (border identity, dense height error, pit chords / faces, 石脊 crest) + 3 tampered runs
 #   7 frozen    the three packages are re-checked unchanged; <work>/reports/trial-summary.json
-# Usage: python w03p1_trial_run.py --work <new trial dir>
+# Usage: python w03p1_trial_run.py --work <new trial dir> [--far-cap 2.0 | 1.0]
 import sys, os, json, hashlib, subprocess, argparse, time, shutil
 KIT = os.path.dirname(os.path.realpath(__file__)); M = os.path.dirname(KIT); ROOT = os.path.realpath(os.path.join(M, '..', '..', '..', '..'))
 P0, PREP, MAT = (os.path.join(M, d) for d in ('staging-p0', 'prep-p1', 'staging-p1-material-sample'))
 PWSH = r'C:\Users\A\.cache\codex-runtimes\codex-primary-runtime\dependencies\native\powershell\pwsh.exe'
 RUNBL = os.path.join(ROOT, 'Starship-Interior', 'artifacts', 'freight-art-v132', 'run_bl.ps1')
-ap = argparse.ArgumentParser(); ap.add_argument('--work', required=True); A = ap.parse_args(); WORK = os.path.realpath(A.work)
+ap = argparse.ArgumentParser(); ap.add_argument('--work', required=True)
+ap.add_argument('--far-cap', type=float, default=2.0, help='far chunks: cap as a multiple of the plan budget (1.0 = hold the plan, report the error)')
+A = ap.parse_args(); WORK = os.path.realpath(A.work)
 sha = lambda p: hashlib.sha256(open(p, 'rb').read()).hexdigest(); LOG = []
 
 
@@ -27,7 +29,7 @@ def step(name, ok, detail):
 
 def dump():
     if os.path.isdir(os.path.join(WORK, 'reports')):
-        json.dump({'note': 'P1 terrain tool-chain trial on the P0 layout; not formal geometry, not a delivery', 'steps': LOG},
+        json.dump({'note': 'P1 terrain tool-chain trial on the P0 layout; not formal geometry, not a delivery', 'farCapOfPlan': A.far_cap, 'steps': LOG},
                   open(os.path.join(WORK, 'reports', 'trial-summary.json'), 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
 
 
@@ -55,7 +57,7 @@ t = time.time(); r = subprocess.run([sys.executable, '-B', '-X', 'utf8', os.path
 step('base', r.returncode == 0 and 'W03_BUILD' in r.stdout, {'exit': r.returncode, 'out': r.stdout.strip()[-200:], 'err': r.stderr.strip()[-300:], 'seconds': round(time.time() - t)})
 t = time.time(); blog = os.path.join(WORK, 'bl_terrain.log')
 r = subprocess.run([PWSH, '-NoProfile', '-File', RUNBL, '-Script', os.path.join(KIT, 'w03p1_terrain.py'), '-Log', blog,
-                    '-ScriptArgs', '|'.join([os.path.join(P0, 'source'), PREP, WORK, ROOT])], capture_output=True, text=True, encoding='utf-8')
+                    '-ScriptArgs', '|'.join([os.path.join(P0, 'source'), PREP, WORK, ROOT, repr(A.far_cap)])], capture_output=True, text=True, encoding='utf-8')
 txt = open(blog, encoding='utf-8', errors='replace').read() if os.path.isfile(blog) else ''
 step('lods', r.returncode == 0 and 'exit 0' in r.stdout and 'W03P1_TERRAIN_OK' in txt,
      {'runbl': r.stdout.strip()[-120:], 'tail': [l for l in txt.splitlines() if 'Error' in l or 'W03P1_TERRAIN' in l or 'SystemExit' in l][-6:], 'seconds': round(time.time() - t)})

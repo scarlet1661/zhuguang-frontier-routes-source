@@ -14,7 +14,7 @@
 #     normal of prep-p1/data/seam-normals.json, so any LOD mix shades continuously across a seam
 #   - FBX per chunk and LOD: the P0 / build_agp005b.py convention (RZ(-90), -Y forward, FBX_SCALE_UNITS) plus tangents
 # Outputs: <work>/lod<N>/mesh/<unit>.npz + data/build.json, <work>/fbx/<unit>_LOD<N>.fbx, <work>/data/trial-lods.json
-# Usage: blender -b --python w03p1_terrain.py -- <P0 source dir> <prep-p1 dir> <work dir> <游戏 root>
+# Usage: blender -b --python w03p1_terrain.py -- <P0 source dir> <prep-p1 dir> <work dir> <游戏 root> [far cap, default 2.0]
 import bpy, sys, os, json, math, time
 import numpy as np
 from mathutils import Vector
@@ -40,6 +40,7 @@ KEEP_OFF = 1.0                                              # constraint lines s
 MARGIN = 0.75                                               # LOD1 / LOD2 insert at 75 % of the budget: room for the error between samples
 CAP = 2.0                                                   # safety cap = 2 x the prep plan budget: the trial builds to tolerance and reports
                                                             # the triangles each chunk needs (the plan budgets are checked separately)
+FAR_CAP = float(argv[4]) if len(argv) > 4 else CAP          # far chunks: 1.0 = hold the plan budget and report the error it leaves
 REF = {}                                                    # LOD0 chunk meshes: the reference surface of LOD1 / LOD2
 UVM, CREASE = 4.0, CFG['normals']['creaseDeg']
 base = {}
@@ -199,6 +200,33 @@ def clip_runs(P, poly, hole):
     return [r for r in runs if len(r) >= 2]
 
 
+def ramp_end_steps():
+    """the P0 height function switches the dump-ramp clamp off at s = -5 m and s = L + 5 m: beside the road that is a vertical step
+    (up to ~5.8 m at the top end). A line pair 0.6 m apart across each cut keeps the step at one place in every LOD instead of
+    each LOD smearing it differently; removing the step itself is a formula fix for formal P1."""
+    R = K.DUMP_RAMP; a, b = np.array(R['a']), np.array(R['b']); L = np.linalg.norm(b - a); u = (b - a) / L; nv = np.array([-u[1], u[0]])
+    ls = np.arange(-80.0, 80.01, 2.0); out = []
+    for k, (se, sg) in enumerate(((-5.0, -1.0), (L + 5.0, 1.0))):                # sg: the side where the clamp is off
+        Pi = a + (se - 0.3 * sg) * u + ls[:, None] * nv; Po = a + (se + 0.3 * sg) * u + ls[:, None] * nv
+        zi, zo = G.height(Pi), G.height(Po); st = np.abs(zi - zo) > 0.05
+        st = st | np.r_[st[1:], False] | np.r_[False, st[:-1]]                     # one sample of run-out on each side
+        runs, cur = [], []
+        for i, s_ in enumerate(st):
+            if s_:
+                cur.append(i)
+            elif cur:
+                runs.append(cur); cur = []
+        if cur:
+            runs.append(cur)
+        for r in runs:
+            if len(r) >= 2:
+                out += [('rampEndStep%d_in' % k, np.c_[Pi[r], zi[r]]), ('rampEndStep%d_out' % k, np.c_[Po[r], zo[r]])]
+    return out
+
+
+RAMP_STEPS = ramp_end_steps()
+
+
 def line_lods(nm):
     """dam lines and the ramp cut crest / fill toe to LOD1 (plan); the dump tier crests / toes stay in LOD2 too (the plan allows the
     plateau rim only, but without them the 37.6 deg tier kinks leave > 1 m between samples)"""
@@ -214,6 +242,9 @@ def constraint_lines(unit, lod, poly, hole):
         if lod not in line_lods(nm):
             continue
         P = densify(np.array(ln['pointsB'], float), 2.0); P[:, 2] = G.height(P[:, :2])
+        for r in clip_runs(P, poly, hole):
+            lines.append(dp3(r, LINE_DP[lod])); dense.append(r); names.append(nm)
+    for nm, P in RAMP_STEPS:                               # every LOD
         for r in clip_runs(P, poly, hole):
             lines.append(dp3(r, LINE_DP[lod])); dense.append(r); names.append(nm)
     for kind in ('crest', 'toe'):
@@ -299,7 +330,7 @@ def build_chunk(unit, lod):
     kd.balance()
     C = C[np.array([kd.find((float(p[0]), float(p[1]), 0.0))[2] >= KEEP_OFF for p in C], bool)] if len(C) else C
     cls = tol_class(C[:, :2], near); tol = np.array([TOL[c][lod] * (1.0 if lod == 0 or c == 'flat' else MARGIN) for c in cls])
-    budget = int(CAP * BUD[unit][lod]) - (len(pit[1]) if pit else 0); ins = np.zeros(len(C), bool); rounds = 0; limited = False
+    cap = CAP if near else FAR_CAP; budget = int(cap * BUD[unit][lod]) - (len(pit[1]) if pit else 0); ins = np.zeros(len(C), bool); rounds = 0; limited = False
     while True:
         P = np.vstack([FX, C[ins]]); out = delaunay_2d_cdt([Vector((float(x), float(y))) for x, y in P[:, :2]], edges, [], 0, 1e-6, True)
         ov, _, of, orig, _, _ = out; OV = np.zeros((len(ov), 3)); new = []
@@ -355,7 +386,7 @@ def build_chunk(unit, lod):
     S = classify(V, F, S)
     bdist = np.abs(K.poly_dist(OV[new, :2], poly)).min() if new else None
     res = {c: round(float((err[(cls == c) & ~ins & (hit >= 0)] / TOL[c][lod]).max()) if ((cls == c) & ~ins & (hit >= 0)).any() else 0.0, 3) for c in ('flat', 'works', 'near', 'far')}
-    st = {'unit': unit, 'lod': lod, 'triangles': int(len(F)), 'budget': BUD[unit][lod], 'overPlan': int(len(F)) > BUD[unit][lod], 'capTriangles': int(CAP * BUD[unit][lod]),
+    st = {'unit': unit, 'lod': lod, 'triangles': int(len(F)), 'budget': BUD[unit][lod], 'overPlan': int(len(F)) > BUD[unit][lod], 'capTriangles': int(cap * BUD[unit][lod]),
           'pitTriangles': int(len(pit[1])) if pit else 0,
           'pitStepsPerTurn': len(ks) if pit else None, 'rounds': rounds,
           'budgetLimited': limited, 'candidates': int(len(C)), 'inserted': int(ins.sum()), 'fixedPoints': int(len(FX)), 'constraintLines': len(lines),
@@ -434,5 +465,6 @@ for lod in (0, 1, 2):
     stats.append({'lod': lod, 'smoothSeamCornersSet': hits})
     json.dump({'schema': 'w03p1-trial-lod/1', 'lod': lod, 'units': recs, 'slots': SLOTS}, open(os.path.join(d, 'data', 'build.json'), 'w', encoding='utf-8'), indent=1)
 json.dump({'schema': 'w03p1-trial/1', 'note': 'trial on the P0 layout, not formal P1 geometry', 'tolerancesM': TOL, 'lineDP': LINE_DP, 'ridgeDP': RIDGE_DP,
+           'nearCapOfPlan': CAP, 'farCapOfPlan': FAR_CAP, 'rampEndStepLines': [n for n, _ in RAMP_STEPS],
            'pitStride': STRIDE, 'chunks': stats}, open(os.path.join(WORK, 'data', 'trial-lods.json'), 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
 print('W03P1_TERRAIN_OK', sum(1 for s in stats if 'unit' in s), flush=True)
