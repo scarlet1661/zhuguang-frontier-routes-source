@@ -106,7 +106,9 @@ def blind(view, log):
     for panel in ('off', 'on'):
         rows = []; prev = None
         for i, x in enumerate(log):
-            k = x['k']; mk = markers(x, panel); st = x['station']; hp = heading_point(view, k); rates, radial = [], []
+            k = x['k']; mk = markers(x, panel); st = dict(x['station']); hp = heading_point(view, k); rates, radial = [], []
+            if st['distM'] <= P['current']['stationRadiusM']:                  # inside the station's bounding sphere: the disc radius is undefined
+                st['inFrame'] = False
             if prev is not None:
                 for key, px in mk.items():
                     if key in prev[0]:

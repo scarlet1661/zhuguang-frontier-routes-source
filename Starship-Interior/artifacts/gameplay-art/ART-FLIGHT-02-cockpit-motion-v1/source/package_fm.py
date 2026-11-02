@@ -27,7 +27,8 @@ for clip in P['clips']:
         shutil.copyfile(os.path.join(fd, 'frames.json'), os.path.join(OUT, 'data', 'frames-%s.json' % sub))
 for f in ('cue-timeline.png', 'chase-baseline-vs-rebuild.png', 'blind-cues.png', 'main288-vs-rebuild.png', *['contact-%s%s.png' % (c, v) for c in P['clips'] for v in ('', '-chase')]):
     shutil.copyfile(os.path.join(WORK, 'boards', f), os.path.join(OUT, 'boards', f))
-shutil.copyfile(os.path.join(WORK, 'boards', 'blind-check.json'), os.path.join(OUT, 'data', 'blind-check.json'))
+for f in ('blind-check.json', 'chase-hangar-check.json'):                # blind reading; the chase hangar frames that stay uncovered (fm_chase_hangar.py)
+    shutil.copyfile(os.path.join(WORK, 'boards', f), os.path.join(OUT, 'data', f))
 for f in ('frame-reuse.json', 'resume-test.json'):                      # MAIN289 follow-up: what the objects passes reused / rendered, and the resume test
     shutil.copyfile(os.path.join(WORK, 'logs', f), os.path.join(OUT, 'data', f))
 shutil.copyfile(os.path.join(WORK, 'validate', 'baseline-vs-rebuild.png'), os.path.join(OUT, 'boards', 'baseline-vs-rebuild.png'))
@@ -51,7 +52,7 @@ inputs = [{'role': 'runtime formula (read only)', 'path': rel(os.path.join(RT, f
 inputs += [{'role': 'MAIN275 1080p Shipping still', 'path': rel(os.path.join(BD, f)), 'sha256': sha(os.path.join(BD, f))} for f in sorted(os.listdir(BD)) if f.endswith('.png')]
 inputs += [{'role': 'MAIN275 presentation record', 'path': rel(os.path.join(BD, f)), 'sha256': sha(os.path.join(BD, f))} for f in ('phase-35.json', 'phase-36.json')]
 inputs += [{'role': 'frozen package SHA256SUMS', 'path': rel(p), 'sha256': sha(p)} for p in (os.path.join(GA, 'ART-FLIGHT-01-flight-visuals-v1', 'staging-p1', 'SHA256SUMS.txt'),
-                                                                                         os.path.join(GA, 'ART-WORLD-01-system-foundation-v1', 'staging-p0', 'SHA256SUMS'))]
+                                                                                         os.path.join(GA, 'ART-WORLD-01-system-foundation-v1', 'staging-p0', 'SHA256SUMS.txt'))]
 inputs += [{'role': 'reused asset (read only)', 'path': rel(p), 'sha256': sha(p)} for p in (
     os.path.join(GA, 'ART-WORLD-01-system-foundation-v1', 'staging-p0', 'textures', 'T_W01_StarField_equirect.png'),
     os.path.join(GA, 'ART-WORLD-01-system-foundation-v1', 'staging-p0', 'data', 'system-layout.json'),
@@ -69,7 +70,7 @@ inputs += [{'role': 'MAIN288 reverse docking with manual brake (reference)', 'pa
            ('native.json', 'visual/MAIN288-cockpit-1080.json', 'visual/MAIN288-external-1080.json', 'visual/MAIN288-cockpit-1080-frames.jpg', 'visual/MAIN288-external-1080-frames.jpg')]
 for c in ('ART-FLIGHT-01-runtime-space-main235.json',):
     p = os.path.join(ROOT, 'Starship-Unreal-Lab', 'Docs', 'ArtContracts', c); inputs.append({'role': 'contract', 'path': rel(p), 'sha256': sha(p)})
-MF = {'asset': 'ART-FLIGHT-02 航行运动感样片（量子退出 → 抵港减速连续段；驾驶座 + 追尾两机位同机位开关对照，数字已遮）', 'task': 'MAIN282 / MAIN283 / MAIN284 / MAIN285', 'author': 'Claude',
+MF = {'asset': 'ART-FLIGHT-02 航行运动感样片（量子退出 → 进港 → 刹停 → 再接管 → 泊稳连续段；驾驶座 + 追尾两机位同机位开关对照，数字已遮）', 'task': 'MAIN282 – MAIN289', 'author': 'Claude',
       'date': '2026-11-01',
       'status': 'CPU presentation candidate: same camera / speed / exposure on/off comparison of the installed presentation and a proposal built from existing assets, from the MAIN275 cockpit seat and chase cameras, numbers covered for blind acceptance; route, speeds, attitude, body positions, HUD and gameplay unchanged',
       'flags': {'prototypeOnly': True, 'unrealVerified': False, 'gpuVerified': False, 'installed': False},
