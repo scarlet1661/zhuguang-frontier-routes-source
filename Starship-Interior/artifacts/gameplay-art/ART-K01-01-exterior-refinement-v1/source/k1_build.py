@@ -369,30 +369,47 @@ total = sum(r['tris'] for r in LOG['parts'].values()); LOG['triangles'] = total
 print('K1_BUILD triangles', total, 'budget', PR['triangleBudget'], flush=True)
 if total > PR['triangleBudget']: raise SystemExit('over the triangle budget: %d > %d' % (total, PR['triangleBudget']))
 
-# ---------------------------------------------------------------- shared atlas on UV0 (all parts at once), swatch band kept free on top
-bpy.context.view_layer.update()
-for o in bpy.data.objects: o.select_set(o.name in OBJ)
-bpy.context.view_layer.objects.active = OBJ[IDS[0]][0]
-bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
-bpy.ops.uv.smart_project(angle_limit=math.radians(PR['atlas'].get('angleDeg', 45.0)), island_margin=0.0, area_weight=0.0, correct_aspect=True, scale_to_bounds=False)
-bpy.ops.uv.average_islands_scale(); bpy.ops.uv.pack_islands(rotate=True, margin=PR['atlas']['islandMargin'])
-bpy.ops.object.mode_set(mode='OBJECT')
-band = PR['atlas']['swatchBand']
-for pid, (o, fa) in OBJ.items():
-    uv = o.data.uv_layers['UVMap']; a = np.zeros(len(uv.data) * 2, np.float32); uv.data.foreach_get('uv', a); a = a.reshape(-1, 2)
-    a[:, 1] *= (1.0 - band); uv.data.foreach_set('uv', a.ravel())
-
-# ---------------------------------------------------------------- AO bake into the atlas, whole ship as occluder
-S = PR['atlas']['size']; AO = bpy.data.images.new('K1_AO', S, S, alpha=False, float_buffer=False); AO.colorspace_settings.name = 'Non-Color'
-for m in SLOTMAT.values():
-    n = m.node_tree.nodes.new('ShaderNodeTexImage'); n.image = AO; m.node_tree.nodes.active = n
-SC.world = SC.world or bpy.data.worlds.new('World'); SC.world.light_settings.distance = PR['ao']['distanceM']
-SC.cycles.samples = PR['ao']['samples']; SC.render.bake.margin = PR['ao']['marginPx']; SC.render.bake.use_clear = True
-for o in bpy.data.objects: o.select_set(o.name in OBJ)
-bpy.context.view_layer.objects.active = OBJ[IDS[0]][0]
-t = time.time(); bpy.ops.object.bake(type='AO', target='IMAGE_TEXTURES', use_clear=True, margin=PR['ao']['marginPx']); LOG['aoBakeSeconds'] = round(time.time() - t, 1)
-AO.filepath_raw = os.path.join(OUT, 'textures', 'ao_bake.png'); AO.file_format = 'PNG'; AO.save()
-print('K1_BUILD ao', LOG['aoBakeSeconds'], flush=True)
+SWATCH = PR.get('swatchFrom')
+if not SWATCH:
+    # ------------------------------------------------------------ shared atlas on UV0 (all parts at once), swatch band kept free on top
+    bpy.context.view_layer.update()
+    for o in bpy.data.objects: o.select_set(o.name in OBJ)
+    bpy.context.view_layer.objects.active = OBJ[IDS[0]][0]
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.uv.smart_project(angle_limit=math.radians(PR['atlas'].get('angleDeg', 45.0)), island_margin=0.0, area_weight=0.0, correct_aspect=True, scale_to_bounds=False)
+    bpy.ops.uv.average_islands_scale(); bpy.ops.uv.pack_islands(rotate=True, margin=PR['atlas']['islandMargin'])
+    bpy.ops.object.mode_set(mode='OBJECT')
+    band = PR['atlas']['swatchBand']
+    for pid, (o, fa) in OBJ.items():
+        uv = o.data.uv_layers['UVMap']; a = np.zeros(len(uv.data) * 2, np.float32); uv.data.foreach_get('uv', a); a = a.reshape(-1, 2)
+        a[:, 1] *= (1.0 - band); uv.data.foreach_set('uv', a.ravel())
+    # ------------------------------------------------------------ AO bake into the atlas, whole ship as occluder
+    S = PR['atlas']['size']; AO = bpy.data.images.new('K1_AO', S, S, alpha=False, float_buffer=False); AO.colorspace_settings.name = 'Non-Color'
+    for m in SLOTMAT.values():
+        n = m.node_tree.nodes.new('ShaderNodeTexImage'); n.image = AO; m.node_tree.nodes.active = n
+    SC.world = SC.world or bpy.data.worlds.new('World'); SC.world.light_settings.distance = PR['ao']['distanceM']
+    SC.cycles.samples = PR['ao']['samples']; SC.render.bake.margin = PR['ao']['marginPx']; SC.render.bake.use_clear = True
+    for o in bpy.data.objects: o.select_set(o.name in OBJ)
+    bpy.context.view_layer.objects.active = OBJ[IDS[0]][0]
+    t = time.time(); bpy.ops.object.bake(type='AO', target='IMAGE_TEXTURES', use_clear=True, margin=PR['ao']['marginPx']); LOG['aoBakeSeconds'] = round(time.time() - t, 1)
+    AO.filepath_raw = os.path.join(OUT, 'textures', 'ao_bake.png'); AO.file_format = 'PNG'; AO.save()
+    print('K1_BUILD ao', LOG['aoBakeSeconds'], flush=True)
+else:
+    # ------------------------------------------------------------ backup parts reuse the main texture set: each face maps into one flat swatch
+    SWD = json.load(open(SWATCH, encoding='utf-8'))['swatches']; SR = PR['swatchRoles']; LOG['swatchUse'] = {}
+    for pid, (o, fa) in OBJ.items():
+        me = o.data; bvhp = bvh_without(pid); uvl = me.uv_layers['UVMap']; slots = SRCM[pid]['slots']; use = {}
+        for i, p in enumerate(me.polygons):
+            c = Vector(p.center); n = Vector(p.normal)
+            if fa['chamfer'][i] == 1: role = PR['swatchEdge']                              # bevelled rim: steel edge trim
+            elif pid in PR.get('sealParts', IDS) and p.area < PR['sealFaceMaxCm2'] / 1e4 and bvhp.find_nearest(o.location + c, PR['sealGapCm'] / 100.0)[0] is not None: role = 'seal'
+            else: role = SR[pid][slots[p.material_index]]
+            sw = SWD[role]; cu, cv = sw['uvCentre']; hu, hv = sw['uvHalf']; use[role] = use.get(role, 0) + 1
+            t1 = (Vector(me.vertices[p.vertices[1]].co) - Vector(me.vertices[p.vertices[0]].co)); t1 = t1.normalized() if t1.length > 1e-12 else Vector((1, 0, 0)); t2 = n.cross(t1)
+            xy = [((Vector(me.vertices[v].co) - c).dot(t1), (Vector(me.vertices[v].co) - c).dot(t2)) for v in p.vertices]; k = min(hu, hv) / max(1e-9, max(max(abs(x), abs(y)) for x, y in xy))
+            for li, (x, y) in zip(p.loop_indices, xy): uvl.data[li].uv = (cu + x * k, cv + y * k)
+        LOG['swatchUse'][pid] = use
+    print('K1_BUILD swatches', json.dumps(LOG['swatchUse']), flush=True)
 
 # ---------------------------------------------------------------- composer data + FBX export
 D = {}
@@ -409,4 +426,8 @@ np.savez_compressed(os.path.join(OUT, 'data', 'atlas.npz'), **{'%s__%s' % (pid, 
 LOG['seconds'] = round(time.time() - T0, 1)
 json.dump(LOG, open(os.path.join(OUT, 'data', 'build-log.json'), 'w', encoding='utf-8'), indent=1)
 json.dump({'parts': {pid: {'fbx': 'fbx/%s.fbx' % pid} for pid in IDS}}, open(os.path.join(OUT, 'data', 'candidate-geo.json'), 'w', encoding='utf-8'), indent=1)
+if SWATCH:                                                                         # backup binding: same private material, the main textures by relative path
+    json.dump({'attempt': PR.get('attempt'), 'parts': {pid: {'fbx': 'fbx/%s.fbx' % pid, 'slotMaterials': {s: 'K01Ext' for s in SRCM[pid]['slots']}} for pid in IDS},
+               'textures': PR['texturesRel'], 'materials': {'K01Ext': {}}, 'swatchesFrom': PR['swatchFromRel']},
+              open(os.path.join(OUT, 'data', 'candidate.json'), 'w', encoding='utf-8'), indent=1)
 print('K1_BUILD_OK', LOG['triangles'], LOG['seconds'], flush=True)

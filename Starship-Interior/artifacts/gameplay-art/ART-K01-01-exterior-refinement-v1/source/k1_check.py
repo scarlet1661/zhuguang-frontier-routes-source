@@ -110,7 +110,7 @@ for pid in IDS:
     print('K1_CHECK', pid, json.dumps(r), flush=True)
 R['triangles'] = total; check('triangle budget (%d <= %d)' % (total, PR['triangleBudget']), total <= PR['triangleBudget'], total)
 S = PR['atlas']['size']; cover = np.zeros((S, S), np.int16)                               # UV0 overlap: texel centres strictly inside two triangles
-for pid in IDS:
+for pid in ([] if PR.get('uvSwatchMapping') else IDS):                                    # backup parts sit on flat swatches: sharing is by design
     b = k1_fbx.batch_models(os.path.join(CAND, CJ['parts'][pid]['fbx']), wanted={pid})[pid]; T = k1_fbx.triangles(b); U = b['UV']['UVMap'][T]
     for t in U:
         px = t[:, 0] * S - 0.5; py = (1 - t[:, 1]) * S - 0.5; x0, x1 = max(int(np.floor(px.min())), 0), min(int(np.ceil(px.max())), S - 1); y0, y1 = max(int(np.floor(py.min())), 0), min(int(np.ceil(py.max())), S - 1)
@@ -119,7 +119,8 @@ for pid in IDS:
         if abs(d) < 1e-12: continue
         l1 = ((by - cy) * (X - cx) + (cx - bx) * (Y - cy)) / d; l2 = ((cy - ay) * (X - cx) + (ax - cx) * (Y - cy)) / d; m = (l1 > 1e-4) & (l2 > 1e-4) & (1 - l1 - l2 > 1e-4)
         cover[Y[m], X[m]] += 1
-R['uv0OverlapTexels'] = int((cover > 1).sum()); R['uv0OverlapShare'] = R['uv0OverlapTexels'] / float((cover > 0).sum())
+R['uv0OverlapTexels'] = int((cover > 1).sum()); R['uv0OverlapShare'] = R['uv0OverlapTexels'] / float(max(1, (cover > 0).sum()))
+if PR.get('uvSwatchMapping'): R['uv0Mapping'] = 'flat swatches of the main texture set (faces of one role share a swatch by design)'
 check('UV0 atlas overlap below 0.01 %% of the used texels (%d texels: stacked parallel shoulder faces in one projection chart share texels)' % R['uv0OverlapTexels'],
       R['uv0OverlapShare'] < 1e-4, R['uv0OverlapShare'])
 R['coplanarOverlaps'] = {'source': coplanar(cop_src), 'candidate': coplanar(cop_new)}
