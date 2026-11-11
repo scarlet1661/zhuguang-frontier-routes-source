@@ -1,0 +1,77 @@
+// ART-UI-15 destination overview staging-p1 (Claude, MAIN443): only what E443-01 / E443-02 and the origin binding change.
+//   A  the adapter alone (node): text sizes, labels at the new sizes, the ends from snapshot.Origin / Flight.State.Dock, pause keeps the ends
+//   B  the page (headless Edge): no shrunk or overflowing text, scrolling content, the main action outside it, hit areas
+// Coordinates, projection, straight distances and the three marks are staging-p0 evidence and are not tested again (du_prep.py asserts they are equal).
+// Usage: node du_shots.js <playwright-core dir> <edge exe> <destination-overview.html> <out dir> <overview-adapter.js> <overview.json>
+const [PW, EDGE, HTML, OUT, ADAPTER, DATA] = process.argv.slice(2);
+const { chromium } = require(PW); const fs = require('fs'); const path = require('path'); const { pathToFileURL } = require('url'); const { adapt, list } = require(ADAPTER);
+const D = JSON.parse(fs.readFileSync(DATA, 'utf8')); const base = pathToFileURL(HTML).href; const errors = []; const mk = d => (fs.mkdirSync(d, { recursive: true }), d);
+const res = {}; const check = (k, v, info) => { res[k] = !!v; if (!v) errors.push('check failed: ' + k + (info !== undefined ? ' ' + JSON.stringify(info).slice(0, 900) : '')); };
+const ids = D.places.map(p => p.id); const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+const docked = (dock, destination) => ({ data: D, snapshot: { HasTransit: false, Valid: true }, flight: { dock, destination }, preview: D.straight[dock] && D.straight[dock][destination] ? { valid: true, straightMetres: D.straight[dock][destination].straightMetres } : null });
+const transit = (Origin, Destination, more) => ({ data: D, snapshot: Object.assign({ HasTransit: true, Valid: true, Origin, Destination }, more || {}), flight: { dock: '', destination: Destination }, preview: null });
+function clean(V) { const bad = []; if (!V) return bad; const [W, H] = V.size; const L = V.items.filter(i => i.label); const fixed = [V.barBox].concat(V.captionBox ? [V.captionBox] : []);
+  for (const m of V.items) for (const f of fixed) if (hit({ x: m.at[0] - 9, y: m.at[1] - 9, w: 18, h: 18 }, f)) bad.push([m.label || 'mark', 'mark on the scale or caption']);
+  for (const a of L) { const b = a.labelBox; if (!a.labelClear) bad.push([a.label, 'not clear']); if (b.x < 0 || b.y < 0 || b.x + b.w > W || b.y + b.h > H) bad.push([a.label, 'outside']);
+    for (const m of V.items) if (hit(b, { x: m.at[0] - 8, y: m.at[1] - 8, w: 16, h: 16 })) bad.push([a.label, 'on a mark']); for (const o of L) if (o !== a && hit(b, o.labelBox)) bad.push([a.label, o.label]); for (const f of fixed) if (hit(b, f)) bad.push([a.label, 'on the scale or caption']); }
+  return bad; }
+(async () => {
+  // ---------------- A: E443-01 in the adapter
+  let n = 0, bad = [], small = [];
+  for (const mode of [docked, transit]) for (const f of ids) for (const t of ids) { if (f === t) continue; n++; const v = adapt(mode(f, t)); for (const b of clean(v.overview).concat(clean(v.local))) bad.push([mode.name, f, t].concat(b));
+    for (const p of list(v)) if (p.t === 'text' && p.size < (p.role === 'placeName' || p.role === 'readout' ? 21 : 18)) small.push([p.s, p.size, p.role]); if (v.from !== f || v.to !== t) bad.push([mode.name, f, t, 'ends']); }
+  check('A E443-01 all ' + n + ' docked and transit pairs: place names and the distance are 21 SU, scale / legend / caption 18 SU, nothing smaller', n === 112 && small.length === 0, small.slice(0, 6));
+  check('A E443-01 at those sizes every label is inside its view and clear of marks, stems, other labels, the scale bar and the caption', bad.length === 0, bad.slice(0, 8));
+  check('A view sizes stay 352 SU wide', D.overview.size[0] === 352 && D.locals.every(l => l.size[0] === 352));
+  // ---------------- A: the origin binding of the receipt
+  let a = adapt(transit('haven', 'outer_hub')); check('A origin: an admitted transfer reads snapshot.Origin and snapshot.Destination', a.transit && !a.docked && a.from === 'haven' && a.to === 'outer_hub' && a.legend.from === '出发' && a.readOnly && a.readout === null, a);
+  a = adapt({ data: D, snapshot: { HasTransit: true, Valid: true, Origin: 'haven', Destination: 'outer_hub' }, flight: { dock: 'relay', destination: 'meadow' }, preview: { valid: true, straightMetres: 5 } }); check('A origin: during a transfer the flight fields and a stray preview are not used', a.from === 'haven' && a.to === 'outer_hub' && a.readout === null && !a.docked, [a.from, a.to]);
+  for (const o of ['', undefined, null, 'nowhere_9', '启明港']) { a = adapt(transit(o, 'outer_hub')); check('A origin ' + JSON.stringify(o) + ' during a transfer: no origin marker, destination still shown; a name is never mapped back to an id', a.from === null && a.to === 'outer_hub' && a.legend.from === null && a.overview.items.filter(i => i.role !== 'other').length === 1, [a.from, a.to]); }
+  a = adapt({ data: D, snapshot: { HasTransit: true, Valid: false, Origin: 'haven', Destination: 'outer_hub' }, flight: { dock: '', destination: 'meadow' } }); check('A an invalid snapshot is no transfer: its Origin is not used; without a dock there is no origin and the selected destination alone is marked', !a.transit && a.from === null && a.to === 'meadow', [a.from, a.to]);
+  a = adapt({ data: D, snapshot: { HasTransit: false, Valid: true, Origin: 'relay' }, flight: { dock: '', destination: '' } }); check('A no transfer and no dock: nothing is shown; an old Origin is not inferred', a.shown === false && a.height === 0 && list(a).length === 0);
+  a = adapt({ data: D, snapshot: {}, flight: { dock: 'atlantis', destination: 'meadow' } }); check('A an unknown dock id is no dock', !a.docked && a.from === null && a.to === 'meadow');
+  a = adapt(docked('haven', 'belt_mine')); check('A docked: current = Flight.State.Dock, destination = Flight.Destination, distance shown once', a.docked && a.from === 'haven' && a.to === 'belt_mine' && a.legend.from === '当前' && a.readout === '直线 ' + D.straight.haven.belt_mine.label && list(a).filter(p => p.t === 'text' && p.s.includes('km') && p.role === 'readout').length === 1, a.readout);
+  const plain = JSON.stringify(adapt(transit('haven', 'outer_hub'))); check('A pause, load and phase changes keep the ends: Suspended, Phase, Epoch, ElapsedSeconds do not change the output', ['Suspended', 'Phase', 'Epoch', 'ElapsedSeconds'].every(k => JSON.stringify(adapt(transit('haven', 'outer_hub', { [k]: k === 'Suspended' ? true : k === 'Phase' ? 'braking' : 7 }))) === plain));
+  check('A still no route, ship or seconds in the output', !/route|ship|秒/.test(plain) && !/秒/.test(JSON.stringify(list(adapt(docked('haven', 'belt_mine'))))));
+  // ---------------- the editable SVG: the same display lists
+  const K = Object.assign({ panel: '#0e1a1f', well: '#0a151a', body: '#13282e' }, D.colours), col = c => K[c] || c, esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); let svg = '', oy = 0; const fx = JSON.parse(fs.readFileSync(path.join(path.dirname(ADAPTER), 'fixture.json'), 'utf8'));
+  for (const id of ['near', 'outer', 'transit']) { const s = fx.states[id], A = adapt(s.snapshot.HasTransit ? transit(s.snapshot.Origin, s.snapshot.Destination) : docked(s.flight.dock, s.flight.destination)); const at = v => (v.fill ? ` fill="${col(v.fill)}"` : ' fill="none"') + (v.stroke ? ` stroke="${col(v.stroke)}" stroke-width="${v.sw}"` : '');
+    svg += `<g id="state-${id}" transform="translate(14 ${oy + 14})"><title>${esc(s.title)}</title>\n` + list(A).map(p => p.t === 'rect' ? `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}"${at(p)}/>` : p.t === 'line' ? `<line x1="${p.x1}" y1="${p.y1}" x2="${p.x2}" y2="${p.y2}" stroke="${col(p.stroke)}" stroke-width="${p.sw}"/>`
+      : p.t === 'circle' ? `<circle cx="${p.cx}" cy="${p.cy}" r="${p.r}"${at(p)}/>` : p.t === 'poly' ? `<polygon points="${p.pts.map(z => z.join(',')).join(' ')}"${at(p)}/>` : `<text x="${p.x}" y="${p.y}" font-size="${p.size}" fill="${col(p.fill)}" dominant-baseline="central" data-role="${p.role}">${esc(p.s)}</text>`).join('\n') + '\n</g>\n'; oy += A.height + 28; }
+  fs.writeFileSync(path.join(mk(OUT), 'destination-overview.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 ${oy}" width="380" height="${oy}" font-family="Microsoft YaHei, Noto Sans SC, sans-serif">\n<rect width="380" height="${oy}" fill="${K.panel}"/>\n${svg}</svg>\n`);
+  const sizes = (svg.match(/font-size="(\d+)"/g) || []).map(s => +s.match(/\d+/)[0]); check('A editable SVG: three state groups, text kept as text, no font below 18', (svg.match(/<g id="state-/g) || []).length === 3 && sizes.length > 10 && Math.min(...sizes) >= 18, Math.min(...sizes));
+  // ---------------- B: the page
+  const browser = await chromium.launch({ executablePath: EDGE, headless: true });
+  async function open(r, state, scroll) { const p = await browser.newPage({ viewport: { width: r === 1080 ? 1920 : 1280, height: r === 1080 ? 1080 : 720 }, deviceScaleFactor: 1 }); p.on('pageerror', e => errors.push(String(e))); p.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+    await p.goto(`${base}?r=${r}&card=1&state=${state}` + (scroll ? '&scroll=' + scroll : '')); await p.waitForFunction(() => window.__ready); return p; }
+  const St = p => p.evaluate(() => __state()); const info = {};
+  const geom = s => s.page.w === 380 && s.page.x === 1508 && s.page.y === 32 && s.view.x === 1522 && s.view.w === 352 && s.page.y + s.page.h <= 980 && (!s.block || (s.block.x === 1522 && s.block.w === 352));
+  // text: asked size kept (nothing shrinks), minimum sizes in SU and in pixels of this tier, and no text wider than the room it has
+  const textBad = (s, r) => s.texts.filter(t => { const min = t.role === 'placeName' || t.role === 'readout' || t.role === 'action' ? 21 : 18, px = t.size * r / 1080, minPx = min === 21 ? 14 : 12; return t.size < min || px + 1e-9 < minPx || (t.room > 0 && t.w > t.room); }).map(t => [t.s, t.size, t.w, t.room]);
+  const actionFree = s => !s.action || (s.action.y >= s.view.y + s.view.h && s.action.y + s.action.h <= s.page.y + s.page.h - 14 + 1e-6 && s.hits.every(h => h.y + h.h <= s.action.y && h.y >= s.view.y - 1e-6 && h.y + h.h <= s.view.y + s.view.h + 1e-6));
+  for (const r of [1080, 720]) {
+    const t = 'B r' + r + ' ', dir = mk(path.join(OUT, 'frames', String(r)));
+    let p = await open(r, 'near'), s = await St(p);
+    check(t + 'near: panel 380 / 352 / 32 / 14, page above the bottom 100 SU margin', geom(s), [s.page, s.view]);
+    check(t + 'E443-01 near: every text of the panel at its asked size, place names (list, map, route ends) >= 21 SU = ' + (21 * r / 1080).toFixed(1) + ' px, secondary >= 18 SU = ' + (18 * r / 1080).toFixed(1) + ' px, none wider than its room', s.texts.length > 20 && textBad(s, r).length === 0, textBad(s, r));
+    check(t + 'E443-02 near: 启航 · C sits below the scrolling content, inside the panel, covered by nothing; the seven port buttons are the only other hit areas', s.action && actionFree(s) && s.hits.length === 7 && s.hits.every(h => h.id.startsWith('port:')), [s.action, s.view]);
+    info['near scrollMax r' + r] = s.scrollMax; await p.screenshot({ path: path.join(dir, 'k01-near-port-choice.png') }); await p.close();
+    p = await open(r, 'long'); s = await St(p); const a0 = s.action;
+    check(t + 'E443-02 long chain at the top: six route rows make the content taller than the view; it scrolls instead of shrinking; the action is in place and free', s.nodes.length === 6 && s.scrollMax > 0 && s.scroll === 0 && s.bar && geom(s) && actionFree(s) && textBad(s, r).length === 0, [s.contentHeight, s.view.h, textBad(s, r)]);
+    check(t + 'long chain at the top: all eight places of the list, the legend and both views are visible without scrolling; only the distance and the route rows need it', s.block.y + s.A.mapsBottom <= s.view.y + s.view.h && s.hits.length === 7, [s.block, s.A.mapsBottom, s.view]);
+    await p.evaluate(() => __set({ scroll: 1e9 })); s = await St(p); const lastRow = s.texts.filter(x => x.s === '砾环采掘点' && x.size === 22).slice(-1)[0];
+    check(t + 'E443-02 long chain scrolled to the end: the last route row is inside the view, the action has not moved and is still free, hit areas stay inside the view', s.scroll === s.scrollMax && lastRow && lastRow.y + 12 <= s.view.y + s.view.h && JSON.stringify(s.action) === JSON.stringify(a0) && actionFree(s) && geom(s), [lastRow, s.view, s.hits.length]);
+    await p.screenshot({ path: path.join(dir, 'k02-outer-long-chain-scrolled.png') });
+    const before = s.A.to; const visible = s.hits.map(h => h.id); await p.evaluate(id => __click(id), visible[0]); s = await St(p); check(t + 'scrolled: a port button still selects through the existing command and the scroll position is kept', visible.length > 0 && s.A.to === visible[0].slice(5) && s.A.to !== before && s.scroll > 0, [visible, s.A.to]); await p.close();
+    p = await open(r, 'outer'); s = await St(p); check(t + 'outer with an unknown chain: two route rows only, same geometry, action free', s.nodes.length === 2 && geom(s) && actionFree(s) && s.A.local.region === 3 && textBad(s, r).length === 0, [s.nodes, textBad(s, r)]); info['outer scrollMax r' + r] = s.scrollMax; await p.close();
+    p = await open(r, 'transit'); s = await St(p); const A0 = JSON.stringify(s.A);
+    check(t + 'transit: read-only, no list, no hit area, no action, no distance, text sizes kept', s.hits.length === 0 && s.action === null && s.A.readOnly && s.A.readout === null && s.A.from === 'haven' && geom(s) && textBad(s, r).length === 0 && !s.texts.some(x => x.s.includes('当前停靠')), [s.hits, textBad(s, r)]);
+    await p.evaluate(() => __click('port:meadow')); await p.evaluate(() => __set({ snapshot: { Suspended: true, Phase: 'braking' } })); s = await St(p); check(t + 'transit: a port command and a pause change nothing in the preview', JSON.stringify(s.A) === A0);
+    await p.evaluate(() => __set({ snapshot: { Origin: '' } })); s = await St(p); check(t + 'transit with no valid origin id: the origin marker and its legend are hidden, the destination stays', s.A.from === null && s.A.to === 'outer_hub' && !s.texts.some(x => x.s === '出发' || x.s === '启明港'), s.texts.map(x => x.s));
+    await p.evaluate(() => __set({ snapshot: { Origin: 'haven' } })); await p.screenshot({ path: path.join(dir, 'k03-transit-read-only.png') });
+    if (r === 1080) info.longestRowWithSeconds = await p.evaluate(() => { const c = document.createElement('canvas').getContext('2d'); c.font = '21px "Microsoft YaHei","Noto Sans SC",sans-serif'; return { text: '青禾地表港 · 地表港 · 量子 999 秒', widthSU: +c.measureText('青禾地表港 · 地表港 · 量子 999 秒').width.toFixed(1), roomSU: 332 }; }); await p.close();
+  }
+  await browser.close(); const tot = Object.keys(res).length, ok = Object.values(res).filter(Boolean).length;
+  fs.writeFileSync(path.join(OUT, 'overview-check.json'), JSON.stringify({ task: 'ART-UI-15 destination overview staging-p1 (MAIN443)', passed: ok, total: tot, errors, scope: 'only E443-01 (text sizes), E443-02 (scrolling content, fixed action) and the origin binding. Coordinates, projection, distances and marks are staging-p0 evidence, asserted equal by du_prep.py and not tested again.', info, checks: res }, null, 1));
+  console.log('DU_SHOTS', ok + '/' + tot, JSON.stringify(info), errors.length ? 'ERRORS\n' + errors.slice(0, 14).join('\n') : 'ok'); process.exit(errors.length ? 1 : 0);
+})();
