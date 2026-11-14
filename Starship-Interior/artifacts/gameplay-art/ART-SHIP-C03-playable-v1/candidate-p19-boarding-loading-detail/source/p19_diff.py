@@ -1,0 +1,20 @@
+# ART-SHIP-C03 candidate-p19-boarding-loading-detail (Claude, MAIN512): what changed in the three 720p pairs - changed pixels (> 6 / 255) and structure
+# edges (Sobel on luminance > 0.08), whole frame and inside the pixels the after-state ray mask gives to the six changed parts. Usage: python p19_diff.py <work>
+import sys, os, json
+import numpy as np
+from PIL import Image
+W = sys.argv[1]; rep = {}
+lum = lambda a: (0.2126 * a[..., 0] + 0.7152 * a[..., 1] + 0.0722 * a[..., 2]) / 255.0
+def edges(L):
+    gx = np.zeros_like(L); gy = np.zeros_like(L); gx[1:-1, 1:-1] = (L[:-2, 2:] + 2 * L[1:-1, 2:] + L[2:, 2:]) - (L[:-2, :-2] + 2 * L[1:-1, :-2] + L[2:, :-2]); gy[1:-1, 1:-1] = (L[2:, :-2] + 2 * L[2:, 1:-1] + L[2:, 2:]) - (L[:-2, :-2] + 2 * L[:-2, 1:-1] + L[:-2, 2:])
+    return np.hypot(gx, gy) > 0.08
+for vn in ('boarding', 'lift-ground', 'lift-deck'):
+    b = np.asarray(Image.open(os.path.join(W, 'views', 'C03P19_%s_before.png' % vn)).convert('RGB')).astype(int); a = np.asarray(Image.open(os.path.join(W, 'views', 'C03P19_%s_after.png' % vn)).convert('RGB')).astype(int)
+    assert a.shape == b.shape == (720, 1280, 3)
+    m = np.load(os.path.join(W, 'mask-%s.npy' % vn)).repeat(4, 0).repeat(4, 1); ch = np.abs(a - b).max(-1) > 6; eb, ea = edges(lum(b)), edges(lum(a)); r = {}
+    for name, sel in (('frame', np.ones_like(ch)), ('changedParts', m == 1)):
+        n = int(sel.sum()); r[name] = {'pixels': n, 'changedShare': round(float(ch[sel].mean()), 4) if n else 0.0, 'edgePixelsBefore': int(eb[sel].sum()), 'edgePixelsAfter': int(ea[sel].sum()),
+                                        'meanLuminanceBefore': round(float(lum(b)[sel].mean()), 4) if n else None, 'meanLuminanceAfter': round(float(lum(a)[sel].mean()), 4) if n else None}
+    rep[vn] = r
+json.dump(rep, open(os.path.join(W, 'visual-diff.json'), 'w', encoding='utf-8', newline='\n'), indent=1)
+print('P19_DIFF', json.dumps(rep))
