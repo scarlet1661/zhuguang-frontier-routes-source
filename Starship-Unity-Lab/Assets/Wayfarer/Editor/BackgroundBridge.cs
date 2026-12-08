@@ -129,6 +129,42 @@ namespace Wayfarer.Editor
             var result=new LabResult{id=r.id,operation=r.operation,status="ok",utc=DateTime.UtcNow.ToString("o"),editorPid=System.Diagnostics.Process.GetCurrentProcess().Id};
             if(!Regex.IsMatch(r.id??"",@"\A[A-Za-z0-9_-]{1,80}\z"))throw new Exception("Invalid request ID");
             if(r.operation=="status"){result.message=BusyReason()??"idle";return result;}
+            if(r.operation=="inspect_cargo_edges"){result.message=CargoEdgeRepair.Run(r.expectedHash,false);return result;}
+            if(r.operation=="repair_cargo_edges"){result.message=CargoEdgeRepair.Run(r.expectedHash,true);return result;}
+            if(r.operation=="inspect_cockpit_contacts"){result.message=CockpitContactRepair.Run(r.expectedHash,"baseline");return result;}
+            if(r.operation=="verify_cockpit_contacts"){result.message=CockpitContactRepair.Run(r.expectedHash,"candidate");return result;}
+            if(r.operation=="install_cockpit_contacts"){result.message=CockpitContactRepair.Run(r.expectedHash,"install");return result;}
+            if(r.operation=="verify_installed_cockpit_contacts"){result.message=CockpitContactRepair.Run(r.expectedHash,"installed");return result;}
+            if(r.operation=="inspect_freight_labels"){result.message=DrivesP4a.FreightLabels(r.expectedHash);return result;}
+            if(r.operation=="repair_freight_labels"){result.message=DrivesP4a.FreightLabels(r.expectedHash,true);return result;}
+            if(r.operation=="stage_drives_p4a_fix"){result.message=DrivesP4a.StageFix(r.expectedHash);return result;}
+            if(r.operation=="inspect_drives_p4a_fix"){result.message=DrivesP4a.InspectFix(r.expectedHash);return result;}
+            if(r.operation=="inspect_installed_drives_p4a_fix"){result.message=DrivesP4a.InspectFix(r.expectedHash,true);return result;}
+            if(r.operation=="install_drives_p4a_fix"){result.message=DrivesP4a.InstallFix(r.expectedHash);return result;}
+            if(r.operation=="inspect_exterior_attachments"){result.message=DrivesP4a.InspectAttachments(r.expectedHash);return result;}
+            if(r.operation=="repair_exterior_attachments"){result.message=DrivesP4a.InspectAttachments(r.expectedHash,true);return result;}
+            if(r.operation=="install_drives_p4a"){result.message=DrivesP4a.Install(r.expectedHash);return result;}
+            if(r.operation=="stage_drives_p4a"){result.message=DrivesP4a.Stage(r.expectedHash);return result;}
+            if(r.operation=="verify_drives_p4a"){result.message=DrivesP4a.Verify(r.expectedHash);return result;}
+            if(r.operation=="verify_drives_p4a_envelope"){result.message=DrivesP4a.Envelope(r.expectedHash);return result;}
+            if(r.operation=="verify_drives_p4a_presentation"){result.message=DrivesP4a.Presentation(r.expectedHash);return result;}
+            if(r.operation=="verify_installed_drives_p4a"){result.message=DrivesP4a.Verify(r.expectedHash,true);return result;}
+            if(r.operation=="install_exterior_r12"){result.message=ExteriorR10.R12.Install(r.expectedHash);return result;}
+            if(r.operation=="verify_installed_exterior_r12"){result.message=ExteriorR10.R12.VerifyInstalled(r.expectedHash);return result;}
+            if(r.operation=="stage_exterior_r12"){result.message=ExteriorR10.R12.Stage(r.expectedHash);return result;}
+            if(r.operation=="verify_exterior_r12"){result.message=ExteriorR10.R12.Verify(r.expectedHash);return result;}
+            if(r.operation=="verify_exterior_r12_envelope"){result.message=ExteriorR10.R12.Envelope(r.expectedHash);return result;}
+            if(r.operation=="verify_exterior_r12_collision"){result.message=ExteriorR10.R12.CollisionPresentation(r.expectedHash);return result;}
+            if(r.operation=="stage_exterior_r11"){result.message=ExteriorR10.R11.Stage(r.expectedHash);return result;}
+            if(r.operation=="verify_exterior_r11"){result.message=ExteriorR10.R11.Verify(r.expectedHash);return result;}
+            if(r.operation=="verify_exterior_r11_envelope"){result.message=ExteriorR10.R11.Envelope(r.expectedHash);return result;}
+            if(r.operation=="verify_exterior_r11_presentation"){result.message=ExteriorR10.R11.Presentation(r.expectedHash);return result;}
+            if(r.operation=="verify_exterior_r11_collision"){result.message=ExteriorR10.R11.CollisionPresentation(r.expectedHash);return result;}
+            if(r.operation=="stage_exterior_r10"){result.message=ExteriorR10.R10.Stage(r.expectedHash);return result;}
+            if(r.operation=="verify_exterior_r10"){result.message=ExteriorR10.R10.Verify(r.expectedHash);return result;}
+            if(r.operation=="verify_exterior_envelope"){result.message=ExteriorR10.R10.Envelope(r.expectedHash);return result;}
+            if(r.operation=="verify_exterior_presentation"){result.message=ExteriorR10.R10.Presentation(r.expectedHash);return result;}
+            if(r.operation=="verify_exterior_collision"){result.message=ExteriorR10.R10.CollisionPresentation(r.expectedHash);return result;}
             if(r.operation=="refresh_assets")
             {
                 if(BusyReason()!=null)throw new Exception("Editor busy: "+BusyReason());

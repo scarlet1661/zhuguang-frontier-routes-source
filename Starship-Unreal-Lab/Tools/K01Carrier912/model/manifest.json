@@ -1,0 +1,134 @@
+{
+  "parts": {
+    "SM_K01_Box_Carrier": {
+      "triangles": 4864,
+      "slots": [
+        "Metal",
+        "Frame"
+      ],
+      "boundsLocalCm": [
+        [
+          -5.15,
+          166.85,
+          -5.62
+        ],
+        [
+          60.15,
+          217.35,
+          5.62
+        ]
+      ],
+      "sha256": "eb20402a12fde2b11e4d7e795162b54026777fbd2dce83696c21d027d2095afa",
+      "part": "SM_K01_Box_Carrier",
+      "fbx": "SM_K01_Box_Carrier.fbx",
+      "slotAssets": {
+        "Metal": "/Game/K01ShellMatch830/Materials/MI_K01_SkirtMetal",
+        "Frame": "/Game/K01ShellMatch830/Materials/MI_K01_Graphite"
+      },
+      "pivotCm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "uvChannels": 2,
+      "asset": "/Game/K01ForeFoot903/Meshes/SM_K01_Box_Carrier",
+      "baseSha256": "d45e4434ac22260fc66af436910b1ba5519d9f981593055230e4f1ecf679fab0",
+      "sectionTriangles": {
+        "Frame": 4384,
+        "Metal": 480
+      },
+      "orientationWitnessesLocalCm": [
+        [
+          -4.38209,
+          216.785,
+          2.53
+        ],
+        [
+          -4.67483,
+          167.265,
+          1.93638
+        ],
+        [
+          59.01437,
+          216.69674,
+          -3.08033
+        ]
+      ],
+      "sourcePivotCm": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "SM_K01_Box_Mount": {
+      "triangles": 1472,
+      "slots": [
+        "Metal",
+        "Frame"
+      ],
+      "boundsLocalCm": [
+        [
+          540.7,
+          140.25,
+          -50.4
+        ],
+        [
+          593.3,
+          221.94,
+          -38.32
+        ]
+      ],
+      "sha256": "88fcb2f863abbd6c76f0f4d9abb95ea283661b8222b62eddb52c0d7693726f88",
+      "part": "SM_K01_Box_Mount",
+      "fbx": "SM_K01_Box_Mount.fbx",
+      "slotAssets": {
+        "Metal": "/Game/K01ShellMatch830/Materials/MI_K01_SkirtMetal",
+        "Frame": "/Game/K01ShellMatch830/Materials/MI_K01_Graphite"
+      },
+      "pivotCm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "uvChannels": 2,
+      "asset": "/Game/K01ForeFoot903/Meshes/SM_K01_Box_Mount",
+      "baseSha256": "4b8ce68eac151be0a1ccd9ef74f02c9eda9423679a18029d872edc69318582e6",
+      "sectionTriangles": {
+        "Frame": 512,
+        "Metal": 960
+      },
+      "orientationWitnessesLocalCm": [
+        [
+          541.20002,
+          221.7,
+          -38.32
+        ],
+        [
+          579.19998,
+          140.45,
+          -38.32
+        ],
+        [
+          551.3,
+          221.7,
+          -50.4
+        ]
+      ],
+      "sourcePivotCm": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  }
+}

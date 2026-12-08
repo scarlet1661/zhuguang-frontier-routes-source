@@ -1,0 +1,886 @@
+{
+  "task": "CL-114 P4a-fix: RCS_Base_P / RCS_Base_S refitted to Hull_Main (MAIN-119 receipt); everything else as P4a",
+  "fbx": "KestrelDrivesP4a.fbx",
+  "meshCount": 18,
+  "triangles": 16892,
+  "placement": {
+    "parent": "Kestrel (the same root as ExteriorP2)",
+    "localPosition": [
+      0,
+      0,
+      0
+    ],
+    "localRotationEuler": [
+      0,
+      180,
+      0
+    ],
+    "localScale": [
+      1,
+      1,
+      1
+    ],
+    "calibration": {
+      "P4aCal_origin": [
+        0,
+        0,
+        0
+      ],
+      "P4aCal_x1": [
+        1,
+        0,
+        0
+      ],
+      "P4aCal_y1": [
+        0,
+        1,
+        0
+      ],
+      "P4aCal_z1": [
+        0,
+        0,
+        1
+      ]
+    }
+  },
+  "objects": [
+    {
+      "object": "Cowl_AftSeal_P",
+      "side": "P",
+      "replaces": "(new: closes the casing-to-cowl gap behind the exit ring)",
+      "materials": [
+        "HullGraphite"
+      ],
+      "triangles": 388,
+      "uv": true
+    },
+    {
+      "object": "Cowl_AftSeal_S",
+      "side": "S",
+      "replaces": "(new: closes the casing-to-cowl gap behind the exit ring)",
+      "materials": [
+        "HullGraphite"
+      ],
+      "triangles": 388,
+      "uv": true
+    },
+    {
+      "object": "Drive_Casing_P",
+      "side": "P",
+      "replaces": "collar / gasket / edge / orange band / chalk stripe (Node_1835 / Node_1863) and the drive body HullMesh_1833 / 1861",
+      "materials": [
+        "NacelleSlate",
+        "TrimSteel",
+        "DriveSootSteel"
+      ],
+      "triangles": 1728,
+      "uv": true
+    },
+    {
+      "object": "Drive_Casing_S",
+      "side": "S",
+      "replaces": "collar / gasket / edge / orange band / chalk stripe (Node_1835 / Node_1863) and the drive body HullMesh_1833 / 1861",
+      "materials": [
+        "NacelleSlate",
+        "TrimSteel",
+        "DriveSootSteel"
+      ],
+      "triangles": 1728,
+      "uv": true
+    },
+    {
+      "object": "Drive_Core_P",
+      "side": "P",
+      "replaces": "glow disc HullMesh_1845 / 1873 (same emitter material 213)",
+      "materials": [
+        "213_StandardMaterial3D_0031"
+      ],
+      "triangles": 288,
+      "uv": true
+    },
+    {
+      "object": "Drive_Core_S",
+      "side": "S",
+      "replaces": "glow disc HullMesh_1845 / 1873 (same emitter material 213)",
+      "materials": [
+        "213_StandardMaterial3D_0031"
+      ],
+      "triangles": 288,
+      "uv": true
+    },
+    {
+      "object": "Drive_Nozzle_P",
+      "side": "P",
+      "replaces": "nozzle bell HullMesh_1843 / 1871, exit ring HullMesh_1844 / 1872, rear disc HullMesh_1834 / 1862",
+      "materials": [
+        "DriveHeatMetal"
+      ],
+      "triangles": 2592,
+      "uv": true
+    },
+    {
+      "object": "Drive_Nozzle_S",
+      "side": "S",
+      "replaces": "nozzle bell HullMesh_1843 / 1871, exit ring HullMesh_1844 / 1872, rear disc HullMesh_1834 / 1862",
+      "materials": [
+        "DriveHeatMetal"
+      ],
+      "triangles": 2592,
+      "uv": true
+    },
+    {
+      "object": "Drive_PlugStruts_P",
+      "side": "P",
+      "replaces": "nozzle stub pins HullMesh_1846-1857 / 1874-1885 (6 plug support struts instead)",
+      "materials": [
+        "DriveHeatMetal"
+      ],
+      "triangles": 264,
+      "uv": true
+    },
+    {
+      "object": "Drive_PlugStruts_S",
+      "side": "S",
+      "replaces": "nozzle stub pins HullMesh_1846-1857 / 1874-1885 (6 plug support struts instead)",
+      "materials": [
+        "DriveHeatMetal"
+      ],
+      "triangles": 264,
+      "uv": true
+    },
+    {
+      "object": "Drive_Plug_P",
+      "side": "P",
+      "replaces": "(new: centre plug, inner depth)",
+      "materials": [
+        "DriveHeatMetal"
+      ],
+      "triangles": 576,
+      "uv": true
+    },
+    {
+      "object": "Drive_Plug_S",
+      "side": "S",
+      "replaces": "(new: centre plug, inner depth)",
+      "materials": [
+        "DriveHeatMetal"
+      ],
+      "triangles": 576,
+      "uv": true
+    },
+    {
+      "object": "RCS_Base_P",
+      "side": "P",
+      "replaces": "P2 Hull_RCS_* (renderer disabled)",
+      "materials": [
+        "HullGraphite"
+      ],
+      "triangles": 342,
+      "uv": false,
+      "change": "p4a-fix: flat mounting face kept (w +0.015, same footprint +-0.36 x +-0.23 m); back = real Hull_Main sampled 13 x 9 and set 15 mm into it; side walls cross the skin all round"
+    },
+    {
+      "object": "RCS_Base_S",
+      "side": "S",
+      "replaces": "P2 Hull_RCS_* (renderer disabled)",
+      "materials": [
+        "HullGraphite"
+      ],
+      "triangles": 342,
+      "uv": false,
+      "change": "p4a-fix: flat mounting face kept (w +0.015, same footprint +-0.36 x +-0.23 m); back = real Hull_Main sampled 13 x 9 and set 15 mm into it; side walls cross the skin all round"
+    },
+    {
+      "object": "RCS_Outlets_P",
+      "side": "P",
+      "replaces": "(new: 5 outlets per pod)",
+      "materials": [
+        "TrimSteel",
+        "DriveHeatMetal"
+      ],
+      "triangles": 2160,
+      "uv": true
+    },
+    {
+      "object": "RCS_Outlets_S",
+      "side": "S",
+      "replaces": "(new: 5 outlets per pod)",
+      "materials": [
+        "TrimSteel",
+        "DriveHeatMetal"
+      ],
+      "triangles": 2160,
+      "uv": true
+    },
+    {
+      "object": "RCS_Pod_P",
+      "side": "P",
+      "replaces": "P2 Hull_RCS_* (renderer disabled)",
+      "materials": [
+        "HullPaint"
+      ],
+      "triangles": 108,
+      "uv": false
+    },
+    {
+      "object": "RCS_Pod_S",
+      "side": "S",
+      "replaces": "P2 Hull_RCS_* (renderer disabled)",
+      "materials": [
+        "HullPaint"
+      ],
+      "triangles": 108,
+      "uv": false
+    }
+  ],
+  "disableRenderers": {
+    "shipParts": [
+      {
+        "sourceId": "n01833",
+        "sourcePath": "PortDrive/HullMesh_1833",
+        "parent": "PortDrive",
+        "localPosition": "{x: 0, y: 0, z: -0}",
+        "localRotation": "{x: -0, y: -0, z: 0, w: 1}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "040_ShaderMaterial_0083"
+        ]
+      },
+      {
+        "sourceId": "n01834",
+        "sourcePath": "PortDrive/HullMesh_1834",
+        "parent": "PortDrive",
+        "localPosition": "{x: -6.1, y: 0.6, z: -8.7}",
+        "localRotation": "{x: -0.7071068, y: -0, z: 0, w: 0.7071068}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "032_ShaderMaterial_0008"
+        ]
+      },
+      {
+        "sourceId": "n01843",
+        "sourcePath": "PortDrive/HullMesh_1843",
+        "parent": "PortDrive",
+        "localPosition": "{x: -6.1, y: 0.6, z: -9.4}",
+        "localRotation": "{x: -0.7071068, y: -0, z: 0, w: 0.7071068}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "032_ShaderMaterial_0008"
+        ]
+      },
+      {
+        "sourceId": "n01844",
+        "sourcePath": "PortDrive/HullMesh_1844",
+        "parent": "PortDrive",
+        "localPosition": "{x: -6.1, y: 0.6, z: -9.8}",
+        "localRotation": "{x: -0.7071068, y: -0, z: 0, w: 0.7071068}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "032_ShaderMaterial_0008"
+        ]
+      },
+      {
+        "sourceId": "n01845",
+        "sourcePath": "PortDrive/HullMesh_1845",
+        "parent": "PortDrive",
+        "localPosition": "{x: -6.1, y: 0.6, z: -9.05}",
+        "localRotation": "{x: -0.7071068, y: -0, z: 0, w: 0.7071068}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "213_StandardMaterial3D_0031"
+        ]
+      },
+      {
+        "sourceId": "n01846",
+        "sourcePath": "PortDrive/HullMesh_1846",
+        "parent": "PortDrive",
+        "localPosition": "{x: 0, y: 0, z: -0}",
+        "localRotation": "{x: -0, y: -0, z: 0, w: 1}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "034_ShaderMaterial_0006"
+        ]
+      },
+      {
+        "sourceId": "n01847",
+        "sourcePath": "PortDrive/HullMesh_1847",
+        "parent": "PortDrive",
+        "localPosition": "{x: 0, y: 0, z: -0}",
+        "localRotation": "{x: -0, y: -0, z: 0, w: 1}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "034_ShaderMaterial_0006"
+        ]
+      },
+      {
+        "sourceId": "n01848",
+        "sourcePath": "PortDrive/HullMesh_1848",
+        "parent": "PortDrive",
+        "localPosition": "{x: 0, y: 0, z: -0}",
+        "localRotation": "{x: -0, y: -0, z: 0, w: 1}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "034_ShaderMaterial_0006"
+        ]
+      },
+      {
+        "sourceId": "n01849",
+        "sourcePath": "PortDrive/HullMesh_1849",
+        "parent": "PortDrive",
+        "localPosition": "{x: 0, y: 0, z: -0}",
+        "localRotation": "{x: -0, y: -0, z: 0, w: 1}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "034_ShaderMaterial_0006"
+        ]
+      },
+      {
+        "sourceId": "n01850",
+        "sourcePath": "PortDrive/HullMesh_1850",
+        "parent": "PortDrive",
+        "localPosition": "{x: 0, y: 0, z: -0}",
+        "localRotation": "{x: -0, y: -0, z: 0, w: 1}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "034_ShaderMaterial_0006"
+        ]
+      },
+      {
+        "sourceId": "n01851",
+        "sourcePath": "PortDrive/HullMesh_1851",
+        "parent": "PortDrive",
+        "localPosition": "{x: 0, y: 0, z: -0}",
+        "localRotation": "{x: -0, y: -0, z: 0, w: 1}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "034_ShaderMaterial_0006"
+        ]
+      },
+      {
+        "sourceId": "n01852",
+        "sourcePath": "PortDrive/HullMesh_1852",
+        "parent": "PortDrive",
+        "localPosition": "{x: 0, y: 0, z: -0}",
+        "localRotation": "{x: -0, y: -0, z: 0, w: 1}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "034_ShaderMaterial_0006"
+        ]
+      },
+      {
+        "sourceId": "n01853",
+        "sourcePath": "PortDrive/HullMesh_1853",
+        "parent": "PortDrive",
+        "localPosition": "{x: 0, y: 0, z: -0}",
+        "localRotation": "{x: -0, y: -0, z: 0, w: 1}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "034_ShaderMaterial_0006"
+        ]
+      },
+      {
+        "sourceId": "n01854",
+        "sourcePath": "PortDrive/HullMesh_1854",
+        "parent": "PortDrive",
+        "localPosition": "{x: 0, y: 0, z: -0}",
+        "localRotation": "{x: -0, y: -0, z: 0, w: 1}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "034_ShaderMaterial_0006"
+        ]
+      },
+      {
+        "sourceId": "n01855",
+        "sourcePath": "PortDrive/HullMesh_1855",
+        "parent": "PortDrive",
+        "localPosition": "{x: 0, y: 0, z: -0}",
+        "localRotation": "{x: -0, y: -0, z: 0, w: 1}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "034_ShaderMaterial_0006"
+        ]
+      },
+      {
+        "sourceId": "n01856",
+        "sourcePath": "PortDrive/HullMesh_1856",
+        "parent": "PortDrive",
+        "localPosition": "{x: 0, y: 0, z: -0}",
+        "localRotation": "{x: -0, y: -0, z: 0, w: 1}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "034_ShaderMaterial_0006"
+        ]
+      },
+      {
+        "sourceId": "n01857",
+        "sourcePath": "PortDrive/HullMesh_1857",
+        "parent": "PortDrive",
+        "localPosition": "{x: 0, y: 0, z: -0}",
+        "localRotation": "{x: -0, y: -0, z: 0, w: 1}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "034_ShaderMaterial_0006"
+        ]
+      },
+      {
+        "sourceId": "n01838",
+        "sourcePath": "PortDrive/Node_1835/Finish_blue_dark",
+        "parent": "PortDrive/Node_1835",
+        "localPosition": "{x: 0, y: 0, z: -0}",
+        "localRotation": "{x: -0, y: -0, z: 0, w: 1}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "209_ShaderMaterial_1725"
+        ]
+      },
+      {
+        "sourceId": "n01840",
+        "sourcePath": "PortDrive/Node_1835/Finish_chalk",
+        "parent": "PortDrive/Node_1835",
+        "localPosition": "{x: 0, y: 0, z: -0}",
+        "localRotation": "{x: -0, y: -0, z: 0, w: 1}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "211_ShaderMaterial_1730"
+        ]
+      },
+      {
+        "sourceId": "n01837",
+        "sourcePath": "PortDrive/Node_1835/Finish_edge",
+        "parent": "PortDrive/Node_1835",
+        "localPosition": "{x: 0, y: 0, z: -0}",
+        "localRotation": "{x: -0, y: -0, z: 0, w: 1}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "208_StandardMaterial3D_1723"
+        ]
+      },
+      {
+        "sourceId": "n01836",
+        "sourcePath": "PortDrive/Node_1835/Finish_gasket",
+        "parent": "PortDrive/Node_1835",
+        "localPosition": "{x: 0, y: 0, z: -0}",
+        "localRotation": "{x: -0, y: -0, z: 0, w: 1}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "207_StandardMaterial3D_1721"
+        ]
+      },
+      {
+        "sourceId": "n01839",
+        "sourcePath": "PortDrive/Node_1835/Finish_orange",
+        "parent": "PortDrive/Node_1835",
+        "localPosition": "{x: 0, y: 0, z: -0}",
+        "localRotation": "{x: -0, y: -0, z: 0, w: 1}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "210_ShaderMaterial_1728"
+        ]
+      },
+      {
+        "sourceId": "n01861",
+        "sourcePath": "StarboardDrive/HullMesh_1861",
+        "parent": "StarboardDrive",
+        "localPosition": "{x: 0, y: 0, z: -0}",
+        "localRotation": "{x: -0, y: -0, z: 0, w: 1}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "040_ShaderMaterial_0083"
+        ]
+      },
+      {
+        "sourceId": "n01862",
+        "sourcePath": "StarboardDrive/HullMesh_1862",
+        "parent": "StarboardDrive",
+        "localPosition": "{x: 6.1, y: 0.6, z: -8.7}",
+        "localRotation": "{x: -0.7071068, y: -0, z: 0, w: 0.7071068}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "032_ShaderMaterial_0008"
+        ]
+      },
+      {
+        "sourceId": "n01871",
+        "sourcePath": "StarboardDrive/HullMesh_1871",
+        "parent": "StarboardDrive",
+        "localPosition": "{x: 6.1, y: 0.6, z: -9.4}",
+        "localRotation": "{x: -0.7071068, y: -0, z: 0, w: 0.7071068}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "032_ShaderMaterial_0008"
+        ]
+      },
+      {
+        "sourceId": "n01872",
+        "sourcePath": "StarboardDrive/HullMesh_1872",
+        "parent": "StarboardDrive",
+        "localPosition": "{x: 6.1, y: 0.6, z: -9.8}",
+        "localRotation": "{x: -0.7071068, y: -0, z: 0, w: 0.7071068}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "032_ShaderMaterial_0008"
+        ]
+      },
+      {
+        "sourceId": "n01873",
+        "sourcePath": "StarboardDrive/HullMesh_1873",
+        "parent": "StarboardDrive",
+        "localPosition": "{x: 6.1, y: 0.6, z: -9.05}",
+        "localRotation": "{x: -0.7071068, y: -0, z: 0, w: 0.7071068}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "213_StandardMaterial3D_0031"
+        ]
+      },
+      {
+        "sourceId": "n01874",
+        "sourcePath": "StarboardDrive/HullMesh_1874",
+        "parent": "StarboardDrive",
+        "localPosition": "{x: 0, y: 0, z: -0}",
+        "localRotation": "{x: -0, y: -0, z: 0, w: 1}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "034_ShaderMaterial_0006"
+        ]
+      },
+      {
+        "sourceId": "n01875",
+        "sourcePath": "StarboardDrive/HullMesh_1875",
+        "parent": "StarboardDrive",
+        "localPosition": "{x: 0, y: 0, z: -0}",
+        "localRotation": "{x: -0, y: -0, z: 0, w: 1}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "034_ShaderMaterial_0006"
+        ]
+      },
+      {
+        "sourceId": "n01876",
+        "sourcePath": "StarboardDrive/HullMesh_1876",
+        "parent": "StarboardDrive",
+        "localPosition": "{x: 0, y: 0, z: -0}",
+        "localRotation": "{x: -0, y: -0, z: 0, w: 1}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "034_ShaderMaterial_0006"
+        ]
+      },
+      {
+        "sourceId": "n01877",
+        "sourcePath": "StarboardDrive/HullMesh_1877",
+        "parent": "StarboardDrive",
+        "localPosition": "{x: 0, y: 0, z: -0}",
+        "localRotation": "{x: -0, y: -0, z: 0, w: 1}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "034_ShaderMaterial_0006"
+        ]
+      },
+      {
+        "sourceId": "n01878",
+        "sourcePath": "StarboardDrive/HullMesh_1878",
+        "parent": "StarboardDrive",
+        "localPosition": "{x: 0, y: 0, z: -0}",
+        "localRotation": "{x: -0, y: -0, z: 0, w: 1}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "034_ShaderMaterial_0006"
+        ]
+      },
+      {
+        "sourceId": "n01879",
+        "sourcePath": "StarboardDrive/HullMesh_1879",
+        "parent": "StarboardDrive",
+        "localPosition": "{x: 0, y: 0, z: -0}",
+        "localRotation": "{x: -0, y: -0, z: 0, w: 1}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "034_ShaderMaterial_0006"
+        ]
+      },
+      {
+        "sourceId": "n01880",
+        "sourcePath": "StarboardDrive/HullMesh_1880",
+        "parent": "StarboardDrive",
+        "localPosition": "{x: 0, y: 0, z: -0}",
+        "localRotation": "{x: -0, y: -0, z: 0, w: 1}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "034_ShaderMaterial_0006"
+        ]
+      },
+      {
+        "sourceId": "n01881",
+        "sourcePath": "StarboardDrive/HullMesh_1881",
+        "parent": "StarboardDrive",
+        "localPosition": "{x: 0, y: 0, z: -0}",
+        "localRotation": "{x: -0, y: -0, z: 0, w: 1}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "034_ShaderMaterial_0006"
+        ]
+      },
+      {
+        "sourceId": "n01882",
+        "sourcePath": "StarboardDrive/HullMesh_1882",
+        "parent": "StarboardDrive",
+        "localPosition": "{x: 0, y: 0, z: -0}",
+        "localRotation": "{x: -0, y: -0, z: 0, w: 1}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "034_ShaderMaterial_0006"
+        ]
+      },
+      {
+        "sourceId": "n01883",
+        "sourcePath": "StarboardDrive/HullMesh_1883",
+        "parent": "StarboardDrive",
+        "localPosition": "{x: 0, y: 0, z: -0}",
+        "localRotation": "{x: -0, y: -0, z: 0, w: 1}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "034_ShaderMaterial_0006"
+        ]
+      },
+      {
+        "sourceId": "n01884",
+        "sourcePath": "StarboardDrive/HullMesh_1884",
+        "parent": "StarboardDrive",
+        "localPosition": "{x: 0, y: 0, z: -0}",
+        "localRotation": "{x: -0, y: -0, z: 0, w: 1}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "034_ShaderMaterial_0006"
+        ]
+      },
+      {
+        "sourceId": "n01885",
+        "sourcePath": "StarboardDrive/HullMesh_1885",
+        "parent": "StarboardDrive",
+        "localPosition": "{x: 0, y: 0, z: -0}",
+        "localRotation": "{x: -0, y: -0, z: 0, w: 1}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "034_ShaderMaterial_0006"
+        ]
+      },
+      {
+        "sourceId": "n01868",
+        "sourcePath": "StarboardDrive/Node_1863/Finish_blue_dark",
+        "parent": "StarboardDrive/Node_1863",
+        "localPosition": "{x: 0, y: 0, z: -0}",
+        "localRotation": "{x: -0, y: -0, z: 0, w: 1}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "219_ShaderMaterial_1761"
+        ]
+      },
+      {
+        "sourceId": "n01866",
+        "sourcePath": "StarboardDrive/Node_1863/Finish_chalk",
+        "parent": "StarboardDrive/Node_1863",
+        "localPosition": "{x: 0, y: 0, z: -0}",
+        "localRotation": "{x: -0, y: -0, z: 0, w: 1}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "217_ShaderMaterial_1756"
+        ]
+      },
+      {
+        "sourceId": "n01865",
+        "sourcePath": "StarboardDrive/Node_1863/Finish_edge",
+        "parent": "StarboardDrive/Node_1863",
+        "localPosition": "{x: 0, y: 0, z: -0}",
+        "localRotation": "{x: -0, y: -0, z: 0, w: 1}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "216_StandardMaterial3D_1754"
+        ]
+      },
+      {
+        "sourceId": "n01864",
+        "sourcePath": "StarboardDrive/Node_1863/Finish_gasket",
+        "parent": "StarboardDrive/Node_1863",
+        "localPosition": "{x: 0, y: 0, z: -0}",
+        "localRotation": "{x: -0, y: -0, z: 0, w: 1}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "215_StandardMaterial3D_1752"
+        ]
+      },
+      {
+        "sourceId": "n01867",
+        "sourcePath": "StarboardDrive/Node_1863/Finish_orange",
+        "parent": "StarboardDrive/Node_1863",
+        "localPosition": "{x: 0, y: 0, z: -0}",
+        "localRotation": "{x: -0, y: -0, z: 0, w: 1}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "218_ShaderMaterial_1759"
+        ]
+      }
+    ],
+    "p2FbxChildren": [
+      {
+        "node": "ExteriorP2/Hull_RCS_P",
+        "reason": "replaced by RCS_Base_P / RCS_Pod_P / RCS_Outlets_P"
+      },
+      {
+        "node": "ExteriorP2/Hull_RCS_S",
+        "reason": "replaced by RCS_Base_S / RCS_Pod_S / RCS_Outlets_S"
+      }
+    ]
+  },
+  "unchanged": {
+    "shipParts": [
+      {
+        "sourceId": "n01841",
+        "sourcePath": "PortDrive/HullMesh_1841",
+        "parent": "PortDrive",
+        "localPosition": "{x: -6.1, y: 0.6, z: -2.65}",
+        "localRotation": "{x: -0.7071068, y: -0, z: 0, w: 0.7071068}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "212_ShaderMaterial_0038"
+        ]
+      },
+      {
+        "sourceId": "n01842",
+        "sourcePath": "PortDrive/HullMesh_1842",
+        "parent": "PortDrive",
+        "localPosition": "{x: -6.1, y: 0.6, z: -2.61}",
+        "localRotation": "{x: -0.7071068, y: -0, z: 0, w: 0.7071068}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "032_ShaderMaterial_0008"
+        ]
+      },
+      {
+        "sourceId": "n01869",
+        "sourcePath": "StarboardDrive/HullMesh_1869",
+        "parent": "StarboardDrive",
+        "localPosition": "{x: 6.1, y: 0.6, z: -2.65}",
+        "localRotation": "{x: -0.7071068, y: -0, z: 0, w: 0.7071068}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "212_ShaderMaterial_0038"
+        ]
+      },
+      {
+        "sourceId": "n01870",
+        "sourcePath": "StarboardDrive/HullMesh_1870",
+        "parent": "StarboardDrive",
+        "localPosition": "{x: 6.1, y: 0.6, z: -2.61}",
+        "localRotation": "{x: -0.7071068, y: -0, z: 0, w: 0.7071068}",
+        "localScale": "{x: 1, y: 1, z: 1}",
+        "material": [
+          "032_ShaderMaterial_0008"
+        ]
+      }
+    ],
+    "note": "front intake parts sit inside the power shoulder; PortDrive / StarboardDrive and every child GameObject, ShipPart, MeshFilter and collider stay"
+  },
+  "materials": [
+    {
+      "name": "HullPaint",
+      "use": "existing P2 material (Art/ExteriorP2R12/Materials/HullPaint.mat)"
+    },
+    {
+      "name": "HullGraphite",
+      "use": "existing P2 material (Art/ExteriorP2R12/Materials/HullGraphite.mat)"
+    },
+    {
+      "name": "NacelleSlate",
+      "use": "existing P2 material (Art/ExteriorP2R12/Materials/NacelleSlate.mat)"
+    },
+    {
+      "name": "TrimSteel",
+      "use": "existing P2 material (Art/ExteriorP2R12/Materials/TrimSteel.mat)"
+    },
+    {
+      "name": "213_StandardMaterial3D_0031",
+      "use": "existing emitter (Generated/Materials/213_StandardMaterial3D_0031.mat), the one the old glow discs use"
+    },
+    {
+      "name": "DriveHeatMetal",
+      "shader": "Universal Render Pipeline/Lit",
+      "workflow": "Metallic",
+      "surface": "Opaque",
+      "_BaseMap": "textures/T_DriveHeat_BaseColor.png (sRGB)",
+      "_BaseColor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "_MetallicGlossMap": "textures/T_DriveHeat_MetalGloss.png (linear; R = metallic, A = smoothness)",
+      "_Smoothness": 1.0,
+      "_SmoothnessTextureChannel": "Metallic Alpha",
+      "_Metallic": 1.0,
+      "emission": "none",
+      "uv": "UV0 (lathe: u round the axis, v along the profile)",
+      "use": "nozzle bells, injector ring / plug, inside of the RCS outlets: temper colours by heat (straw at the lip -> bronze -> purple -> blue -> dark oxide at the throat)"
+    },
+    {
+      "name": "DriveSootSteel",
+      "shader": "Universal Render Pipeline/Lit",
+      "workflow": "Metallic",
+      "surface": "Opaque",
+      "_BaseMap": "textures/T_DriveSoot_BaseColor.png (sRGB)",
+      "_BaseColor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "_MetallicGlossMap": "textures/T_DriveSoot_MetalGloss.png (linear; R = metallic, A = smoothness)",
+      "_Smoothness": 1.0,
+      "_SmoothnessTextureChannel": "Metallic Alpha",
+      "_Metallic": 1.0,
+      "emission": "none",
+      "uv": "UV0 (v from the casing flange to the nozzle mount)",
+      "use": "aft bulkhead cone only: bare steel darkening to soot toward the nozzle"
+    }
+  ],
+  "textures": [
+    "T_DriveHeat_BaseColor.png",
+    "T_DriveHeat_MetalGloss.png",
+    "T_DriveSoot_BaseColor.png",
+    "T_DriveSoot_MetalGloss.png"
+  ],
+  "revisionOf": {
+    "fbx": "KestrelDrivesP4a.fbx",
+    "installedSha256": "3b77370d3cf4b621901590d96218b339b1957124800ed513b3f1214eb8f591f6",
+    "delivery": "a193dd0 (p4a/staging)"
+  },
+  "changedObjects": [
+    "RCS_Base_P",
+    "RCS_Base_S"
+  ],
+  "unchangedObjects": [
+    "Cowl_AftSeal_P",
+    "Cowl_AftSeal_S",
+    "Drive_Casing_P",
+    "Drive_Casing_S",
+    "Drive_Core_P",
+    "Drive_Core_S",
+    "Drive_Nozzle_P",
+    "Drive_Nozzle_S",
+    "Drive_PlugStruts_P",
+    "Drive_PlugStruts_S",
+    "Drive_Plug_P",
+    "Drive_Plug_S",
+    "P4aCal_origin",
+    "P4aCal_x1",
+    "P4aCal_y1",
+    "P4aCal_z1",
+    "RCS_Outlets_P",
+    "RCS_Outlets_S",
+    "RCS_Pod_P",
+    "RCS_Pod_S"
+  ],
+  "installStateNotes": {
+    "n01859 / n01887": "keep Codex's MAIN-119 remount on the power shoulders (positions / rotations in drives-install-v119/floating/repair-*/attachments.json); the Blender reference copies are at the old place and must not be used to restore it",
+    "n01804-n01809": "keep the six AUX labels retired (renderers off); they are not in the Blender source"
+  }
+}

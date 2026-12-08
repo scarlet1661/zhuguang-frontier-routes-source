@@ -1,0 +1,233 @@
+{
+  "parts": {
+    "part_02487": {
+      "triangles": 8447,
+      "slots": [
+        "mat_0237",
+        "mat_0239",
+        "K01_Sage",
+        "K01_SageFrame",
+        "K01_Plenum",
+        "K01_SafetyOchre",
+        "K01_PanelPaint",
+        "K01_CastSlate",
+        "K01_TrimSteel"
+      ],
+      "boundsLocalCm": [
+        [
+          -325.4676,
+          -219.6032,
+          -188.199
+        ],
+        [
+          620.0614,
+          147.3884,
+          242.387
+        ]
+      ],
+      "sha256": "005421aea1017618b011605f40c7eae280c6a80b19a6ad08b713f6b4f0ec7711",
+      "name": "part_02487",
+      "fbx": "fbx/part_02487.fbx",
+      "asset": "/Game/Exterior408/Meshes/batch_013_part_02487",
+      "pivot": [
+        -774.5323657989502,
+        -447.008752822876,
+        113.19906711578369
+      ],
+      "source": "Automation\\Evidence\\K01FacetedShell828\\shoulders\\fbx\\batch_013_part_02487.fbx",
+      "sourceSha256": "4187acb0c92b78dc753d765ef7a2c1572a96f6fd1c2be21acf200a3eae4f6609",
+      "sourceTriangles": 4416,
+      "slotAssets": {
+        "mat_0237": "/Game/Exterior408/Materials/MI_K01Port",
+        "mat_0239": "/Game/Exterior408/Materials/MI_K01Port",
+        "K01_Sage": "/Game/K01ShellMatch830/Materials/MI_K01_Sage",
+        "K01_SageFrame": "/Game/K01ShellMatch830/Materials/MI_K01_SageFrame",
+        "K01_Plenum": "/Game/K01ShellMatch830/Materials/MI_K01_Graphite",
+        "K01_SafetyOchre": "/Game/K01ShellMatch830/Materials/MI_K01_Amber",
+        "K01_PanelPaint": "/Game/K01ShellMatch830/Materials/MI_K01_Ivory",
+        "K01_CastSlate": "/Game/Wayfarer/Materials/Instances/MI_mat_0240",
+        "K01_TrimSteel": "/Game/Wayfarer/Materials/Instances/MI_mat_0238"
+      },
+      "sectionTrianglesBySlot": {
+        "mat_0237": 1905,
+        "mat_0239": 2240,
+        "K01_SageFrame": 214,
+        "K01_Plenum": 790,
+        "K01_CastSlate": 1186,
+        "K01_TrimSteel": 988,
+        "K01_SafetyOchre": 354,
+        "K01_PanelPaint": 146,
+        "K01_Sage": 624
+      },
+      "uvLayers": [
+        "UVMap",
+        "SourceProjection"
+      ],
+      "clippedSourceTriangles": 775,
+      "featureTriangles": {
+        "continuous armour frame, folded jambs and rear plenum": 622,
+        "airflow cassette bed and top retainer": 156,
+        "four formed diagonal cooling vanes": 176,
+        "formed coolant elbow with stepped clamped couplings": 1612,
+        "pump housing and captive access cover": 306,
+        "flush forward inspection panel, reveal and captive catches": 282,
+        "lower ivory sill with graphite folded return": 222,
+        "pressed cover: planar cheek, broad crown and continuous folded hem": 926
+      },
+      "coverCheek": {
+        "doorEndCheekUpperUE": [
+          -414.3,
+          -411.7586,
+          335.0
+        ],
+        "doorEndCheekLowerUE": [
+          -416.3,
+          -480.1889,
+          240.926
+        ],
+        "maxPlaneResidualCm": 1.1368683772161603e-13
+      },
+      "boundsShipCm": [
+        [
+          -1100.0,
+          -666.612,
+          -74.9999
+        ],
+        [
+          -154.471,
+          -299.6204,
+          355.5861
+        ]
+      ]
+    },
+    "part_02488": {
+      "triangles": 8931,
+      "slots": [
+        "mat_0237",
+        "mat_0239",
+        "K01_Sage",
+        "K01_SageFrame",
+        "K01_Plenum",
+        "K01_SafetyOchre",
+        "K01_PanelPaint",
+        "K01_CastSlate",
+        "K01_TrimSteel"
+      ],
+      "boundsLocalCm": [
+        [
+          -325.4676,
+          -147.9537,
+          -188.199
+        ],
+        [
+          619.8015,
+          219.08,
+          242.387
+        ]
+      ],
+      "sha256": "ec5947de5fbe41f5043ec87b9fedf75c16ecda0f126b2f7a15ff12f81490862d",
+      "name": "part_02488",
+      "fbx": "fbx/part_02488.fbx",
+      "asset": "/Game/Exterior412/Meshes/batch_013_part_02488",
+      "pivot": [
+        -774.5324611663818,
+        447.53193855285645,
+        113.19906711578369
+      ],
+      "source": "Automation\\Evidence\\K01FacetedShell828\\shoulders\\fbx\\batch_013_part_02488.fbx",
+      "sourceSha256": "6e847f8107eaf5aabe96049084688b4eebb461d4403d45c4f22c56c0885cd421",
+      "sourceTriangles": 5372,
+      "slotAssets": {
+        "mat_0237": "/Game/Exterior412/Materials/MI_K01StarboardShoulder",
+        "mat_0239": "/Game/Exterior412/Materials/MI_K01StarboardShoulder",
+        "K01_Sage": "/Game/K01ShellMatch830/Materials/MI_K01_Sage",
+        "K01_SageFrame": "/Game/K01ShellMatch830/Materials/MI_K01_SageFrame",
+        "K01_Plenum": "/Game/K01ShellMatch830/Materials/MI_K01_Graphite",
+        "K01_SafetyOchre": "/Game/K01ShellMatch830/Materials/MI_K01_Amber",
+        "K01_PanelPaint": "/Game/K01ShellMatch830/Materials/MI_K01_Ivory",
+        "K01_CastSlate": "/Game/Wayfarer/Materials/Instances/MI_mat_0240",
+        "K01_TrimSteel": "/Game/Wayfarer/Materials/Instances/MI_mat_0238"
+      },
+      "sectionTrianglesBySlot": {
+        "mat_0237": 1984,
+        "mat_0239": 2645,
+        "K01_SageFrame": 214,
+        "K01_Plenum": 790,
+        "K01_CastSlate": 1186,
+        "K01_TrimSteel": 988,
+        "K01_SafetyOchre": 354,
+        "K01_PanelPaint": 146,
+        "K01_Sage": 624
+      },
+      "uvLayers": [
+        "UVMap",
+        "SourceProjection"
+      ],
+      "clippedSourceTriangles": 1315,
+      "featureTriangles": {
+        "continuous armour frame, folded jambs and rear plenum": 622,
+        "airflow cassette bed and top retainer": 156,
+        "four formed diagonal cooling vanes": 176,
+        "formed coolant elbow with stepped clamped couplings": 1612,
+        "pump housing and captive access cover": 306,
+        "flush forward inspection panel, reveal and captive catches": 282,
+        "lower ivory sill with graphite folded return": 222,
+        "pressed cover: planar cheek, broad crown and continuous folded hem": 926
+      },
+      "coverCheek": {
+        "doorEndCheekUpperUE": [
+          -414.3,
+          411.7586,
+          335.0
+        ],
+        "doorEndCheekLowerUE": [
+          -416.3,
+          480.1889,
+          240.926
+        ],
+        "maxPlaneResidualCm": 1.1368683772161603e-13
+      },
+      "boundsShipCm": [
+        [
+          -1100.0001,
+          299.5782,
+          -74.9999
+        ],
+        [
+          -154.731,
+          666.6119,
+          355.5861
+        ]
+      ]
+    }
+  },
+  "hideVisualIds": [
+    "part_01872",
+    "part_01901",
+    "part_02491",
+    "part_02492",
+    "part_02493",
+    "part_02494",
+    "part_02495",
+    "part_02496",
+    "part_02497",
+    "part_02498",
+    "part_02499",
+    "part_02500",
+    "part_02501",
+    "part_02502",
+    "part_02503",
+    "part_02504",
+    "part_02505",
+    "part_02506"
+  ],
+  "hideLabelIds": [
+    "text_part_01871",
+    "text_part_01900"
+  ],
+  "coordinateSystem": "Vessel UE cm. FBX metres = (UE - original component pivot) * (0.01,-0.01,0.01).",
+  "binding": "Retain each installed shoulder owner, local transform and zero collision.",
+  "recessDepthCm": 67.0,
+  "vanesPerSide": 4,
+  "capHinges": 0
+}

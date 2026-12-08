@@ -5,6 +5,7 @@
 /UserSettings/
 /Automation/
 /Builds/
+/BugReports/
 /.vs/
 *.csproj
 *.sln

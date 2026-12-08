@@ -1,0 +1,2183 @@
+{
+  "task": "MAIN-132 art round (Claude): in-cabin signage system + cargo header review (batch 1); HUD visual redesign (batch 2)",
+  "generated": "2026-10-24T01:38:24-04:00",
+  "baseline": {
+    "git": "83bf1b8 (+ claim 53ec4c2), existing uncommitted work preserved",
+    "unrealCandidate": "Unreal-Candidate-20261023-223059-002e4b43",
+    "sourceShipJson": {
+      "path": "Starship-Unreal-Lab/SourceData/ship.json",
+      "sha256": "e252e16e05e4591e32886c668dddfe61abc5fc477e57a4498c0fe57cf19b7336"
+    },
+    "runtimeCabinBindings": {
+      "path": "Starship-Unreal-Lab/SourceData/runtime-cabin-bindings.json",
+      "sha256": "c43660037ee815d8080cf98af527292807c87d4fcafa88fb96530f9fb0446e5a"
+    },
+    "cabinPresentationCpp": {
+      "path": "Plugins/WayfarerRuntime/Source/WayfarerRuntime/Private/WayfarerCabinPresentation.cpp",
+      "sha256": "fe2613d10794e7aac83e865abeab91ca91dd678e438915b09771dc91b23be9a0",
+      "note": "read only; line numbers in docs refer to this hash"
+    },
+    "clientHudCpp": {
+      "path": "Plugins/WayfarerRuntime/Source/WayfarerRuntime/Private/WayfarerClientHUD.cpp",
+      "sha256": "8c8ea4013233fd10599b4502c4768213abc2a400a848101123de9e482de771cf",
+      "note": "read only; Codex MAIN-133 edits it in parallel"
+    }
+  },
+  "units": {
+    "fbx": "metres in file, Unreal import with convert_scene_unit -> cm; axis_forward -Y, axis_up Z (Tools/convert_meshes.py convention)",
+    "placement": "actor at pivot_ue_cm, rotation 0, scale 1 (orientation baked)"
+  },
+  "signs": [
+    {
+      "name": "SIGN_ServiceHeader",
+      "labelId": "part_01689",
+      "sourceId": "n01686",
+      "labelPath": "Kestrel/RouteService/Static label",
+      "hideActors": [
+        "text_part_01689"
+      ],
+      "pivot_ue_cm": [
+        -716.0,
+        0.0,
+        265.0
+      ],
+      "boundsMinLocal_ue_cm": [
+        -1.4,
+        -43.0,
+        -8.0
+      ],
+      "boundsMaxLocal_ue_cm": [
+        -0.65,
+        43.0,
+        8.0
+      ],
+      "slots": [
+        "MI_Sign_PlatePetrol",
+        "MI_Sign_InkTeal",
+        "MI_Sign_Fastener"
+      ],
+      "triangles": 1143,
+      "fbx": "fbx/SIGN_ServiceHeader.fbx",
+      "sha256": "269f9febe1ec90c794319f92ba860a0a7b825782fdeeb42eecba8999db70f175",
+      "notes": "Mounted on ServiceMesh_1096 (part_01069) front face y=-7.175 (Blender), flat z 2.52-2.78; plate back 1 mm off it. Short wording: second line removed."
+    },
+    {
+      "name": "SIGN_PWR_L8",
+      "labelId": "part_01648",
+      "sourceId": "n01653",
+      "labelPath": "Kestrel/ServiceLabel_1653/Static label",
+      "hideActors": [
+        "text_part_01648"
+      ],
+      "pivot_ue_cm": [
+        -946.0,
+        -43.0,
+        85.0
+      ],
+      "boundsMinLocal_ue_cm": [
+        -0.56,
+        -11.88,
+        -2.382
+      ],
+      "boundsMaxLocal_ue_cm": [
+        -0.56,
+        11.88,
+        2.382
+      ],
+      "slots": [
+        "MI_Sign_InkGraphite"
+      ],
+      "triangles": 365,
+      "fbx": "fbx/SIGN_PWR_L8.fbx",
+      "sha256": "c7ac7949315f852e12ff091a0b0eb812538e9aee2fe55b27a8d1af512afe636b",
+      "notes": "Printed ink 0.4 mm proud of the existing breaker cover (ServiceMesh_0282-0288, face y=-9.466); cover screws at +-0.21 m stay clear."
+    },
+    {
+      "name": "SIGN_PWR_L12",
+      "labelId": "part_01652",
+      "sourceId": "n01656",
+      "labelPath": "Kestrel/ServiceLabel_1656/Static label",
+      "hideActors": [
+        "text_part_01652"
+      ],
+      "pivot_ue_cm": [
+        -946.0,
+        -43.0,
+        124.0
+      ],
+      "boundsMinLocal_ue_cm": [
+        -0.56,
+        -13.75,
+        -2.344
+      ],
+      "boundsMaxLocal_ue_cm": [
+        -0.56,
+        13.75,
+        2.344
+      ],
+      "slots": [
+        "MI_Sign_InkGraphite"
+      ],
+      "triangles": 235,
+      "fbx": "fbx/SIGN_PWR_L12.fbx",
+      "sha256": "3f5759e5b40df218786b4ed6cf225d44c91f4d0c8a151b835f5b77e9ae10e9bb",
+      "notes": "Printed ink 0.4 mm proud of the existing breaker cover (ServiceMesh_0282-0288, face y=-9.466); cover screws at +-0.21 m stay clear."
+    },
+    {
+      "name": "SIGN_PWR_L16",
+      "labelId": "part_01656",
+      "sourceId": "n01659",
+      "labelPath": "Kestrel/ServiceLabel_1659/Static label",
+      "hideActors": [
+        "text_part_01656"
+      ],
+      "pivot_ue_cm": [
+        -946.0,
+        -43.0,
+        163.0
+      ],
+      "boundsMinLocal_ue_cm": [
+        -0.56,
+        -13.781,
+        -2.341
+      ],
+      "boundsMaxLocal_ue_cm": [
+        -0.56,
+        13.781,
+        2.341
+      ],
+      "slots": [
+        "MI_Sign_InkGraphite"
+      ],
+      "triangles": 281,
+      "fbx": "fbx/SIGN_PWR_L16.fbx",
+      "sha256": "ce34b788935ef6ca9582624f5a5619311e5531da2cb003492c5133440385fb9b",
+      "notes": "Printed ink 0.4 mm proud of the existing breaker cover (ServiceMesh_0282-0288, face y=-9.466); cover screws at +-0.21 m stay clear."
+    },
+    {
+      "name": "SIGN_PWR_R8",
+      "labelId": "part_01662",
+      "sourceId": "n01663",
+      "labelPath": "Kestrel/ServiceLabel_1663/Static label",
+      "hideActors": [
+        "text_part_01662"
+      ],
+      "pivot_ue_cm": [
+        -946.0,
+        43.0,
+        85.0
+      ],
+      "boundsMinLocal_ue_cm": [
+        -0.56,
+        -11.88,
+        -2.382
+      ],
+      "boundsMaxLocal_ue_cm": [
+        -0.56,
+        11.88,
+        2.382
+      ],
+      "slots": [
+        "MI_Sign_InkGraphite"
+      ],
+      "triangles": 365,
+      "fbx": "fbx/SIGN_PWR_R8.fbx",
+      "sha256": "dd98ed7d0a43d866eb12709916a9d815a695a797b685c4647f18ac98aca9cb32",
+      "notes": "Printed ink 0.4 mm proud of the existing breaker cover (ServiceMesh_0282-0288, face y=-9.466); cover screws at +-0.21 m stay clear."
+    },
+    {
+      "name": "SIGN_PWR_R12",
+      "labelId": "part_01666",
+      "sourceId": "n01666",
+      "labelPath": "Kestrel/ServiceLabel_1666/Static label",
+      "hideActors": [
+        "text_part_01666"
+      ],
+      "pivot_ue_cm": [
+        -946.0,
+        43.0,
+        124.0
+      ],
+      "boundsMinLocal_ue_cm": [
+        -0.56,
+        -13.75,
+        -2.344
+      ],
+      "boundsMaxLocal_ue_cm": [
+        -0.56,
+        13.75,
+        2.344
+      ],
+      "slots": [
+        "MI_Sign_InkGraphite"
+      ],
+      "triangles": 235,
+      "fbx": "fbx/SIGN_PWR_R12.fbx",
+      "sha256": "bbf84d9580019476d4e57610c918a0082548f19409bced36d2a0b6c6cfe4f704",
+      "notes": "Printed ink 0.4 mm proud of the existing breaker cover (ServiceMesh_0282-0288, face y=-9.466); cover screws at +-0.21 m stay clear."
+    },
+    {
+      "name": "SIGN_PWR_R16",
+      "labelId": "part_01670",
+      "sourceId": "n01669",
+      "labelPath": "Kestrel/ServiceLabel_1669/Static label",
+      "hideActors": [
+        "text_part_01670"
+      ],
+      "pivot_ue_cm": [
+        -946.0,
+        43.0,
+        163.0
+      ],
+      "boundsMinLocal_ue_cm": [
+        -0.56,
+        -13.781,
+        -2.341
+      ],
+      "boundsMaxLocal_ue_cm": [
+        -0.56,
+        13.781,
+        2.341
+      ],
+      "slots": [
+        "MI_Sign_InkGraphite"
+      ],
+      "triangles": 281,
+      "fbx": "fbx/SIGN_PWR_R16.fbx",
+      "sha256": "911dc489d8b60baafe3e63cd5562f7a5d77698a5733bc785dbe3899aa6b086cb",
+      "notes": "Printed ink 0.4 mm proud of the existing breaker cover (ServiceMesh_0282-0288, face y=-9.466); cover screws at +-0.21 m stay clear."
+    },
+    {
+      "name": "SIGN_PilotSeat",
+      "labelId": "part_01177",
+      "sourceId": "n01201",
+      "labelPath": "Kestrel/CockpitLabel_1201/Static label",
+      "hideActors": [
+        "text_part_01177"
+      ],
+      "pivot_ue_cm": [
+        682.5,
+        0.0,
+        120.0
+      ],
+      "boundsMinLocal_ue_cm": [
+        -0.14,
+        -14.0,
+        -5.8
+      ],
+      "boundsMaxLocal_ue_cm": [
+        0.2,
+        14.0,
+        5.8
+      ],
+      "slots": [
+        "MI_Sign_PlatePetrol",
+        "MI_Sign_InkWhite"
+      ],
+      "triangles": 1160,
+      "fbx": "fbx/SIGN_PilotSeat.fbx",
+      "sha256": "772d7b5ccb708d1f383b4629c59c2df79ac6f81c9ec63b05056e7fe8e17c5d22",
+      "notes": "Mounted on PilotSeatSpine (part_00069 / n00069) face y=6.8275; seat, collision, camera and seat interaction untouched. '[E] 入座' left to the HUD prompt."
+    },
+    {
+      "name": "SIGN_CargoHeader",
+      "labelId": "part_01557",
+      "sourceId": "n01571",
+      "labelPath": "Kestrel/RouteCargo/Static label",
+      "hideActors": [
+        "text_part_01557"
+      ],
+      "pivot_ue_cm": [
+        -186.0,
+        0.0,
+        265.0
+      ],
+      "boundsMinLocal_ue_cm": [
+        -0.5,
+        -45.0,
+        -12.3
+      ],
+      "boundsMaxLocal_ue_cm": [
+        0.12,
+        45.0,
+        -2.3
+      ],
+      "slots": [
+        "MI_Sign_PlatePetrol",
+        "MI_Sign_InkAmber",
+        "MI_Sign_Fastener"
+      ],
+      "triangles": 1524,
+      "fbx": "fbx/SIGN_CargoHeader.fbx",
+      "sha256": "51ec6df90c210db60d9e681586b77b11c8417736ae667adb4c941731e4636b74",
+      "notes": "On the existing Sign_backing (part_02336) front face y=-1.866, inside the band left visible by the lowered ceiling edge (Ceiling_n00943, underside z=2.55 at y=-1.45). Runtime 'capacity' widget to be hidden by Codex (summary lives in the HUD)."
+    },
+    {
+      "name": "SIGN_Access_24",
+      "labelId": "part_01974",
+      "sourceId": "n01940",
+      "labelPath": "Kestrel/HabitatLabel_1940/Static label",
+      "hideActors": [
+        "text_part_01974"
+      ],
+      "pivot_ue_cm": [
+        125.0,
+        -312.5,
+        199.0
+      ],
+      "boundsMinLocal_ue_cm": [
+        6.47,
+        3.94,
+        6.74
+      ],
+      "boundsMaxLocal_ue_cm": [
+        25.53,
+        3.94,
+        13.453
+      ],
+      "slots": [
+        "MI_Sign_InkGraphite"
+      ],
+      "triangles": 1152,
+      "fbx": "fbx/SIGN_Access_24.fbx",
+      "sha256": "4d4230305a7dfdb009129a0401c5984a0735fca437cad95da36bc386c303bed1",
+      "notes": "Original label sits 39 mm behind the current wall cladding; stencil moved onto the visible face part_02374 (Kestrel/CorridorSample/Wall_n00007_panel_upper) at offset [0.16, 0.1] m, dark ink."
+    },
+    {
+      "name": "SIGN_Access_72",
+      "labelId": "part_01982",
+      "sourceId": "n01946",
+      "labelPath": "Kestrel/CargoLabel_1946/Static label",
+      "hideActors": [
+        "text_part_01982"
+      ],
+      "pivot_ue_cm": [
+        -355.0,
+        -312.5,
+        199.0
+      ],
+      "boundsMinLocal_ue_cm": [
+        6.47,
+        3.94,
+        -21.26
+      ],
+      "boundsMaxLocal_ue_cm": [
+        25.53,
+        3.94,
+        -14.547
+      ],
+      "slots": [
+        "MI_Sign_InkWhite"
+      ],
+      "triangles": 1144,
+      "fbx": "fbx/SIGN_Access_72.fbx",
+      "sha256": "ca9197a964ac614c61cc3ac856658b047cf831ca923a6697f0bfce779301bbc1",
+      "notes": "Original label sits 39 mm behind the current wall cladding; stencil moved onto the visible face part_02383 (Kestrel/CorridorSample/Wall_n00019_panel_upper) at offset [0.16, -0.18] m, light ink."
+    },
+    {
+      "name": "SIGN_Access_104",
+      "labelId": "part_01986",
+      "sourceId": "n01949",
+      "labelPath": "Kestrel/CargoLabel_1949/Static label",
+      "hideActors": [
+        "text_part_01986"
+      ],
+      "pivot_ue_cm": [
+        -675.0,
+        -312.5,
+        199.0
+      ],
+      "boundsMinLocal_ue_cm": [
+        10.47,
+        3.94,
+        -21.26
+      ],
+      "boundsMaxLocal_ue_cm": [
+        29.53,
+        3.94,
+        -14.547
+      ],
+      "slots": [
+        "MI_Sign_InkWhite"
+      ],
+      "triangles": 1170,
+      "fbx": "fbx/SIGN_Access_104.fbx",
+      "sha256": "90c5051752c2c3bea28cbc672cbc5a19c3fe624bc6d27d90264e9ea472bcfde4",
+      "notes": "Original label sits 39 mm behind the current wall cladding; stencil moved onto the visible face part_02389 (Kestrel/CorridorSample/Wall_n00027_panel_upper) at offset [0.2, -0.18] m, light ink."
+    },
+    {
+      "name": "SIGN_Filter_A",
+      "labelId": "part_01579",
+      "sourceId": "n01592",
+      "labelPath": "Kestrel/ServiceLabel_1592/Static label",
+      "hideActors": [
+        "text_part_01579"
+      ],
+      "pivot_ue_cm": [
+        -840.0,
+        -199.0,
+        165.0
+      ],
+      "boundsMinLocal_ue_cm": [
+        -13.8,
+        -0.7,
+        -3.75
+      ],
+      "boundsMaxLocal_ue_cm": [
+        13.8,
+        -0.36,
+        3.75
+      ],
+      "slots": [
+        "MI_Sign_InkWhite",
+        "MI_Sign_PlateDeep"
+      ],
+      "triangles": 789,
+      "fbx": "fbx/SIGN_Filter_A.fbx",
+      "sha256": "1d01ad05991cea5817f9c0701cbe14dabb25c2f007f41a4122e37140fefe0a3f",
+      "notes": "Dark plate with light label ink on the white cap part_00235 (user-approved 2026-10-24: brighter than the old dark label; matches POWER A in the service bay)."
+    },
+    {
+      "name": "SIGN_Filter_B",
+      "labelId": "part_01597",
+      "sourceId": "n01608",
+      "labelPath": "Kestrel/ServiceLabel_1608/Static label",
+      "hideActors": [
+        "text_part_01597"
+      ],
+      "pivot_ue_cm": [
+        -891.0,
+        -199.0,
+        165.0
+      ],
+      "boundsMinLocal_ue_cm": [
+        -13.8,
+        -0.7,
+        -3.75
+      ],
+      "boundsMaxLocal_ue_cm": [
+        13.8,
+        -0.36,
+        3.75
+      ],
+      "slots": [
+        "MI_Sign_InkWhite",
+        "MI_Sign_PlateDeep"
+      ],
+      "triangles": 873,
+      "fbx": "fbx/SIGN_Filter_B.fbx",
+      "sha256": "771069de9f0cad434a12f780b5468ca4425883ea57bafa438fd6fce6a2752224",
+      "notes": "Dark plate with light label ink on the white cap part_00237 (user-approved 2026-10-24: brighter than the old dark label; matches POWER A in the service bay)."
+    },
+    {
+      "name": "SIGN_Power_A",
+      "labelId": "part_01623",
+      "sourceId": "n01632",
+      "labelPath": "Kestrel/ServiceLabel_1632/Static label",
+      "hideActors": [
+        "text_part_01623"
+      ],
+      "pivot_ue_cm": [
+        -840.0,
+        199.0,
+        165.0
+      ],
+      "boundsMinLocal_ue_cm": [
+        -13.8,
+        0.36,
+        -3.75
+      ],
+      "boundsMaxLocal_ue_cm": [
+        13.8,
+        0.7,
+        3.75
+      ],
+      "slots": [
+        "MI_Sign_InkWhite",
+        "MI_Sign_PlateDeep"
+      ],
+      "triangles": 700,
+      "fbx": "fbx/SIGN_Power_A.fbx",
+      "sha256": "8b4dcd751ad812b54915e069aae3bb5885a4b3b9dd0f81e70d8f2961ddfda9d7",
+      "notes": "Dark plate with light label ink on the white cap part_00248 (user-approved 2026-10-24: brighter than the old dark label; near-black ink measured 3.4:1)."
+    },
+    {
+      "name": "SIGN_Power_B",
+      "labelId": "part_01641",
+      "sourceId": "n01648",
+      "labelPath": "Kestrel/ServiceLabel_1648/Static label",
+      "hideActors": [
+        "text_part_01641"
+      ],
+      "pivot_ue_cm": [
+        -891.0,
+        199.0,
+        165.0
+      ],
+      "boundsMinLocal_ue_cm": [
+        -13.8,
+        0.36,
+        -3.75
+      ],
+      "boundsMaxLocal_ue_cm": [
+        13.8,
+        0.7,
+        3.75
+      ],
+      "slots": [
+        "MI_Sign_InkWhite",
+        "MI_Sign_PlateDeep"
+      ],
+      "triangles": 784,
+      "fbx": "fbx/SIGN_Power_B.fbx",
+      "sha256": "22e47d539c14b71b206da9e9b19ddea8b63c6d21b13762b23260132d5de1f2fa",
+      "notes": "Dark plate with light label ink on the white cap part_00250 (user-approved 2026-10-24: brighter than the old dark label; matches POWER A in the service bay)."
+    },
+    {
+      "name": "SIGN_Cartridge_L2",
+      "labelId": "part_01599",
+      "sourceId": "n01609",
+      "labelPath": "Kestrel/ServiceLabel_1609/Static label",
+      "hideActors": [
+        "text_part_01599"
+      ],
+      "pivot_ue_cm": [
+        -891.0,
+        -185.0,
+        107.0
+      ],
+      "boundsMinLocal_ue_cm": [
+        -6.1,
+        -0.7,
+        -4.1
+      ],
+      "boundsMaxLocal_ue_cm": [
+        5.9,
+        -0.36,
+        3.9
+      ],
+      "slots": [
+        "MI_Sign_PlatePetrol",
+        "MI_Sign_InkWhite"
+      ],
+      "triangles": 1183,
+      "fbx": "fbx/SIGN_Cartridge_L2.fbx",
+      "sha256": "7ad7a04864efa874dfffca9f7e90b9bde4f713777e758d0da713f057cb668183",
+      "notes": "Dark plate on the grey cartridge panel part_00236, sized to its face with 8 mm margins."
+    },
+    {
+      "name": "SIGN_Cartridge_R1",
+      "labelId": "part_01625",
+      "sourceId": "n01633",
+      "labelPath": "Kestrel/ServiceLabel_1633/Static label",
+      "hideActors": [
+        "text_part_01625"
+      ],
+      "pivot_ue_cm": [
+        -840.0,
+        185.0,
+        107.0
+      ],
+      "boundsMinLocal_ue_cm": [
+        -5.9,
+        0.36,
+        -4.1
+      ],
+      "boundsMaxLocal_ue_cm": [
+        6.1,
+        0.7,
+        3.9
+      ],
+      "slots": [
+        "MI_Sign_PlatePetrol",
+        "MI_Sign_InkWhite"
+      ],
+      "triangles": 1183,
+      "fbx": "fbx/SIGN_Cartridge_R1.fbx",
+      "sha256": "cdac766af26901c5e76cb3159971c056e026d1f08a993c66b18d79aafc10ef8a",
+      "notes": "Dark plate on the grey cartridge panel part_00247, sized to its face with 8 mm margins."
+    },
+    {
+      "name": "SIGN_Cartridge_R2",
+      "labelId": "part_01643",
+      "sourceId": "n01649",
+      "labelPath": "Kestrel/ServiceLabel_1649/Static label",
+      "hideActors": [
+        "text_part_01643"
+      ],
+      "pivot_ue_cm": [
+        -891.0,
+        185.0,
+        107.0
+      ],
+      "boundsMinLocal_ue_cm": [
+        -5.9,
+        0.36,
+        -4.1
+      ],
+      "boundsMaxLocal_ue_cm": [
+        6.1,
+        0.7,
+        3.9
+      ],
+      "slots": [
+        "MI_Sign_PlatePetrol",
+        "MI_Sign_InkWhite"
+      ],
+      "triangles": 1183,
+      "fbx": "fbx/SIGN_Cartridge_R2.fbx",
+      "sha256": "1e70766c804b0f61e44609b3d405f40ae4f1681f7a6820789a5146eb8684c4d8",
+      "notes": "Dark plate on the grey cartridge panel part_00249, sized to its face with 8 mm margins."
+    },
+    {
+      "name": "SIGN_Airlock",
+      "labelId": "part_01113",
+      "sourceId": "n01138",
+      "labelPath": "Kestrel/HullLabel_1138/Static label",
+      "hideActors": [
+        "text_part_01113"
+      ],
+      "pivot_ue_cm": [
+        0.0,
+        401.8,
+        251.5
+      ],
+      "boundsMinLocal_ue_cm": [
+        -45.043,
+        -10.685,
+        -5.8
+      ],
+      "boundsMaxLocal_ue_cm": [
+        44.791,
+        9.629,
+        5.8
+      ],
+      "slots": [
+        "MI_Sign_PlatePetrol",
+        "MI_Sign_InkCyan"
+      ],
+      "triangles": 628,
+      "fbx": "fbx/SIGN_Airlock.fbx",
+      "sha256": "96e5df200ec05b91bd5acad089c180db2ba81de199d2d7228a04d02e3eaac41f",
+      "notes": "Exterior marking on the airlock collar band (part_01138 Finish_blue_dark), flat +-0.06 m vertically; plate fits inside the band."
+    },
+    {
+      "name": "SIGN_FlightDoor",
+      "labelId": "part_01383",
+      "sourceId": "n01399",
+      "labelPath": "Kestrel/RouteFlight/Static label",
+      "hideActors": [
+        "text_part_01383"
+      ],
+      "pivot_ue_cm": [
+        405.7,
+        -146.0,
+        195.0
+      ],
+      "boundsMinLocal_ue_cm": [
+        0.08,
+        -33.0,
+        -6.5
+      ],
+      "boundsMaxLocal_ue_cm": [
+        0.7,
+        33.0,
+        6.5
+      ],
+      "slots": [
+        "MI_Sign_PlatePetrol",
+        "MI_Sign_InkWhite",
+        "MI_Sign_Fastener"
+      ],
+      "triangles": 1158,
+      "fbx": "fbx/SIGN_FlightDoor.fbx",
+      "sha256": "ff929a533249cfab5828ae956904110cf5fddc1d2ee52af352ca545381fd62f2",
+      "notes": "On the cockpit door pocket (part_01003 HabitatMesh_1030) beside the cockpit door; short wording '01 驾驶舱 / FLIGHT'."
+    }
+  ],
+  "cargoWidgetB": null,
+  "fonts": {
+    "family": "HarmonyOS Sans SC",
+    "source": "https://github.com/openharmony/resources/tree/master/fonts (raw.githubusercontent.com, 2026-10-24)",
+    "license": "fonts/HarmonyOS_Sans_SC/LICENSE_Fonts (Huawei Device Co., Ltd.): unmodified copies may be embedded/bundled with software; prominent in-game notice required; keep notice and agreement with every copy; no stand-alone redistribution",
+    "gitBlobSha1": {
+      "HarmonyOS_Sans_SC_Regular.ttf": "25069dad0a3ec40ba9378cd201a34a687ce52047",
+      "HarmonyOS_Sans_SC_Medium.ttf": "6814ccec713b87f623785e58c2b47b609114df8a",
+      "HarmonyOS_Sans_SC_Bold.ttf": "534ddf9a7e8e89af55c161e3f8c3b081c3d91a5b"
+    },
+    "decidedBy": "user, 2026-10-24"
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "f7ea949cbfb4d01e8ae9c783226d025b96f6dcabda1be9a4fcfab930ff753769",
+      "bytes": 2339,
+      "kind": "doc"
+    },
+    {
+      "path": "fonts/HarmonyOS_Sans_SC/HarmonyOS_Sans_SC_Bold.ttf",
+      "sha256": "9aa37f5edd6bf15af8b8b1655b8455753cd61abaf5d53454d4966261923b6c61",
+      "bytes": 8158924,
+      "kind": "font"
+    },
+    {
+      "path": "fonts/HarmonyOS_Sans_SC/HarmonyOS_Sans_SC_Medium.ttf",
+      "sha256": "564b0d89943402e4b90fe764bc5726fee12ddbd7d4f681f5150b5b8271e685e8",
+      "bytes": 8227216,
+      "kind": "font"
+    },
+    {
+      "path": "fonts/HarmonyOS_Sans_SC/HarmonyOS_Sans_SC_Regular.ttf",
+      "sha256": "2deabf97eaf17958dc24746b922779d9913008526daf1c853903547505a8f9ca",
+      "bytes": 8261060,
+      "kind": "font"
+    },
+    {
+      "path": "fonts/HarmonyOS_Sans_SC/LICENSE_Fonts",
+      "sha256": "327e0147d4a3ca2d89e81abce45b210576b0f9fe2b29d900f64b58039f12a102",
+      "bytes": 3352,
+      "kind": "license"
+    },
+    {
+      "path": "hud/HUD-spec.md",
+      "sha256": "d14c628888a92bc8165754854db85c0336159439fb4bc1f3cab9e7a01071eb86",
+      "bytes": 9364,
+      "kind": "doc"
+    },
+    {
+      "path": "hud/assets/brushes/accent_bar.png",
+      "sha256": "d7ef9baaa16910702be1b9d6b566f217eff21fccab8fe7ee848fe57d9da3d329",
+      "bytes": 104,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/brushes/bar_bg.png",
+      "sha256": "a4f2338c8695bf76ea883a63bea9b2063d5c9f76a1355187b2d3dcc09c74dded",
+      "bytes": 127,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/brushes/bar_fill.png",
+      "sha256": "5084034435d9850c370d58ce876714345f08fdc1f9b5d5d3b4b73144e8f13d25",
+      "bytes": 113,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/brushes/button_disabled.png",
+      "sha256": "cae356e9d7368ea9b1f228c0b47d8aa3369f31758eb5d3177fe8b8b24c42fec5",
+      "bytes": 515,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/brushes/button_hover.png",
+      "sha256": "b7ffa38cf34da997942f87820366fcd0bdea1f27fbbd65aa6466fb97926131dd",
+      "bytes": 636,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/brushes/button_pressed.png",
+      "sha256": "177d810e018c243588f9f46584dfce9ce4d40d1eefaed1ac9eb9b6ff9892fb0c",
+      "bytes": 592,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/brushes/button_primary.png",
+      "sha256": "d3883bf5207c931f53be1a2d32ae158d34a78df337c76eac3197da2f92c3ea65",
+      "bytes": 450,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/brushes/button_primary_hover.png",
+      "sha256": "587898f7d7fc07eb92232180d68d432db255782903d2111d054249edb46d3e48",
+      "bytes": 503,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/brushes/button_secondary.png",
+      "sha256": "b354b7c0603fa0cf1c57bd4bafe061fb8b5d538cadf4fb5b4a6c8ddba6b199b0",
+      "bytes": 582,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/brushes/chip.png",
+      "sha256": "176fc143f8283adce1a8f8417a7bbfe3a9db114ebce986dc9d3db2b16ff5d48b",
+      "bytes": 261,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/brushes/keycap.png",
+      "sha256": "05b93baa425cadb43cf2415c2028fe38c5ca3c2ca878472e38cab510b36b5c4c",
+      "bytes": 645,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/brushes/panel.png",
+      "sha256": "9bd26b6ec134641d9db4476978dc89871acd6a3d8a202be7a9c19d388095cf87",
+      "bytes": 645,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/brushes/panel_solid.png",
+      "sha256": "7d668d31f1484932893f5d7d72d6d84596bbabb91e02342c6624cdca55d2f40a",
+      "bytes": 655,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/brushes/tab_selected.png",
+      "sha256": "9deea0709dd812b89b1d0871d95825cb9a33022ce4fdbf22be183ac4359b559e",
+      "bytes": 132,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/brushes/toast.png",
+      "sha256": "64cf7d53587a0ceced983a7aeebfc6d5c0fbf5313f54d0546d10d08fd9439541",
+      "bytes": 626,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/24/camera.png",
+      "sha256": "664f71b3a88b2118d95a58064f0f53643cd7e943c3f5491c2a0897e30a11adc0",
+      "bytes": 616,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/24/cargo.png",
+      "sha256": "4051c46186c95c52da4cf3b63c38fd2f3fb7a9daead216c0d60b88ddf24e6e54",
+      "bytes": 574,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/24/close.png",
+      "sha256": "3cec40cd7a8143ec4c2d439f09eee30bc5a43ec57116946a4dc138931a736087",
+      "bytes": 365,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/24/cold.png",
+      "sha256": "5745b444fc44aac3f4320b7065d13822071df86b75b78b27eee1918a099ca8dd",
+      "bytes": 637,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/24/contract.png",
+      "sha256": "548593154a920f254e250665b581c8aec75b329c04a89aa6afa53d928cc92c35",
+      "bytes": 563,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/24/credits.png",
+      "sha256": "56a0b1f1266597ac14533eaaa6d0ee146f8d9af1b1b4df170ef57d6196ba90c4",
+      "bytes": 631,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/24/enter.png",
+      "sha256": "85f333dff3debe2878c05a5b83557d9bbc864a2764b4fd3154b8d00891c75eee",
+      "bytes": 498,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/24/error.png",
+      "sha256": "fcf2aa5122046b1491f29a16fe9ae1dc44bdb4ce7ca882f0c07a01f137842e8d",
+      "bytes": 664,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/24/info.png",
+      "sha256": "50a09cbd3dbc30843c81288c54ef0b692943c2a8a12628fe12d3fa6856d4f500",
+      "bytes": 662,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/24/journal.png",
+      "sha256": "ae3b1acc73d16d37669f4240f0fd5a0c9d014120d5e7659f399ae5a57566c98f",
+      "bytes": 509,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/24/ledger.png",
+      "sha256": "1a654c6c7da88b03420c95e55d0149cbfa0c0a17d7dbd6ab58493c1cc259a06f",
+      "bytes": 448,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/24/location.png",
+      "sha256": "44fa9aad200f9b14104ac876d42a3edb85b80fc751c5309ccf9c166eba8f70f1",
+      "bytes": 546,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/24/map.png",
+      "sha256": "b2cdfce791637fc0ab7bce02962bc1e7976ee4d5bd47648cfd90875e34024525",
+      "bytes": 559,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/24/objective.png",
+      "sha256": "1974828e748d5b5cfbc4f38ec8f03556903a6a90fc8197e1b215d84cadd7c48e",
+      "bytes": 684,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/24/ok.png",
+      "sha256": "8d1cc9c508dd57e63a9d49ca753c200a5dd7355625eca366e461318d4bef5ef7",
+      "bytes": 649,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/24/pause.png",
+      "sha256": "0fec2faf711e05c937840aad797bef3e3f48f941f6283a63547375e1413f7cfa",
+      "bytes": 241,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/24/player.png",
+      "sha256": "d07ec246b7d17cdb76690949e78061dc282dad5441def92da336b277c01eb637",
+      "bytes": 441,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/24/power.png",
+      "sha256": "65159f5ab4f3eee1184393e4a39781dc15951438a63dbe511c99606adba81171",
+      "bytes": 540,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/24/progress.png",
+      "sha256": "9c239b25e37770e0a4ab81e2163ef50be9ffc12d282e0176a41512426f2d19cf",
+      "bytes": 544,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/24/repair.png",
+      "sha256": "bdd810693584e512870fe1169d7a3429133c76fb3f0ee2947556125e74c584b8",
+      "bytes": 388,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/24/report.png",
+      "sha256": "249595a7d1b4395a2a1ba30b145abf77ca5772b74c43ecd72f51f5ea400c95d5",
+      "bytes": 604,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/24/route.png",
+      "sha256": "7356db3ad610ed9ab66ec37e60ea50a8340a9974696aafa5ecf4de4d2b0a3917",
+      "bytes": 511,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/24/seat.png",
+      "sha256": "039735693c5091715cb7938552ec3148b1872c1d3bb8b323ebc8f27ec9b160be",
+      "bytes": 425,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/24/ship.png",
+      "sha256": "77318527c6d4d6545614b5820ff6c78786fa8d9281f4477dba1c5c5a36f05fc6",
+      "bytes": 557,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/24/speed.png",
+      "sha256": "6e6f8c17d4bcb0364d4c977263e5729353bdf6f0f1fdcbc88ac7d70df2d15844",
+      "bytes": 436,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/24/thermo.png",
+      "sha256": "864033583c1dad81d8f22d288c33702b787d7cdec0b573efeda2e6558844b158",
+      "bytes": 443,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/24/trade.png",
+      "sha256": "d25193cf81b799853861fa1cdd3550ec36eee60b9de3a2f09a4de2af22311c2c",
+      "bytes": 472,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/24/upgrade.png",
+      "sha256": "d748f97265b1792289580d5a47fe7bba4d9adf57c2e276dd7ac73ebc3174bd7f",
+      "bytes": 555,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/24/warning.png",
+      "sha256": "86f0369de2d61da5b3289d4c42f40d6bc5d6fbc5e57fb252aca733be9fe1265b",
+      "bytes": 578,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/48/camera.png",
+      "sha256": "2c6880fa34c2524ff76b382b14392b49cd4cf5e730616362c816628d26634ed7",
+      "bytes": 1272,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/48/cargo.png",
+      "sha256": "77ad28af369b0a0763c911cf19f2035d14762509dea62cd9a8418f6d53a2a6fe",
+      "bytes": 916,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/48/close.png",
+      "sha256": "58a262c07aab7e2ef42d979d35919f7b270ba6d985b6c9c8ecedf78321551ce9",
+      "bytes": 508,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/48/cold.png",
+      "sha256": "312b9e1ad5fbc63b3b085056d5c03ea2dadad4ac53307ca6930520cb487c9814",
+      "bytes": 1158,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/48/contract.png",
+      "sha256": "fdb74dd589a6d0e00cea4fc99df727ad77020e05844432752df8831c34d9a13e",
+      "bytes": 938,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/48/credits.png",
+      "sha256": "fdf70378f2e5335f25727e7e537bd28e600f2ac4d497d53b45cb1038007b3562",
+      "bytes": 1371,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/48/enter.png",
+      "sha256": "870eab271b62b28c6b5693dcb0fe5895cf7ac4825307552051d963f43b8bb42b",
+      "bytes": 758,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/48/error.png",
+      "sha256": "20e1111dc54ba42ffbd175aef4762c9548d30c3c14e40decac545cf2662b4c8e",
+      "bytes": 1537,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/48/info.png",
+      "sha256": "1a612fa7a879de2978c87436f146b91afdeb7b32aad1c29e8c92a86541d3ee58",
+      "bytes": 1502,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/48/journal.png",
+      "sha256": "517cd8f6cf92382527f2256161866281280a42187e9c427b65225cc7e3750122",
+      "bytes": 834,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/48/ledger.png",
+      "sha256": "b428695ca60be18cb79baf2eb293ee751a6db0e90f3969b3ec052e3645301b0f",
+      "bytes": 729,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/48/location.png",
+      "sha256": "26467a5187f68c6cf8e1b4406e81e66b9bf7979040395fd549318381a75a3357",
+      "bytes": 1138,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/48/map.png",
+      "sha256": "1f8498d726ce5cb9291aa66921d0ff2acf66aba92748a1c2720b689795d3c6e0",
+      "bytes": 971,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/48/objective.png",
+      "sha256": "61a792242c1066a3fc717520250180ad3de4502769b58ef722433223f410e2c8",
+      "bytes": 1659,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/48/ok.png",
+      "sha256": "528b4cd02e5d33a910ceadf7d072acbfc9a8e773295fbdfd6fd5030756ae8228",
+      "bytes": 1556,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/48/pause.png",
+      "sha256": "6ca0fb8f2b610a50d114b2ee59fb260443c92e3f9a0b49ebdea465a1a114fa50",
+      "bytes": 349,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/48/player.png",
+      "sha256": "dafd37681a550bed3a9eea2900c1eaddade2aa17e537469dd706d4b1d7766ce1",
+      "bytes": 796,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/48/power.png",
+      "sha256": "91764125135048a506551b5db8ef91bc270c69e1bd10aa70f10f30792e9b5ebe",
+      "bytes": 1147,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/48/progress.png",
+      "sha256": "6e9e0050bb1492918119bd9ccdca78658fe81424c0d676cb7763ef04ee2b83c5",
+      "bytes": 1151,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/48/repair.png",
+      "sha256": "b23b0b580e3c1ae80b5e8550c90baa29b5cf324526457fb2c90d0c4b19f3bfcc",
+      "bytes": 720,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/48/report.png",
+      "sha256": "b51b2aef0f8a72df7abbee386de6fa65f83aa8630d6f56187b8c00c2ce250031",
+      "bytes": 1185,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/48/route.png",
+      "sha256": "770569fc04ef4027e30a5765cf5eaff32173ecfe22689347a401cae784a3bbcc",
+      "bytes": 939,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/48/seat.png",
+      "sha256": "d0e6880031dab5383586b0e749a4e1c7db4585b79220fd7d18c52a1b364a1039",
+      "bytes": 710,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/48/ship.png",
+      "sha256": "ca1ccc9536f294b6a0d03f593d92b22f95d38f10aa409745c24bb82847670201",
+      "bytes": 1069,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/48/speed.png",
+      "sha256": "63eddc16b76885b25ac79d2e66d7a788e10aa7f61351dc24aceb465f6a23965f",
+      "bytes": 914,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/48/thermo.png",
+      "sha256": "a54135e4a5e1cc493b02afee580d92eab0f469e42a0c601f3aaa05b277475b06",
+      "bytes": 853,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/48/trade.png",
+      "sha256": "fc045c582515724bb85c05d1eca2fb427a261d4ffb87a14f3a3dbdc596f0b42c",
+      "bytes": 801,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/48/upgrade.png",
+      "sha256": "727c810dd1ee887819c67a733e81cdf86aec8629475d755de0047d1d81bcc1c8",
+      "bytes": 894,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/48/warning.png",
+      "sha256": "30af89d25485f9f1050fc18c95d8245f39dc188a1137ae2e2f841d7b73a1f30c",
+      "bytes": 1040,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/icon-sheet.png",
+      "sha256": "7d4683c22fe5537e592ae0f1414b4c6a0c41af680323602706adfe046142abc2",
+      "bytes": 51180,
+      "kind": "image"
+    },
+    {
+      "path": "hud/assets/icons/svg/camera.svg",
+      "sha256": "970c9a0ec41ba38c8be4aa3d77a10741d3c5962d03245901c77f595262ed7ac3",
+      "bytes": 306,
+      "kind": "svg"
+    },
+    {
+      "path": "hud/assets/icons/svg/cargo.svg",
+      "sha256": "5f5df52e62830ecaa157c31692340cf9a21f5d984e3eb9f5e2803a74ed6a6d88",
+      "bytes": 316,
+      "kind": "svg"
+    },
+    {
+      "path": "hud/assets/icons/svg/close.svg",
+      "sha256": "f7685b90892d0601af2c640ba3d669c459b672b06000231407b36eaa127690f3",
+      "bytes": 264,
+      "kind": "svg"
+    },
+    {
+      "path": "hud/assets/icons/svg/cold.svg",
+      "sha256": "1967077544a23030bbfd59ddd4290c9e99d6e73d038a508440d0116d53bbc593",
+      "bytes": 389,
+      "kind": "svg"
+    },
+    {
+      "path": "hud/assets/icons/svg/contract.svg",
+      "sha256": "15063218f439d9716697dbeddb4f089e1eb690c2188b790846a91d74fe99fcb9",
+      "bytes": 349,
+      "kind": "svg"
+    },
+    {
+      "path": "hud/assets/icons/svg/credits.svg",
+      "sha256": "491fae5461b4234da647b53f16314bae173a3b3a6c79b3678f6b8f467375a519",
+      "bytes": 337,
+      "kind": "svg"
+    },
+    {
+      "path": "hud/assets/icons/svg/enter.svg",
+      "sha256": "720c91d9095ed94c229e68a536fb5e4086f0168efb2ab5ce53807851f790c44a",
+      "bytes": 302,
+      "kind": "svg"
+    },
+    {
+      "path": "hud/assets/icons/svg/error.svg",
+      "sha256": "4a447b5d7fcd601059b16f5c2ed6a76b870a3a818e5d910a52485122927b72e3",
+      "bytes": 297,
+      "kind": "svg"
+    },
+    {
+      "path": "hud/assets/icons/svg/info.svg",
+      "sha256": "973e0d4f140516d63973a981703b7c28886f7ead3aa0eb1f38397730f3e448f6",
+      "bytes": 325,
+      "kind": "svg"
+    },
+    {
+      "path": "hud/assets/icons/svg/journal.svg",
+      "sha256": "33bc87fa0d4e2528c421c9ff0c01a92a213737aa086f0eb34b8ee999770b4d49",
+      "bytes": 348,
+      "kind": "svg"
+    },
+    {
+      "path": "hud/assets/icons/svg/ledger.svg",
+      "sha256": "d7445dc7af3b34f482e8fc2633f567e4cd77e49c5764605f9faacf5e62a58f4e",
+      "bytes": 348,
+      "kind": "svg"
+    },
+    {
+      "path": "hud/assets/icons/svg/location.svg",
+      "sha256": "4062611cfabf82ef6c4d6bbec317d3399feb6482932b0048438cc2e2773f9c87",
+      "bytes": 333,
+      "kind": "svg"
+    },
+    {
+      "path": "hud/assets/icons/svg/map.svg",
+      "sha256": "4cf9458183fa03797ddcaaab77b2ab1dab30876587d896408340322554ebf9bf",
+      "bytes": 325,
+      "kind": "svg"
+    },
+    {
+      "path": "hud/assets/icons/svg/objective.svg",
+      "sha256": "9d716a2014f51da2c953874c3e75fdb77c406d699125e35a38aaac6366535244",
+      "bytes": 422,
+      "kind": "svg"
+    },
+    {
+      "path": "hud/assets/icons/svg/ok.svg",
+      "sha256": "56791cca03fcace898736331a371014e3a0ea33c280b9a380deb1a18daed86f5",
+      "bytes": 257,
+      "kind": "svg"
+    },
+    {
+      "path": "hud/assets/icons/svg/pause.svg",
+      "sha256": "4989960bf92a377531991410e2ea87e680239d354cb0924390901a5a44c7dd9d",
+      "bytes": 264,
+      "kind": "svg"
+    },
+    {
+      "path": "hud/assets/icons/svg/player.svg",
+      "sha256": "07a6382b0477ed50e7068a24685c9a29dc0e99c1887a498b65cfbe80a48fce57",
+      "bytes": 258,
+      "kind": "svg"
+    },
+    {
+      "path": "hud/assets/icons/svg/power.svg",
+      "sha256": "b3f2e24ca8bfe150781438f40047bdf145ccf2e5d6fd81a9da457517d14c0f70",
+      "bytes": 241,
+      "kind": "svg"
+    },
+    {
+      "path": "hud/assets/icons/svg/progress.svg",
+      "sha256": "e1f98208f0d32d6e561d35e17644d0083b4992818c3610dd4ad6a85d3b2a3ec6",
+      "bytes": 273,
+      "kind": "svg"
+    },
+    {
+      "path": "hud/assets/icons/svg/repair.svg",
+      "sha256": "192a13af79ea355bf237bc36ce76bae9e703500d3e01af39a80cbbd86173f29c",
+      "bytes": 307,
+      "kind": "svg"
+    },
+    {
+      "path": "hud/assets/icons/svg/report.svg",
+      "sha256": "69cea9add5e272df873b3395cbe9c3e931b48a5df7170e4290b9787f9ecf5dd9",
+      "bytes": 427,
+      "kind": "svg"
+    },
+    {
+      "path": "hud/assets/icons/svg/route.svg",
+      "sha256": "faba88ae523b9a05a0e178ca0e3810810bfb07eef32ac0d631213a163e094e1d",
+      "bytes": 305,
+      "kind": "svg"
+    },
+    {
+      "path": "hud/assets/icons/svg/seat.svg",
+      "sha256": "016435d0efbb082c75ea933ec5d60b1adcdefb845efed00395fc39ead53573f7",
+      "bytes": 309,
+      "kind": "svg"
+    },
+    {
+      "path": "hud/assets/icons/svg/ship.svg",
+      "sha256": "f8c427ae11c7af7bf76dffdb8f4a56f2c850b100e73f87bc51bbb53dc5ff9485",
+      "bytes": 275,
+      "kind": "svg"
+    },
+    {
+      "path": "hud/assets/icons/svg/speed.svg",
+      "sha256": "5589976016feb7dd9e39923bb2d17b609a2c8b86c91223361be180b8fc52c26e",
+      "bytes": 354,
+      "kind": "svg"
+    },
+    {
+      "path": "hud/assets/icons/svg/thermo.svg",
+      "sha256": "beb4a7e602984b03fcdbfdc583061b389d3c4af657982f0a988c6a256fe819de",
+      "bytes": 308,
+      "kind": "svg"
+    },
+    {
+      "path": "hud/assets/icons/svg/trade.svg",
+      "sha256": "fa5e9a4a679a48963a8636ea57678fd5355d558305cab7d1fa98d91416031863",
+      "bytes": 325,
+      "kind": "svg"
+    },
+    {
+      "path": "hud/assets/icons/svg/upgrade.svg",
+      "sha256": "5810e8d90921ea23c1d8f2b7b115bd554b1df1e58b3958227b53a60a59ac3f3d",
+      "bytes": 308,
+      "kind": "svg"
+    },
+    {
+      "path": "hud/assets/icons/svg/warning.svg",
+      "sha256": "1557132754938d18e5d48833f1a49e775fbcc4eecb2f3cf81adf3adede04baa1",
+      "bytes": 327,
+      "kind": "svg"
+    },
+    {
+      "path": "hud/boards/hud-board-01-walk.png",
+      "sha256": "093dbe4219189a68493cc2533de5505f77af7dac8f41ba859f2776f4ecd3b340",
+      "bytes": 700906,
+      "kind": "image"
+    },
+    {
+      "path": "hud/boards/hud-board-02-toast.png",
+      "sha256": "063ddf8455fcdd3a6ec71fb7a369f3f51f632c2a435c9ede72903f4d01cc99cb",
+      "bytes": 724031,
+      "kind": "image"
+    },
+    {
+      "path": "hud/boards/hud-board-03-detail.png",
+      "sha256": "dcedbf00b2c9e17a3b75d9cab8f457cfb160c1f46884d9fe2daa350dcf61df57",
+      "bytes": 736408,
+      "kind": "image"
+    },
+    {
+      "path": "hud/boards/hud-board-04-side-panel.png",
+      "sha256": "8d399da2c3a0b17704d489d54ed761f9537cceb00aa15ad2de74fe014197aea2",
+      "bytes": 604549,
+      "kind": "image"
+    },
+    {
+      "path": "hud/boards/hud-board-05-map.png",
+      "sha256": "328d178815722d7b2648ecb0ae4a95a1115ba2fb03feca1da36f405d689667f2",
+      "bytes": 316561,
+      "kind": "image"
+    },
+    {
+      "path": "hud/mockups/hud-01-walk-compact.png",
+      "sha256": "f4d4262013f40b1e53c2865e511fff3ce30848cd2e07293725c825d26cf25e2b",
+      "bytes": 1189284,
+      "kind": "image"
+    },
+    {
+      "path": "hud/mockups/hud-02-walk-toast.png",
+      "sha256": "ac810fedb6928c2ab0f0d0270ecad69d799e6d6e14c07ea65066c0910a451a57",
+      "bytes": 1195964,
+      "kind": "image"
+    },
+    {
+      "path": "hud/mockups/hud-03-walk-detail-tab.png",
+      "sha256": "e7841634daa3ae02abf4089da698c38a7c83873f87d6c1b7b8ef76b5654cdec5",
+      "bytes": 1171810,
+      "kind": "image"
+    },
+    {
+      "path": "hud/mockups/hud-04-flight-warning.png",
+      "sha256": "62fbb5413e063fa90c4307d258cf09e227dd8b83556c02748225d01007e50081",
+      "bytes": 1191788,
+      "kind": "image"
+    },
+    {
+      "path": "hud/mockups/hud-05-seated-panel.png",
+      "sha256": "27dfc7114f8d795f0a3a6d27a45df9f32475dba634ff02d85a9ecd03ca3b22d0",
+      "bytes": 937577,
+      "kind": "image"
+    },
+    {
+      "path": "hud/mockups/hud-06-deck-map.png",
+      "sha256": "3460fad31de931c20b5e51b4001ef49f8db15a8f7ab57d5127a6d0802c395ea8",
+      "bytes": 634711,
+      "kind": "image"
+    },
+    {
+      "path": "hud/mockups/hud-07-pause.png",
+      "sha256": "c1e3109b0aa91b824de11714dfc7580735a14dfa44cdecfa6394f4c11b29d128",
+      "bytes": 768900,
+      "kind": "image"
+    },
+    {
+      "path": "hud/tokens.json",
+      "sha256": "faf550ffa09db5f606adfa126d771ee82e0719e88ab1ab37472bc33d06860d62",
+      "bytes": 13052,
+      "kind": "data"
+    },
+    {
+      "path": "scripts/boards.py",
+      "sha256": "120336457f8ca0be9dcff912092638ab35bb7c766edcf1865b6300c34e4f7f42",
+      "bytes": 7418,
+      "kind": "script"
+    },
+    {
+      "path": "scripts/build_scene.py",
+      "sha256": "ea27bbe2b01b0b4f4d3ad5c67d20c670651256bd9b61d0715b6e78208b8532df",
+      "bytes": 13460,
+      "kind": "script"
+    },
+    {
+      "path": "scripts/build_signs.py",
+      "sha256": "73331735d3fc4f8e0e6f7033913614de51753d8f3f384340b977601c27767035",
+      "bytes": 26004,
+      "kind": "script"
+    },
+    {
+      "path": "scripts/cams.py",
+      "sha256": "fdd773e5326695caffebc97b4e57ff6ed117a327f6e957f7d990961df0edf3ae",
+      "bytes": 2382,
+      "kind": "script"
+    },
+    {
+      "path": "scripts/check_signs.py",
+      "sha256": "9b7b68ddb738f582f61c9f2e6b35c02c31f2d5c7e6a1d7a629482d1a355d88d2",
+      "bytes": 8380,
+      "kind": "script"
+    },
+    {
+      "path": "scripts/hud_build.py",
+      "sha256": "ef9cf9fac830f4eb2c8c675170abc94c2b8db1d2d65a8af493ebc9394b926162",
+      "bytes": 38069,
+      "kind": "script"
+    },
+    {
+      "path": "scripts/inventory.py",
+      "sha256": "8d0e3eaecc8e814b39a17f6084ad2908b2e63aa41f580b1f2fb29ee0e6e03f3c",
+      "bytes": 5298,
+      "kind": "script"
+    },
+    {
+      "path": "scripts/make_docs_signage.py",
+      "sha256": "abbec16039db7c8165f98d607ad4d50cbad5d3d61b053ce52532fd10b8254d13",
+      "bytes": 10208,
+      "kind": "script"
+    },
+    {
+      "path": "scripts/make_source.py",
+      "sha256": "6f3d448f03d5780e8a11568151c361cdc3a5384c848d7a0c0fa6aa6f1d6d29ae",
+      "bytes": 2257,
+      "kind": "script"
+    },
+    {
+      "path": "scripts/measure_contrast.py",
+      "sha256": "52c8ea11d493790c2b72a0e156f1e7ece652b4de94b8bd17a3d2d052487cae29",
+      "bytes": 2233,
+      "kind": "script"
+    },
+    {
+      "path": "scripts/probe_geometry.py",
+      "sha256": "9f5c70f8a9cf8e07e54aa82bdc386d4c509b41fa05b1d8a19f7a81dc6d6a579d",
+      "bytes": 7482,
+      "kind": "script"
+    },
+    {
+      "path": "scripts/probe_mounts.py",
+      "sha256": "289de7b03e2ae60c345d2ae2a26dea956d862c5b2dcc7259888f1d6ecd70134a",
+      "bytes": 2618,
+      "kind": "script"
+    },
+    {
+      "path": "scripts/probe_ray_stack.py",
+      "sha256": "f6d6c5bdecf7e72827a85354db8ca676867a89f95e10023d6bdca6c8345e4182",
+      "bytes": 2061,
+      "kind": "script"
+    },
+    {
+      "path": "scripts/probe_w2.py",
+      "sha256": "1a33e83e2d035346819eefa847859708fa3fc3526222d639319c0bc146baabf7",
+      "bytes": 3822,
+      "kind": "script"
+    },
+    {
+      "path": "scripts/probe_w2b.py",
+      "sha256": "7e4bde098900cba370221ea25664a9e25f9ea37041d8c9b607377ee745427a3f",
+      "bytes": 4544,
+      "kind": "script"
+    },
+    {
+      "path": "scripts/render_set.py",
+      "sha256": "48875938ee9069a9a97fe076647e9d623af272579434ccda0d91212da6212c20",
+      "bytes": 4578,
+      "kind": "script"
+    },
+    {
+      "path": "scripts/run_batch1.ps1",
+      "sha256": "0ce1536f825a537501349f9730b51a80339810582231d63b710d74bbe8d3dcf3",
+      "bytes": 2552,
+      "kind": "script"
+    },
+    {
+      "path": "scripts/run_bl.ps1",
+      "sha256": "226b184423a19c204de7306e8e4574d07b77abecdcb81140593841a031e5b047",
+      "bytes": 1087,
+      "kind": "script"
+    },
+    {
+      "path": "scripts/section_cargo.py",
+      "sha256": "d4b14845ae75806dd07428551220daf43461f39c39f050af9878de7d81f938c2",
+      "bytes": 2024,
+      "kind": "script"
+    },
+    {
+      "path": "scripts/section_draw.py",
+      "sha256": "f088ea4a67665068d544760bc1e61fea3cb13312cd9b5271d538d4e07a305c0f",
+      "bytes": 4235,
+      "kind": "script"
+    },
+    {
+      "path": "scripts/signage_copy.py",
+      "sha256": "5423d64a3f89c0269310a314a59b882fda6d3687bbb9e7d3388251df00278343",
+      "bytes": 5628,
+      "kind": "script"
+    },
+    {
+      "path": "scripts/stage.py",
+      "sha256": "5136cea4d2f2b3bd723f97cd4cf892405a69b663bf9da7a5bf42704148f3b9a5",
+      "bytes": 6576,
+      "kind": "script"
+    },
+    {
+      "path": "scripts/verify_fbx.py",
+      "sha256": "e0fdbc5d2c04697a5726452b06699346856feb2e446c606b2e8d8306fb041db1",
+      "bytes": 2456,
+      "kind": "script"
+    },
+    {
+      "path": "signage/INSTALL-signage.md",
+      "sha256": "c78f5bbc9af2d7489a1e0fc369b038eec09194ea8cb6c6bd9eed8df580c4ab6a",
+      "bytes": 12988,
+      "kind": "doc"
+    },
+    {
+      "path": "signage/cargo-header-diagnosis.md",
+      "sha256": "c07c93a8a14ca845e45d7bd681f0718a450e13162db206f1c0185f2aa7b7cccc",
+      "bytes": 1818,
+      "kind": "doc"
+    },
+    {
+      "path": "signage/data/checks.json",
+      "sha256": "6c1715f3e42d68ec74540a6880d1cbc8feae6e7ee69b26b5e50a747ee581b289",
+      "bytes": 37164,
+      "kind": "data"
+    },
+    {
+      "path": "signage/data/contrast.json",
+      "sha256": "9698c8c7235701b554e3da6dff8c65884ad728ef92ab472db2011c34c6f1ac1c",
+      "bytes": 45584,
+      "kind": "data"
+    },
+    {
+      "path": "signage/data/fbx-verify.json",
+      "sha256": "cc1090519207ef2bfd959415308b3db8ba81d8ec9e8f19f7c1a86ab07ae84c94",
+      "bytes": 11017,
+      "kind": "data"
+    },
+    {
+      "path": "signage/data/probe-before.json",
+      "sha256": "0e3e4deff336e0633df2e50d116ae93b5d58614bf4e82e1fc88737ce7d158df1",
+      "bytes": 94061,
+      "kind": "data"
+    },
+    {
+      "path": "signage/data/section.json",
+      "sha256": "4cfa6d571600d9cf9df5d882f5b38dca9c7efdc5153df599bda79ead0df017fb",
+      "bytes": 13536,
+      "kind": "data"
+    },
+    {
+      "path": "signage/data/signage-inventory.json",
+      "sha256": "a132f163a23d4d9d4d7dccc655771bde8172fbde8cbaabfca3c79ec86a1e9c05",
+      "bytes": 35538,
+      "kind": "data"
+    },
+    {
+      "path": "signage/data/signs.json",
+      "sha256": "3fafb377c602a90eef3efa3452667474b791b1fa37c798de73d7ca4f7d3e107f",
+      "bytes": 42432,
+      "kind": "data"
+    },
+    {
+      "path": "signage/evidence/renders/after_ACC_104.png",
+      "sha256": "2d0d8869664c8efea390fa9ddc30086404efe4ff9a899090adc6d42899919da3",
+      "bytes": 1454568,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/after_ACC_24.png",
+      "sha256": "9c16bfb3b22cd687a49987774f647098b00bee051be26f590cbce9db30128956",
+      "bytes": 1547752,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/after_ACC_7.png",
+      "sha256": "92fd353f0ff412720ce9d299d113932eae971690a22c42df7a93251c85b66526",
+      "bytes": 1555157,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/after_ACC_72.png",
+      "sha256": "44ee94d7b92137bb6322181cfb3c16dc4fa60d2ebec81d723e8e25aabb212f7e",
+      "bytes": 1496939,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/after_AIRLOCK_outside.png",
+      "sha256": "45c9f855446030280a1652fd1a596476ea8a29d51f3f0baf7918d2a9b7043d45",
+      "bytes": 625094,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/after_CARGO_back_3m.png",
+      "sha256": "8d3ff7034038ee1b4427aed73ee3e870a9ae757ff9bdb8f56c6d045fc0e2560b",
+      "bytes": 1591177,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/after_CARGO_eye_3m.png",
+      "sha256": "c158ad9d6c0d8d971fce3f29331ff332ee266b2c3d2418a1aff5415fd1324718",
+      "bytes": 1496596,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/after_CARGO_eye_5m.png",
+      "sha256": "7d958749c2d149054ab2cb3e6d48f0a03fa4cdf73cb6e050377290ba0d43a656",
+      "bytes": 1637038,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/after_CARGO_near_1.5m.png",
+      "sha256": "72b3f80c06c667c9d873211b271d4df3bb2293a3013fd5b73b15998b0a313dd3",
+      "bytes": 1479485,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/after_CU_airlock.png",
+      "sha256": "8b849c39035dc689ee5078a508122794cd7ac5d568f90dd3395fda010a7a5795",
+      "bytes": 811325,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/after_CU_cartridge.png",
+      "sha256": "e0cd189f220ece2c78be844411d286864edcff8dc6f98044afe3ef1508d085d5",
+      "bytes": 1689282,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/after_CU_filterA.png",
+      "sha256": "0b504a44ebca65e700cd269f741fe6df8e9134bb8a46d147aca37e71dead0c69",
+      "bytes": 1571292,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/after_FLIGHT_door.png",
+      "sha256": "cb282b1604f28d2afc8ddc8d2eb8e26d9f656f587c779ffc59760d7a2e451ea6",
+      "bytes": 1666440,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/after_PILOT_eye_2m.png",
+      "sha256": "484b20445c6fce204fd8b21c36ceca33662db240dc695d0746751a84a8d0fe69",
+      "bytes": 1649310,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/after_PILOT_oblique.png",
+      "sha256": "1805e7dd3812c66f1a4b8b6e2be7f2810fa4fc8740c31d2905827b720e77e112",
+      "bytes": 1608196,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/after_PILOT_phase6_est.png",
+      "sha256": "dbddf531c7bfa54b4a579dad5f42cc97e6741bb6978d992e914ca204a285e4f2",
+      "bytes": 1585689,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/after_PWR_eye_1m.png",
+      "sha256": "220ec8c66d8a9b792332cab37e8f7dc257c13a7409d0a0cb26cc88c4cfc62ace",
+      "bytes": 1603871,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/after_PWR_eye_2m.png",
+      "sha256": "52a2a425b2f4b4beb5b2ed4204f80f2fdcc080aebb4cc1cfc300c3310e9c3619",
+      "bytes": 1556196,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/after_SVC_back.png",
+      "sha256": "71ed3ed7f29b1cb63dd2922abc29ab6784e4cc1cf929d76646370e61fab5026f",
+      "bytes": 1592042,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/after_SVC_eye_3m.png",
+      "sha256": "26121353bcd20c031f094347c9eae8a737a9b62f9a6e625a10cb0adb94e0ea03",
+      "bytes": 1509500,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/after_SVC_eye_5m.png",
+      "sha256": "e2bd898f7509e1ea6c22f9552e286dafa1362fc859990ec0f6a2e1c065076bc5",
+      "bytes": 1586278,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/after_SVC_left_wall.png",
+      "sha256": "086667f87fdf6f0869db04481f5587c739f833d785d0248b93443e70b170bac8",
+      "bytes": 1685418,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/after_SVC_right_wall.png",
+      "sha256": "4a7af464b5fce923649a7cb6ee45f5da3288b1b5954b075791f5d9df5e34706e",
+      "bytes": 1638004,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/after_UE_phase7_corridor.png",
+      "sha256": "1d9eec8b7527c083b1aacd707669b4540c224096768429e7264557482a5c7fd1",
+      "bytes": 1705660,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/after_UE_phase8_cargo.png",
+      "sha256": "2550d771782c3cb7a70c26992272d72c33aef3430251eea77a36b93ea36655f0",
+      "bytes": 1695922,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/before_ACC_104.png",
+      "sha256": "cc3e76ca39bb43741eb8aabddc14082ed6ff3c1d7554a610ae8a652e98d4ee96",
+      "bytes": 1443102,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/before_ACC_24.png",
+      "sha256": "161579419545ac47007e8ada21097bff5ba2f52b108191130a85c4ed056bc352",
+      "bytes": 1540504,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/before_ACC_7.png",
+      "sha256": "faf7922d53fe332153a4a2fad192e6734041344db54c368023197ff8c8e43fbb",
+      "bytes": 1553516,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/before_ACC_72.png",
+      "sha256": "8340d7546fc072adc69272bb99ae827ba943278e13790ad30a061f9127b0ae91",
+      "bytes": 1486037,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/before_AIRLOCK_outside.png",
+      "sha256": "6adec27be2b17f4c122512f0f1eebe036ef2c87e05b9df2e9da39f94cdb7164b",
+      "bytes": 628155,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/before_CARGO_back_3m.png",
+      "sha256": "bedcbeec5ef48cd5b57a597bffb50244ce6cd5412c5bcde0816c198a4ec9d53d",
+      "bytes": 1592350,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/before_CARGO_eye_3m.png",
+      "sha256": "1e014700a8aa821bb8ae89965605ef4e09687208965ec9815f180afaefb1ea2b",
+      "bytes": 1495528,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/before_CARGO_eye_5m.png",
+      "sha256": "62babccb893c820d7cb43ffc5dc5eeaaf21d91ef24e52af9b2a4dd678400a414",
+      "bytes": 1634486,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/before_CARGO_near_1.5m.png",
+      "sha256": "79faad6fc6ed0f2a0fdfc4de795a272a4fff4103ea7026c4180f4af84d348fcb",
+      "bytes": 1483023,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/before_CU_airlock.png",
+      "sha256": "7be6f32ca94ee6b18cac2fdeb55af829da7e00b13641bc122497e891e123d17c",
+      "bytes": 823515,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/before_CU_cartridge.png",
+      "sha256": "1c4b3e9b3ec6bed355c7b167e837fa16a96062624b4bf5e52f307713139896c7",
+      "bytes": 1681857,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/before_CU_filterA.png",
+      "sha256": "7405680493b6bbc09de41efe47a24403ca8b48c08c81eecdcf8e426b0daa78ae",
+      "bytes": 1559515,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/before_FLIGHT_door.png",
+      "sha256": "be80d54e0437ab4e75845c0a56d645930158a669a8802faf5669dc5e944ec4c5",
+      "bytes": 1671900,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/before_PILOT_eye_2m.png",
+      "sha256": "26c8af72688e16ce781ba47125634303b6653ab88d151db4d6aba6abfaf88526",
+      "bytes": 1648265,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/before_PILOT_oblique.png",
+      "sha256": "b16ae5ca1870b3033614fe497553f8e2ca23e9997ce94ed99f997f0f1b23f2ef",
+      "bytes": 1604754,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/before_PILOT_phase6_est.png",
+      "sha256": "5e4e8ac113c0ecbd45d90601bf303fdfd5e0f41fdee316809d8e1cb527a61353",
+      "bytes": 1583043,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/before_PWR_eye_1m.png",
+      "sha256": "e12416e03ebc32128e99a32924dc972b958e46c2d850f5e843ad2bb1833b11f7",
+      "bytes": 1576778,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/before_PWR_eye_2m.png",
+      "sha256": "c8218b85e2df89ff7a8740876d40a40c5638bd428462335b994117c3177a4fe4",
+      "bytes": 1536954,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/before_SVC_back.png",
+      "sha256": "851721d70671fd9dc6bae65d2b71d0c173afcf480a14d34ed7924bdb7d326b11",
+      "bytes": 1591074,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/before_SVC_eye_3m.png",
+      "sha256": "ff3e59e71204f22ccc75f0d284edbd08f97f7a67f18a7d404e2534fff6b36a84",
+      "bytes": 1504828,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/before_SVC_eye_5m.png",
+      "sha256": "36f42be60b066c60eb098f211a5e9eb9ce5a1661e99a817fcf8c3e3bd92a5f51",
+      "bytes": 1578825,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/before_SVC_left_wall.png",
+      "sha256": "28570f550d9e0cb7dc669c45c832d0f744f4c2982e3c75a28b0101ae2c8ee744",
+      "bytes": 1676442,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/before_SVC_right_wall.png",
+      "sha256": "c8ee77e73182b7692cdcc82412e9247a147e747eaa12ec8be3d0a9392d8959ff",
+      "bytes": 1627525,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/before_UE_phase7_corridor.png",
+      "sha256": "b2e0c97179ffd17db21838c45f29cc521ca1c4ea39d98045f61d2c9cbbf3474c",
+      "bytes": 1702523,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/renders/before_UE_phase8_cargo.png",
+      "sha256": "c8a6dff1ef9a7433ade29d09cdd981f2a0d1084635dabbf5d75a3ce2c9cf18de",
+      "bytes": 1688826,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/v132-00-unreal-reference.png",
+      "sha256": "d0ecd8ffc6426dffac3df1ca77a018efb17aae2d872f2f642e85fa101b51ce94",
+      "bytes": 485658,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/v132-01-service-header.png",
+      "sha256": "27e8435c439b0d71b58fafca404de000d589e1f0cdbad3898a116bd79973e020",
+      "bytes": 289644,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/v132-02-pwr-panels.png",
+      "sha256": "2100bfbc4d6ac0ba4b6abef1d0565f27f46f89ea004ffc055c05d71162dff093",
+      "bytes": 1270669,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/v132-03-pilot-seat.png",
+      "sha256": "ea53c3a1c2205ae6ac511866be34437abc7190b022b3d409802d59fcb9dc5f82",
+      "bytes": 825130,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/v132-04-cargo-header.png",
+      "sha256": "42427a6a2876b8071c6faf8a9a76a77fa2339fa746644b9d66833afce0945fc0",
+      "bytes": 521112,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/v132-05-back-views.png",
+      "sha256": "e011ad934bd93ae2a977aaf6d573d42275ccb6f00d05c960d62b8c28eb4d5a24",
+      "bytes": 1030708,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/v132-06-full-frames.png",
+      "sha256": "25fae42cef08578159620630a607117c65f9178eb0767303f8ad02245c290bae",
+      "bytes": 1156159,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/v132-07-cargo-section.png",
+      "sha256": "91ccdd03a55f55f32a326ab0b4b4be3ee9a6012fd304d0a55d521b2cd3771c56",
+      "bytes": 163424,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/v132-08-access-panels.png",
+      "sha256": "3997a2ef53de1b2a15d9f2d42b2ecfdab21c2de37092a27cdf47b8d3e667d70c",
+      "bytes": 787703,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/v132-09-service-bay.png",
+      "sha256": "17fa70526b7f34f875c8fc0b65528bcc6e99be36d45538185ee6fada52816f68",
+      "bytes": 1667510,
+      "kind": "image"
+    },
+    {
+      "path": "signage/evidence/v132-10-airlock-flight.png",
+      "sha256": "7cafdec1ba3ce3ef89f073de7070980c61bf3326291341e8bc5dab85cb35df79",
+      "bytes": 489535,
+      "kind": "image"
+    },
+    {
+      "path": "signage/fbx/SIGN_Access_104.fbx",
+      "sha256": "90c5051752c2c3bea28cbc672cbc5a19c3fe624bc6d27d90264e9ea472bcfde4",
+      "bytes": 34092,
+      "kind": "fbx"
+    },
+    {
+      "path": "signage/fbx/SIGN_Access_24.fbx",
+      "sha256": "4d4230305a7dfdb009129a0401c5984a0735fca437cad95da36bc386c303bed1",
+      "bytes": 34620,
+      "kind": "fbx"
+    },
+    {
+      "path": "signage/fbx/SIGN_Access_72.fbx",
+      "sha256": "ca9197a964ac614c61cc3ac856658b047cf831ca923a6697f0bfce779301bbc1",
+      "bytes": 33948,
+      "kind": "fbx"
+    },
+    {
+      "path": "signage/fbx/SIGN_Airlock.fbx",
+      "sha256": "96e5df200ec05b91bd5acad089c180db2ba81de199d2d7228a04d02e3eaac41f",
+      "bytes": 33292,
+      "kind": "fbx"
+    },
+    {
+      "path": "signage/fbx/SIGN_CargoHeader.fbx",
+      "sha256": "51ec6df90c210db60d9e681586b77b11c8417736ae667adb4c941731e4636b74",
+      "bytes": 57580,
+      "kind": "fbx"
+    },
+    {
+      "path": "signage/fbx/SIGN_Cartridge_L2.fbx",
+      "sha256": "7ad7a04864efa874dfffca9f7e90b9bde4f713777e758d0da713f057cb668183",
+      "bytes": 39612,
+      "kind": "fbx"
+    },
+    {
+      "path": "signage/fbx/SIGN_Cartridge_R1.fbx",
+      "sha256": "cdac766af26901c5e76cb3159971c056e026d1f08a993c66b18d79aafc10ef8a",
+      "bytes": 39564,
+      "kind": "fbx"
+    },
+    {
+      "path": "signage/fbx/SIGN_Cartridge_R2.fbx",
+      "sha256": "1e70766c804b0f61e44609b3d405f40ae4f1681f7a6820789a5146eb8684c4d8",
+      "bytes": 39564,
+      "kind": "fbx"
+    },
+    {
+      "path": "signage/fbx/SIGN_Filter_A.fbx",
+      "sha256": "1d01ad05991cea5817f9c0701cbe14dabb25c2f007f41a4122e37140fefe0a3f",
+      "bytes": 32412,
+      "kind": "fbx"
+    },
+    {
+      "path": "signage/fbx/SIGN_Filter_B.fbx",
+      "sha256": "771069de9f0cad434a12f780b5468ca4425883ea57bafa438fd6fce6a2752224",
+      "bytes": 33900,
+      "kind": "fbx"
+    },
+    {
+      "path": "signage/fbx/SIGN_FlightDoor.fbx",
+      "sha256": "ff929a533249cfab5828ae956904110cf5fddc1d2ee52af352ca545381fd62f2",
+      "bytes": 45628,
+      "kind": "fbx"
+    },
+    {
+      "path": "signage/fbx/SIGN_PWR_L12.fbx",
+      "sha256": "3f5759e5b40df218786b4ed6cf225d44c91f4d0c8a151b835f5b77e9ae10e9bb",
+      "bytes": 20172,
+      "kind": "fbx"
+    },
+    {
+      "path": "signage/fbx/SIGN_PWR_L16.fbx",
+      "sha256": "ce34b788935ef6ca9582624f5a5619311e5531da2cb003492c5133440385fb9b",
+      "bytes": 21212,
+      "kind": "fbx"
+    },
+    {
+      "path": "signage/fbx/SIGN_PWR_L8.fbx",
+      "sha256": "c7ac7949315f852e12ff091a0b0eb812538e9aee2fe55b27a8d1af512afe636b",
+      "bytes": 23036,
+      "kind": "fbx"
+    },
+    {
+      "path": "signage/fbx/SIGN_PWR_R12.fbx",
+      "sha256": "bbf84d9580019476d4e57610c918a0082548f19409bced36d2a0b6c6cfe4f704",
+      "bytes": 20156,
+      "kind": "fbx"
+    },
+    {
+      "path": "signage/fbx/SIGN_PWR_R16.fbx",
+      "sha256": "911dc489d8b60baafe3e63cd5562f7a5d77698a5733bc785dbe3899aa6b086cb",
+      "bytes": 21244,
+      "kind": "fbx"
+    },
+    {
+      "path": "signage/fbx/SIGN_PWR_R8.fbx",
+      "sha256": "dd98ed7d0a43d866eb12709916a9d815a695a797b685c4647f18ac98aca9cb32",
+      "bytes": 23116,
+      "kind": "fbx"
+    },
+    {
+      "path": "signage/fbx/SIGN_PilotSeat.fbx",
+      "sha256": "772d7b5ccb708d1f383b4629c59c2df79ac6f81c9ec63b05056e7fe8e17c5d22",
+      "bytes": 44332,
+      "kind": "fbx"
+    },
+    {
+      "path": "signage/fbx/SIGN_Power_A.fbx",
+      "sha256": "8b4dcd751ad812b54915e069aae3bb5885a4b3b9dd0f81e70d8f2961ddfda9d7",
+      "bytes": 30636,
+      "kind": "fbx"
+    },
+    {
+      "path": "signage/fbx/SIGN_Power_B.fbx",
+      "sha256": "22e47d539c14b71b206da9e9b19ddea8b63c6d21b13762b23260132d5de1f2fa",
+      "bytes": 32236,
+      "kind": "fbx"
+    },
+    {
+      "path": "signage/fbx/SIGN_ServiceHeader.fbx",
+      "sha256": "269f9febe1ec90c794319f92ba860a0a7b825782fdeeb42eecba8999db70f175",
+      "bytes": 43180,
+      "kind": "fbx"
+    },
+    {
+      "path": "signage/materials/sign-material-recipes.json",
+      "sha256": "ccd7a5e97465dc8c8edd04ca5a35ceeb4bd521040a519328927716c7dad15218",
+      "bytes": 3981,
+      "kind": "data"
+    },
+    {
+      "path": "signage/signage-copy.json",
+      "sha256": "cb4cf44a9bd466f07b057b7d6e97e48cf92d212f6c00dc1bff174a0743a1bd7d",
+      "bytes": 21478,
+      "kind": "data"
+    },
+    {
+      "path": "signage/signage-copy.md",
+      "sha256": "3de19e7aa087875e37d821c9fe5020f88096fa25b2a6a5ef7c898b8b0c440874",
+      "bytes": 11025,
+      "kind": "doc"
+    },
+    {
+      "path": "signage/signage-inventory.md",
+      "sha256": "0cec5d63eae159fe7a04ed640eb21b917b28afb819d7da22897d0abc32af1223",
+      "bytes": 15869,
+      "kind": "doc"
+    },
+    {
+      "path": "signage/signage-spec.md",
+      "sha256": "1072047eb2bf9e30a28e4bcbcac831f20207d140b9c010448d44b70d441c670a",
+      "bytes": 10415,
+      "kind": "doc"
+    },
+    {
+      "path": "signage/source/FreightSignage_v132.blend",
+      "sha256": "e9e9b286697166682a9363234ad716c4efd416bbfcbc515428421046f9ab38e4",
+      "bytes": 1329899,
+      "kind": "blend-source"
+    },
+    {
+      "path": "signage/source/FreightSignage_v132.blend1",
+      "sha256": "37d191b5d5a5067876a46e1f4795e59f99731189593d3c1c1a52e77fedd2440f",
+      "bytes": 857279,
+      "kind": "data"
+    }
+  ],
+  "previews": "All comparison images are Blender previews (Cycles, AgX High Contrast, exposure +0.5, same camera/light/exposure per pair, no post brightening); Unreal Shipping captures appear only as untouched references and are labelled as such.",
+  "notInstalled": true,
+  "integrationRevision": {
+    "scope": "Original 21 signs; only four service caps refreshed from Claude 13:13; third-wave eight signs NOT installed",
+    "originalManifestSha256": "00a0050d79ac6123a2be3109387c7839c62e781c665a175058494daf920bcd5c",
+    "capsManifestSha256": "a7faae555c9f3714458e671daba599445aeff60a9df5cef0ff5b2129e22c12e0",
+    "caps": [
+      "SIGN_Filter_A",
+      "SIGN_Filter_B",
+      "SIGN_Power_A",
+      "SIGN_Power_B"
+    ]
+  }
+}

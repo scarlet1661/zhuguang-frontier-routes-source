@@ -1,0 +1,125 @@
+{
+  "triangles": 2198,
+  "slots": [
+    "mat_0239",
+    "mat_0237",
+    "mat_0236"
+  ],
+  "boundsLocalCm": [
+    [
+      -152.0,
+      -385.8044,
+      -51.0
+    ],
+    [
+      917.0,
+      390.5,
+      301.0
+    ]
+  ],
+  "sha256": "e478d25047af74818862d9349f03fff55788ed3e68ca9b240a1d372896b6c39a",
+  "part": "SM_K01_ForwardShell829",
+  "fbx": "SM_K01_ForwardShell829.fbx",
+  "origin": [
+    0,
+    0,
+    0
+  ],
+  "rotation": [
+    0,
+    0,
+    0
+  ],
+  "scale": [
+    1,
+    1,
+    1
+  ],
+  "collision": "NoCollision",
+  "units": "UE centimetres",
+  "base": "MAIN828",
+  "materialAssets": [
+    "/Game/Wayfarer/Materials/Instances/MI_mat_0239",
+    "/Game/Wayfarer/Materials/Instances/MI_mat_0237",
+    "/Game/Wayfarer/Materials/Instances/MI_mat_0236"
+  ],
+  "features": {
+    "starboard_underbeam": {
+      "firstTriangle": 0,
+      "triangles": 248
+    },
+    "starboard_rub_rail": {
+      "firstTriangle": 248,
+      "triangles": 246
+    },
+    "starboard_canopy_cheek": {
+      "firstTriangle": 494,
+      "triangles": 172
+    },
+    "starboard_panel_termination": {
+      "firstTriangle": 666,
+      "triangles": 44
+    },
+    "starboard_lower_access": {
+      "firstTriangle": 710,
+      "triangles": 104
+    },
+    "port_underbeam": {
+      "firstTriangle": 814,
+      "triangles": 304
+    },
+    "port_rub_rail": {
+      "firstTriangle": 1118,
+      "triangles": 302
+    },
+    "port_canopy_cheek": {
+      "firstTriangle": 1420,
+      "triangles": 172
+    },
+    "port_panel_termination": {
+      "firstTriangle": 1592,
+      "triangles": 44
+    },
+    "port_lower_access": {
+      "firstTriangle": 1636,
+      "triangles": 104
+    },
+    "boarding_door_wrap": {
+      "firstTriangle": 1740,
+      "triangles": 156
+    },
+    "windshield_eyebrow": {
+      "firstTriangle": 1896,
+      "triangles": 302
+    }
+  },
+  "checkedClearance": [
+    "glazing and seals physically disjoint",
+    "doorway |x|<112 clear below z=256",
+    "forward gear well at |y|<=225 clear below z=-65"
+  ],
+  "parts": {
+    "SM_K01_ForwardShell829": {
+      "fbx": "SM_K01_ForwardShell829.fbx",
+      "triangles": 2198,
+      "boundsLocalCm": [
+        [
+          -152.0,
+          -385.8044,
+          -51.0
+        ],
+        [
+          917.0,
+          390.5,
+          301.0
+        ]
+      ],
+      "sha256": "e478d25047af74818862d9349f03fff55788ed3e68ca9b240a1d372896b6c39a",
+      "slotAssets": {
+        "mat_0239": "/Game/Wayfarer/Materials/Instances/MI_mat_0239",
+        "mat_0237": "/Game/Wayfarer/Materials/Instances/MI_mat_0237",
+        "mat_0236": "/Game/Wayfarer/Materials/Instances/MI_mat_0236"
+      }
+    }
+  }
+}

@@ -30,7 +30,7 @@ namespace Wayfarer.UI
             if(context!=quoteContext){tradeQuote=upgradeQuote=null;quoteContext=context;}
         }
         public void SelectTradeQuantity(int value){value=Mathf.Clamp(value,1,32);if(value!=qty){qty=value;tradeQuote=null;}}
-        public bool RunHelmAction(Action action){if(game.Paused||Panel!="")return false;action();return true;}
+        public bool RunHelmAction(Action action){if(game.InputBlocked||Panel!="")return false;action();return true;}
         public static float Scale(Vector2 screen)=>Mathf.Max(.01f,Mathf.Min(screen.x/1440f,screen.y/900f));
         public static Rect HelmBounds(Vector2 canvas)=>new Rect(canvas.x*.5f-610,canvas.y-146-22,1220,146);
         // CL-104 round 3: station services, journal and map use one full-screen ship console.
@@ -45,7 +45,7 @@ namespace Wayfarer.UI
         }
         public bool CapturesPointer(Vector2 topLeftPixel,Vector2 screen)
         {
-            if(game.Paused||Panel!=""||ServicesOpen)return true;
+            if(game.InputBlocked||Panel!=""||ServicesOpen)return true;
             float scale=Scale(screen);var canvas=screen/scale;var p=topLeftPixel/scale;
             if(new Rect(24,22,340,92).Contains(p)||new Rect(canvas.x-360,22,336,95).Contains(p))return true;
             if(!game.Player.External&&!game.Player.Seated&&ObjectiveBounds.Contains(p))return true;
@@ -70,7 +70,7 @@ namespace Wayfarer.UI
         // Number keys map to the listed actions; the page shows at most five.
         public bool RunScreenAction(int number)
         {
-            if(!OnScreen||game.Cargo.Busy)return false;var list=StationActions(Panel).Take(5).ToList();
+            if(game.InputBlocked||!OnScreen||game.Cargo.Busy)return false;var list=StationActions(Panel).Take(5).ToList();
             if(number<1||number>list.Count)return false;game.Act(list[number-1],Panel);Screens.Refresh();return true;
         }
         public string[] TerminalPage(string station)
@@ -85,6 +85,7 @@ namespace Wayfarer.UI
         }
         void Update()
         {
+            TickReport();if(ReportOpen)return;
             SampleCooling();
             if(!OnScreen||game.Paused||Time.frameCount==openedFrame)return;
             for(int i=1;i<=5;i++)if(Input.GetKeyDown(KeyCode.Alpha0+i)||Input.GetKeyDown(KeyCode.Keypad0+i)){RunScreenAction(i);return;}
@@ -204,7 +205,7 @@ namespace Wayfarer.UI
                 Bar(new Rect(x-10,cy-6,lw+64,42),new Color(.012f,.016f,.02f,.48f));
                 GUI.Label(new Rect(x,cy,30,30),"E",keycap);Shadow(new Rect(x+42,cy+3,lw+4,28),label,hudBody,bright);
             }
-            Line(w-632,h-44,600,"Esc 菜单 · J 日志 · M 导览 · V 查看整船 · F 手电",hudSmallRight,hudMuted);
+            Line(w-732,h-44,700,"Esc 菜单 · J 日志 · M 导览 · V 查看整船 · F 手电 · F8 报告问题",hudSmallRight,hudMuted);
         }
         void ScreenHint(float w,float h)
         {
@@ -251,14 +252,16 @@ namespace Wayfarer.UI
         void OnGUI()
         {
             if(game==null||game.Session==null)return;Styles();GUI.skin=skin;RefreshText();float scale=Scale(new Vector2(Screen.width,Screen.height));GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1));float width=Screen.width/scale,height=Screen.height/scale;canvasSize=new Vector2(width,height);
-            if(game.Paused){Shade(width,height,.55f);Menu(width,height);return;}
-            bool enabled=GUI.enabled;GUI.enabled=enabled&&Panel=="";
+            if(ReportOpen&&!reportCapturePending){ReportWindow(width,height);return;}
+            if(game.Paused&&!ReportOpen){Shade(width,height,.55f);Menu(width,height);return;}
+            bool enabled=GUI.enabled;GUI.enabled=enabled&&Panel==""&&!ReportOpen;
             Hud(width,height);
             if(ServicesOpen)Services(width,height);else if(game.Player.External||game.Player.Seated)Helm(width,height);
-            GUI.enabled=enabled;
+            GUI.enabled=enabled&&!ReportOpen;
             if(OnScreen)ScreenHint(width,height);else if(Panel!="")PanelConsole(width,height);
             // Notices stay on top of every layer, including the full-screen console.
             if(Time.unscaledTime<game.MessageUntil){GUILayout.BeginArea(ToastBounds(new Vector2(width,height)),boxWarn);toastScroll=GUILayout.BeginScrollView(toastScroll);Label(game.Message);GUILayout.EndScrollView();GUILayout.EndArea();}
+            GUI.enabled=enabled;
         }
         void Menu(float w,float h)
         {
@@ -268,6 +271,8 @@ namespace Wayfarer.UI
             GUILayout.BeginArea(new Rect(72,64,440,h-128));menuScroll=GUILayout.BeginScrollView(menuScroll);Label("逐光",menuTitle);Label("边境航线",warmHeading);Label("一艘船，一条通向远方的航线。",small);GUILayout.Space(22);Rule();
             if(MenuItem(game.Started?"继续航程":game.Session.ReadOnly?"进入（存档受保护，只读查看）":"启程",true,true))game.Resume();
             if(game.Started&&MenuItem("回到安全位置")){game.Player.ResetSafePosition();game.Flight.SuspendManual();game.Resume();}
+            if(MenuItem("报告问题 · F8"))OpenReport();
+            if(lastReportSummary!=""&&MenuItem("复制上次报告信息"))GUIUtility.systemCopyBuffer=lastReportSummary;
             if(MenuItem("退出游戏"))game.Quit();
             if(game.ExitSaveFailed){Label("保存失败。放弃后将从上次保存的位置继续。",small);if(MenuItem("重试保存并退出"))game.Quit();if(MenuItem("放弃未保存进度并退出"))game.QuitWithoutSaving();}
             GUILayout.Space(22);Label("鼠标灵敏度  "+game.Player.LookSensitivity.ToString("F1"),small);
@@ -432,6 +437,6 @@ namespace Wayfarer.UI
                 string decision=CoolingDecision();if(decision!="")Label(decision,small);
             }
         }
-        void OnDestroy(){foreach(var t in textures)if(t)Destroy(t);if(skin)Destroy(skin);}
+        void OnDestroy(){if(reportImage)Destroy(reportImage);foreach(var t in textures)if(t)Destroy(t);if(skin)Destroy(skin);}
     }
 }

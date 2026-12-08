@@ -1,0 +1,179 @@
+{
+  "parts": {
+    "part_02484": {
+      "triangles": 15158,
+      "slots": [
+        "mat_0237",
+        "mat_0239",
+        "mat_0241",
+        "mat_k01port",
+        "mat_k01starboardhull",
+        "mat_k01stern",
+        "K01_Sage",
+        "K01_Ivory",
+        "K01_Graphite",
+        "K01_VentWell"
+      ],
+      "boundsLocalCm": [
+        [
+          -827.5922,
+          -668.1972,
+          -253.2568
+        ],
+        [
+          1026.4078,
+          634.9161,
+          259.7432
+        ]
+      ],
+      "sha256": "512f67c4871098f60e78d6752c271ad4485008bb06a1f94802dabc1df464d14b",
+      "key": "part_02484",
+      "fbx": "part_02484.fbx",
+      "pivot": [
+        -366.40779972076416,
+        16.640552878379822,
+        138.2568359375
+      ],
+      "asset": "/Game/K01ShellMatch830/Meshes/part_02484",
+      "baseAsset": "/Game/Wayfarer/Inspection577/K01Stern/Meshes/part_02484",
+      "baseSha256": "3ce9d40f4b5a52cd87c9449dafc53cfb9015ada61079ba6c81ecc4722233f711",
+      "baseTriangles": 7913,
+      "newTriangles": 7245,
+      "uvChannels": 2,
+      "sectionTriangles": {
+        "mat_0237": 2398,
+        "mat_k01starboardhull": 603,
+        "mat_k01port": 1108,
+        "mat_k01stern": 344,
+        "mat_0239": 3117,
+        "mat_0241": 343,
+        "K01_Ivory": 2671,
+        "K01_Graphite": 2504,
+        "K01_Sage": 1606,
+        "K01_VentWell": 464
+      },
+      "zones": {
+        "transom": {
+          "triangles": 564,
+          "boundsShipCm": [
+            [
+              -1161.75,
+              -262.0,
+              -51.0
+            ],
+            [
+              -1084.0,
+              262.0,
+              274.0
+            ]
+          ]
+        },
+        "portMount": {
+          "triangles": 201,
+          "boundsShipCm": [
+            [
+              -1162.0,
+              -651.557,
+              -115.0
+            ],
+            [
+              -1035.0,
+              -228.0,
+              133.005
+            ]
+          ]
+        },
+        "starboardMount": {
+          "triangles": 201,
+          "boundsShipCm": [
+            [
+              -1162.0,
+              228.0,
+              -115.0
+            ],
+            [
+              -1035.0,
+              651.557,
+              133.005
+            ]
+          ]
+        },
+        "deck": {
+          "triangles": 5827,
+          "boundsShipCm": [
+            [
+              -1142.0,
+              -332.0,
+              270.169
+            ],
+            [
+              526.0,
+              332.0,
+              398.0
+            ]
+          ]
+        },
+        "portCrown": {
+          "triangles": 226,
+          "boundsShipCm": [
+            [
+              -1194.0,
+              -626.0,
+              183.154
+            ],
+            [
+              -982.0,
+              -304.64,
+              334.0
+            ]
+          ]
+        },
+        "starboardCrown": {
+          "triangles": 226,
+          "boundsShipCm": [
+            [
+              -1194.0,
+              304.64,
+              183.154
+            ],
+            [
+              -982.0,
+              626.0,
+              334.0
+            ]
+          ]
+        }
+      },
+      "ventShellCut": {
+        "sourceTriangles": 291,
+        "clippedBoundaryTriangles": 329
+      },
+      "numberPanelRestoration": {
+        "replacedTriangles": 553,
+        "restoredOriginalTriangles": 89,
+        "originalSha256": "a98728f40414743b642ee266922dac18de3261861cc4ff7ee2690a99df03a959",
+        "outsideChanges": 0,
+        "sideCoatingFilledFaces": [
+          3149,
+          3157,
+          3726,
+          3728,
+          3731
+        ]
+      },
+      "shipSpace": "UE cm, +X forward, +Y starboard, Z up",
+      "slotAssets": {
+        "mat_0237": "/Game/Wayfarer/Materials/Instances/MI_mat_0237",
+        "mat_0239": "/Game/Wayfarer/Materials/Instances/MI_mat_0239",
+        "mat_0241": "/Game/Wayfarer/Materials/Instances/MI_mat_0241",
+        "mat_k01port": "/Game/Exterior408/Materials/MI_K01Port",
+        "mat_k01starboardhull": "/Game/Exterior417/Materials/MI_K01StarboardHullFore",
+        "mat_k01stern": "/Game/Wayfarer/Inspection577/K01Stern/Materials/MI_K01Stern",
+        "K01_Sage": "/Game/K01ShellMatch830/Materials/MI_K01_Sage",
+        "K01_Ivory": "/Game/K01ShellMatch830/Materials/MI_K01_Ivory",
+        "K01_Graphite": "/Game/K01ShellMatch830/Materials/MI_K01_Graphite",
+        "K01_VentWell": "/Game/K01ShellMatch830/Materials/MI_K01_VentWell"
+      }
+    }
+  }
+}

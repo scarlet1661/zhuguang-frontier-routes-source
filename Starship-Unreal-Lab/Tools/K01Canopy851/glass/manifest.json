@@ -1,0 +1,128 @@
+{
+  "parts": {
+    "batch_010_part_01821": {
+      "triangles": 204,
+      "slots": [
+        "mat_0192"
+      ],
+      "boundsLocalCm": [
+        [
+          770.0247,
+          185.5697,
+          116.3536
+        ],
+        [
+          907.6534,
+          288.2901,
+          239.7104
+        ]
+      ],
+      "sha256": "3082609dd6dbca055c6f901a22eb2a4b460caa19b1a2055154ac7a7b801afe27",
+      "part": "batch_010_part_01821",
+      "fbx": "batch_010_part_01821.fbx",
+      "slotAssets": {
+        "mat_0192": "/Game/Wayfarer/Materials/Instances/MI_mat_0192"
+      },
+      "pivotCm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "uvChannels": 2,
+      "asset": "/Game/Wayfarer/Meshes/batch_010_part_01821",
+      "baseSha256": "a8610d8a73d801fe349f40352e50a335cfa8c37ae215f0792d20478b6463f1e6",
+      "sectionTriangles": {
+        "mat_0192": 204
+      },
+      "orientationWitnessesLocalCm": [
+        [
+          785.40125,
+          285.95309,
+          198.70415
+        ],
+        [
+          801.42612,
+          200.75278,
+          235.79018
+        ],
+        [
+          903.27444,
+          267.29453,
+          117.03821
+        ]
+      ],
+      "sourcePivotCm": [
+        0,
+        0,
+        0
+      ]
+    },
+    "batch_010_part_01823": {
+      "triangles": 265,
+      "slots": [
+        "mat_0192"
+      ],
+      "boundsLocalCm": [
+        [
+          770.024,
+          -288.8617,
+          116.479
+        ],
+        [
+          907.6394,
+          -186.1648,
+          239.9477
+        ]
+      ],
+      "sha256": "98c6e8bc54df8cc305999c15d93da937aef7d6d26c934e42d15e46e0e854a2b9",
+      "part": "batch_010_part_01823",
+      "fbx": "batch_010_part_01823.fbx",
+      "slotAssets": {
+        "mat_0192": "/Game/Wayfarer/Materials/Instances/MI_mat_0192"
+      },
+      "pivotCm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "uvChannels": 2,
+      "asset": "/Game/Wayfarer/Meshes/batch_010_part_01823",
+      "baseSha256": "7960a2ea14f0b095c7337427cc7b3905e8504648f16b1ac3e71acd72f1c46f91",
+      "sectionTriangles": {
+        "mat_0192": 265
+      },
+      "orientationWitnessesLocalCm": [
+        [
+          801.42622,
+          -201.34783,
+          235.79016
+        ],
+        [
+          788.39598,
+          -288.80007,
+          194.7678
+        ],
+        [
+          907.63941,
+          -188.33672,
+          144.70494
+        ]
+      ],
+      "sourcePivotCm": [
+        0,
+        0,
+        0
+      ]
+    }
+  }
+}

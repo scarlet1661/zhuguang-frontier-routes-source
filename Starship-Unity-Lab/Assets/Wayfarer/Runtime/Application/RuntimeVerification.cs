@@ -28,7 +28,61 @@ namespace Wayfarer.ApplicationModel
             yield return null;
             try{
                 root.Initialize(Path.Combine(directory,"synthetic-campaign.json"));Check("actual scene initialization",root.Session!=null&&root.Player.InteriorCamera&&root.Player.OrbitCamera);
-                Check("packaged hollow hull has inner contact faces",root.Ship.GetComponentsInChildren<Wayfarer.Presentation.InnerHullCollision>().Count(c=>c.Inner&&c.Inner.enabled)==4);
+                var exterior=root.Ship.Find("ExteriorP2");
+                var hullContacts=root.Ship.GetComponentsInChildren<Wayfarer.Presentation.InnerHullCollision>(true);
+                Check("packaged hollow hull has inner contact faces",hullContacts.Count(c=>c.Inner&&c.Inner.enabled)==(exterior?17:4));
+                var beforeHullFaces=hullContacts.Select(c=>c.Inner).ToArray();int beforeBodies=root.Ship.GetComponentsInChildren<Collider>(true).Length;
+                Wayfarer.Presentation.InnerHullCollision.Bind(root.Ship);
+                Check("hull rebinding preserves contact identities and body count",beforeHullFaces.SequenceEqual(root.Ship.GetComponentsInChildren<Wayfarer.Presentation.InnerHullCollision>(true).Select(c=>c.Inner))&&beforeBodies==root.Ship.GetComponentsInChildren<Collider>(true).Length);
+                Check("reported cockpit side-wall penetration and preserved door seat access",CockpitContactVerification.Run(root,directory));
+                Check("all S1 and L4 cargo cases have no skin under solid rim bands",CargoEdgeVerification.Run(root,directory));
+                if(exterior){
+                    Check("r12 exterior meshes survive player",exterior.GetComponentsInChildren<MeshRenderer>(true).Length==60);
+                    Check("four solid bevelled rear rails survive player",root.Ship.GetComponentsInChildren<MeshCollider>(true).Count(c=>c.convex&&c.enabled&&c.name.StartsWith("Collision solid Bay_RearDoorRails_"))==4);
+                    foreach(string id in new[]{"n02135","n02158"}){
+                        var door=root.Mechanism.Resolve(id);var cover=door.Find("GearCover_"+id);var mr=cover?cover.GetComponentInChildren<MeshRenderer>():null;
+                        Check("gear cover remains child and inherits material "+id,cover&&mr&&mr.sharedMaterial==door.GetComponent<Renderer>().sharedMaterial&&cover.GetComponentsInChildren<Collider>(true).Length==0);
+                    }
+                }
+                var drives=root.Ship.Find("DrivesP4a");
+                Check("P4a eighteen visible meshes survive packaged scene",drives&&drives.GetComponentsInChildren<MeshRenderer>().Count(r=>r.enabled)==18);
+                var driveContacts=root.Ship.Find("DriveContactsP4a");
+                Check("P4a four drive contacts survive packaged scene",driveContacts&&driveContacts.GetComponentsInChildren<MeshCollider>().Count(c=>c.enabled&&!c.convex&&c.sharedMesh&&c.sharedMesh.vertexCount>0)==4);
+                var originalCore=root.Mechanism.Resolve("n01845").GetComponent<MeshRenderer>().sharedMaterial;
+                Check("P4a active cores inherit original emission",drives.GetComponentsInChildren<MeshRenderer>().Count(r=>r.name.StartsWith("Drive_Core_")&&r.sharedMaterial==originalCore)==2&&originalCore.IsKeywordEnabled("_EMISSION"));
+                var oldDriveParts=root.Ship.GetComponentsInChildren<ShipPart>(true).Where(p=>(p.sourcePath.StartsWith("PortDrive/")||p.sourcePath.StartsWith("StarboardDrive/"))&&p.GetComponent<MeshRenderer>()&&!new[]{"n01841","n01842","n01869","n01870"}.Contains(p.sourceId)).ToArray();
+                Check("P4a forty four old drive renderers stay disabled",oldDriveParts.Length==44&&oldDriveParts.All(p=>!p.GetComponent<MeshRenderer>().enabled));
+                Check("P4a replaced RCS boxes stay disabled",exterior.GetComponentsInChildren<MeshRenderer>(true).Count(r=>r.name.StartsWith("Hull_RCS_")&&!r.enabled)==2);
+                root.GetComponent<Wayfarer.Presentation.WorldTextPresentation>().RefreshBindings();
+                Check("retired exterior AUX labels remain hidden after font atlas binding",new[]{"n01804","n01805","n01806","n01807","n01808","n01809"}.All(id=>{var ts=root.Mechanism.Resolve(id).GetComponentsInChildren<TextMesh>(true);return ts.Length==1&&!ts[0].GetComponent<Renderer>().enabled;}));
+                Physics.SyncTransforms();
+                // MAIN-121: preserve the useful freight identity, but bind its full
+                // text footprint to the access hatch on the replacement shoulder.
+                // The native audit verifies 3 mm above the visible hatch. The actual
+                // physics skin is ~28 mm underneath it and is intentionally unchanged.
+                foreach(string id in new[]{"n01858","n01886"}){
+                    var label=root.Mechanism.Resolve(id).GetComponentInChildren<TextMesh>();
+                    label.font.RequestCharactersInTexture(label.text,label.fontSize,label.fontStyle);
+                    root.GetComponent<Wayfarer.Presentation.WorldTextPresentation>().RefreshBindings();
+                    var renderer=label.GetComponent<Renderer>();var bounds=renderer.localBounds;var outward=-label.transform.forward;
+                    bool supported=renderer.enabled&&label.text=="K\u201301 / FREIGHT"&&renderer.sharedMaterial.shader.name=="Wayfarer/World Label"&&bounds.size.x>.1f&&bounds.size.y>.02f;
+                    string shoulder="Collision piece Hull_PowerShoulder_"+(id=="n01858"?"P":"S");
+                    for(int x=0;x<=12;x++)for(int y=0;y<=4;y++){
+                        var local=new Vector3(Mathf.Lerp(bounds.min.x,bounds.max.x,x/12f),Mathf.Lerp(bounds.min.y,bounds.max.y,y/4f),bounds.center.z);
+                        var point=label.transform.TransformPoint(local);
+                        var hits=Physics.RaycastAll(point+outward*.02f,-outward,.08f,~0,QueryTriggerInteraction.Ignore).Where(h=>h.transform.IsChildOf(root.Ship)&&h.transform.name==shoulder).OrderBy(h=>h.distance).ToArray();
+                        supported&=hits.Length>0&&hits[0].distance>=.040f&&hits[0].distance<=.060f&&Vector3.Dot(hits[0].normal,outward)>.999f;
+                    }
+                    Check("freight label stays enabled depth-tested and near the real hull skin "+id,supported);
+                }
+                foreach(string id in new[]{"n01859","n01887"}){
+                    var marker=root.Mechanism.Resolve(id);var outward=marker.TransformDirection(Vector3.right)*(id=="n01859"?-1:1);
+                    var centre=marker.TransformPoint(marker.GetComponent<MeshFilter>().sharedMesh.bounds.center);
+                    var hits=Physics.RaycastAll(centre+outward*.02f,-outward,.20f,~0,QueryTriggerInteraction.Ignore).Where(h=>h.collider.transform.IsChildOf(root.Ship)).OrderBy(h=>h.distance).ToArray();
+                    Check("navigation marker supported by current hull collision "+id,marker.GetComponent<Renderer>().enabled&&hits.Length>0&&hits[0].distance>.025f&&hits[0].distance<.12f&&Vector3.Dot(hits[0].normal,outward)>.95f);
+                }
+                var heatMaterials=drives.GetComponentsInChildren<MeshRenderer>().SelectMany(r=>r.sharedMaterials).Distinct().Where(m=>m.name=="DriveHeatMetal"||m.name=="DriveSootSteel").ToArray();
+                Check("P4a URP heat and soot material variants survive build",heatMaterials.Length==2&&heatMaterials.All(m=>m.shader.name=="Universal Render Pipeline/Lit"&&m.IsKeywordEnabled("_METALLICSPECGLOSSMAP")));
                 var cabin=root.GetComponent<Wayfarer.Presentation.CabinStatusPresentation>();Check("original cargo fixtures bound",cabin!=null);
                 Check("all live instruments",GetComponentsInChildren<TextMesh>().Count(t=>t.name.StartsWith("Live instrument line"))==15);
                 Check("instrument shader included in player",Resources.Load<Shader>("InstrumentText")!=null);
@@ -108,6 +162,7 @@ namespace Wayfarer.ApplicationModel
                 CommerceVerification.Run(root,directory,Check);
                 FlowVerification.Run(root,directory,Check);
                 MigrationExperienceVerification.Run(root,directory,Check);
+                BugReportVerification.Run(root,directory,Check);
             }catch(Exception e){Finish(1,e.ToString());}
             if(finished)yield break;
             var persistence=PersistenceVerification.Run(root,directory,Check);

@@ -1,0 +1,134 @@
+{
+  "parts": {
+    "SM_K01_Box_DoorIn": {
+      "triangles": 1866,
+      "slots": [
+        "Skin",
+        "Metal"
+      ],
+      "boundsLocalCm": [
+        [
+          -48.55,
+          -1.5,
+          -0.78
+        ],
+        [
+          48.55,
+          39.85,
+          0.465
+        ]
+      ],
+      "sha256": "0b89819be10328ec05722095041ddf59481f7ab04b9ca006b4eea65e69e9e93c",
+      "part": "SM_K01_Box_DoorIn",
+      "fbx": "SM_K01_Box_DoorIn.fbx",
+      "slotAssets": {
+        "Skin": "/Game/Wayfarer/Materials/Instances/MI_mat_0237",
+        "Metal": "/Game/K01ShellMatch830/Materials/MI_K01_SkirtMetal"
+      },
+      "pivotCm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "uvChannels": 2,
+      "asset": "/Game/K01ForeFoot908/Meshes/SM_K01_Box_DoorIn",
+      "baseSha256": "cfae2c7b0c6ec23eff8b92c42de772bb177b3aa4b3c2764ac72513d4b4e25692",
+      "sectionTriangles": {
+        "Skin": 54,
+        "Metal": 1812
+      },
+      "orientationWitnessesLocalCm": [
+        [
+          -47.55,
+          39.85,
+          -0.14
+        ],
+        [
+          -47.55,
+          -1.5,
+          -0.14
+        ],
+        [
+          48.55,
+          38.85,
+          -0.59
+        ]
+      ],
+      "sourcePivotCm": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "SM_K01_Box_DoorOut": {
+      "triangles": 1866,
+      "slots": [
+        "Skin",
+        "Metal"
+      ],
+      "boundsLocalCm": [
+        [
+          -48.55,
+          -39.85,
+          -0.78
+        ],
+        [
+          48.55,
+          1.5,
+          0.465
+        ]
+      ],
+      "sha256": "a7e9fee9b55af15cd5a75d695bba8d7b9a6b0b589e3a826f78c65d1510c0f56e",
+      "part": "SM_K01_Box_DoorOut",
+      "fbx": "SM_K01_Box_DoorOut.fbx",
+      "slotAssets": {
+        "Skin": "/Game/Wayfarer/Materials/Instances/MI_mat_0237",
+        "Metal": "/Game/K01ShellMatch830/Materials/MI_K01_SkirtMetal"
+      },
+      "pivotCm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "uvChannels": 2,
+      "asset": "/Game/K01ForeFoot908/Meshes/SM_K01_Box_DoorOut",
+      "baseSha256": "425ced4886fd38e14c21afd39611a2a281deeb7dcd4c36086cdd48e8d2b49358",
+      "sectionTriangles": {
+        "Skin": 54,
+        "Metal": 1812
+      },
+      "orientationWitnessesLocalCm": [
+        [
+          -47.55,
+          1.5,
+          -0.14
+        ],
+        [
+          -47.55,
+          -39.85,
+          -0.14
+        ],
+        [
+          48.55,
+          0.5,
+          -0.59
+        ]
+      ],
+      "sourcePivotCm": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  }
+}
