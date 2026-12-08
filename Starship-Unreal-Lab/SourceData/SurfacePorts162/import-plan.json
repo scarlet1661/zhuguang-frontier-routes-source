@@ -1,0 +1,2157 @@
+{
+  "task": "MAIN-162",
+  "assetRoot": "/Game/Wayfarer/Runtime/SurfacePorts162",
+  "ports": [
+    {
+      "id": "agri_surface",
+      "prefix": "AGP005",
+      "pieces": [
+        {
+          "name": "SM_AGP005_Floor",
+          "fbx": "fbx/SM_AGP005_Floor.fbx",
+          "sha256": "767306938af999d2e2cd787fa1459d9c512ee6f7effa1cfb183dce5a01d4a9a4",
+          "pivot_ue_cm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_ue": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "boundsMinLocal_ue_cm": [
+            -7025.0,
+            -6025.0,
+            -215.5
+          ],
+          "boundsMaxLocal_ue_cm": [
+            7025.0,
+            6025.0,
+            -165.5
+          ],
+          "triangles": 34656,
+          "vertices": 27322,
+          "slots": [
+            "MI_AGP005_Concrete"
+          ],
+          "collision": "NoCollision (no UCX, no auto convex)",
+          "vertexColour": "Col: R grime, G scorch (linear)",
+          "source": "AGP005/fbx/SM_AGP005_Floor.fbx",
+          "asset": "/Game/Wayfarer/Runtime/SurfacePorts162/AGP005/Meshes/SM_AGP005_Floor",
+          "hasVertexColours": true,
+          "sockets": {}
+        },
+        {
+          "name": "SM_AGP005_PadMarkings",
+          "fbx": "fbx/SM_AGP005_PadMarkings.fbx",
+          "sha256": "70708b0df6842c58daa445c481cf117585f195d7c378550abaaf3dc389913d60",
+          "pivot_ue_cm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_ue": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "boundsMinLocal_ue_cm": [
+            -6865.0,
+            -5865.0,
+            -165.0
+          ],
+          "boundsMaxLocal_ue_cm": [
+            6865.0,
+            5865.0,
+            -164.9
+          ],
+          "triangles": 296,
+          "vertices": 512,
+          "slots": [
+            "MI_AGP005_PaintYellow",
+            "MI_AGP005_PaintWhite",
+            "MI_AGP005_LampAmber"
+          ],
+          "collision": "NoCollision (no UCX, no auto convex)",
+          "vertexColour": null,
+          "replacesBaseFbx": "fbx/SM_AGP005_PadMarkings.fbx",
+          "baseSha256": "dbfaa08ff78467defa3bd354691d690d432711e7df2b5689b0ece3e36fc8b3a1",
+          "baseTriangles": 164,
+          "baseSlots": [
+            "MI_AGP005_PaintYellow",
+            "MI_AGP005_PaintWhite",
+            "MI_AGP005_LampAmber"
+          ],
+          "fbxReadBack": {
+            "maxErrorRefToFbx_m": 1.078959303413285e-05,
+            "maxErrorFbxToRef_m": 1.078959303413285e-05,
+            "tolerance_m": 0.0001,
+            "slotsMatch": true
+          },
+          "source": "AGP005/fbx/SM_AGP005_PadMarkings.fbx",
+          "asset": "/Game/Wayfarer/Runtime/SurfacePorts162/AGP005/Meshes/SM_AGP005_PadMarkings",
+          "hasVertexColours": true,
+          "sockets": {}
+        },
+        {
+          "name": "SM_AGP005_CargoGuide",
+          "fbx": "fbx/SM_AGP005_CargoGuide.fbx",
+          "sha256": "6529462e308c9b26ca6f7d17e0f097389575be0620051395735599e7048f2de2",
+          "pivot_ue_cm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_ue": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "boundsMinLocal_ue_cm": [
+            -160.0,
+            540.0,
+            -165.0
+          ],
+          "boundsMaxLocal_ue_cm": [
+            160.0,
+            2960.0,
+            -165.0
+          ],
+          "triangles": 420,
+          "vertices": 856,
+          "slots": [
+            "MI_AGP005_PaintYellow",
+            "MI_AGP005_PaintBlack",
+            "MI_AGP005_PaintWhite"
+          ],
+          "collision": "NoCollision (no UCX, no auto convex)",
+          "vertexColour": null,
+          "replacesBaseFbx": "fbx/SM_AGP005_CargoGuide.fbx",
+          "baseSha256": "6f7006489e545aa51f811fdf98536fa0d82f539b575fb7732f151979831a74a2",
+          "baseTriangles": 244,
+          "baseSlots": [
+            "MI_AGP005_PaintYellow",
+            "MI_AGP005_PaintBlack",
+            "MI_AGP005_PaintWhite"
+          ],
+          "fbxReadBack": {
+            "maxErrorRefToFbx_m": 2.6226043701171875e-06,
+            "maxErrorFbxToRef_m": 2.6226043701171875e-06,
+            "tolerance_m": 0.0001,
+            "slotsMatch": true
+          },
+          "source": "AGP005/fbx/SM_AGP005_CargoGuide.fbx",
+          "asset": "/Game/Wayfarer/Runtime/SurfacePorts162/AGP005/Meshes/SM_AGP005_CargoGuide",
+          "hasVertexColours": true,
+          "sockets": {}
+        },
+        {
+          "name": "SM_AGP005_WalkGuide",
+          "fbx": "fbx/SM_AGP005_WalkGuide.fbx",
+          "sha256": "b56616704819035b12dd499b95b79f374a8664ab24ed06073c6745d873a99d0b",
+          "pivot_ue_cm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_ue": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "boundsMinLocal_ue_cm": [
+            300.0,
+            390.0,
+            -165.0
+          ],
+          "boundsMaxLocal_ue_cm": [
+            420.0,
+            1270.0,
+            -165.0
+          ],
+          "triangles": 232,
+          "vertices": 452,
+          "slots": [
+            "MI_AGP005_PaintTeal",
+            "MI_AGP005_PaintWhite"
+          ],
+          "collision": "NoCollision (no UCX, no auto convex)",
+          "vertexColour": null,
+          "replacesBaseFbx": "fbx/SM_AGP005_WalkGuide.fbx",
+          "baseSha256": "1aa4cf2c0c5eac4d3fe1273228a77c8c558a401a2c40cc69cbfdd231cd961d8b",
+          "baseTriangles": 100,
+          "baseSlots": [
+            "MI_AGP005_PaintTeal",
+            "MI_AGP005_PaintWhite"
+          ],
+          "fbxReadBack": {
+            "maxErrorRefToFbx_m": 1.1920928955078125e-06,
+            "maxErrorFbxToRef_m": 1.1920928955078125e-06,
+            "tolerance_m": 0.0001,
+            "slotsMatch": true
+          },
+          "source": "AGP005/fbx/SM_AGP005_WalkGuide.fbx",
+          "asset": "/Game/Wayfarer/Runtime/SurfacePorts162/AGP005/Meshes/SM_AGP005_WalkGuide",
+          "hasVertexColours": true,
+          "sockets": {}
+        },
+        {
+          "name": "SM_AGP005_Fence",
+          "fbx": "fbx/SM_AGP005_Fence.fbx",
+          "sha256": "a0d500c5785c7de34d2d07c52eaa86c9ab4d4fd0dafedcd708348b44cda62410",
+          "pivot_ue_cm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_ue": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "boundsMinLocal_ue_cm": [
+            -7020.0,
+            -6020.0,
+            -165.5
+          ],
+          "boundsMaxLocal_ue_cm": [
+            7020.0,
+            6020.0,
+            33.0
+          ],
+          "triangles": 3544,
+          "vertices": 3232,
+          "slots": [
+            "MI_AGP005_Concrete",
+            "MI_AGP005_SteelGalv",
+            "MI_AGP005_RailYellow"
+          ],
+          "collision": "NoCollision (no UCX, no auto convex)",
+          "vertexColour": null,
+          "replacesBaseFbx": "fbx/SM_AGP005_Fence.fbx",
+          "baseSha256": "97c19716ee52f9c745221914508a16e80a77f430fd95847e3b30d4a9674e5d74",
+          "baseTriangles": 4848,
+          "baseSlots": [
+            "MI_AGP005_Concrete",
+            "MI_AGP005_SteelGalv",
+            "MI_AGP005_RailYellow"
+          ],
+          "fbxReadBack": {
+            "maxErrorRefToFbx_m": 1.078959303413285e-05,
+            "maxErrorFbxToRef_m": 1.078959303413285e-05,
+            "tolerance_m": 0.0001,
+            "slotsMatch": true
+          },
+          "source": "AGP005/fbx/SM_AGP005_Fence.fbx",
+          "asset": "/Game/Wayfarer/Runtime/SurfacePorts162/AGP005/Meshes/SM_AGP005_Fence",
+          "hasVertexColours": false,
+          "sockets": {}
+        },
+        {
+          "name": "SM_AGP005_ServiceDeskShelter",
+          "fbx": "fbx/SM_AGP005_ServiceDeskShelter.fbx",
+          "sha256": "3e7d8642ecbc2ab57216273ebd77a3f81c3a07141ab98994c5aacf8a65b76bcd",
+          "pivot_ue_cm": [
+            520.0,
+            1200.0,
+            -165.5
+          ],
+          "rotation_ue": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "boundsMinLocal_ue_cm": [
+            -185,
+            -70,
+            -1
+          ],
+          "boundsMaxLocal_ue_cm": [
+            60,
+            70,
+            256
+          ],
+          "triangles": 526,
+          "vertices": 662,
+          "slots": [
+            "MI_AGP005_DeskBody",
+            "MI_AGP005_DeskTrim",
+            "MI_AGP005_DeskScreen",
+            "MI_AGP005_Nameplate",
+            "MI_AGP005_RailYellow",
+            "MI_AGP005_LampTeal",
+            "MI_AGP005_ServiceTeal"
+          ],
+          "collision": "NoCollision (no UCX, no auto convex)",
+          "vertexColour": null,
+          "sockets_ue_local_cm": {
+            "SOCKET_Nameplate": [
+              -35.2,
+              -0.0,
+              185.5
+            ],
+            "SOCKET_Screen": [
+              -35.2,
+              -0.0,
+              157.0
+            ],
+            "SOCKET_ServiceSampleRef": [
+              -37.0,
+              -0.0,
+              175.5
+            ]
+          },
+          "source": "AGP005/fbx/SM_AGP005_ServiceDeskShelter.fbx",
+          "asset": "/Game/Wayfarer/Runtime/SurfacePorts162/AGP005/Meshes/SM_AGP005_ServiceDeskShelter",
+          "hasVertexColours": false,
+          "sockets": {
+            "Nameplate": [
+              -35.19999086856842,
+              1.5386405582514446e-06,
+              185.50000190734863
+            ],
+            "Screen": [
+              -35.19999086856842,
+              1.5386405582514446e-06,
+              157.00000524520874
+            ],
+            "ServiceSampleRef": [
+              -36.9999885559082,
+              1.6173210091761607e-06,
+              175.49999952316284
+            ]
+          },
+          "priorDisplay": {
+            "name": "SM_AGP005_ServiceDesk",
+            "asset": "/Game/Wayfarer/Runtime/SurfacePorts162/AGP005/Meshes/SM_AGP005_ServiceDesk",
+            "sha256": "668b37ad08b95f2b70b89cf332610b9670a482b8729fb33dd0ee28334bda0dd9",
+            "triangles": 478
+          }
+        },
+        {
+          "name": "SM_AGP005_VistaGround",
+          "fbx": "fbx/SM_AGP005_VistaGround.fbx",
+          "sha256": "b4887647a079e6467f78e7174b5ee7275dc700cb0766c5e38ded261b75218ba7",
+          "pivot_ue_cm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_ue": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "boundsMinLocal_ue_cm": [
+            -250000.0,
+            -250000.0,
+            -210.5
+          ],
+          "boundsMaxLocal_ue_cm": [
+            250000.0,
+            250000.0,
+            -208.5
+          ],
+          "triangles": 9164,
+          "vertices": 18328,
+          "slots": [
+            "MI_AGP005_VGrass",
+            "MI_AGP005_VSoil",
+            "MI_AGP005_VCropGreen",
+            "MI_AGP005_VCropYoung",
+            "MI_AGP005_VCropGold",
+            "MI_AGP005_VRoad"
+          ],
+          "collision": "NoCollision (no UCX, no auto convex)",
+          "vertexColour": null,
+          "source": "AGP005/fbx/SM_AGP005_VistaGround.fbx",
+          "asset": "/Game/Wayfarer/Runtime/SurfacePorts162/AGP005/Meshes/SM_AGP005_VistaGround",
+          "hasVertexColours": false,
+          "sockets": {}
+        },
+        {
+          "name": "SM_AGP005_VistaFarm",
+          "fbx": "fbx/SM_AGP005_VistaFarm.fbx",
+          "sha256": "fe0be751cb6fa1a74ed44b8bcfd58cabc7826cf5f612285f11de8c6c897d080d",
+          "pivot_ue_cm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_ue": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "boundsMinLocal_ue_cm": [
+            -8320.0,
+            -15265.0,
+            -210.5
+          ],
+          "boundsMaxLocal_ue_cm": [
+            16500.0,
+            10920.0,
+            2209.5
+          ],
+          "triangles": 8650,
+          "vertices": 4874,
+          "slots": [
+            "MI_AGP005_VGlass",
+            "MI_AGP005_VFrame",
+            "MI_AGP005_VWall",
+            "MI_AGP005_VRoof",
+            "MI_AGP005_VDoor",
+            "MI_AGP005_VSilo",
+            "MI_AGP005_VSock"
+          ],
+          "collision": "NoCollision (no UCX, no auto convex)",
+          "vertexColour": null,
+          "replacesBaseFbx": "fbx/SM_AGP005_VistaFarm.fbx",
+          "baseSha256": "2f028f7abe4e54bcd19d8a4d6f2906e534a34b2f390d942df8adaffbc98749e3",
+          "baseTriangles": 7132,
+          "baseSlots": [
+            "MI_AGP005_VGlass",
+            "MI_AGP005_VFrame",
+            "MI_AGP005_VWall",
+            "MI_AGP005_VRoof",
+            "MI_AGP005_VDoor",
+            "MI_AGP005_VSilo",
+            "MI_AGP005_VSock"
+          ],
+          "fbxReadBack": {
+            "maxErrorRefToFbx_m": 1.52587890625e-05,
+            "maxErrorFbxToRef_m": 1.52587890625e-05,
+            "tolerance_m": 0.0001,
+            "slotsMatch": true
+          },
+          "source": "AGP005/fbx/SM_AGP005_VistaFarm.fbx",
+          "asset": "/Game/Wayfarer/Runtime/SurfacePorts162/AGP005/Meshes/SM_AGP005_VistaFarm",
+          "hasVertexColours": false,
+          "sockets": {}
+        },
+        {
+          "name": "SM_AGP005_VistaHills",
+          "fbx": "fbx/SM_AGP005_VistaHills.fbx",
+          "sha256": "5068b0c51d7a62a6fe3021646833bcc8a432a01d23ddffdbdd34c5f1d6c98a00",
+          "pivot_ue_cm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_ue": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "boundsMinLocal_ue_cm": [
+            -130594.02,
+            -138773.49,
+            -7609.29
+          ],
+          "boundsMaxLocal_ue_cm": [
+            138823.32,
+            137901.0,
+            6788.29
+          ],
+          "triangles": 10080,
+          "vertices": 5096,
+          "slots": [
+            "MI_AGP005_VHill"
+          ],
+          "collision": "NoCollision (no UCX, no auto convex)",
+          "vertexColour": null,
+          "source": "AGP005/fbx/SM_AGP005_VistaHills.fbx",
+          "asset": "/Game/Wayfarer/Runtime/SurfacePorts162/AGP005/Meshes/SM_AGP005_VistaHills",
+          "hasVertexColours": false,
+          "sockets": {}
+        }
+      ],
+      "textures": [
+        {
+          "file": "textures/T_AGP005_Concrete_BC.png",
+          "sha256": "01887c4f7b43da04adac3a6019a71feb98470ce3958a709bc31c66c430cf733b",
+          "colourSpace": "sRGB",
+          "compression": "Default",
+          "use": "4 m cast slab, joints on all edges; floor UV0 one tile per slab",
+          "wrapCheck": {
+            "size": [
+              2048,
+              2048
+            ],
+            "meanAdjacentDiff": 3.849,
+            "wrapDiffU": 0.0,
+            "meanAdjacentDiffV": 3.852,
+            "wrapDiffV": 0.0,
+            "mean": [
+              122.46,
+              120.94,
+              117.89
+            ]
+          },
+          "source": "AGP005/textures/T_AGP005_Concrete_BC.png",
+          "name": "T_AGP005_Concrete_BC"
+        },
+        {
+          "file": "textures/T_AGP005_Concrete_N.png",
+          "sha256": "848760978363d7c72df73bd2d3e73d58a16c0e5ecb8f0bce4dcd99c869e406bd",
+          "colourSpace": "linear",
+          "compression": "Normalmap",
+          "use": "DirectX / Unreal green convention",
+          "wrapCheck": {
+            "size": [
+              2048,
+              2048
+            ],
+            "meanAdjacentDiff": 1.076,
+            "wrapDiffU": 0.989,
+            "meanAdjacentDiffV": 1.18,
+            "wrapDiffV": 1.117,
+            "mean": [
+              127.5,
+              127.5,
+              254.78
+            ]
+          },
+          "source": "AGP005/textures/T_AGP005_Concrete_N.png",
+          "name": "T_AGP005_Concrete_N"
+        },
+        {
+          "file": "textures/T_AGP005_Concrete_ORM.png",
+          "sha256": "9ae0bdddc8452c3ff2cd97565ac24998b4313528ea2c6731b17eed7b3b89dded",
+          "colourSpace": "linear",
+          "compression": "Masks",
+          "use": "R AO, G roughness, B metallic 0",
+          "wrapCheck": {
+            "size": [
+              2048,
+              2048
+            ],
+            "meanAdjacentDiff": 0.635,
+            "wrapDiffU": 0.357,
+            "meanAdjacentDiffV": 0.666,
+            "wrapDiffV": 0.403,
+            "mean": [
+              253.89,
+              219.36,
+              0.0
+            ]
+          },
+          "source": "AGP005/textures/T_AGP005_Concrete_ORM.png",
+          "name": "T_AGP005_Concrete_ORM"
+        },
+        {
+          "file": "textures/T_AGP005_PaintMask.png",
+          "sha256": "1f61b203333183508a630bc14df1fd4a6b08f373d5c418512d3b3d0f5e238b62",
+          "colourSpace": "linear",
+          "compression": "Masks",
+          "use": "2 m tile (UV0*2): R paint coverage, G grime multiplier, B paint roughness",
+          "wrapCheck": {
+            "size": [
+              1024,
+              1024
+            ],
+            "meanAdjacentDiff": 3.459,
+            "wrapDiffU": 3.569,
+            "meanAdjacentDiffV": 3.471,
+            "wrapDiffV": 2.868,
+            "mean": [
+              232.92,
+              233.72,
+              153.0
+            ]
+          },
+          "source": "AGP005/textures/T_AGP005_PaintMask.png",
+          "name": "T_AGP005_PaintMask"
+        }
+      ],
+      "materials": {
+        "MI_AGP005_Concrete": {
+          "type": "textured concrete",
+          "BaseColor": "T_AGP005_Concrete_BC (sRGB) on UV0",
+          "Normal": "T_AGP005_Concrete_N (DirectX) on UV0",
+          "ORM": "T_AGP005_Concrete_ORM (linear; R AO, G roughness, B metallic) on UV0",
+          "vertexColour": "optional: BaseColor *= (1 - 0.30*VertexColor.R) * (1 - 0.55*VertexColor.G); R = grime, G = landing scorch"
+        },
+        "MI_AGP005_PaintYellow": {
+          "type": "floor paint over concrete",
+          "tintLinear": [
+            0.7605,
+            0.4125,
+            0.0144
+          ],
+          "tintSRGB8": [
+            226,
+            172,
+            32
+          ],
+          "formula": "M = T_AGP005_PaintMask(UV0*2); W = VertexColor.R (wear weight; UE gives 1 where a mesh has no vertex colour); C = 1 - (1 - M.R) * W; BaseColor = lerp(ConcreteBC(UV0), Tint*M.G, C); Roughness = lerp(ConcreteORM.G, M.B, C); Normal = ConcreteN(UV0)"
+        },
+        "MI_AGP005_PaintWhite": {
+          "type": "floor paint over concrete",
+          "tintLinear": [
+            0.7305,
+            0.7305,
+            0.6724
+          ],
+          "tintSRGB8": [
+            222,
+            222,
+            214
+          ],
+          "formula": "M = T_AGP005_PaintMask(UV0*2); W = VertexColor.R (wear weight; UE gives 1 where a mesh has no vertex colour); C = 1 - (1 - M.R) * W; BaseColor = lerp(ConcreteBC(UV0), Tint*M.G, C); Roughness = lerp(ConcreteORM.G, M.B, C); Normal = ConcreteN(UV0)"
+        },
+        "MI_AGP005_PaintTeal": {
+          "type": "floor paint over concrete",
+          "tintLinear": [
+            0.0212,
+            0.4678,
+            0.402
+          ],
+          "tintSRGB8": [
+            40,
+            182,
+            170
+          ],
+          "formula": "M = T_AGP005_PaintMask(UV0*2); W = VertexColor.R (wear weight; UE gives 1 where a mesh has no vertex colour); C = 1 - (1 - M.R) * W; BaseColor = lerp(ConcreteBC(UV0), Tint*M.G, C); Roughness = lerp(ConcreteORM.G, M.B, C); Normal = ConcreteN(UV0)"
+        },
+        "MI_AGP005_PaintBlack": {
+          "type": "floor paint over concrete",
+          "tintLinear": [
+            0.016,
+            0.016,
+            0.0152
+          ],
+          "tintSRGB8": [
+            34,
+            34,
+            33
+          ],
+          "formula": "M = T_AGP005_PaintMask(UV0*2); W = VertexColor.R (wear weight; UE gives 1 where a mesh has no vertex colour); C = 1 - (1 - M.R) * W; BaseColor = lerp(ConcreteBC(UV0), Tint*M.G, C); Roughness = lerp(ConcreteORM.G, M.B, C); Normal = ConcreteN(UV0)"
+        },
+        "MI_AGP005_LampAmber": {
+          "type": "unlit (M_Label pipeline, Tint = Emission)",
+          "emissionLinear": [
+            0.86,
+            0.42,
+            0.05
+          ],
+          "note": "same values as MI_Ext_LampAmber; may point to it"
+        },
+        "MI_AGP005_LampTeal": {
+          "type": "unlit (M_Label pipeline, Tint = Emission)",
+          "emissionLinear": [
+            0.08,
+            0.7,
+            0.62
+          ]
+        },
+        "MI_AGP005_SteelGalv": {
+          "type": "flat",
+          "baseColorLinear": [
+            0.305,
+            0.314,
+            0.3231
+          ],
+          "baseColorSRGB8": [
+            150,
+            152,
+            154
+          ],
+          "roughness": 0.42,
+          "metallic": 1.0
+        },
+        "MI_AGP005_RailYellow": {
+          "type": "flat",
+          "baseColorLinear": [
+            0.7605,
+            0.4125,
+            0.0144
+          ],
+          "baseColorSRGB8": [
+            226,
+            172,
+            32
+          ],
+          "roughness": 0.5,
+          "metallic": 0.0
+        },
+        "MI_AGP005_DeskBody": {
+          "type": "flat",
+          "baseColorLinear": [
+            0.0423,
+            0.0561,
+            0.0648
+          ],
+          "baseColorSRGB8": [
+            58,
+            67,
+            72
+          ],
+          "roughness": 0.5,
+          "metallic": 0.0
+        },
+        "MI_AGP005_DeskTrim": {
+          "type": "flat",
+          "baseColorLinear": [
+            0.107,
+            0.1144,
+            0.1221
+          ],
+          "baseColorSRGB8": [
+            92,
+            95,
+            98
+          ],
+          "roughness": 0.38,
+          "metallic": 0.8
+        },
+        "MI_AGP005_DeskScreen": {
+          "type": "screen glass",
+          "baseColorLinear": [
+            0.01,
+            0.022,
+            0.026
+          ],
+          "roughness": 0.08,
+          "emissionLinear": [
+            0.05,
+            0.3,
+            0.28
+          ],
+          "emissionStrength": 0.35,
+          "note": "dark idle glow only; Codex may swap in its own runtime prompt / render target. No baked UI text or buttons."
+        },
+        "MI_AGP005_Nameplate": {
+          "type": "flat",
+          "baseColorLinear": [
+            0.006,
+            0.0343,
+            0.0395
+          ],
+          "baseColorSRGB8": [
+            18,
+            52,
+            56
+          ],
+          "roughness": 0.55,
+          "metallic": 0.0,
+          "note": "blank plate for Codex's runtime text; may point to MI_Sign_PlatePetrol"
+        },
+        "MI_AGP005_VGrass": {
+          "type": "flat",
+          "baseColorLinear": [
+            0.0931,
+            0.1221,
+            0.0423
+          ],
+          "baseColorSRGB8": [
+            86,
+            98,
+            58
+          ],
+          "roughness": 0.95,
+          "metallic": 0
+        },
+        "MI_AGP005_VSoil": {
+          "type": "flat",
+          "baseColorLinear": [
+            0.0887,
+            0.0545,
+            0.0296
+          ],
+          "baseColorSRGB8": [
+            84,
+            66,
+            48
+          ],
+          "roughness": 0.97,
+          "metallic": 0
+        },
+        "MI_AGP005_VCropGreen": {
+          "type": "flat",
+          "baseColorLinear": [
+            0.0482,
+            0.117,
+            0.0212
+          ],
+          "baseColorSRGB8": [
+            62,
+            96,
+            40
+          ],
+          "roughness": 0.9,
+          "metallic": 0
+        },
+        "MI_AGP005_VCropYoung": {
+          "type": "flat",
+          "baseColorLinear": [
+            0.1221,
+            0.1946,
+            0.0343
+          ],
+          "baseColorSRGB8": [
+            98,
+            122,
+            52
+          ],
+          "roughness": 0.9,
+          "metallic": 0
+        },
+        "MI_AGP005_VCropGold": {
+          "type": "flat",
+          "baseColorLinear": [
+            0.305,
+            0.2159,
+            0.0545
+          ],
+          "baseColorSRGB8": [
+            150,
+            128,
+            66
+          ],
+          "roughness": 0.9,
+          "metallic": 0
+        },
+        "MI_AGP005_VRoad": {
+          "type": "flat",
+          "baseColorLinear": [
+            0.2016,
+            0.1878,
+            0.162
+          ],
+          "baseColorSRGB8": [
+            124,
+            120,
+            112
+          ],
+          "roughness": 0.95,
+          "metallic": 0
+        },
+        "MI_AGP005_VGlass": {
+          "type": "flat",
+          "baseColorLinear": [
+            0.552,
+            0.6584,
+            0.6724
+          ],
+          "baseColorSRGB8": [
+            196,
+            212,
+            214
+          ],
+          "roughness": 0.12,
+          "metallic": 0
+        },
+        "MI_AGP005_VFrame": {
+          "type": "flat",
+          "baseColorLinear": [
+            0.6172,
+            0.6308,
+            0.6172
+          ],
+          "baseColorSRGB8": [
+            206,
+            208,
+            206
+          ],
+          "roughness": 0.45,
+          "metallic": 0.3
+        },
+        "MI_AGP005_VWall": {
+          "type": "flat",
+          "baseColorLinear": [
+            0.0723,
+            0.1022,
+            0.1329
+          ],
+          "baseColorSRGB8": [
+            76,
+            90,
+            102
+          ],
+          "roughness": 0.6,
+          "metallic": 0.2
+        },
+        "MI_AGP005_VRoof": {
+          "type": "flat",
+          "baseColorLinear": [
+            0.0296,
+            0.0319,
+            0.0369
+          ],
+          "baseColorSRGB8": [
+            48,
+            50,
+            54
+          ],
+          "roughness": 0.55,
+          "metallic": 0.3
+        },
+        "MI_AGP005_VDoor": {
+          "type": "flat",
+          "baseColorLinear": [
+            0.4342,
+            0.1946,
+            0.0212
+          ],
+          "baseColorSRGB8": [
+            176,
+            122,
+            40
+          ],
+          "roughness": 0.5,
+          "metallic": 0
+        },
+        "MI_AGP005_VSilo": {
+          "type": "flat",
+          "baseColorLinear": [
+            0.4342,
+            0.4452,
+            0.4452
+          ],
+          "baseColorSRGB8": [
+            176,
+            178,
+            178
+          ],
+          "roughness": 0.4,
+          "metallic": 0.6
+        },
+        "MI_AGP005_VSock": {
+          "type": "flat",
+          "baseColorLinear": [
+            0.8388,
+            0.162,
+            0.0091
+          ],
+          "baseColorSRGB8": [
+            236,
+            112,
+            24
+          ],
+          "roughness": 0.7,
+          "metallic": 0
+        },
+        "MI_AGP005_VHill": {
+          "type": "flat",
+          "baseColorLinear": [
+            0.0887,
+            0.1022,
+            0.0452
+          ],
+          "baseColorSRGB8": [
+            84,
+            90,
+            60
+          ],
+          "roughness": 0.95,
+          "metallic": 0
+        },
+        "MI_AGP005_ServiceTeal": {
+          "type": "flat",
+          "baseColorLinear": [
+            0.0212,
+            0.4678,
+            0.402
+          ],
+          "baseColorSRGB8": [
+            40,
+            182,
+            170
+          ],
+          "roughness": 0.5,
+          "metallic": 0.0,
+          "note": "desk side service marks (MAIN-159); same hue as the walkway teal"
+        }
+      }
+    },
+    {
+      "id": "mine_surface",
+      "prefix": "AGP005B",
+      "pieces": [
+        {
+          "name": "SM_AGP005B_Floor",
+          "fbx": "fbx/SM_AGP005B_Floor.fbx",
+          "sha256": "a1ef08059507b67a026fa0228ee4d7bc4055bf3805513f3f28e0fb523fc74bb6",
+          "pivot_ue_cm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_ue": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "boundsMinLocal_ue_cm": [
+            -7025.0,
+            -6025.0,
+            -215.5
+          ],
+          "boundsMaxLocal_ue_cm": [
+            7025.0,
+            6025.0,
+            -165.5
+          ],
+          "triangles": 34656,
+          "vertices": 27322,
+          "slots": [
+            "MI_AGP005B_Concrete"
+          ],
+          "collision": "NoCollision (no UCX, no auto convex)",
+          "vertexColour": "Col: R grime, G scorch (linear)",
+          "source": "AGP005B/fbx/SM_AGP005B_Floor.fbx",
+          "asset": "/Game/Wayfarer/Runtime/SurfacePorts162/AGP005B/Meshes/SM_AGP005B_Floor",
+          "hasVertexColours": true,
+          "sockets": {}
+        },
+        {
+          "name": "SM_AGP005B_PadMarkings",
+          "fbx": "fbx/SM_AGP005B_PadMarkings.fbx",
+          "sha256": "0cfb25533f705b81d26aced820ce76ebe693211c4d1ac0715d253325f02dbe32",
+          "pivot_ue_cm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_ue": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "boundsMinLocal_ue_cm": [
+            -6865.0,
+            -5865.0,
+            -165.0
+          ],
+          "boundsMaxLocal_ue_cm": [
+            6865.0,
+            5865.0,
+            -164.9
+          ],
+          "triangles": 296,
+          "vertices": 512,
+          "slots": [
+            "MI_AGP005B_PaintYellow",
+            "MI_AGP005B_PaintWhite",
+            "MI_AGP005B_LampAmber"
+          ],
+          "collision": "NoCollision (no UCX, no auto convex)",
+          "vertexColour": null,
+          "replacesBaseFbx": "fbx/SM_AGP005B_PadMarkings.fbx",
+          "baseSha256": "68194a961a23438e5c5358b5af8da5f40e3a7db8a7c77a5b156c3cff916a9834",
+          "baseTriangles": 164,
+          "baseSlots": [
+            "MI_AGP005B_PaintYellow",
+            "MI_AGP005B_PaintWhite",
+            "MI_AGP005B_LampAmber"
+          ],
+          "fbxReadBack": {
+            "maxErrorRefToFbx_m": 1.078959303413285e-05,
+            "maxErrorFbxToRef_m": 1.078959303413285e-05,
+            "tolerance_m": 0.0001,
+            "slotsMatch": true
+          },
+          "source": "AGP005B/fbx/SM_AGP005B_PadMarkings.fbx",
+          "asset": "/Game/Wayfarer/Runtime/SurfacePorts162/AGP005B/Meshes/SM_AGP005B_PadMarkings",
+          "hasVertexColours": true,
+          "sockets": {}
+        },
+        {
+          "name": "SM_AGP005B_CargoGuide",
+          "fbx": "fbx/SM_AGP005B_CargoGuide.fbx",
+          "sha256": "bcfb5b00e7ee5f185629352d979cc1b88261735aede435214958e09b5f9fe0eb",
+          "pivot_ue_cm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_ue": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "boundsMinLocal_ue_cm": [
+            -160.0,
+            540.0,
+            -165.0
+          ],
+          "boundsMaxLocal_ue_cm": [
+            160.0,
+            2960.0,
+            -165.0
+          ],
+          "triangles": 420,
+          "vertices": 856,
+          "slots": [
+            "MI_AGP005B_PaintYellow",
+            "MI_AGP005B_PaintBlack",
+            "MI_AGP005B_PaintWhite"
+          ],
+          "collision": "NoCollision (no UCX, no auto convex)",
+          "vertexColour": null,
+          "replacesBaseFbx": "fbx/SM_AGP005B_CargoGuide.fbx",
+          "baseSha256": "b6ff24261031f3bd3bfa5b1a70a5670ad22bd7fcb0f8ebe0f4a8a8954185f35c",
+          "baseTriangles": 244,
+          "baseSlots": [
+            "MI_AGP005B_PaintYellow",
+            "MI_AGP005B_PaintBlack",
+            "MI_AGP005B_PaintWhite"
+          ],
+          "fbxReadBack": {
+            "maxErrorRefToFbx_m": 2.6226043701171875e-06,
+            "maxErrorFbxToRef_m": 2.6226043701171875e-06,
+            "tolerance_m": 0.0001,
+            "slotsMatch": true
+          },
+          "source": "AGP005B/fbx/SM_AGP005B_CargoGuide.fbx",
+          "asset": "/Game/Wayfarer/Runtime/SurfacePorts162/AGP005B/Meshes/SM_AGP005B_CargoGuide",
+          "hasVertexColours": true,
+          "sockets": {}
+        },
+        {
+          "name": "SM_AGP005B_WalkGuide",
+          "fbx": "fbx/SM_AGP005B_WalkGuide.fbx",
+          "sha256": "70b5d672eb2df2c9b0801bd3908533d5f08e781c64e05179b03a3d05c89716f1",
+          "pivot_ue_cm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_ue": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "boundsMinLocal_ue_cm": [
+            300.0,
+            390.0,
+            -165.0
+          ],
+          "boundsMaxLocal_ue_cm": [
+            420.0,
+            1270.0,
+            -165.0
+          ],
+          "triangles": 232,
+          "vertices": 452,
+          "slots": [
+            "MI_AGP005B_PaintTeal",
+            "MI_AGP005B_PaintWhite"
+          ],
+          "collision": "NoCollision (no UCX, no auto convex)",
+          "vertexColour": null,
+          "replacesBaseFbx": "fbx/SM_AGP005B_WalkGuide.fbx",
+          "baseSha256": "74226416ea09e59aa8df4cf4e107d9a496184ace3022989b587b9919e469e195",
+          "baseTriangles": 100,
+          "baseSlots": [
+            "MI_AGP005B_PaintTeal",
+            "MI_AGP005B_PaintWhite"
+          ],
+          "fbxReadBack": {
+            "maxErrorRefToFbx_m": 1.1920928955078125e-06,
+            "maxErrorFbxToRef_m": 1.1920928955078125e-06,
+            "tolerance_m": 0.0001,
+            "slotsMatch": true
+          },
+          "source": "AGP005B/fbx/SM_AGP005B_WalkGuide.fbx",
+          "asset": "/Game/Wayfarer/Runtime/SurfacePorts162/AGP005B/Meshes/SM_AGP005B_WalkGuide",
+          "hasVertexColours": true,
+          "sockets": {}
+        },
+        {
+          "name": "SM_AGP005B_Fence",
+          "fbx": "fbx/SM_AGP005B_Fence.fbx",
+          "sha256": "57b23e662e7497dbfd0f2fabe8a1914c256d767204a95f5eb01faa2f8ff4254d",
+          "pivot_ue_cm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_ue": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "boundsMinLocal_ue_cm": [
+            -7023.0,
+            -6023.0,
+            -165.5
+          ],
+          "boundsMaxLocal_ue_cm": [
+            7023.0,
+            6023.0,
+            33.0
+          ],
+          "triangles": 5952,
+          "vertices": 4160,
+          "slots": [
+            "MI_AGP005B_Concrete",
+            "MI_AGP005B_SteelGalv",
+            "MI_AGP005B_HazardYellow"
+          ],
+          "collision": "NoCollision (no UCX, no auto convex)",
+          "vertexColour": null,
+          "replacesBaseFbx": "fbx/SM_AGP005B_Fence.fbx",
+          "baseSha256": "12b9c610df92cc2acf46bf58047d0ec2b85e59d6718faef45f89979c768ea11e",
+          "baseTriangles": 6944,
+          "baseSlots": [
+            "MI_AGP005B_Concrete",
+            "MI_AGP005B_SteelGalv",
+            "MI_AGP005B_HazardYellow"
+          ],
+          "fbxReadBack": {
+            "maxErrorRefToFbx_m": 1.078959303413285e-05,
+            "maxErrorFbxToRef_m": 1.078959303413285e-05,
+            "tolerance_m": 0.0001,
+            "slotsMatch": true
+          },
+          "source": "AGP005B/fbx/SM_AGP005B_Fence.fbx",
+          "asset": "/Game/Wayfarer/Runtime/SurfacePorts162/AGP005B/Meshes/SM_AGP005B_Fence",
+          "hasVertexColours": false,
+          "sockets": {}
+        },
+        {
+          "name": "SM_AGP005B_ServiceDesk",
+          "fbx": "fbx/SM_AGP005B_ServiceDesk.fbx",
+          "sha256": "6f4ca1929a5c12ce08e9d3109abcc7a309230a5a4103de92ebf73ac261fda888",
+          "pivot_ue_cm": [
+            520.0,
+            1200.0,
+            -165.5
+          ],
+          "rotation_ue": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "boundsMinLocal_ue_cm": [
+            -35.0,
+            -40.0,
+            0.0
+          ],
+          "boundsMaxLocal_ue_cm": [
+            35.0,
+            40.0,
+            190.5
+          ],
+          "triangles": 798,
+          "vertices": 726,
+          "slots": [
+            "MI_AGP005B_DeskBody",
+            "MI_AGP005B_DeskTrim",
+            "MI_AGP005B_DeskScreen",
+            "MI_AGP005B_Nameplate",
+            "MI_AGP005B_StatusDisplay",
+            "MI_AGP005B_HazardYellow",
+            "MI_AGP005B_HazardBlack",
+            "MI_AGP005B_LampTeal",
+            "MI_AGP005B_ServiceTeal"
+          ],
+          "collision": "NoCollision (no UCX, no auto convex)",
+          "vertexColour": null,
+          "sockets_ue_local_cm": {
+            "SOCKET_Nameplate": [
+              -35.2,
+              -0.0,
+              185.25
+            ],
+            "SOCKET_Screen": [
+              -30.6,
+              -0.0,
+              156.5
+            ],
+            "SOCKET_StatusDisplay": [
+              -30.5,
+              -0.0,
+              116.0
+            ],
+            "SOCKET_ServiceSampleRef": [
+              -37.0,
+              -0.0,
+              175.5
+            ]
+          },
+          "replacesBaseFbx": "fbx/SM_AGP005B_ServiceDesk.fbx",
+          "baseSha256": "17d9602a7c61e96b8c152e83d394836343b539967d5d7ab59391df27511d0a8b",
+          "baseTriangles": 616,
+          "baseSlots": [
+            "MI_AGP005B_DeskBody",
+            "MI_AGP005B_DeskTrim",
+            "MI_AGP005B_DeskScreen",
+            "MI_AGP005B_Nameplate",
+            "MI_AGP005B_StatusDisplay",
+            "MI_AGP005B_HazardYellow",
+            "MI_AGP005B_HazardBlack",
+            "MI_AGP005B_LampTeal"
+          ],
+          "fbxReadBack": {
+            "maxErrorRefToFbx_m": 5.372690026206328e-08,
+            "maxErrorFbxToRef_m": 5.372690026206328e-08,
+            "tolerance_m": 0.0001,
+            "slotsMatch": true
+          },
+          "source": "AGP005B/fbx/SM_AGP005B_ServiceDesk.fbx",
+          "asset": "/Game/Wayfarer/Runtime/SurfacePorts162/AGP005B/Meshes/SM_AGP005B_ServiceDesk",
+          "hasVertexColours": false,
+          "sockets": {
+            "Nameplate": [
+              -35.19999086856842,
+              -1.5386405038952944e-06,
+              185.24999618530273
+            ],
+            "Screen": [
+              -30.599990487098694,
+              -1.3375681007232743e-06,
+              156.5000057220459
+            ],
+            "ServiceSampleRef": [
+              -36.9999885559082,
+              -1.6173208550185336e-06,
+              175.49999952316284
+            ],
+            "StatusDisplay": [
+              -30.49999177455902,
+              -1.333197019448562e-06,
+              115.99999666213989
+            ]
+          }
+        },
+        {
+          "name": "SM_AGP005B_VistaGround",
+          "fbx": "fbx/SM_AGP005B_VistaGround.fbx",
+          "sha256": "db1f3e5492532495090f4daa0ed5653dcaffd551cbe5ae09d5fc966f9d178d93",
+          "pivot_ue_cm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_ue": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "boundsMinLocal_ue_cm": [
+            -250000.0,
+            -250000.0,
+            -210.5
+          ],
+          "boundsMaxLocal_ue_cm": [
+            250000.0,
+            250000.0,
+            -207.5
+          ],
+          "triangles": 16,
+          "vertices": 30,
+          "slots": [
+            "MI_AGP005B_VGround",
+            "MI_AGP005B_VGravel",
+            "MI_AGP005B_VHaulRoad",
+            "MI_AGP005B_VPond"
+          ],
+          "collision": "NoCollision (no UCX, no auto convex)",
+          "vertexColour": null,
+          "replacesBaseFbx": "fbx/SM_AGP005B_VistaGround.fbx",
+          "baseSha256": "36678890133c802f73c1e5aa7afe91f00ae7a8083c1bb87426738c8d4ee19b1d",
+          "baseTriangles": 16,
+          "baseSlots": [
+            "MI_AGP005B_VGround",
+            "MI_AGP005B_VGravel",
+            "MI_AGP005B_VHaulRoad",
+            "MI_AGP005B_VPond"
+          ],
+          "fbxReadBack": {
+            "maxErrorRefToFbx_m": 0.0003452669770922512,
+            "maxErrorFbxToRef_m": 0.0003452669770922512,
+            "tolerance_m": 0.000625,
+            "slotsMatch": true
+          },
+          "source": "AGP005B/fbx/SM_AGP005B_VistaGround.fbx",
+          "asset": "/Game/Wayfarer/Runtime/SurfacePorts162/AGP005B/Meshes/SM_AGP005B_VistaGround",
+          "hasVertexColours": false,
+          "sockets": {}
+        },
+        {
+          "name": "SM_AGP005B_VistaYard",
+          "fbx": "fbx/SM_AGP005B_VistaYard.fbx",
+          "sha256": "41fa69cede7fed398eded1fa8afe20b9a50cb5ebbfc337d425cef4f476422846",
+          "pivot_ue_cm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_ue": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "boundsMinLocal_ue_cm": [
+            -9880.93,
+            -10230.0,
+            -230.5
+          ],
+          "boundsMaxLocal_ue_cm": [
+            16640.0,
+            20840.0,
+            3469.5
+          ],
+          "triangles": 1628,
+          "vertices": 1002,
+          "slots": [
+            "MI_AGP005B_VOre",
+            "MI_AGP005B_VOreFines",
+            "MI_AGP005B_VSteelYellow",
+            "MI_AGP005B_VSteel",
+            "MI_AGP005B_VWall",
+            "MI_AGP005B_VRoof",
+            "MI_AGP005B_VRust",
+            "MI_AGP005B_VSock",
+            "MI_AGP005B_VTyre"
+          ],
+          "collision": "NoCollision (no UCX, no auto convex)",
+          "vertexColour": null,
+          "replacesBaseFbx": "fbx/SM_AGP005B_VistaYard.fbx",
+          "baseSha256": "8f6eb58bfd22f92b8d7a2d8f8794b3da8bdc17917b9af5d0da12209b063b3a7c",
+          "baseTriangles": 1724,
+          "baseSlots": [
+            "MI_AGP005B_VOre",
+            "MI_AGP005B_VOreFines",
+            "MI_AGP005B_VSteelYellow",
+            "MI_AGP005B_VSteel",
+            "MI_AGP005B_VWall",
+            "MI_AGP005B_VRoof",
+            "MI_AGP005B_VRust",
+            "MI_AGP005B_VSock",
+            "MI_AGP005B_VTyre"
+          ],
+          "fbxReadBack": {
+            "maxErrorRefToFbx_m": 2.15791860682657e-05,
+            "maxErrorFbxToRef_m": 2.15791860682657e-05,
+            "tolerance_m": 0.0001,
+            "slotsMatch": true
+          },
+          "source": "AGP005B/fbx/SM_AGP005B_VistaYard.fbx",
+          "asset": "/Game/Wayfarer/Runtime/SurfacePorts162/AGP005B/Meshes/SM_AGP005B_VistaYard",
+          "hasVertexColours": false,
+          "sockets": {}
+        },
+        {
+          "name": "SM_AGP005B_VistaRidges",
+          "fbx": "fbx/SM_AGP005B_VistaRidges.fbx",
+          "sha256": "6437b4a63d57c13140498a202af0a1c2801c929826935e463c4eb41e103e3b0c",
+          "pivot_ue_cm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_ue": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "boundsMinLocal_ue_cm": [
+            -132258.97,
+            -132996.8,
+            -1485.27
+          ],
+          "boundsMaxLocal_ue_cm": [
+            138280.24,
+            121515.03,
+            7381.19
+          ],
+          "triangles": 3200,
+          "vertices": 1680,
+          "slots": [
+            "MI_AGP005B_VRock",
+            "MI_AGP005B_VRockDark"
+          ],
+          "collision": "NoCollision (no UCX, no auto convex)",
+          "vertexColour": null,
+          "source": "AGP005B/fbx/SM_AGP005B_VistaRidges.fbx",
+          "asset": "/Game/Wayfarer/Runtime/SurfacePorts162/AGP005B/Meshes/SM_AGP005B_VistaRidges",
+          "hasVertexColours": false,
+          "sockets": {}
+        }
+      ],
+      "textures": [
+        {
+          "file": "textures/T_AGP005B_Concrete_BC.png",
+          "sha256": "8322ca1387e33760bfb7e8ea6bf32c6454f0bbb760bd863fcd9691d84cd8ee52",
+          "colourSpace": "sRGB",
+          "compression": "Default",
+          "use": "4 m cast slab (mine variant), joints on all edges; floor UV0 one tile per slab",
+          "wrapCheck": {
+            "size": [
+              2048,
+              2048
+            ],
+            "meanAdjacentDiff": 3.913,
+            "wrapDiffU": 0.0,
+            "meanAdjacentDiffV": 3.913,
+            "wrapDiffV": 0.0,
+            "mean": [
+              112.25,
+              110.21,
+              106.65
+            ]
+          },
+          "source": "AGP005B/textures/T_AGP005B_Concrete_BC.png",
+          "name": "T_AGP005B_Concrete_BC"
+        },
+        {
+          "file": "textures/T_AGP005B_Concrete_N.png",
+          "sha256": "ebda4d1a6e7f39045f2246194de63326d3b229fe39152d85f98f2e1000f3d7b8",
+          "colourSpace": "linear",
+          "compression": "Normalmap",
+          "use": "DirectX / Unreal green convention",
+          "wrapCheck": {
+            "size": [
+              2048,
+              2048
+            ],
+            "meanAdjacentDiff": 1.28,
+            "wrapDiffU": 1.215,
+            "meanAdjacentDiffV": 1.322,
+            "wrapDiffV": 1.223,
+            "mean": [
+              127.5,
+              127.5,
+              254.78
+            ]
+          },
+          "source": "AGP005B/textures/T_AGP005B_Concrete_N.png",
+          "name": "T_AGP005B_Concrete_N"
+        },
+        {
+          "file": "textures/T_AGP005B_Concrete_ORM.png",
+          "sha256": "323d0183ce478f15c01592226d0759391c3e865d03a9edaa2624b5a43ffb71ee",
+          "colourSpace": "linear",
+          "compression": "Masks",
+          "use": "R AO, G roughness, B metallic 0",
+          "wrapCheck": {
+            "size": [
+              2048,
+              2048
+            ],
+            "meanAdjacentDiff": 0.675,
+            "wrapDiffU": 0.427,
+            "meanAdjacentDiffV": 0.685,
+            "wrapDiffV": 0.458,
+            "mean": [
+              253.81,
+              224.39,
+              0.0
+            ]
+          },
+          "source": "AGP005B/textures/T_AGP005B_Concrete_ORM.png",
+          "name": "T_AGP005B_Concrete_ORM"
+        },
+        {
+          "file": "textures/T_AGP005B_PaintMask.png",
+          "sha256": "501146e5fa6d0d92db195fabf42570765b1ea1415d13edb9fa5e22137019b20d",
+          "colourSpace": "linear",
+          "compression": "Masks",
+          "use": "2 m tile (UV0*2): R paint coverage, G grime multiplier, B paint roughness",
+          "wrapCheck": {
+            "size": [
+              1024,
+              1024
+            ],
+            "meanAdjacentDiff": 4.932,
+            "wrapDiffU": 3.58,
+            "meanAdjacentDiffV": 4.953,
+            "wrapDiffV": 4.373,
+            "mean": [
+              218.61,
+              222.61,
+              163.2
+            ]
+          },
+          "source": "AGP005B/textures/T_AGP005B_PaintMask.png",
+          "name": "T_AGP005B_PaintMask"
+        }
+      ],
+      "materials": {
+        "MI_AGP005B_Concrete": {
+          "type": "textured concrete",
+          "BaseColor": "T_AGP005B_Concrete_BC (sRGB) on UV0",
+          "Normal": "T_AGP005B_Concrete_N (DirectX) on UV0",
+          "ORM": "T_AGP005B_Concrete_ORM (linear; R AO, G roughness, B metallic) on UV0",
+          "vertexColour": "optional: C = BC * (1 - 0.30*VC.R) * (1 - 0.55*VC.G); BaseColor = lerp(C, Dust, 0.70*VC.B); Roughness = lerp(ORM.G, 0.95, 0.70*VC.B); R = grime, G = landing scorch, B = ore dust",
+          "dustLinear": [
+            0.1746,
+            0.1022,
+            0.0648
+          ],
+          "dustSRGB8": [
+            116,
+            90,
+            72
+          ]
+        },
+        "MI_AGP005B_PaintYellow": {
+          "type": "floor paint over concrete",
+          "tintLinear": [
+            0.7605,
+            0.4125,
+            0.0144
+          ],
+          "tintSRGB8": [
+            226,
+            172,
+            32
+          ],
+          "formula": "M = T_AGP005B_PaintMask(UV0*2); W = VertexColor.R (wear weight; UE gives 1 where a mesh has no vertex colour); C = 1 - (1 - M.R) * W; BaseColor = lerp(ConcreteBC(UV0), Tint*M.G, C); Roughness = lerp(ConcreteORM.G, M.B, C); Normal = ConcreteN(UV0)"
+        },
+        "MI_AGP005B_PaintWhite": {
+          "type": "floor paint over concrete",
+          "tintLinear": [
+            0.7305,
+            0.7305,
+            0.6724
+          ],
+          "tintSRGB8": [
+            222,
+            222,
+            214
+          ],
+          "formula": "M = T_AGP005B_PaintMask(UV0*2); W = VertexColor.R (wear weight; UE gives 1 where a mesh has no vertex colour); C = 1 - (1 - M.R) * W; BaseColor = lerp(ConcreteBC(UV0), Tint*M.G, C); Roughness = lerp(ConcreteORM.G, M.B, C); Normal = ConcreteN(UV0)"
+        },
+        "MI_AGP005B_PaintTeal": {
+          "type": "floor paint over concrete",
+          "tintLinear": [
+            0.0212,
+            0.4678,
+            0.402
+          ],
+          "tintSRGB8": [
+            40,
+            182,
+            170
+          ],
+          "formula": "M = T_AGP005B_PaintMask(UV0*2); W = VertexColor.R (wear weight; UE gives 1 where a mesh has no vertex colour); C = 1 - (1 - M.R) * W; BaseColor = lerp(ConcreteBC(UV0), Tint*M.G, C); Roughness = lerp(ConcreteORM.G, M.B, C); Normal = ConcreteN(UV0)"
+        },
+        "MI_AGP005B_PaintBlack": {
+          "type": "floor paint over concrete",
+          "tintLinear": [
+            0.016,
+            0.016,
+            0.0152
+          ],
+          "tintSRGB8": [
+            34,
+            34,
+            33
+          ],
+          "formula": "M = T_AGP005B_PaintMask(UV0*2); W = VertexColor.R (wear weight; UE gives 1 where a mesh has no vertex colour); C = 1 - (1 - M.R) * W; BaseColor = lerp(ConcreteBC(UV0), Tint*M.G, C); Roughness = lerp(ConcreteORM.G, M.B, C); Normal = ConcreteN(UV0)"
+        },
+        "MI_AGP005B_LampAmber": {
+          "type": "unlit (M_Label pipeline, Tint = Emission)",
+          "emissionLinear": [
+            0.86,
+            0.42,
+            0.05
+          ],
+          "note": "same values as MI_Ext_LampAmber; may point to it"
+        },
+        "MI_AGP005B_LampTeal": {
+          "type": "unlit (M_Label pipeline, Tint = Emission)",
+          "emissionLinear": [
+            0.08,
+            0.7,
+            0.62
+          ]
+        },
+        "MI_AGP005B_SteelGalv": {
+          "type": "flat",
+          "baseColorLinear": [
+            0.305,
+            0.314,
+            0.3231
+          ],
+          "baseColorSRGB8": [
+            150,
+            152,
+            154
+          ],
+          "roughness": 0.42,
+          "metallic": 1.0
+        },
+        "MI_AGP005B_HazardYellow": {
+          "type": "flat",
+          "baseColorLinear": [
+            0.7305,
+            0.3813,
+            0.013
+          ],
+          "baseColorSRGB8": [
+            222,
+            166,
+            30
+          ],
+          "roughness": 0.55,
+          "metallic": 0.0,
+          "note": "fence top rail, desk hood / guards / kick stripes"
+        },
+        "MI_AGP005B_HazardBlack": {
+          "type": "flat",
+          "baseColorLinear": [
+            0.013,
+            0.013,
+            0.013
+          ],
+          "baseColorSRGB8": [
+            30,
+            30,
+            30
+          ],
+          "roughness": 0.6,
+          "metallic": 0.0
+        },
+        "MI_AGP005B_DeskBody": {
+          "type": "flat",
+          "baseColorLinear": [
+            0.0343,
+            0.0395,
+            0.0452
+          ],
+          "baseColorSRGB8": [
+            52,
+            56,
+            60
+          ],
+          "roughness": 0.55,
+          "metallic": 0.0
+        },
+        "MI_AGP005B_DeskTrim": {
+          "type": "flat",
+          "baseColorLinear": [
+            0.107,
+            0.1144,
+            0.1221
+          ],
+          "baseColorSRGB8": [
+            92,
+            95,
+            98
+          ],
+          "roughness": 0.38,
+          "metallic": 0.8
+        },
+        "MI_AGP005B_DeskScreen": {
+          "type": "screen glass",
+          "baseColorLinear": [
+            0.01,
+            0.022,
+            0.026
+          ],
+          "roughness": 0.08,
+          "emissionLinear": [
+            0.05,
+            0.3,
+            0.28
+          ],
+          "emissionStrength": 0.35,
+          "note": "dark idle glow only; Codex may swap in its own runtime prompt / render target. No baked UI text or buttons."
+        },
+        "MI_AGP005B_Nameplate": {
+          "type": "flat",
+          "baseColorLinear": [
+            0.006,
+            0.0343,
+            0.0395
+          ],
+          "baseColorSRGB8": [
+            18,
+            52,
+            56
+          ],
+          "roughness": 0.55,
+          "metallic": 0.0,
+          "note": "blank plate for Codex's runtime text; may point to MI_Sign_PlatePetrol"
+        },
+        "MI_AGP005B_StatusDisplay": {
+          "type": "flat",
+          "baseColorLinear": [
+            0.0044,
+            0.0212,
+            0.0252
+          ],
+          "baseColorSRGB8": [
+            14,
+            40,
+            44
+          ],
+          "roughness": 0.35,
+          "metallic": 0.0,
+          "note": "blank, matte, dark status face for Codex's runtime numbers / states (MAIN-157); nothing baked; may share the nameplate material"
+        },
+        "MI_AGP005B_VGround": {
+          "type": "flat",
+          "baseColorLinear": [
+            0.2307,
+            0.1812,
+            0.1221
+          ],
+          "baseColorSRGB8": [
+            132,
+            118,
+            98
+          ],
+          "roughness": 0.97,
+          "metallic": 0
+        },
+        "MI_AGP005B_VGravel": {
+          "type": "flat",
+          "baseColorLinear": [
+            0.1384,
+            0.1274,
+            0.1119
+          ],
+          "baseColorSRGB8": [
+            104,
+            100,
+            94
+          ],
+          "roughness": 0.96,
+          "metallic": 0
+        },
+        "MI_AGP005B_VHaulRoad": {
+          "type": "flat",
+          "baseColorLinear": [
+            0.1812,
+            0.1384,
+            0.0976
+          ],
+          "baseColorSRGB8": [
+            118,
+            104,
+            88
+          ],
+          "roughness": 0.95,
+          "metallic": 0
+        },
+        "MI_AGP005B_VPond": {
+          "type": "flat",
+          "baseColorLinear": [
+            0.0612,
+            0.0976,
+            0.107
+          ],
+          "baseColorSRGB8": [
+            70,
+            88,
+            92
+          ],
+          "roughness": 0.2,
+          "metallic": 0
+        },
+        "MI_AGP005B_VOre": {
+          "type": "flat",
+          "baseColorLinear": [
+            0.0685,
+            0.0482,
+            0.0395
+          ],
+          "baseColorSRGB8": [
+            74,
+            62,
+            56
+          ],
+          "roughness": 0.95,
+          "metallic": 0
+        },
+        "MI_AGP005B_VOreFines": {
+          "type": "flat",
+          "baseColorLinear": [
+            0.1812,
+            0.107,
+            0.0685
+          ],
+          "baseColorSRGB8": [
+            118,
+            92,
+            74
+          ],
+          "roughness": 0.97,
+          "metallic": 0
+        },
+        "MI_AGP005B_VSteelYellow": {
+          "type": "flat",
+          "baseColorLinear": [
+            0.6038,
+            0.314,
+            0.0212
+          ],
+          "baseColorSRGB8": [
+            204,
+            152,
+            40
+          ],
+          "roughness": 0.55,
+          "metallic": 0.2
+        },
+        "MI_AGP005B_VSteel": {
+          "type": "flat",
+          "baseColorLinear": [
+            0.2232,
+            0.2307,
+            0.2384
+          ],
+          "baseColorSRGB8": [
+            130,
+            132,
+            134
+          ],
+          "roughness": 0.45,
+          "metallic": 0.7
+        },
+        "MI_AGP005B_VWall": {
+          "type": "flat",
+          "baseColorLinear": [
+            0.107,
+            0.1274,
+            0.15
+          ],
+          "baseColorSRGB8": [
+            92,
+            100,
+            108
+          ],
+          "roughness": 0.6,
+          "metallic": 0.3
+        },
+        "MI_AGP005B_VRoof": {
+          "type": "flat",
+          "baseColorLinear": [
+            0.0369,
+            0.0395,
+            0.0452
+          ],
+          "baseColorSRGB8": [
+            54,
+            56,
+            60
+          ],
+          "roughness": 0.55,
+          "metallic": 0.3
+        },
+        "MI_AGP005B_VRust": {
+          "type": "flat",
+          "baseColorLinear": [
+            0.1946,
+            0.0648,
+            0.0273
+          ],
+          "baseColorSRGB8": [
+            122,
+            72,
+            46
+          ],
+          "roughness": 0.8,
+          "metallic": 0.2
+        },
+        "MI_AGP005B_VSock": {
+          "type": "flat",
+          "baseColorLinear": [
+            0.8388,
+            0.162,
+            0.0091
+          ],
+          "baseColorSRGB8": [
+            236,
+            112,
+            24
+          ],
+          "roughness": 0.7,
+          "metallic": 0
+        },
+        "MI_AGP005B_VTyre": {
+          "type": "flat",
+          "baseColorLinear": [
+            0.0116,
+            0.0116,
+            0.0116
+          ],
+          "baseColorSRGB8": [
+            28,
+            28,
+            28
+          ],
+          "roughness": 0.85,
+          "metallic": 0
+        },
+        "MI_AGP005B_VRock": {
+          "type": "flat",
+          "baseColorLinear": [
+            0.1384,
+            0.117,
+            0.0976
+          ],
+          "baseColorSRGB8": [
+            104,
+            96,
+            88
+          ],
+          "roughness": 0.95,
+          "metallic": 0
+        },
+        "MI_AGP005B_VRockDark": {
+          "type": "flat",
+          "baseColorLinear": [
+            0.0648,
+            0.0578,
+            0.0545
+          ],
+          "baseColorSRGB8": [
+            72,
+            68,
+            66
+          ],
+          "roughness": 0.95,
+          "metallic": 0
+        },
+        "MI_AGP005B_ServiceTeal": {
+          "type": "flat",
+          "baseColorLinear": [
+            0.0212,
+            0.4678,
+            0.402
+          ],
+          "baseColorSRGB8": [
+            40,
+            182,
+            170
+          ],
+          "roughness": 0.5,
+          "metallic": 0.0,
+          "note": "desk side service marks (MAIN-159); same hue as the walkway teal"
+        }
+      }
+    }
+  ],
+  "sourceHashes": {
+    "Starship-Interior/artifacts/gameplay-art/ART-GP-005/staging/fbx/SM_AGP005_Floor.fbx": "767306938af999d2e2cd787fa1459d9c512ee6f7effa1cfb183dce5a01d4a9a4",
+    "Starship-Interior/artifacts/gameplay-art/ART-GP-005-fix-main159/staging/fbx/SM_AGP005_PadMarkings.fbx": "70708b0df6842c58daa445c481cf117585f195d7c378550abaaf3dc389913d60",
+    "Starship-Interior/artifacts/gameplay-art/ART-GP-005-fix-main159/staging/fbx/SM_AGP005_CargoGuide.fbx": "6529462e308c9b26ca6f7d17e0f097389575be0620051395735599e7048f2de2",
+    "Starship-Interior/artifacts/gameplay-art/ART-GP-005-fix-main159/staging/fbx/SM_AGP005_WalkGuide.fbx": "b56616704819035b12dd499b95b79f374a8664ab24ed06073c6745d873a99d0b",
+    "Starship-Interior/artifacts/gameplay-art/ART-GP-005-fix-main159/staging/fbx/SM_AGP005_Fence.fbx": "a0d500c5785c7de34d2d07c52eaa86c9ab4d4fd0dafedcd708348b44cda62410",
+    "Starship-Interior/artifacts/gameplay-art/ART-GP-005-fix-main159/staging/fbx/SM_AGP005_ServiceDesk.fbx": "668b37ad08b95f2b70b89cf332610b9670a482b8729fb33dd0ee28334bda0dd9",
+    "Starship-Interior/artifacts/gameplay-art/ART-GP-005/staging/fbx/SM_AGP005_VistaGround.fbx": "b4887647a079e6467f78e7174b5ee7275dc700cb0766c5e38ded261b75218ba7",
+    "Starship-Interior/artifacts/gameplay-art/ART-GP-005-fix-main159/staging/fbx/SM_AGP005_VistaFarm.fbx": "fe0be751cb6fa1a74ed44b8bcfd58cabc7826cf5f612285f11de8c6c897d080d",
+    "Starship-Interior/artifacts/gameplay-art/ART-GP-005/staging/fbx/SM_AGP005_VistaHills.fbx": "5068b0c51d7a62a6fe3021646833bcc8a432a01d23ddffdbdd34c5f1d6c98a00",
+    "Starship-Interior/artifacts/gameplay-art/ART-GP-005/staging/textures/T_AGP005_Concrete_BC.png": "01887c4f7b43da04adac3a6019a71feb98470ce3958a709bc31c66c430cf733b",
+    "Starship-Interior/artifacts/gameplay-art/ART-GP-005/staging/textures/T_AGP005_Concrete_N.png": "848760978363d7c72df73bd2d3e73d58a16c0e5ecb8f0bce4dcd99c869e406bd",
+    "Starship-Interior/artifacts/gameplay-art/ART-GP-005/staging/textures/T_AGP005_Concrete_ORM.png": "9ae0bdddc8452c3ff2cd97565ac24998b4313528ea2c6731b17eed7b3b89dded",
+    "Starship-Interior/artifacts/gameplay-art/ART-GP-005/staging/textures/T_AGP005_PaintMask.png": "1f61b203333183508a630bc14df1fd4a6b08f373d5c418512d3b3d0f5e238b62",
+    "Starship-Interior/artifacts/gameplay-art/ART-GP-005/staging/manifest.json": "8ab61753b4e693c4ad8cf8b76b401d2280f6e405fee6c3d2b149b5042763d84e",
+    "Starship-Interior/artifacts/gameplay-art/ART-GP-005-fix-main159/staging/manifest.json": "9e0e7bc8b836552ca2c8717417fcbe640e2753fdafe7ca147604b709e7151bf3",
+    "Starship-Interior/artifacts/gameplay-art/ART-GP-005B/staging/fbx/SM_AGP005B_Floor.fbx": "a1ef08059507b67a026fa0228ee4d7bc4055bf3805513f3f28e0fb523fc74bb6",
+    "Starship-Interior/artifacts/gameplay-art/ART-GP-005B-fix-main159/staging/fbx/SM_AGP005B_PadMarkings.fbx": "0cfb25533f705b81d26aced820ce76ebe693211c4d1ac0715d253325f02dbe32",
+    "Starship-Interior/artifacts/gameplay-art/ART-GP-005B-fix-main159/staging/fbx/SM_AGP005B_CargoGuide.fbx": "bcfb5b00e7ee5f185629352d979cc1b88261735aede435214958e09b5f9fe0eb",
+    "Starship-Interior/artifacts/gameplay-art/ART-GP-005B-fix-main159/staging/fbx/SM_AGP005B_WalkGuide.fbx": "70b5d672eb2df2c9b0801bd3908533d5f08e781c64e05179b03a3d05c89716f1",
+    "Starship-Interior/artifacts/gameplay-art/ART-GP-005B-fix-main159/staging/fbx/SM_AGP005B_Fence.fbx": "57b23e662e7497dbfd0f2fabe8a1914c256d767204a95f5eb01faa2f8ff4254d",
+    "Starship-Interior/artifacts/gameplay-art/ART-GP-005B-fix-main159/staging/fbx/SM_AGP005B_ServiceDesk.fbx": "6f4ca1929a5c12ce08e9d3109abcc7a309230a5a4103de92ebf73ac261fda888",
+    "Starship-Interior/artifacts/gameplay-art/ART-GP-005B-fix-main159/staging/fbx/SM_AGP005B_VistaGround.fbx": "db1f3e5492532495090f4daa0ed5653dcaffd551cbe5ae09d5fc966f9d178d93",
+    "Starship-Interior/artifacts/gameplay-art/ART-GP-005B-fix-main159/staging/fbx/SM_AGP005B_VistaYard.fbx": "41fa69cede7fed398eded1fa8afe20b9a50cb5ebbfc337d425cef4f476422846",
+    "Starship-Interior/artifacts/gameplay-art/ART-GP-005B/staging/fbx/SM_AGP005B_VistaRidges.fbx": "6437b4a63d57c13140498a202af0a1c2801c929826935e463c4eb41e103e3b0c",
+    "Starship-Interior/artifacts/gameplay-art/ART-GP-005B/staging/textures/T_AGP005B_Concrete_BC.png": "8322ca1387e33760bfb7e8ea6bf32c6454f0bbb760bd863fcd9691d84cd8ee52",
+    "Starship-Interior/artifacts/gameplay-art/ART-GP-005B/staging/textures/T_AGP005B_Concrete_N.png": "ebda4d1a6e7f39045f2246194de63326d3b229fe39152d85f98f2e1000f3d7b8",
+    "Starship-Interior/artifacts/gameplay-art/ART-GP-005B/staging/textures/T_AGP005B_Concrete_ORM.png": "323d0183ce478f15c01592226d0759391c3e865d03a9edaa2624b5a43ffb71ee",
+    "Starship-Interior/artifacts/gameplay-art/ART-GP-005B/staging/textures/T_AGP005B_PaintMask.png": "501146e5fa6d0d92db195fabf42570765b1ea1415d13edb9fa5e22137019b20d",
+    "Starship-Interior/artifacts/gameplay-art/ART-GP-005B/staging/manifest.json": "a90da3fcb3ff2f1704a6a71bd6caf5e94e4d8ac24c6115f084c7b74f264690cc",
+    "Starship-Interior/artifacts/gameplay-art/ART-GP-005B-fix-main159/staging/manifest.json": "b55692ea0646c296cb82d26456df98bcaf207779c64d2a177f7377ae2d7fa76f"
+  },
+  "gpuVerified": false
+}

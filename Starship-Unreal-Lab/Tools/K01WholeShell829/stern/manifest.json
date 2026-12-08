@@ -1,0 +1,123 @@
+{
+  "parts": {
+    "part_02484": {
+      "triangles": 13031,
+      "slots": [
+        "mat_0237",
+        "mat_0239",
+        "mat_0241",
+        "mat_k01port",
+        "mat_k01starboardhull",
+        "mat_k01stern",
+        "K01_Sage"
+      ],
+      "boundsLocalCm": [
+        [
+          -795.5922,
+          -668.1972,
+          -253.2568
+        ],
+        [
+          1026.4078,
+          634.9161,
+          259.7432
+        ]
+      ],
+      "sha256": "bcabb928b87ff7c126ea2306086d8eaf5e6260d8558ea4de9a7db15313242c27",
+      "key": "part_02484",
+      "fbx": "part_02484.fbx",
+      "pivot": [
+        -366.40779972076416,
+        16.640552878379822,
+        138.2568359375
+      ],
+      "asset": "/Game/K01WholeShell829/Meshes/part_02484",
+      "baseAsset": "/Game/Wayfarer/Inspection577/K01Stern/Meshes/part_02484",
+      "baseSha256": "3ce9d40f4b5a52cd87c9449dafc53cfb9015ada61079ba6c81ecc4722233f711",
+      "baseTriangles": 8339,
+      "newTriangles": 4692,
+      "uvChannels": 2,
+      "sectionTriangles": {
+        "mat_0237": 3916,
+        "mat_k01starboardhull": 1062,
+        "mat_k01port": 1110,
+        "mat_k01stern": 344,
+        "mat_0239": 4721,
+        "mat_0241": 272,
+        "K01_Sage": 1606
+      },
+      "zones": {
+        "transom": {
+          "triangles": 564,
+          "boundsShipCm": [
+            [
+              -1161.75,
+              -262.0,
+              -51.0
+            ],
+            [
+              -1084.0,
+              262.0,
+              274.0
+            ]
+          ]
+        },
+        "portMount": {
+          "triangles": 201,
+          "boundsShipCm": [
+            [
+              -1162.0,
+              -651.557,
+              -115.0
+            ],
+            [
+              -1035.0,
+              -228.0,
+              133.005
+            ]
+          ]
+        },
+        "starboardMount": {
+          "triangles": 201,
+          "boundsShipCm": [
+            [
+              -1162.0,
+              228.0,
+              -115.0
+            ],
+            [
+              -1035.0,
+              651.557,
+              133.005
+            ]
+          ]
+        },
+        "deck": {
+          "triangles": 3726,
+          "boundsShipCm": [
+            [
+              -1142.0,
+              -275.0,
+              270.169
+            ],
+            [
+              483.0,
+              275.0,
+              398.0
+            ]
+          ]
+        }
+      },
+      "shipSpace": "UE cm, +X forward, +Y starboard, Z up",
+      "slotAssets": {
+        "mat_0237": "/Game/Wayfarer/Materials/Instances/MI_mat_0237",
+        "mat_0239": "/Game/Wayfarer/Materials/Instances/MI_mat_0239",
+        "mat_0241": "/Game/Wayfarer/Materials/Instances/MI_mat_0241",
+        "mat_k01port": "/Game/Exterior408/Materials/MI_K01Port",
+        "mat_k01starboardhull": "/Game/Exterior417/Materials/MI_K01StarboardHullFore",
+        "mat_k01stern": "/Game/Wayfarer/Inspection577/K01Stern/Materials/MI_K01Stern",
+        "K01_Sage": "/Game/K01WholeShell829/Materials/MI_K01_Sage"
+      }
+    }
+  }
+}

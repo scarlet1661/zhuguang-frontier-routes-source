@@ -1,0 +1,81 @@
+{
+  "parts": {
+    "SM_K01Def_arm": {
+      "triangles": 2883,
+      "slots": [
+        "Sage",
+        "VentWell",
+        "Graphite",
+        "SkirtMetal",
+        "FootSteel"
+      ],
+      "boundsLocalCm": [
+        [
+          -72.0,
+          -33.35,
+          -11.15
+        ],
+        [
+          63.2,
+          39.45,
+          85.1959
+        ]
+      ],
+      "sha256": "3245d8e7479806ea158b282a732d62c7b4f31bc632e4adc6d4b1826fd767e33a",
+      "fbx": "SM_K01Def_arm.fbx",
+      "asset": "/Game/Turret250/Meshes/SM_K01Def_arm",
+      "part": "SM_K01Def_arm",
+      "slotAssets": {
+        "Sage": "/Game/K01ShellMatch830/Materials/MI_K01_Sage",
+        "VentWell": "/Game/K01ShellMatch830/Materials/MI_K01_VentWell",
+        "Graphite": "/Game/K01ShellMatch830/Materials/MI_K01_Graphite",
+        "SkirtMetal": "/Game/K01ShellMatch830/Materials/MI_K01_SkirtMetal",
+        "FootSteel": "/Game/K01ShellMatch830/Materials/MI_K01_FootSteel"
+      },
+      "sectionTriangles": {
+        "Sage": 764,
+        "VentWell": 335,
+        "Graphite": 1004,
+        "SkirtMetal": 556,
+        "FootSteel": 224
+      },
+      "orientationWitnessesLocalCm": [
+        [
+          -9.427579,
+          35.718927,
+          81.923115
+        ],
+        [
+          57.757145,
+          -30.35,
+          65.52
+        ],
+        [
+          -63.9,
+          -2.18925,
+          -11.15
+        ]
+      ],
+      "uvChannels": 2,
+      "pivot": [
+        -300,
+        0,
+        403
+      ],
+      "pivotCm": [
+        -300,
+        0,
+        403
+      ],
+      "sourcePivotCm": [
+        -300,
+        0,
+        403
+      ]
+    }
+  },
+  "baselineArmSHA256": "d681e62580382bb809e1849307f7b58eefe8c6b7a950b7a392aa942a28ea4784",
+  "broadTriangles": 1431,
+  "farTriangles": 448,
+  "units": "UE component-local centimetres"
+}

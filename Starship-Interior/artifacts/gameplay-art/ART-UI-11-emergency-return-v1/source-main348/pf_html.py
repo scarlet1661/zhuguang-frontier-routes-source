@@ -1,0 +1,38 @@
+# ART-UI-11 MAIN348 (Claude): writes parts-flow-sample.html (clickable, 720p / 1080p) and data/parts-flow-states.json from pf_build.py output.
+# Usage: python pf_html.py <source dir> <work dir>
+import sys, os, json
+SRC, W = sys.argv[1:3]
+B = json.load(open(os.path.join(W, 'data', 'parts-flow.json'), encoding='utf-8')); M = B['measured']
+JOB = [('加工单', '4 U 矿料 → 4 U 工程配件'), ('受理周期', '%d（启明港）' % M['cycle']), ('完工周期', '%d' % M['ready'])]
+STATES = {
+    'accepted': {'img': 'pf-accepted', 'fresh': True, 'title': '启明港 · 加工已受理', 'next': 'leg1',
+                 'facts': JOB + [('余额', '%d CR（实测：4363 − 728 − 80）' % M['credits'])],
+                 'note': '与实拍 ore-processing 的差别只在右栏：现装此刻多一个灰的「领取成品」，这一步玩家没有可做的决定，按 MAIN348「只在领取需要决定时显示动作」去掉。顶部提示沿用实拍（现装受理提示三行截断，非阻断，见字段表 §六 1）。'},
+    'leg1': {'kind': 'text', 'title': '航程 1', 'cardTitle': '启航 → 石脊矿港', 'cardLines': ['离开启明港，一段航程后在石脊着陆。每到一港算一个周期（第 %d 周期）。' % (M['cycle'] + 1), '下一时刻 → 石脊 F2 委托加工'],
+             'next': 'away', 'note': '外港可以是任意一个港；本样板用石脊（已有同版实拍）。'},
+    'away': {'img': 'pf-away', 'fresh': True, 'title': '石脊矿港 · 查看工期', 'next': 'leg2', 'facts': JOB + [('当前周期', '%d' % (M['cycle'] + 1))],
+             'note': '外港只显示剩余航程：不显示「请回启明港领取。」和灰按钮（现装两者都有）。左栏「委托加工」只在有加工单时出现（现装）。'},
+    'leg2': {'kind': 'text', 'title': '航程 2', 'cardTitle': '返回启明港', 'cardLines': ['第 %d 周期抵达启明港，加工单完工。' % M['ready'], '下一时刻 → 启明港 F2 委托加工'], 'next': 'ready', 'note': ''},
+    'ready': {'img': 'pf-ready', 'fresh': True, 'title': '启明港 · 可以领取', 'on': {'领取成品': 'collected'}, 'primary': '领取成品', 'facts': JOB + [('当前周期', '%d' % M['ready'])],
+              'note': '只有回到启明港且已完工时才出现动作「领取成品」。货位不足时动作改为禁用，并在旁边写「需要空出 4 U 货位，成品继续保存在厂内。」（现装原因，本档货舱空，不出帧）。'},
+    'collected': {'kind': 'text', 'title': '已领取', 'cardTitle': '已领取 4 U 工程配件', 'cardLines': ['成品装船，配件成本 %d CR（原料 %d + 加工费 %d）。账本记「领取工程配件 4 U」0 CR。' % (M['partsCost'], M['inputCost'], M['fee']),
+                                                                                     '下一时刻 → 交易 · 工程配件'], 'next': 'sell', 'esc': 'ready', 'note': '领取后的装卸动画与账本行为现装。'},
+    'sell': {'img': 'pf-sell', 'fresh': True, 'title': '交易 · 选出售港', 'primary': '确认卖出 4 U',
+             'on': {'确认卖出 4 U': 'sold', '取消报价': 'keep'}, 'refuse': {'disc:收起比较港口 · 4 U': '表已展开（现装可收起）', 'qty:−': '本样板只演示整批 4 U'},
+             'facts': [('本批成本', '%d CR' % M['partsCost']), ('本港应收', '未实测，留空'), ('远望站 / 麦穗站', '直达估价，未实测，留空')],
+             'note': '本港报价（应收、预计收益）与异港预估分开：上方是本港可成交的报价，下方表只列其他港，列名改为「预估 / CR」（现装为「应收 / CR」，与本港应收同名）。'},
+    'sold': {'kind': 'text', 'title': '已成交', 'cardTitle': '已成交 · 本港', 'cardLines': ['实收 ____ CR（本港配件价未实测）；与「应收」分开记，成交后才显示实收。', 'Esc 返回'], 'esc': 'sell', 'note': ''},
+    'keep': {'kind': 'text', 'title': '暂不出售', 'cardTitle': '保留 4 U，去别港出售', 'cardLines': ['按比较表的预估选港；到站后以当地报价为准，运费另计。地表港不收购配件。', 'Esc 返回'], 'esc': 'sell', 'note': ''},
+}
+LABELS = {'领取成品': '领取成品', '确认卖出 4 U': '确认卖出 4 U', '取消报价': '取消报价', 'disc:收起比较港口 · 4 U': '收起比较港口', 'qty:−': '减少数量'}
+IMG = {k: {t: 'player/%s-%s.png' % (k, t) for t in ('720', '1080')} for k in ('pf-accepted', 'pf-away', 'pf-ready', 'pf-sell')}
+HOT = {t: {k: B['hot'][t][k] for k in IMG} for t in ('720', '1080')}
+for sid, st in STATES.items():
+    if st.get('img'):
+        for a in list(st.get('on', {})) + list(st.get('refuse', {})):
+            for t in ('720', '1080'): assert a in HOT[t][st['img']], (sid, a, t)
+D = {'start': 'accepted', 'states': STATES, 'img': IMG, 'hot': HOT, 'labels': LABELS}
+tpl = open(os.path.join(SRC, 'pf.template.html'), encoding='utf-8').read()
+open(os.path.join(W, 'parts-flow-sample.html'), 'w', encoding='utf-8').write(tpl.replace('/*@DATA@*/{}', json.dumps(D, ensure_ascii=False)))
+json.dump(D, open(os.path.join(W, 'data', 'parts-flow-states.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+print('PF_HTML_OK states', len(STATES))

@@ -26,6 +26,11 @@ namespace Wayfarer.Presentation
                 var outer=part.GetComponent<MeshCollider>();if(!outer||outer.convex)continue;
                 var inner=part.GetComponent<InnerHullCollision>();if(!inner)inner=part.gameObject.AddComponent<InnerHullCollision>();inner.Build(outer);
             }
+            // MAIN-118: authored structural pieces share the Fairing semantic root.
+            // Explicit markers avoid recursively treating generated inner faces as skins.
+            foreach(var piece in ship.GetComponentsInChildren<InnerHullCollision>(true)){
+                var outer=piece.GetComponent<MeshCollider>();if(outer&&!outer.convex)piece.Build(outer);
+            }
         }
         void OnDestroy(){if(owned){if(UnityEngine.Application.isPlaying)Destroy(owned);else DestroyImmediate(owned);}}
     }

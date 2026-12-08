@@ -1,5 +1,13 @@
 # MAIN-082：完整 Unity 迁移契约
 
+## MAIN-120 本地问题报告
+
+游戏中按 **F8**，或 **Esc → 报告问题**。现场暂停后在截图上点选问题位置，写一句描述，点击“保存报告”，再“复制报告信息”粘贴给 Codex / Claude。截图未取得时会明确提示，仍可保存坐标报告；如需图片，在 Unity 的 Game 画面内重新按 F8。没有自动上传，也不会打开系统窗口。报告关闭后恢复原航行/装卸；报告期间失焦则留在暂停状态，需用户继续。
+
+编辑器报告写入 `Starship-Unity-Lab/BugReports/BUG-…/`，独立玩家版写入 Unity persistentDataPath 下的 BugReports 子目录，实际路径由复制信息提供。包含 report.json、说明.txt、可用时的原截图 screenshot.png 和点选后的 marked.png。原图保留；标记是左下原点0–1坐标。camera/player/flight 坐标、碰撞源ID/路径、最多12个渲染包围盒候选用于定位，候选可能被遮挡，不能当精确可见面命中。截图仅来自游戏渲染，不获取桌面内容。
+
+实现位于 Runtime/Application/BugReport.cs、UI/GameUIBugReport.cs；GameRoot.InputBlocked 和 Player.ReportModal 负责临时冻结/鼠标状态。报告不调用 Pause/Checkpoint，不读SaveStore、不复制campaign；只序列化诊断白名单，无完整经济账目/账号。输出目录成功整组重命名后才显示“已保存”；失败保留编辑、可重试，重复保存同一报告不新建。测试从既有 RuntimeVerification 调用，必须传入合成目录，禁止用真实存档或报告测试。GPU截图/实际界面仍需Play人工确认。
+
 ## MAIN-112 URP 渲染迁移
 
 Unity 6000.6.6f1 自带的 URP 17.6.0 为当前管线，Graphics 与全部 Quality 档引用 `Assets/Wayfarer/RenderPipeline/WayfarerURP.asset`，配套 `WayfarerRenderer.asset` 使用 Forward+。保留1.0渲染比例、HDR、4xMSAA；逐像素主光/附加光与阴影、探针混合/盒投影。附加阴影图集4096，分档128/256/512以容纳现有点光源；没有修改场景的灯光节点/位置/颜色/强度。显示器与GameView实际尺寸仍由用户控制。
@@ -141,3 +149,8 @@ MAIN-093补入PersistenceVerification，由既有RuntimeVerification在Null图�
 `Tools/Send-UnityCommand.ps1 -Operation verify_game_ui` 只在常驻编辑器空闲时使用独立 PreviewScene，测量实际字形边界/行距、驾驶座与生活区仪表网格视线、缩放布局和交互路由。三块屏的权威面为 n00088、n00130（驾驶舱）与 n00210（生活区）；第三块不能用驾驶座视点验收。屏幕文字使用 Resources/InstrumentText.shader，按字体实际包络适配，并跟随字体图集更新，不能再把 characterSize 当作米制字高。新原生字形或布局检查失败时保留原报告。
 
 驾驶UI的模态/暂停门禁由 RunHelmAction 与 GUI.enabled 同时实施；StationActions 由实际面板与专用检查共用，舱内维修不经驾驶门禁。鼠标区域按当前像素位置转换，不能依赖上次 OnGUI 的 Hovering 缓存。测试不调用系统输入；预览场景的 ApplyCursor/OnDisable 禁止改变光标。候选包继续由原 batchmode/nographics runner 测试，实际GPU透明度、字体观感与人工点击体验必须单列未验收。总开发日志维护在原并行开发.md，Claude接手也须续写，不另建平行看板。
+
+
+### MAIN-122 驾驶舱侧壁接触保护
+
+`Generated/Kestrel.prefab/CockpitWallContacts` 的两份静态MeshCollider引用当前 `CockpitWallReturnLeft/Right` 原网格，封住柜体靠门端部可绕入内饰后的路径。它们是技术碰撞，不是可见美术，不随 `CorridorSample` 视觉重装删除。既有柜体、门、人物、动画均未改。Claude若更改这两块壁板，交接列明网格/变换差异，由Codex重绑接触、验证通道与入座；不得自行移除。复测入口为固定队列 `verify_installed_cockpit_contacts`（须当前Prefab SHA），运行包的独立合成验收同时包含82项接触/通行回归。唯一任务状态仍在共享开发日志MAIN-122。

@@ -1,0 +1,121 @@
+{
+  "task": "MAIN446",
+  "base": {
+    "path": "C:\\Users\\A\\Documents\\ChatGPT\\游戏\\Starship-Unreal-Lab\\Tools\\Manufacturing445\\candidate\\manifest.json",
+    "sha256": "6f6089688ceb73f2422d664c1b9fce3f794ddaa2d2999d5c91fddc3070256970"
+  },
+  "isolated": true,
+  "installed": false,
+  "changes": [
+    {
+      "path": "Public/WayfarerCatalog.h",
+      "originalSHA256": "2b448d1aa104f3700f57260faa2232ce4820398b7805dae1a860a8dce7426d52",
+      "candidateSHA256": "fc0ba9fa581b2566f06c18c83b2a7302ca493b5bf34d11336a16beb01b786315"
+    },
+    {
+      "path": "Public/WayfarerSaveStore.h",
+      "originalSHA256": "015fc9cbdd34e48403c43c775dd30481e6e0c5284a0292875b4f425832192383",
+      "candidateSHA256": "649ebef89b975687ad0a49b0ad6075fd78c96c01338d577154d923cdea6d2cad"
+    },
+    {
+      "path": "Private/WayfarerSaveStore.cpp",
+      "originalSHA256": "9d4a6c1d20e9b44d60c2bda9154e9c8d76cc506a833bf527b0b78c03b2eb5c98",
+      "candidateSHA256": "bd9a258ed87c05ea389d3acb7e3a2f4829776c591183156eb9e496d75a6cd5ca"
+    },
+    {
+      "path": "Public/WayfarerSession.h",
+      "originalSHA256": "1332fba84286fa490ccab0ba2070bbc3f58852c339a1442649bf5fb3c197e019",
+      "candidateSHA256": "26ba2f195bfbd7f9dd5132b60f9536767f1a6dec451859881816dcedff493f0e"
+    },
+    {
+      "path": "Public/WayfarerGameplay.h",
+      "originalSHA256": "bf22b5e56434fe02f30cc592cabb56db20d1cf4609c4d57cd64ba592e9b4b193",
+      "candidateSHA256": "641ccbc68d9db721ab5d1b7bd372a35f0f8b4bd9061c01a8df5cf130908a016d"
+    },
+    {
+      "path": "Private/WayfarerGameplay.cpp",
+      "originalSHA256": "6254a3faf291bc02166fbe06c7a558b1d6e9ac06121f752df553ec0f911551cd",
+      "candidateSHA256": "a39c14a5f4f49dd139db6eccf725c794e32f292cf72eb301af141ef2f50137eb"
+    },
+    {
+      "path": "Private/WayfarerShipProfile.cpp",
+      "originalSHA256": "afd6444655c8090acc0ca97ab419ac2e3ea98d1682b4ade366d2d64481fa6ef6",
+      "candidateSHA256": "d23c647cc443cfce2b944379344096cf9524ca5ba9cf53ed89dac7aa198b27ff"
+    },
+    {
+      "path": "Private/WayfarerProcessing.cpp",
+      "originalSHA256": "b392a24ad5d8b95eb00a84bf972e8fe3a85ce8b6bda303970f0c752303c5c651",
+      "candidateSHA256": "8eca1253601994602ecaf97e674c1f0ed265a1371ebdc255e166a96bb1064f11"
+    },
+    {
+      "path": "Private/WayfarerEconomy.cpp",
+      "originalSHA256": "c00e337a0080f8ac17a2af300f88adf8d85701215993e9d0f8793f176580f50e",
+      "candidateSHA256": "f8efbefd9f60f56d460b847b2033d41e48450f204fc0e486ac0efcbfe599312d"
+    },
+    {
+      "path": "Private/WayfarerCatalog.cpp",
+      "originalSHA256": "a109ab24b5be8f6882e84ef8950ae5117340e2d688b85d9a0cd8769daf0ed888",
+      "candidateSHA256": "796ce105b3c373e86805ab3c2ecf3ccdb2f845e5c329bdfb204534f044e779b8"
+    },
+    {
+      "path": "Private/WayfarerBusiness.cpp",
+      "originalSHA256": "d1983faeb29641d97c582615a368ef2ed371288333a2100e8cd965b06f2dccb4",
+      "candidateSHA256": "624b434b11dd5d405ba59981ac936dd74ef1df381652a1aec5a78125e54c05c6"
+    },
+    {
+      "path": "Public/WayfarerManufacturing.h",
+      "originalSHA256": null,
+      "candidateSHA256": "62ae4e9d1f46d1f6ce7890e3152a9d2213cc764802401551e762c1a0c5798e1a"
+    },
+    {
+      "path": "Private/WayfarerManufacturing.cpp",
+      "originalSHA256": null,
+      "candidateSHA256": "85a26acf5403c11f3ee7dd170d93b01297267ffa563055fb6e4d0d2d7f6bbe4b"
+    },
+    {
+      "path": "Private/WayfarerSessionManufacturing.cpp",
+      "originalSHA256": null,
+      "candidateSHA256": "aaffdab9c443a80e257179c37006444fb20dfc2913536fd36516afc4243d8c67"
+    },
+    {
+      "path": "Private/WayfarerClientHUD.cpp",
+      "originalSHA256": "f1d29a28cb4294e0eded3e64517f1f7ac75dec8463a6277956da0ef2a2455f5d",
+      "candidateSHA256": "dcbe6eeb1b69154795f58aae3fec85030b0c03f78e69252646f31591037fa009"
+    },
+    {
+      "path": "Private/WayfarerWorkbench298.inl",
+      "originalSHA256": "8692dc983bb97e7e04261359be19db073ca8a02274eaa210ee417299d4476c75",
+      "candidateSHA256": "97c0ac4dba7da6a19a97d45ffd9ac86fdeafee6352682e3539fe6c5e9a28d0a1"
+    },
+    {
+      "path": "Private/WayfarerUILayout.cpp",
+      "originalSHA256": "6f1eb0ca049006f21339d98441b629c3b810673ca7b3ff7beace62672182cdbe",
+      "candidateSHA256": "999f853ed2f94e87aa137c6fe2c7602b61ebb7cfece6b8a8c7dbbdd551dd4a5a"
+    },
+    {
+      "path": "Public/WayfarerManufacturingPanel.h",
+      "originalSHA256": null,
+      "candidateSHA256": "99ba1ed7e852951c6e9a7968a6610f592715701cf4140ced47bdb49c1fe012b3"
+    },
+    {
+      "path": "Private/WayfarerManufacturingPanel.cpp",
+      "originalSHA256": null,
+      "candidateSHA256": "60a8cafc090795fa64efb609e8c0de64cd38694b6d1cb76173b2c693d343f262"
+    },
+    {
+      "path": "Private/WayfarerManufacturing446.inl",
+      "originalSHA256": null,
+      "candidateSHA256": "1db4fd20d16be4fb0d10c4817933884e37aff360bd681745f04b56f6ea402f09"
+    },
+    {
+      "path": "Public/WayfarerModelPreview.h",
+      "originalSHA256": null,
+      "candidateSHA256": "7a4ce9ebec086f076fc8d0b1ab5fd65f843fdac80a59b38a5089914b38fbc14f"
+    },
+    {
+      "path": "Private/WayfarerModelPreview.cpp",
+      "originalSHA256": null,
+      "candidateSHA256": "439ea3a617906b9ce698f0bb57a22e8c8d907f2359758fa8d9b67b8ea87050c5"
+    }
+  ]
+}

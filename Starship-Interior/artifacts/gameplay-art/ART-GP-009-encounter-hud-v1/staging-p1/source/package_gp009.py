@@ -1,0 +1,105 @@
+# ART-GP-009-P1 (Claude): assemble staging-p1 from work/ and source/, re-run gp009_check.py on the assembled package (--package),
+# write manifest.json, FILELIST.txt (path TAB bytes, without the two list files) and SHA256SUMS.txt (every file except itself),
+# then re-verify every file. Builds into staging-p1.partial and renames only when everything passed.
+# Exits non-zero if staging-p1 exists, a check fails, a hash does not match or a frozen package changed (frozen packages are only read).
+# Usage: python package_gp009.py <kit dir> <contract json> <游戏 root>
+import sys, os, json, shutil, hashlib, glob, subprocess, platform
+import numpy, PIL
+KIT, CON, ROOT = sys.argv[1:4]
+S = os.path.join(KIT, 'staging-p1'); T = S + '.partial'; W = os.path.join(KIT, 'work')
+GA = os.path.join(ROOT, 'Starship-Interior', 'artifacts', 'gameplay-art')
+FROZEN = {'GP007-P1 staging-p1': 'ART-GP-007-interceptor-grey-v1/staging-p1', 'GP007-P1 staging-p1-notes': 'ART-GP-007-interceptor-grey-v1/staging-p1-notes',
+          'GP007-P2 staging-p2': 'ART-GP-007-interceptor-visual-v1/staging-p2', 'GP008-P1 staging-p1': 'ART-GP-008-combat-feedback-v1/staging-p1',
+          'engineer staging-p1-r3': 'ART-GP-006-NPC-engineer-v1/staging-p1-r3'}
+
+
+def sha(p):
+    return hashlib.sha256(open(p, 'rb').read()).hexdigest()
+
+
+def frozen_state():
+    out = {}
+    for k, rel in FROZEN.items():
+        d = os.path.join(GA, rel)
+        lines = open(os.path.join(d, 'SHA256SUMS.txt'), encoding='utf-8').read().splitlines()
+        bad = [l for l in lines if l.strip() and sha(os.path.join(d, l[66:])) != l[:64]]
+        out[k] = {'SHA256SUMS': sha(os.path.join(d, 'SHA256SUMS.txt')), 'entries': len(lines), 'mismatches': len(bad)}
+    return out
+
+
+if os.path.exists(S):
+    sys.exit('staging-p1 exists - delivered packages are frozen; refusing')
+if os.path.exists(T):
+    sys.exit('staging-p1.partial exists from an earlier failed run; inspect and remove it first')
+before = frozen_state()
+COPY = {'README.md': os.path.join(W, 'README.md'), 'layout.json': os.path.join(W, 'layout.json'), 'reused-assets.json': os.path.join(W, 'reused-assets.json'),
+        'reports/hud-measure.json': os.path.join(W, 'reports', 'hud-measure.json'), 'reports/sheets.json': os.path.join(W, 'reports', 'sheets.json')}
+for f in ('gp009_spec.json', 'gp009_svg.py', 'gp009_build.py', 'gp009_place.py', 'gp009_measure.py', 'gp009_sheets.py', 'gp009_check.py', 'package_gp009.py'):
+    COPY['source/' + f] = os.path.join(KIT, 'source', f)
+for sub, pat in (('textures', '*.png'), ('source/svg', '*.svg'), ('previews', '*.png'), ('reports/logs', '*.log')):
+    for p in glob.glob(os.path.join(W, *sub.split('/'), pat) if sub != 'reports/logs' else os.path.join(W, 'logs', pat)):
+        COPY['%s/%s' % (sub, os.path.basename(p))] = p
+for rel, src in COPY.items():
+    os.makedirs(os.path.dirname(os.path.join(T, rel)) or T, exist_ok=True)
+    shutil.copy2(src, os.path.join(T, rel))
+
+K = json.load(open(CON, encoding='utf-8'))
+L = json.load(open(os.path.join(T, 'layout.json'), encoding='utf-8'))
+R = json.load(open(os.path.join(T, 'reused-assets.json'), encoding='utf-8'))
+MS = json.load(open(os.path.join(T, 'reports', 'hud-measure.json'), encoding='utf-8'))
+BGS = set()
+for s in json.load(open(os.path.join(T, 'reports', 'sheets.json'), encoding='utf-8'))['sheets']:
+    BGS |= set([s['background']] if s.get('background') else []) | set(s.get('backgrounds', []))
+
+
+def manifest(check=None, files=None):
+    return {
+        'id': K['id'], 'task': K['task'], 'author': 'Claude', 'date': '2026-10-29',
+        'request': 'MAIN224 ART-GP-009-P1: first-interception encounter HUD resource kit (target frame, off-screen arrow + distance, threat strip, escape status, component status, lost / closing treatment)',
+        'kind': 'HUD source resources and layout data (design candidate)',
+        'candidateOnly': True, 'unrealVerified': False, 'gpuVerified': False, 'installed': False,
+        'constraints': K['constraints'],
+        'contract': {'path': 'Starship-Unreal-Lab/Docs/ArtContracts/ART-GP-009-encounter-hud-v1.json', 'sha256': sha(CON)},
+        'status': 'candidate for Codex; no Unreal asset, no runtime HUD / gameplay / collision / save change; previews are CPU-composited design images, not in-game acceptance',
+        'references': {'measuredScreenshots': {k: {'path': v['path'], 'sha256': sha(os.path.join(ROOT, v['path']))} for k, v in MS['shots'].items()},
+                       'sheetBackgrounds': {p: sha(os.path.join(ROOT, p)) for p in sorted(BGS)},
+                       'gp007IconIndex': R['gp007Index'], 'hudTokens': R['hudTokens']},
+        'frozenPackagesChecked': before,
+        'textures': {n: {'file': b['file'], 'source': b['source'], 'sizePx': b['sizePx'], 'imageSize': b['imageSize'], 'drawAs': b['drawAs'],
+                         'margin': b.get('margin'), 'tiling': b.get('tiling'), 'tint': b.get('tint'), 'sha256': sha(os.path.join(T, b['file']))} for n, b in L['brushes'].items()},
+        'reusedAssets': {'file': 'reused-assets.json', 'count': len(R['assets'])},
+        'dynamicFields': list(L['dynamicFields']), 'resolutions': [r['px'] for r in L['resolutions']],
+        'tools': {'python': platform.python_version(), 'numpy': numpy.__version__, 'pillow': PIL.__version__, 'blender': None, 'unreal': None},
+        'checks': check, 'files': files,
+    }
+
+
+json.dump(manifest(), open(os.path.join(T, 'manifest.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+os.makedirs(os.path.join(T, 'reports', 'logs'), exist_ok=True)
+ck = subprocess.run([sys.executable, os.path.join(T, 'source', 'gp009_check.py'), T, CON, ROOT, '--package'], capture_output=True, text=True, encoding='utf-8')
+open(os.path.join(T, 'reports', 'logs', 'check-package.log'), 'w', encoding='utf-8').write(ck.stdout + ck.stderr)
+if ck.returncode:
+    print(ck.stdout[-3000:], ck.stderr[-2000:])
+    sys.exit('package check failed (exit %d); %s left for inspection, not frozen' % (ck.returncode, T))
+CK = json.load(open(os.path.join(T, 'reports', 'check.json'), encoding='utf-8'))
+FILES = sorted(os.path.relpath(p, T).replace('\\', '/') for p in glob.glob(os.path.join(T, '**', '*'), recursive=True) if os.path.isfile(p))
+FILES = [f for f in FILES if f not in ('manifest.json', 'FILELIST.txt', 'SHA256SUMS.txt')]
+json.dump(manifest({'passed': '%d/%d' % (CK['passed'], CK['total']), 'criteria': {c['check']: c['pass'] for c in CK['checks']}},
+                   [{'path': f, 'bytes': os.path.getsize(os.path.join(T, f)), 'sha256': sha(os.path.join(T, f))} for f in FILES]),
+          open(os.path.join(T, 'manifest.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+ALL = FILES + ['manifest.json']
+with open(os.path.join(T, 'FILELIST.txt'), 'w', encoding='utf-8', newline='\n') as fh:
+    for f in ALL:
+        fh.write('%s\t%d\n' % (f, os.path.getsize(os.path.join(T, f))))
+with open(os.path.join(T, 'SHA256SUMS.txt'), 'w', encoding='utf-8', newline='\n') as fh:
+    for f in ALL + ['FILELIST.txt']:
+        fh.write('%s  %s\n' % (sha(os.path.join(T, f)), f))
+os.rename(T, S)
+lines = open(os.path.join(S, 'SHA256SUMS.txt'), encoding='utf-8').read().splitlines()
+bad = [l for l in lines if sha(os.path.join(S, l[66:])) != l[:64]]
+listed = set(l[66:] for l in lines) | {'SHA256SUMS.txt'}
+present = set(os.path.relpath(p, S).replace('\\', '/') for p in glob.glob(os.path.join(S, '**', '*'), recursive=True) if os.path.isfile(p))
+after = frozen_state()
+print('PACKAGE_GP009', 'files', len(present), 'sums', len(lines), 'mismatches', len(bad), 'unlisted', sorted(present - listed),
+      'SHA256SUMS', sha(os.path.join(S, 'SHA256SUMS.txt')), 'checks', '%d/%d' % (CK['passed'], CK['total']), 'frozen untouched', after == before, flush=True)
+sys.exit(1 if bad or present != listed or after != before or any(v['mismatches'] for v in after.values()) else 0)

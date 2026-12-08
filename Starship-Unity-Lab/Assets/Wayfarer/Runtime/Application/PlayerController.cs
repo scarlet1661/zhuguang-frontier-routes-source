@@ -9,6 +9,7 @@ namespace Wayfarer.ApplicationModel
         public bool External {get;private set;}=true;
         public bool Seated {get;private set;}
         public bool InputEnabled;
+        internal bool ReportModal;
         public bool LookEnabled=true;
         public float LookSensitivity=2.2f;
         public string Region=>transform.position.x>3.5f?"机库":transform.position.z>4.7f?"驾驶舱":transform.position.z>-.8f?"生活区":transform.position.z> -7.4f?"货舱":"维修区";
@@ -31,7 +32,8 @@ namespace Wayfarer.ApplicationModel
             SetExternal(true,false);
         }
         public void SetExternal(bool value,bool capture=true){External=value;InteriorCamera.enabled=!value;OrbitCamera.enabled=value;velocity=Vector3.zero;if(capture)ApplyCursor();}
-        public void ApplyCursor(){if(!UnityEngine.Application.isPlaying||UnityEngine.Application.isBatchMode)return;bool locked=(InputEnabled||focus.HasValue)&&!External&&!Seated;Cursor.lockState=locked?CursorLockMode.Locked:CursorLockMode.None;Cursor.visible=!locked;}
+        internal bool WantsCursorLock(bool focused,bool allowCapture=true)=>focused&&allowCapture&&!ReportModal&&(InputEnabled||focus.HasValue)&&!External&&!Seated;
+        public void ApplyCursor(bool allowCapture=true){if(!UnityEngine.Application.isPlaying||UnityEngine.Application.isBatchMode)return;bool locked=WantsCursorLock(UnityEngine.Application.isFocused,allowCapture);Cursor.lockState=locked?CursorLockMode.Locked:CursorLockMode.None;Cursor.visible=!locked;}
         public void ToggleSeat()
         {
             if(Seated){body.enabled=false;transform.position=returnPosition;body.enabled=true;Seated=false;InteriorCamera.transform.localPosition=Vector3.up*1.68f;}
@@ -47,6 +49,7 @@ namespace Wayfarer.ApplicationModel
         }
         public void Tick(float dt)
         {
+            if(ReportModal)return;
             InteriorCamera.fieldOfView=Mathf.MoveTowards(InteriorCamera.fieldOfView,focus.HasValue?42:76,170*dt);
             if(focus.HasValue&&!External&&!Seated){
                 var d=focus.Value-InteriorCamera.transform.position;if(transform.parent)d=transform.parent.InverseTransformDirection(d);

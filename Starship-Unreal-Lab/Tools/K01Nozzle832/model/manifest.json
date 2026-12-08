@@ -1,0 +1,263 @@
+{
+  "parts": {
+    "part_02484": {
+      "triangles": 15328,
+      "slots": [
+        "mat_0237",
+        "mat_0239",
+        "mat_0241",
+        "mat_k01port",
+        "mat_k01starboardhull",
+        "mat_k01stern",
+        "K01_Sage",
+        "K01_Ivory",
+        "K01_Graphite",
+        "K01_VentWell"
+      ],
+      "boundsLocalCm": [
+        [
+          -824.5922,
+          -642.6406,
+          -253.3591
+        ],
+        [
+          1026.4078,
+          609.3594,
+          259.7432
+        ]
+      ],
+      "sha256": "de7668fc2761756644a8ac8c282bd4f24751323f64bab50758f38899ab925b9f",
+      "part": "part_02484",
+      "fbx": "part_02484.fbx",
+      "slotAssets": {
+        "mat_0237": "/Game/Wayfarer/Materials/Instances/MI_mat_0237",
+        "mat_0239": "/Game/Wayfarer/Materials/Instances/MI_mat_0239",
+        "mat_0241": "/Game/Wayfarer/Materials/Instances/MI_mat_0241",
+        "mat_k01port": "/Game/K01ShellMatch830/Materials/MI_K01_Port",
+        "mat_k01starboardhull": "/Game/K01ShellMatch830/Materials/MI_K01_Starboard",
+        "mat_k01stern": "/Game/Wayfarer/Inspection577/K01Stern/Materials/MI_K01Stern",
+        "K01_Sage": "/Game/K01ShellMatch830/Materials/MI_K01_Sage",
+        "K01_Ivory": "/Game/K01ShellMatch830/Materials/MI_K01_Ivory",
+        "K01_Graphite": "/Game/K01ShellMatch830/Materials/MI_K01_Graphite",
+        "K01_VentWell": "/Game/K01ShellMatch830/Materials/MI_K01_VentWell"
+      },
+      "pivotCm": [
+        -366.40779972076416,
+        16.640552878379822,
+        138.2568359375
+      ],
+      "pivot": [
+        -366.40779972076416,
+        16.640552878379822,
+        138.2568359375
+      ],
+      "uvChannels": 2,
+      "asset": "/Game/K01Nozzle832/Meshes/part_02484",
+      "baseSha256": "512f67c4871098f60e78d6752c271ad4485008bb06a1f94802dabc1df464d14b",
+      "sectionTriangles": {
+        "mat_0237": 2398,
+        "mat_k01starboardhull": 603,
+        "mat_k01port": 1108,
+        "mat_k01stern": 344,
+        "mat_0239": 3117,
+        "mat_0241": 343,
+        "K01_Ivory": 2739,
+        "K01_Graphite": 2606,
+        "K01_Sage": 1606,
+        "K01_VentWell": 464
+      },
+      "orientationWitnessesLocalCm": [
+        [
+          -808.19216,
+          574.00947,
+          117.14317
+        ],
+        [
+          -795.39218,
+          -629.14057,
+          73.54316
+        ],
+        [
+          1026.40762,
+          298.05093,
+          -157.5014
+        ]
+      ],
+      "protectedTriangles": 14370,
+      "features": {
+        "portMount": {
+          "firstTriangle": 14370,
+          "triangles": 205
+        },
+        "portCrown": {
+          "firstTriangle": 14575,
+          "triangles": 274
+        },
+        "starboardMount": {
+          "firstTriangle": 14849,
+          "triangles": 205
+        },
+        "starboardCrown": {
+          "firstTriangle": 15054,
+          "triangles": 274
+        }
+      }
+    },
+    "part_02475": {
+      "triangles": 6720,
+      "slots": [
+        "K01_NozzleSilver",
+        "K01_NozzleRubber",
+        "K01_Graphite",
+        "K01_SkirtMetal",
+        "K01_HeatLip"
+      ],
+      "boundsLocalCm": [
+        [
+          -142.2003,
+          -160.5999,
+          -232.1187
+        ],
+        [
+          15.9997,
+          160.6001,
+          89.0813
+        ]
+      ],
+      "sha256": "116afb80315986e0c64129c619c220d5602fdf17d630771970740ea9285f9482",
+      "part": "part_02475",
+      "fbx": "part_02475.fbx",
+      "slotAssets": {
+        "K01_NozzleSilver": "/Game/K01Nozzle832/Materials/MI_K01_NozzleSilver",
+        "K01_NozzleRubber": "/Game/K01Nozzle832/Materials/MI_K01_NozzleRubber",
+        "K01_Graphite": "/Game/K01ShellMatch830/Materials/MI_K01_Graphite",
+        "K01_SkirtMetal": "/Game/K01ShellMatch830/Materials/MI_K01_SkirtMetal",
+        "K01_HeatLip": "/Game/Wayfarer/Materials/Instances/MI_mat_0244"
+      },
+      "pivotCm": [
+        -1116.9997215270996,
+        -470.0000762939453,
+        149.51865673065186
+      ],
+      "pivot": [
+        -1116.9997215270996,
+        -470.0000762939453,
+        149.51865673065186
+      ],
+      "uvChannels": 2,
+      "asset": "/Game/K01Nozzle832/Meshes/part_02475",
+      "baseSha256": "4333d222e20c43fc5d0974fa06ff5d45f346fee3a4bc63e6c3ee998c06a713fa",
+      "sectionTriangles": {
+        "K01_Graphite": 2496,
+        "K01_HeatLip": 2304,
+        "K01_NozzleRubber": 960,
+        "K01_NozzleSilver": 384,
+        "K01_SkirtMetal": 576
+      },
+      "orientationWitnessesLocalCm": [
+        [
+          -140.30027,
+          128.88128,
+          -18.13432
+        ],
+        [
+          -140.30027,
+          -136.81947,
+          -44.30356
+        ],
+        [
+          15.99972,
+          119.24187,
+          -176.09091
+        ]
+      ],
+      "axisShipCm": [
+        null,
+        -470.0,
+        78.0
+      ],
+      "originalOutletPlaneXcm": -1243.0,
+      "newLipPlaneXcm": -1259.2
+    },
+    "part_02476": {
+      "triangles": 6720,
+      "slots": [
+        "K01_NozzleSilver",
+        "K01_NozzleRubber",
+        "K01_Graphite",
+        "K01_SkirtMetal",
+        "K01_HeatLip"
+      ],
+      "boundsLocalCm": [
+        [
+          -142.2003,
+          -160.5999,
+          -232.1187
+        ],
+        [
+          15.9997,
+          160.6001,
+          89.0813
+        ]
+      ],
+      "sha256": "e5f2aaaed173c5473009ec97a37d4cf28ad0bf70c21a68a9d018c40f81161fca",
+      "part": "part_02476",
+      "fbx": "part_02476.fbx",
+      "slotAssets": {
+        "K01_NozzleSilver": "/Game/K01Nozzle832/Materials/MI_K01_NozzleSilver",
+        "K01_NozzleRubber": "/Game/K01Nozzle832/Materials/MI_K01_NozzleRubber",
+        "K01_Graphite": "/Game/K01ShellMatch830/Materials/MI_K01_Graphite",
+        "K01_SkirtMetal": "/Game/K01ShellMatch830/Materials/MI_K01_SkirtMetal",
+        "K01_HeatLip": "/Game/Wayfarer/Materials/Instances/MI_mat_0244"
+      },
+      "pivotCm": [
+        -1116.9997215270996,
+        469.99993324279785,
+        149.51865673065186
+      ],
+      "pivot": [
+        -1116.9997215270996,
+        469.99993324279785,
+        149.51865673065186
+      ],
+      "uvChannels": 2,
+      "asset": "/Game/K01Nozzle832/Meshes/part_02476",
+      "baseSha256": "b67763598d208b462850861afade56bbe37449256a8af98d9ddf8945f933aed0",
+      "sectionTriangles": {
+        "K01_Graphite": 2496,
+        "K01_HeatLip": 2304,
+        "K01_NozzleRubber": 960,
+        "K01_NozzleSilver": 384,
+        "K01_SkirtMetal": 576
+      },
+      "orientationWitnessesLocalCm": [
+        [
+          -140.30027,
+          128.88126,
+          -18.13432
+        ],
+        [
+          -140.30027,
+          -136.81948,
+          -44.30356
+        ],
+        [
+          15.99972,
+          119.24186,
+          -176.09091
+        ]
+      ],
+      "axisShipCm": [
+        null,
+        470.0,
+        78.0
+      ],
+      "originalOutletPlaneXcm": -1243.0,
+      "newLipPlaneXcm": -1259.2
+    }
+  },
+  "units": "UE centimetres, X forward, Y starboard, Z up",
+  "base": "MAIN831 assembly; MAIN830 private hull and original paired drive cores, nozzle throats and plumes",
+  "outletAxisSpacingCm": 940.0,
+  "collision": "NoCollision"
+}

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第二艘船多久回本 · 逐光</title>
+<style>
+  :root { color-scheme: dark; font: 16px/1.6 "Inter","Microsoft YaHei",sans-serif; background: #111b20; color: #eaf1ed; }
+  * { box-sizing: border-box; }
+  body { max-width: 48rem; margin: 0 auto; padding: clamp(1.2rem,5vw,3.5rem) 1.4rem; }
+  h1 { font-size: clamp(1.8rem,5vw,2.7rem); line-height: 1.25; margin: 0 0 .4rem; }
+  p { margin: .35rem 0 1.15rem; }
+  .muted, summary, dt { color: #b8c9c8; }
+  section { margin: 1.55rem 0; border-top: 1px solid #456066; padding-top: 1.3rem; }
+  label { display: block; font-weight: 650; }
+  input, select { background: #202f34; color: inherit; border: 1px solid #76948d; border-radius: .3rem; font: inherit; font-variant-numeric: tabular-nums; padding: .4rem .7rem; margin: .45rem .35rem .45rem 0; }
+  input { width: 12ch; }
+  :focus-visible { outline: 2px solid #8ef0d2; outline-offset: 3px; }
+  dl { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: .45rem 1rem; }
+  dd { margin: 0; font-variant-numeric: tabular-nums; }
+  output { font-size: clamp(1.7rem,4vw,2.4rem); font-weight: 700; color: #a9ead1; }
+  .hint { margin: 0; color: #ffd99b; }
+  details { margin-top: 1.4rem; } summary { cursor: pointer; width: fit-content; }
+  details p { margin-top: .6rem; } [hidden] { display: none; }
+</style>
+<main>
+  <h1>第二艘船多久回本？</h1>
+  <p class="muted">启明港派船往返远望站。若专为代运造一艘雪鸮，可以用自己的配件成本算这笔账。</p>
+  <section aria-label="造船投入">
+    <label for="parts">40 U 工程配件的总成本</label>
+    <input type="number" id="parts" min="0" max="2147479647" step="1" value="4460" aria-describedby="source error"> CR
+    <p class="hint" id="error" hidden>请输入有效的非负整数金额。</p>
+    <p class="muted" id="source">默认取自一份独立航次的流水。自制配件按矿料成本加加工费计。</p>
+    <dl><dt>船坞建造费</dt><dd>4,000 CR</dd><dt>造船总投入</dt><dd id="investment">—</dd></dl>
+  </section>
+  <section aria-label="代运回本">
+    <dl><dt>每趟派遣费</dt><dd>150 CR</dd><dt>返港报酬</dt><dd>650 CR</dd><dt>每趟净收入</dt><dd>500 CR</dd></dl>
+    <p style="margin-top:1rem"><output for="parts" id="result" aria-live="polite">—</output><br><span id="crossing"></span></p>
+    <label for="return-every">自己的航线多久回一次启明港？</label>
+    <select id="return-every">
+      <option value="2">每 2 个到港周期</option>
+      <option value="3">每 3 个到港周期</option>
+      <option value="4">每 4 个到港周期</option>
+    </select>
+    <p id="return-time" aria-live="polite"></p>
+  </section>
+  <details><summary>这笔账怎么算的</summary>
+    <p>代运船在第二个到港周期返航完毕，报酬留在启明港待领。结算上一趟后才能再派船。</p>
+    <p>示例中，4 U 自制配件花了 242 CR 矿料和 80 CR 加工费，另外两批 20 U 和 16 U 配件分别花了 2,085 和 2,053 CR。领船流水记载造价 8,460 CR。</p>
+    <p>只用代运净收入回收这笔造船投入。玩家亲自跑船的收支另计。从开工到领船还需四个到港周期。原生流水记录了首趟代运，后续趟数按同价推算。</p>
+  </details>
+</main>
+<script>
+  const parts = document.getElementById('parts');
+  const cadence = document.getElementById('return-every');
+  const money = value => value.toLocaleString('en-US') + ' CR';
+  function update() {
+    const cost = parts.valueAsNumber;
+    const valid = parts.validity.valid && Number.isSafeInteger(cost);
+    document.getElementById('error').hidden = valid;
+    parts.setAttribute('aria-invalid', String(!valid));
+    const investment = document.getElementById('investment');
+    const result = document.getElementById('result');
+    const crossing = document.getElementById('crossing');
+    const returnTime = document.getElementById('return-time');
+    if (!valid) {
+      investment.textContent = result.textContent = '—';
+      crossing.textContent = '';
+      returnTime.textContent = '';
+      return;
+    }
+    const total = cost + 4000;
+    const trips = Math.ceil(total / 500);
+    const remaining = total - (trips - 1) * 500;
+    const surplus = trips * 500 - total;
+    investment.textContent = money(total);
+    result.textContent = '第 ' + trips.toLocaleString('en-US') + ' 趟回本';
+    crossing.textContent = '上一趟结算后还差 ' + money(remaining) + '，本趟结算后' +
+      (surplus === 0 ? '刚好回本。' : '余出 ' + money(surplus) + '。');
+    const cycles = trips * Number(cadence.value);
+    returnTime.textContent = '每次回港都结算并立即再派船，从首次派遣算起，预计第 ' +
+      cycles.toLocaleString('en-US') + ' 个到港周期回本。';
+  }
+  parts.addEventListener('input', update);
+  cadence.addEventListener('change', update);
+  update();
+</script>
+</html>
