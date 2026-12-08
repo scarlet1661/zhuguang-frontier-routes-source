@@ -1,0 +1,22 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>逐光 · 远望进近实拍</title>
+<style>
+:root{color-scheme:dark}body{margin:3vh auto;background:#0c1519;color:#e7efed;max-width:1680px;padding:0 2vw;font:16px system-ui,sans-serif}h1{font-size:1.4rem}main{display:grid;grid-template-columns:1fr 1fr;gap:8px}figure{margin:0}figcaption{padding:6px 10px;color:#a9c9c9}img{width:100%;display:block}nav{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:14px 0}button,select{font:inherit;padding:6px 10px}input{flex:1;min-width:160px}output{font-variant-numeric:tabular-nums}small{color:#adbfbe}@media(max-width:760px){main{grid-template-columns:1fr}}
+</style>
+<h1>远望站进近 · 客户端实拍</h1>
+<main><figure><figcaption id="label"></figcaption><img id="left" alt="对照机位"></figure><figure><figcaption>调整后的追尾</figcaption><img id="right" alt="调整后的追尾"></figure></main>
+<nav><select id="mode" aria-label="左侧视图"><option value="before">改前／改后</option><option value="seat">驾驶座／追尾</option></select>
+<button id="play">播放</button><input type="range" id="seek" aria-label="航行时间" min="0" value="0"><output id="time"></output></nav>
+<nav id="chapters"></nav><small>同一航迹、相同模拟时刻，每秒 12.5 帧。游戏读数已隐藏。空格播放或暂停，方向键逐帧。</small>
+<script>
+const frames=/*FRAMES*/null, $=id=>document.getElementById(id), last=frames.chase.length-1;
+let i=0,playing=false,start=0;
+$('seek').max=last;
+function show(n){i=Math.max(0,Math.min(n,last));const side=$('mode').value;$('left').src='data:image/jpeg;base64,'+frames[side][i];$('right').src='data:image/jpeg;base64,'+frames.chase[i];$('label').textContent=side==='before'?'原追尾构图':'驾驶座';$('time').textContent=(i*.08).toFixed(2)+' / '+(last*.08).toFixed(2)+' s';$('seek').value=i;}
+function pause(){playing=false;$('play').textContent='播放';}
+function tick(now){if(!playing)return;const n=Math.floor((now-start)/80);if(n!==i)show(n);if(n>=last)pause();else requestAnimationFrame(tick);}
+function toggle(){if(playing){pause();return;}if(i===last)show(0);playing=true;$('play').textContent='暂停';start=performance.now()-80*i;requestAnimationFrame(tick);}
+$('play').onclick=toggle;$('mode').onchange=()=>show(i);$('seek').oninput=()=>{pause();show(+$('seek').value)};
+for(const [name,n] of [['进港',0],['偏航',10],['回正',27],['X 制动',57],['保持停稳',100],['C 接管',105],['已停靠',last]]){let b=document.createElement('button');b.textContent=name;b.onclick=()=>{pause();show(n)};$('chapters').append(b);}
+document.addEventListener('keydown',e=>{if(e.target.matches('button,input,select'))return;if(e.code==='Space'){e.preventDefault();toggle()}else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();pause();show(i+(e.key==='ArrowRight'?1:-1))}});show(0);
+</script></html>

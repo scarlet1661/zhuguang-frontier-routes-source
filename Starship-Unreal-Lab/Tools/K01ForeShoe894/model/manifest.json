@@ -1,0 +1,155 @@
+{
+  "parts": {
+    "SM_K01_ForwardShell829": {
+      "triangles": 80817,
+      "slots": [
+        "K01_Ivory",
+        "mat_0237",
+        "mat_0236",
+        "K01_Graphite",
+        "mat_0238",
+        "K01_SkirtMetal",
+        "K01_FootSteel",
+        "K01_PressFrame",
+        "K01_WindowSeal"
+      ],
+      "boundsLocalCm": [
+        [
+          -947.0,
+          -624.2841,
+          -152.0
+        ],
+        [
+          1074.8084,
+          624.2841,
+          306.6037
+        ]
+      ],
+      "sha256": "6838a3e3915b74b506bffedff76d991ba2a4118d67477c4ec1fc104e9d6f6259",
+      "part": "SM_K01_ForwardShell829",
+      "fbx": "SM_K01_ForwardShell829.fbx",
+      "slotAssets": {
+        "K01_Ivory": "/Game/K01ShellMatch830/Materials/MI_K01_Ivory",
+        "mat_0237": "/Game/Wayfarer/Materials/Instances/MI_mat_0237",
+        "mat_0236": "/Game/Wayfarer/Materials/Instances/MI_mat_0236",
+        "K01_Graphite": "/Game/K01ShellMatch830/Materials/MI_K01_Graphite",
+        "mat_0238": "/Game/Wayfarer/Materials/Instances/MI_mat_0238",
+        "K01_SkirtMetal": "/Game/K01ShellMatch830/Materials/MI_K01_SkirtMetal",
+        "K01_FootSteel": "/Game/K01ShellMatch830/Materials/MI_K01_FootSteel",
+        "K01_PressFrame": "/Game/K01Windshield831/Materials/MI_K01_PressFrame",
+        "K01_WindowSeal": "/Game/K01Windshield831/Materials/MI_K01_WindowSeal"
+      },
+      "pivotCm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "uvChannels": 2,
+      "asset": "/Game/K01Windshield831/Meshes/SM_K01_ForwardShell829",
+      "baseSha256": "0d8e2ddb7e5f3c8981e34c8ff5ad26047482b26e56c9f07df91d9dbce816eecd",
+      "sectionTriangles": {
+        "mat_0237": 25425,
+        "K01_Ivory": 23666,
+        "K01_WindowSeal": 5894,
+        "K01_PressFrame": 10955,
+        "K01_FootSteel": 746,
+        "K01_Graphite": 12640,
+        "K01_SkirtMetal": 825,
+        "mat_0238": 544,
+        "mat_0236": 122
+      },
+      "orientationWitnessesLocalCm": [
+        [
+          -929.0,
+          623.99998,
+          -13.0
+        ],
+        [
+          -929.0,
+          -623.99998,
+          -13.0
+        ],
+        [
+          1069.79456,
+          154.0256,
+          -8.3
+        ]
+      ],
+      "sourcePivotCm": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "part_02218": {
+      "triangles": 184,
+      "slots": [
+        "K01_Graphite",
+        "K01_FootSteel"
+      ],
+      "boundsLocalCm": [
+        [
+          -50.6,
+          -37.6,
+          -7.5428
+        ],
+        [
+          50.6,
+          37.6,
+          48.3155
+        ]
+      ],
+      "sha256": "ce3db6cb3dd827128f8e41e09a1f2104ecbd8c331001d85622e7921a42b7ca77",
+      "part": "part_02218",
+      "fbx": "part_02218.fbx",
+      "slotAssets": {
+        "K01_Graphite": "/Game/K01ShellMatch830/Materials/MI_K01_Graphite",
+        "K01_FootSteel": "/Game/K01ShellMatch830/Materials/MI_K01_FootSteel"
+      },
+      "pivotCm": [
+        444.9999809265137,
+        179.99999523162842,
+        -151.31551027297974
+      ],
+      "pivot": [
+        444.9999809265137,
+        179.99999523162842,
+        -151.31551027297974
+      ],
+      "uvChannels": 2,
+      "asset": "/Game/K01ShellMatch830/Meshes/part_02218",
+      "baseSha256": "ba91a73c7a7a5fe20c968cf7b0e1dcbcbd42e703a3cf5a9f4261ea1c3e550b91",
+      "sectionTriangles": {
+        "K01_FootSteel": 136,
+        "K01_Graphite": 48
+      },
+      "orientationWitnessesLocalCm": [
+        [
+          -48.99998,
+          30.0,
+          48.31551
+        ],
+        [
+          -47.02998,
+          -37.6,
+          -1.84278
+        ],
+        [
+          50.60002,
+          31.1,
+          -5.94278
+        ]
+      ],
+      "sourcePivotCm": [
+        444.9999809265137,
+        179.99999523162842,
+        -151.31551027297974
+      ]
+    }
+  }
+}

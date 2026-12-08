@@ -1,0 +1,98 @@
+{
+  "parts": {
+    "SM_K01_ForwardShell829": {
+      "triangles": 26422,
+      "slots": [
+        "K01_Ivory",
+        "mat_0237",
+        "mat_0236",
+        "K01_Graphite",
+        "mat_0238",
+        "K01_SkirtMetal",
+        "K01_FootSteel",
+        "K01_PressFrame",
+        "K01_WindowSeal"
+      ],
+      "boundsLocalCm": [
+        [
+          -947.0,
+          -624.0,
+          -152.0
+        ],
+        [
+          1061.0,
+          624.0,
+          306.6037
+        ]
+      ],
+      "sha256": "932fdd787d7be52d388d2c332fa9a9d79132dce05cd2834962f4878f24334c80",
+      "part": "SM_K01_ForwardShell829",
+      "fbx": "SM_K01_ForwardShell829.fbx",
+      "slotAssets": {
+        "K01_Ivory": "/Game/K01ShellMatch830/Materials/MI_K01_Ivory",
+        "mat_0237": "/Game/Wayfarer/Materials/Instances/MI_mat_0237",
+        "mat_0236": "/Game/Wayfarer/Materials/Instances/MI_mat_0236",
+        "K01_Graphite": "/Game/K01ShellMatch830/Materials/MI_K01_Graphite",
+        "mat_0238": "/Game/Wayfarer/Materials/Instances/MI_mat_0238",
+        "K01_SkirtMetal": "/Game/K01ShellMatch830/Materials/MI_K01_SkirtMetal",
+        "K01_FootSteel": "/Game/K01ShellMatch830/Materials/MI_K01_FootSteel",
+        "K01_PressFrame": "/Game/K01Windshield831/Materials/MI_K01_PressFrame",
+        "K01_WindowSeal": "/Game/K01Windshield831/Materials/MI_K01_WindowSeal"
+      },
+      "pivotCm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "uvChannels": 2,
+      "asset": "/Game/K01Windshield831/Meshes/SM_K01_ForwardShell829",
+      "baseSha256": "ae9f2435657acaa89384a5f6c9519000bc74a3b4932f7fcd90e907c78e5ca0d5",
+      "sectionTriangles": {
+        "mat_0237": 1956,
+        "K01_Ivory": 4962,
+        "mat_0236": 16,
+        "K01_Graphite": 2362,
+        "mat_0238": 404,
+        "K01_SkirtMetal": 214,
+        "K01_WindowSeal": 5902,
+        "K01_PressFrame": 10394,
+        "K01_FootSteel": 212
+      },
+      "orientationWitnessesLocalCm": [
+        [
+          -929.0,
+          623.99998,
+          -13.0
+        ],
+        [
+          -929.0,
+          -623.99998,
+          -13.0
+        ],
+        [
+          1058.84695,
+          158.97193,
+          -8.0
+        ]
+      ],
+      "sourcePivotCm": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "joints": {
+    "style": "A integral folded surround",
+    "upperSawCuts": 0,
+    "heelSawCuts": 0,
+    "sharedHeelVertices": true,
+    "bandStations": 539,
+    "maximumSupportAllowanceCm": 11.939002344646967
+  }
+}

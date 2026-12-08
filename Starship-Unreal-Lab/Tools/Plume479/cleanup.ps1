@@ -1,0 +1,42 @@
+param([ValidateSet('Plan','Apply')][string]$Action='Plan')
+$ErrorActionPreference='Stop'
+$lab=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
+. (Join-Path $lab 'Tools/Workflow/CleanupScope.ps1')
+$e=Join-Path $lab 'Automation/Evidence/Plume479'
+$build=Get-Content -LiteralPath (Join-Path $e 'normal/plan.json') -Raw|ConvertFrom-Json
+if(!$build.hostRestored){throw 'Unfinished build'}
+$journal=Get-Content -LiteralPath (Join-Path $e 'normal/host-restore-journal.json') -Raw|ConvertFrom-Json
+Assert-WfHostIdle @($journal.host)
+$dups=Assert-WfGeneratedPath (Join-Path $e 'normal/host-before') $e -Tree
+$keepBase=Join-Path $lab 'Automation/Evidence/Vessel464'
+$keepRoot=Assert-WfGeneratedPath (Join-Path $keepBase 'normal/host-before') $keepBase -Tree
+$rows=@()
+foreach($f in $journal.files){
+ if(!$f.backup){continue}
+ $p=Assert-WfGeneratedPath $f.backup $dups
+ $relative=[IO.Path]::GetRelativePath($dups,$p)
+ $keep=[IO.Path]::GetFullPath((Join-Path $keepRoot $relative))
+ if(!$keep.StartsWith($keepRoot+'\',[StringComparison]::OrdinalIgnoreCase)){throw 'Retained path escaped'}
+ if(!(Test-Path -LiteralPath $keep -PathType Leaf)){continue}
+ $keep=Assert-WfGeneratedPath $keep $keepRoot
+ $hash=(Get-FileHash -LiteralPath $p).Hash.ToLowerInvariant()
+ if($hash -ne $f.sha256){throw 'Current rollback differs from journal'}
+ if($hash -ne (Get-FileHash -LiteralPath $keep).Hash.ToLowerInvariant()){continue}
+ if($hash -ne (Get-FileHash -LiteralPath $f.path).Hash.ToLowerInvariant()){throw 'Host did not retain restored bytes'}
+ $rows+=@{path=$p;retained=$keep;sha256=$hash;bytes=(Get-Item -LiteralPath $p).Length}
+}
+$record=@{task='MAIN479';files=$rows;bytes=($rows|Measure-Object bytes -Sum).Sum;personalSaveAccessed=$false}
+$plan=Join-Path $e 'cleanup-plan.json'
+if($Action -eq 'Plan'){
+ if(Test-Path -LiteralPath $plan){throw 'Inspect existing plan'}
+ $record|ConvertTo-Json -Depth 6|Set-Content -LiteralPath $plan -Encoding utf8NoBOM
+}else{
+ $saved=Get-Content -LiteralPath $plan -Raw|ConvertFrom-Json
+ if($saved.files.Count -ne $rows.Count -or $saved.bytes -ne $record.bytes){throw 'Inventory changed'}
+ $index=@{};foreach($r in $saved.files){if($index.ContainsKey($r.path)){throw 'Repeated path'};$index[$r.path]=$r}
+ foreach($r in $rows){$s=$index[$r.path];if(!$s -or $s.sha256 -ne $r.sha256 -or $s.retained -ne $r.retained -or $s.bytes -ne $r.bytes){throw 'Plan changed'}}
+ foreach($r in $rows){Remove-Item -LiteralPath $r.path -Force}
+ $record.completed=$true
+ $record|ConvertTo-Json -Depth 6|Set-Content -LiteralPath (Join-Path $e 'cleanup.json') -Encoding utf8NoBOM
+}
+$record|Select-Object task,bytes,completed,@{n='count';e={$rows.Count}}|ConvertTo-Json

@@ -1,0 +1,96 @@
+{
+  "parts": {
+    "part_02484": {
+      "triangles": 75229,
+      "slots": [
+        "mat_0237",
+        "mat_0239",
+        "mat_0241",
+        "mat_k01port",
+        "mat_k01starboardhull",
+        "mat_k01stern",
+        "K01_Sage",
+        "K01_Ivory",
+        "K01_Graphite",
+        "K01_VentWell",
+        "K01_SocketMatte"
+      ],
+      "boundsLocalCm": [
+        [
+          -824.5922,
+          -678.9588,
+          -252.2823
+        ],
+        [
+          1026.4216,
+          645.6776,
+          259.7432
+        ]
+      ],
+      "sha256": "7c0bb0de92cd0b0c326982364277af0f92eceddcb258d382a4fe433d173e8a33",
+      "part": "part_02484",
+      "fbx": "part_02484.fbx",
+      "slotAssets": {
+        "mat_0237": "/Game/Wayfarer/Materials/Instances/MI_mat_0237",
+        "mat_0239": "/Game/Wayfarer/Materials/Instances/MI_mat_0239",
+        "mat_0241": "/Game/Wayfarer/Materials/Instances/MI_mat_0241",
+        "mat_k01port": "/Game/K01ShellMatch830/Materials/MI_K01_Port",
+        "mat_k01starboardhull": "/Game/K01ShellMatch830/Materials/MI_K01_Starboard",
+        "mat_k01stern": "/Game/Wayfarer/Inspection577/K01Stern/Materials/MI_K01Stern",
+        "K01_Sage": "/Game/K01ShellMatch830/Materials/MI_K01_Sage",
+        "K01_Ivory": "/Game/K01ShellMatch830/Materials/MI_K01_Ivory",
+        "K01_Graphite": "/Game/K01ShellMatch830/Materials/MI_K01_Graphite",
+        "K01_VentWell": "/Game/K01ShellMatch830/Materials/MI_K01_VentWell",
+        "K01_SocketMatte": "/Game/K01Cowl833/Materials/MI_K01_SocketMatte"
+      },
+      "pivotCm": [
+        -366.40779972076416,
+        16.640552878379822,
+        138.2568359375
+      ],
+      "pivot": [
+        -366.40779972076416,
+        16.640552878379822,
+        138.2568359375
+      ],
+      "uvChannels": 2,
+      "asset": "/Game/K01Cowl834/Meshes/part_02484",
+      "baseSha256": "c119dc4396684bb41ec02d2c5c185d892cc5142b97709092e8b3fac0ac05f4e6",
+      "sectionTriangles": {
+        "mat_0237": 3471,
+        "mat_k01starboardhull": 3427,
+        "mat_k01port": 1586,
+        "mat_k01stern": 344,
+        "K01_Ivory": 32170,
+        "mat_0239": 5990,
+        "mat_0241": 1847,
+        "K01_Graphite": 19711,
+        "K01_Sage": 3513,
+        "K01_SocketMatte": 2110,
+        "K01_VentWell": 1060
+      },
+      "orientationWitnessesLocalCm": [
+        [
+          -772.96958,
+          599.2506,
+          106.54725
+        ],
+        [
+          -766.79416,
+          -638.20529,
+          101.53751
+        ],
+        [
+          1026.40762,
+          298.05093,
+          -157.5014
+        ]
+      ],
+      "sourcePivotCm": [
+        -366.40779972076416,
+        16.640552878379822,
+        138.2568359375
+      ]
+    }
+  }
+}

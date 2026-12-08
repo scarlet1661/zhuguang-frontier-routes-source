@@ -1,0 +1,16 @@
+/Saved/
+/Intermediate/
+/DerivedDataCache/
+/Automation/
+/SourceData/
+/Content/Wayfarer/
+/Content/WayfarerUpdates/
+/Staging/
+/Builds/
+/PlayerData/
+*.lnk
+/Plugins/WayfarerRuntime/Binaries/
+/Plugins/WayfarerRuntime/Intermediate/
+*.sln
+.vs/
+__pycache__/

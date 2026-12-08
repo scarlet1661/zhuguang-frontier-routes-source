@@ -1,0 +1,5 @@
+@echo off
+setlocal
+cd /d "%~dp0"
+powershell.exe -NoLogo -NoProfile -Command "$ErrorActionPreference='Stop'; Add-Type -AssemblyName System.Net.Http; $h=(Read-Host 'Host LAN IPv4').Trim(); $ip=[ipaddress]::Parse($h); if($ip.AddressFamily -ne 'InterNetwork' -or $ip.IPAddressToString -ne $h){throw 'Enter an IPv4 address'}; $tcp=[Net.Http.HttpClientHandler]::new(); $tcp.UseProxy=$false; $http=[Net.Http.HttpClient]::new($tcp); $http.Timeout=[TimeSpan]::FromSeconds(4); $r=$http.GetStringAsync(('http://'+$h+':18746/v1/bootstrap')).GetAwaiter().GetResult() | ConvertFrom-Json; if($r.service -ne 'wayfarer-entry' -or $r.laneProtocol -ne 1 -or $r.freightReceiptProtocol -ne 1){throw 'Freight gateway unavailable'}; $user=Join-Path $PWD 'LaneUser'; [void][IO.Directory]::CreateDirectory($user); $a='-WayfarerSharedLane -WayfarerGatewayHost='+$h+' -WayfarerGatewayPort=18746 -NoEpicPortal -notraceserver -UserDir='+[char]34+$user+[char]34; Start-Process -FilePath (Join-Path $PWD 'WayfarerCandidate\Binaries\Win64\WayfarerCandidate-Win64-Shipping.exe') -ArgumentList $a"
+if errorlevel 1 pause
