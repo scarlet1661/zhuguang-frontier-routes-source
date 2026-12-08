@@ -1,0 +1,40 @@
+"""Close MAIN185 receipts without touching runtime/assets/saves."""
+from pathlib import Path
+import datetime,hashlib,json,shutil
+LAB=Path(__file__).resolve().parents[1];E=LAB/'Automation/Evidence/TransitR3-20261026'
+R=lambda p:json.loads(p.read_text(encoding='utf-8-sig'))
+def W(p,x):p.write_text(json.dumps(x,ensure_ascii=False,indent=2),encoding='utf-8')
+def sha(p):
+    with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+tool=R(E/'tool-review.json');eng=R(E/'engineering-data.json');old=R(LAB/'Automation/Evidence/QingheR5-20261026/review.json')
+baseline=R(Path(old['run'])/'production-after.json');changed=[rel for rel,h in baseline.items() if not (LAB/rel).is_file() or sha(LAB/rel)!=h]
+source_changed=[rel for rel,h in eng['sourceHashes'].items() if sha(LAB.parent/rel)!=h]
+assert not changed and not source_changed,(changed,source_changed)
+eng['codexReplies']={
+ 'D1':{'status':'source-and-prior-native-evidence-partial','gearExtendedBoardingStowedBoundsCm':{'min':[-1243,-641.972,-163.5],'max':[1067.8,641.971,411.286]},'groundSurfacePadCm':-165.5,'groundStationBerthCm':-163.5,'bellyCandidateBottomCm':-164.0,'bellyStaticGroundDeltaCm':{'surface':1.5,'station':-.5},'note':'same ship datum subtraction only; no new native landing/body contact or extended lift/stairs measurement'},
+ 'D2':{'status':'motion-source-provided-swept-mesh-pending','motionContractField':'mechanismContract','source':'Plugins/WayfarerRuntime/Source/WayfarerRuntime/Private/WayfarerMechanisms.cpp','landingRoots':['n02137','n02148','n02159','n02170'],'note':'LandingPose/Pose and original binding transforms remain authoritative; coarse authored boxes are not continuous sweep proof'},
+ 'D3':{'status':'current-import-and-binding-identity-checked','membership':'reference-membership.json','absentLegacySources':['n01763']+['n%05d'%i for i in list(range(1815,1826))+list(range(1828,1832))],'presentSources':['n01826','n01827','n01894'],'note':'SourceData visibility, import manifest and runtime actor binding agree; formal map/runtime hashes still match MAIN184 protected baseline; not a new live actor enumeration'},
+ 'D4':{'status':'static-berth-local-contact-bounds-provided','details':'hangars','sameThreeBerths':{'floorCm':-163.5,'lowestOverheadAtCurrentHullFootprintCm':2140,'staticHeadroomCm':2303.5,'floorFootprintCm':{'x':[-4800,4800],'y':[-2400,2400]}},'note':'not an all-angle docking/gate envelope approval; surface-pad is open above, but that does not remove approach collision checks'},
+ 'D5':{'status':'undefined-in-current-runtime','plume':None,'thermalKeepout':None,'note':'do not invent a physically verified cone from 2.44m nozzle distance; final hardpoint/heat-safe approval deferred'},
+ 'D6':{'status':'current-source-camera-parameters-provided','details':'camera','note':'default orbit is front oblique, not a rear chase camera; FOV is the UCamera property, final aspect/DPI constraint still needs runtime capture; author orthographic percentages not reusable'},
+ 'D7':{'status':'service-semantics-undefined','servicePorts':None,'mountingStructure':None,'note':'n01763 is an excluded legacy visual, not an active service hatch. Historical C1 also intersects source interior/pressure liner; C2 static sampled reference surfaces are clear, but mounts and servicing are unapproved'}
+}
+W(E/'engineering-data.json',eng)
+results=dict(task='MAIN185',time=datetime.datetime.now().astimezone().isoformat(),status='cpu-review-complete-targeted-tool-and-concept-corrections-required',baselineHead='47b2f4e',currentCode='MAIN183',desktopVersion='MAIN141',tool=dict(receipts=len(tool['receipts']),authorCasesPassed=tool['authorCases']['passed'],authorCases=8,additionalCases=len(tool['extraCases']),failedAdditionalCases=[x['case'] for x in tool['extraCases'] if not x['passed']],explicitChildNoWindowFlagsPresent=False,malformedJsonOriginalGapClosed=True,receipt='tool-review.json'),transit=dict(receipt='engineering-data.json',membership='reference-membership.json',sourceTriangles=326482,exactSurfaceSAT=True,recommendedCandidate='C2, provisional',installationApproved=False,legacyReferenceOmittedObjects=eng['omittedObjectCount'],actualHullTopAtA2M=eng['exactCurrentMatchedTopAtA2M'],a2OriginalSeatGapM=.195,a2fAvailableHeightM=eng['exactCurrentMatchedA2fAvailableHeightM'],visualBoardsViewed=['compare','sections','local-form','visibility']),previousQingheMaterialCPUReceipt='../QingheR5-20261026/review.json',productionFilesChecked=len(baseline),productionChanged=changed,referencedSourceChanged=source_changed,sourceArtWritten=False,personalSaveAccessed=False,unityAccessed=False,desktopChanged=False,formalRuntimeChanged=False,formalArtInstalled=False,gpuUsed=False,engineStarted=False,windowsStarted=False,activeBackgroundTasks=[],limitations=['source-derived/static reference checks only; no new Unreal native/landing verification','continuous mechanism sweeps, service access and propulsion heat constraints not approved','r5 GPU moire/temporal flicker remains unverified; MAIN184 CPU receipt retained without redundant rebuild'])
+W(E/'review.json',results)
+latest=E/'tool-fix-review.json'
+if latest.exists():
+    fix=R(latest);art=LAB.parent/'Starship-Interior/artifacts/gameplay-art/ART-GP-006D-qinghe-terrain-material'
+    fm=R(art/'staging-r5-tool-fix/manifest.json');rm=R(art/'staging-r5/manifest.json')
+    assert fm['r5Dependencies']['r5ExactDependencies (as pinned by r5)']==rm['exactDependencies']
+    assert sha(art/'staging-r5-tool-fix/source/scripts/gen_terrain_textures.py')==sha(art/'staging-r5/source/scripts/gen_terrain_textures.py')
+    results['toolR6Historical']=results['tool']
+    cases=fix['authorCases']['cases']
+    results['tool']=dict(delivery='staging-r5-tool-fix',commit='38a7fdb',sha256sums='8eceeafda552a3e51857c52c27289e9a502a16fbae1ae0541994868d47609e6e',receipts=len(fix['receipts']),authorCases=len(cases),authorCasesPassed=sum(bool(x['passed']) for x in cases.values()),authorCasesFailed=[k for k,v in cases.items() if not v['passed']],additionalCases=len(fix['extraCases']),failedAdditionalCases=[x['case'] for x in fix['extraCases'] if not x['passed']],windowFlagsGapClosed=True,malformedJsonOriginalGapClosed=True,remaining=['invalid/empty processPeak accepted','output path file -> unstructured failure','native raw exit status differs between driver report and observed process; exceptionReason absent for empty stderr','author test returns 0 even when cases fail; memory failure must not assume one particular NTSTATUS'],receipt='tool-fix-review.json',authorCaseEvidence=fix['authorEvidenceSource'],extraCaseEvidence=fix['run'],r5DependencyContractExact=True,generatorUnchanged=True)
+    results['additionalReceiptHead']='893c8ad'
+    W(E/'review.json',results)
+checkpoint=LAB/'Automation/Evidence/navigation-acceptance.json';backup=E/'navigation-acceptance-before-main185.json'
+if not backup.exists():shutil.copy2(checkpoint,backup)
+c=R(checkpoint);c.update(task='MAIN185',time=results['time'],status=results['status'],historicalReceipt='Automation/Evidence/TransitR3-20261026/navigation-acceptance-before-main185.json',latestReview='Automation/Evidence/TransitR3-20261026/review.json',latestConceptReceipt=dict(delivery='TRANSIT-01 r3',reviewed=True,installed=False,receipt='Automation/Evidence/TransitR3-20261026/engineering-data.json',status='source-reviewed-targeted-concept-corrections-required'),latestToolReview=dict(delivery='006D r6',receipt='Automation/Evidence/TransitR3-20261026/tool-review.json',status='original-malformed-json-gap-closed-additional-edge-cases-and-window-flags-pending'),next='Claude: local tool-only repair and concept baseline/camera corrections. Keep C2 provisional; no stage6 production, no GPU/desktop update.',activeBackgroundTasks=[])
+if latest.exists():c['latestToolReview']=dict(delivery='006D staging-r5-tool-fix',receipt='Automation/Evidence/TransitR3-20261026/tool-fix-review.json',status='window-flags-and-startup-error-closed-peak-preflight-exit-status-and-test-exit-pending')
+W(checkpoint,c);print(json.dumps(dict(productionChecked=len(baseline),changed=changed,sourceChanged=source_changed,review=str(E/'review.json'))))

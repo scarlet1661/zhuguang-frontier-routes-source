@@ -1,0 +1,724 @@
+{
+  "parts": {
+    "SM_K01_A3_Fixed": {
+      "triangles": 42408,
+      "slots": [
+        "Foot08",
+        "Foot02",
+        "Foot09",
+        "Foot03",
+        "Foot00",
+        "Foot11",
+        "Foot13",
+        "Foot06",
+        "Foot12",
+        "Foot01"
+      ],
+      "boundsLocalCm": [
+        [
+          -69.5,
+          -31.85,
+          51.5162
+        ],
+        [
+          34.0,
+          84.0,
+          99.0
+        ]
+      ],
+      "sha256": "18b439af8dfdb944fe8e73d4bcdf9b8ca3fc9223f16a94833f343d9853336e77",
+      "part": "SM_K01_A3_Fixed",
+      "fbx": "SM_K01_A3_Fixed.fbx",
+      "slotAssets": {
+        "Foot08": "/Game/K01ShellMatch830/Materials/MI_K01_Sage",
+        "Foot02": "/Game/K01ShellMatch830/Materials/MI_K01_Sage",
+        "Foot09": "/Game/K01ShellMatch830/Materials/MI_K01_Sage",
+        "Foot03": "/Game/K01ShellMatch830/Materials/MI_K01_Sage",
+        "Foot00": "/Game/K01ShellMatch830/Materials/MI_K01_Sage",
+        "Foot11": "/Game/K01ShellMatch830/Materials/MI_K01_Sage",
+        "Foot13": "/Game/K01ShellMatch830/Materials/MI_K01_Sage",
+        "Foot06": "/Game/K01ShellMatch830/Materials/MI_K01_Sage",
+        "Foot12": "/Game/K01ShellMatch830/Materials/MI_K01_Sage",
+        "Foot01": "/Game/K01ShellMatch830/Materials/MI_K01_Sage"
+      },
+      "pivotCm": [
+        445.0,
+        180.0,
+        -163.5
+      ],
+      "pivot": [
+        445.0,
+        180.0,
+        -163.5
+      ],
+      "uvChannels": 2,
+      "asset": "/Game/K01ForeFoot899/Meshes/SM_K01_A3_Fixed",
+      "baseSha256": "e5901c2479e724b447e9ab2da8d8884ce02a65d31d1cc69618ae9365b2c5db4c",
+      "sectionTriangles": {
+        "Foot08": 13556,
+        "Foot02": 636,
+        "Foot09": 3507,
+        "Foot03": 1016,
+        "Foot00": 2032,
+        "Foot11": 956,
+        "Foot13": 10062,
+        "Foot06": 9207,
+        "Foot12": 1248,
+        "Foot01": 188
+      },
+      "orientationWitnessesLocalCm": [
+        [
+          -51.03039,
+          83.76297,
+          98.53039
+        ],
+        [
+          -48.13953,
+          -31.40381,
+          88.48
+        ],
+        [
+          30.8795,
+          63.77,
+          60.91599
+        ]
+      ],
+      "sourcePivotCm": [
+        445.0,
+        180.0,
+        -163.5
+      ]
+    },
+    "SM_K01_A3_Pad": {
+      "triangles": 19164,
+      "slots": [
+        "Foot00",
+        "Foot04",
+        "Foot11",
+        "Foot06",
+        "Foot09",
+        "Foot12",
+        "Foot10"
+      ],
+      "boundsLocalCm": [
+        [
+          -50.6,
+          -37.6,
+          0.0
+        ],
+        [
+          50.6,
+          37.6,
+          28.4
+        ]
+      ],
+      "sha256": "c2cd5283dadd55e19fbdc1068fa6e5991d4c4b0f9a096fa491bda1f8ed8684fd",
+      "part": "SM_K01_A3_Pad",
+      "fbx": "SM_K01_A3_Pad.fbx",
+      "slotAssets": {
+        "Foot00": "/Game/K01ShellMatch830/Materials/MI_K01_Sage",
+        "Foot04": "/Game/K01ShellMatch830/Materials/MI_K01_Sage",
+        "Foot11": "/Game/K01ShellMatch830/Materials/MI_K01_Sage",
+        "Foot06": "/Game/K01ShellMatch830/Materials/MI_K01_Sage",
+        "Foot09": "/Game/K01ShellMatch830/Materials/MI_K01_Sage",
+        "Foot12": "/Game/K01ShellMatch830/Materials/MI_K01_Sage",
+        "Foot10": "/Game/K01ShellMatch830/Materials/MI_K01_Sage"
+      },
+      "pivotCm": [
+        445.0,
+        180.0,
+        -163.5
+      ],
+      "pivot": [
+        445.0,
+        180.0,
+        -163.5
+      ],
+      "uvChannels": 2,
+      "asset": "/Game/K01ForeFoot899/Meshes/SM_K01_A3_Pad",
+      "baseSha256": "e5901c2479e724b447e9ab2da8d8884ce02a65d31d1cc69618ae9365b2c5db4c",
+      "sectionTriangles": {
+        "Foot00": 966,
+        "Foot04": 11563,
+        "Foot11": 752,
+        "Foot06": 3160,
+        "Foot09": 1728,
+        "Foot12": 771,
+        "Foot10": 224
+      },
+      "orientationWitnessesLocalCm": [
+        [
+          -48.795,
+          35.79497,
+          3.94546
+        ],
+        [
+          -47.01723,
+          -37.59505,
+          10.31404
+        ],
+        [
+          48.79496,
+          35.79498,
+          0.69626
+        ]
+      ],
+      "sourcePivotCm": [
+        445.0,
+        180.0,
+        -163.5
+      ]
+    },
+    "SM_K01_A3_Pin": {
+      "triangles": 2240,
+      "slots": [
+        "Foot00",
+        "Foot11",
+        "Foot03",
+        "Foot07"
+      ],
+      "boundsLocalCm": [
+        [
+          24.5,
+          2.9,
+          60.2
+        ],
+        [
+          31.1,
+          47.4,
+          66.8
+        ]
+      ],
+      "sha256": "91c97f762888326b78d2f342fdbcdfb33d6b61ab4e9be2003c3427b7cbb87a8e",
+      "part": "SM_K01_A3_Pin",
+      "fbx": "SM_K01_A3_Pin.fbx",
+      "slotAssets": {
+        "Foot00": "/Game/K01ShellMatch830/Materials/MI_K01_Sage",
+        "Foot11": "/Game/K01ShellMatch830/Materials/MI_K01_Sage",
+        "Foot03": "/Game/K01ShellMatch830/Materials/MI_K01_Sage",
+        "Foot07": "/Game/K01ShellMatch830/Materials/MI_K01_Sage"
+      },
+      "pivotCm": [
+        445.0,
+        180.0,
+        -163.5
+      ],
+      "pivot": [
+        445.0,
+        180.0,
+        -163.5
+      ],
+      "uvChannels": 2,
+      "asset": "/Game/K01ForeFoot899/Meshes/SM_K01_A3_Pin",
+      "baseSha256": "e5901c2479e724b447e9ab2da8d8884ce02a65d31d1cc69618ae9365b2c5db4c",
+      "sectionTriangles": {
+        "Foot00": 252,
+        "Foot11": 1272,
+        "Foot03": 288,
+        "Foot07": 428
+      },
+      "orientationWitnessesLocalCm": [
+        [
+          25.0925,
+          47.4,
+          64.94719
+        ],
+        [
+          25.83684,
+          2.9201,
+          64.31317
+        ],
+        [
+          30.17314,
+          47.4,
+          61.55241
+        ]
+      ],
+      "sourcePivotCm": [
+        445.0,
+        180.0,
+        -163.5
+      ]
+    },
+    "SM_K01_A3_Link405": {
+      "triangles": 7819,
+      "slots": [
+        "Foot00",
+        "Foot05",
+        "Foot11"
+      ],
+      "boundsLocalCm": [
+        [
+          -7.0815,
+          -28.5,
+          -59.9946
+        ],
+        [
+          20.4946,
+          35.2,
+          7.0815
+        ]
+      ],
+      "sha256": "cbd2e868176175dccbf99a57846cec5b4dfa6311f8288a39b8732bafadb84e35",
+      "part": "SM_K01_A3_Link405",
+      "fbx": "SM_K01_A3_Link405.fbx",
+      "slotAssets": {
+        "Foot00": "/Game/K01ShellMatch830/Materials/MI_K01_Sage",
+        "Foot05": "/Game/K01ShellMatch830/Materials/MI_K01_Sage",
+        "Foot11": "/Game/K01ShellMatch830/Materials/MI_K01_Sage"
+      },
+      "pivotCm": [
+        405.0,
+        180.0,
+        -87.0
+      ],
+      "pivot": [
+        405.0,
+        180.0,
+        -87.0
+      ],
+      "uvChannels": 2,
+      "asset": "/Game/K01ForeFoot899/Meshes/SM_K01_A3_Link405",
+      "baseSha256": "e5901c2479e724b447e9ab2da8d8884ce02a65d31d1cc69618ae9365b2c5db4c",
+      "sectionTriangles": {
+        "Foot00": 2337,
+        "Foot05": 5358,
+        "Foot11": 124
+      },
+      "orientationWitnessesLocalCm": [
+        [
+          -6.14509,
+          27.74145,
+          3.49205
+        ],
+        [
+          -6.14468,
+          -27.74145,
+          3.49262
+        ],
+        [
+          19.44043,
+          27.71811,
+          -57.73078
+        ]
+      ],
+      "sourcePivotCm": [
+        405,
+        180,
+        -87
+      ]
+    },
+    "SM_K01_A3_Link459": {
+      "triangles": 11658,
+      "slots": [
+        "Foot00",
+        "Foot05",
+        "Foot01"
+      ],
+      "boundsLocalCm": [
+        [
+          -7.0815,
+          -14.75,
+          -59.9946
+        ],
+        [
+          20.4946,
+          15.5,
+          7.0815
+        ]
+      ],
+      "sha256": "ef300d74ac6fbfc12b37b055f21a9ce4a9fe93bf81baeed3923791e6b173339f",
+      "part": "SM_K01_A3_Link459",
+      "fbx": "SM_K01_A3_Link459.fbx",
+      "slotAssets": {
+        "Foot00": "/Game/K01ShellMatch830/Materials/MI_K01_Sage",
+        "Foot05": "/Game/K01ShellMatch830/Materials/MI_K01_Sage",
+        "Foot01": "/Game/K01ShellMatch830/Materials/MI_K01_Sage"
+      },
+      "pivotCm": [
+        459.0,
+        180.0,
+        -87.0
+      ],
+      "pivot": [
+        459.0,
+        180.0,
+        -87.0
+      ],
+      "uvChannels": 2,
+      "asset": "/Game/K01ForeFoot899/Meshes/SM_K01_A3_Link459",
+      "baseSha256": "e5901c2479e724b447e9ab2da8d8884ce02a65d31d1cc69618ae9365b2c5db4c",
+      "sectionTriangles": {
+        "Foot00": 2477,
+        "Foot05": 8157,
+        "Foot01": 1024
+      },
+      "orientationWitnessesLocalCm": [
+        [
+          -6.12478,
+          14.69858,
+          3.48015
+        ],
+        [
+          -6.09873,
+          -14.72744,
+          3.467
+        ],
+        [
+          19.44926,
+          14.66579,
+          -57.68687
+        ]
+      ],
+      "sourcePivotCm": [
+        459,
+        180,
+        -87
+      ]
+    },
+    "SM_K01_A3_Cylinder": {
+      "triangles": 1092,
+      "slots": [
+        "Foot01",
+        "Foot00"
+      ],
+      "boundsLocalCm": [
+        [
+          -4.65,
+          -4.9,
+          -22.1055
+        ],
+        [
+          23.9244,
+          4.9,
+          4.65
+        ]
+      ],
+      "sha256": "e890bfed7fc93ff1bcb73d52e46dd9c62c34d0794ed97128aa51ee31ae710f7d",
+      "part": "SM_K01_A3_Cylinder",
+      "fbx": "SM_K01_A3_Cylinder.fbx",
+      "slotAssets": {
+        "Foot01": "/Game/K01ShellMatch830/Materials/MI_K01_Sage",
+        "Foot00": "/Game/K01ShellMatch830/Materials/MI_K01_Sage"
+      },
+      "pivotCm": [
+        382.0,
+        180.0,
+        -94.0
+      ],
+      "pivot": [
+        382.0,
+        180.0,
+        -94.0
+      ],
+      "uvChannels": 2,
+      "asset": "/Game/K01ForeFoot899/Meshes/SM_K01_A3_Cylinder",
+      "baseSha256": "e5901c2479e724b447e9ab2da8d8884ce02a65d31d1cc69618ae9365b2c5db4c",
+      "sectionTriangles": {
+        "Foot01": 384,
+        "Foot00": 708
+      },
+      "orientationWitnessesLocalCm": [
+        [
+          -4.29604,
+          4.5,
+          1.77948
+        ],
+        [
+          -4.29604,
+          -4.5,
+          1.77948
+        ],
+        [
+          21.08661,
+          4.85808,
+          -17.9737
+        ]
+      ],
+      "sourcePivotCm": [
+        382,
+        180,
+        -94
+      ]
+    },
+    "SM_K01_A3_Rod": {
+      "triangles": 448,
+      "slots": [
+        "Foot11",
+        "Foot00"
+      ],
+      "boundsLocalCm": [
+        [
+          -30.7874,
+          -4.6,
+          -4.5
+        ],
+        [
+          4.5,
+          4.6,
+          27.8796
+        ]
+      ],
+      "sha256": "a4f2ea9f0c9345469dbdb7ed2ea2c6dcadeaa5e0a9f2bfdfb95d654c4f52a3dd",
+      "part": "SM_K01_A3_Rod",
+      "fbx": "SM_K01_A3_Rod.fbx",
+      "slotAssets": {
+        "Foot11": "/Game/K01ShellMatch830/Materials/MI_K01_Sage",
+        "Foot00": "/Game/K01ShellMatch830/Materials/MI_K01_Sage"
+      },
+      "pivotCm": [
+        415.05,
+        180.0,
+        -123.515
+      ],
+      "pivot": [
+        415.05,
+        180.0,
+        -123.515
+      ],
+      "uvChannels": 2,
+      "asset": "/Game/K01ForeFoot899/Meshes/SM_K01_A3_Rod",
+      "baseSha256": "e5901c2479e724b447e9ab2da8d8884ce02a65d31d1cc69618ae9365b2c5db4c",
+      "sectionTriangles": {
+        "Foot11": 124,
+        "Foot00": 324
+      },
+      "orientationWitnessesLocalCm": [
+        [
+          -29.42028,
+          2.501,
+          25.60653
+        ],
+        [
+          -29.42028,
+          -2.501,
+          25.60653
+        ],
+        [
+          3.74161,
+          4.6,
+          -2.50007
+        ]
+      ],
+      "sourcePivotCm": [
+        415.05,
+        180,
+        -123.515
+      ]
+    },
+    "SM_K01_ForwardShell829": {
+      "triangles": 80641,
+      "slots": [
+        "K01_Ivory",
+        "mat_0237",
+        "mat_0236",
+        "K01_Graphite",
+        "mat_0238",
+        "K01_SkirtMetal",
+        "K01_FootSteel",
+        "K01_PressFrame",
+        "K01_WindowSeal"
+      ],
+      "boundsLocalCm": [
+        [
+          -947.0,
+          -624.2841,
+          -152.0
+        ],
+        [
+          1074.8084,
+          624.2841,
+          306.6037
+        ]
+      ],
+      "sha256": "58d2581892d2ed6dc383e21b63a0e4a9fd55ecdcde6b870634e86c0708821d40",
+      "part": "SM_K01_ForwardShell829",
+      "fbx": "SM_K01_ForwardShell829.fbx",
+      "slotAssets": {
+        "K01_Ivory": "/Game/K01ShellMatch830/Materials/MI_K01_Ivory",
+        "mat_0237": "/Game/Wayfarer/Materials/Instances/MI_mat_0237",
+        "mat_0236": "/Game/Wayfarer/Materials/Instances/MI_mat_0236",
+        "K01_Graphite": "/Game/K01ShellMatch830/Materials/MI_K01_Graphite",
+        "mat_0238": "/Game/Wayfarer/Materials/Instances/MI_mat_0238",
+        "K01_SkirtMetal": "/Game/K01ShellMatch830/Materials/MI_K01_SkirtMetal",
+        "K01_FootSteel": "/Game/K01ShellMatch830/Materials/MI_K01_FootSteel",
+        "K01_PressFrame": "/Game/K01Windshield831/Materials/MI_K01_PressFrame",
+        "K01_WindowSeal": "/Game/K01Windshield831/Materials/MI_K01_WindowSeal"
+      },
+      "pivotCm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "uvChannels": 2,
+      "asset": "/Game/K01Windshield831/Meshes/SM_K01_ForwardShell829",
+      "baseSha256": "6838a3e3915b74b506bffedff76d991ba2a4118d67477c4ec1fc104e9d6f6259",
+      "sectionTriangles": {
+        "mat_0237": 25425,
+        "K01_Ivory": 23666,
+        "K01_WindowSeal": 5894,
+        "K01_PressFrame": 10955,
+        "K01_FootSteel": 690,
+        "K01_Graphite": 12544,
+        "K01_SkirtMetal": 801,
+        "mat_0238": 544,
+        "mat_0236": 122
+      },
+      "orientationWitnessesLocalCm": [
+        [
+          -929.0,
+          623.99998,
+          -13.0
+        ],
+        [
+          -929.0,
+          -623.99998,
+          -13.0
+        ],
+        [
+          1069.79456,
+          154.0256,
+          -8.3
+        ]
+      ],
+      "sourcePivotCm": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "materials": {
+    "Foot08": {
+      "color": [
+        0.3100000023841858,
+        0.3400000035762787,
+        0.2800000011920929
+      ],
+      "rough": 0.44999998807907104,
+      "metal": 0.3499999940395355
+    },
+    "Foot02": {
+      "color": [
+        0.3799999952316284,
+        0.3449999988079071,
+        0.2750000059604645
+      ],
+      "rough": 0.3199999928474426,
+      "metal": 0.800000011920929
+    },
+    "Foot09": {
+      "color": [
+        0.38999998569488525,
+        0.4300000071525574,
+        0.41999998688697815
+      ],
+      "rough": 0.3400000035762787,
+      "metal": 0.7799999713897705
+    },
+    "Foot03": {
+      "color": [
+        0.38999998569488525,
+        0.25,
+        0.10499999672174454
+      ],
+      "rough": 0.36000001430511475,
+      "metal": 0.699999988079071
+    },
+    "Foot00": {
+      "color": [
+        0.07500000298023224,
+        0.09099999815225601,
+        0.09000000357627869
+      ],
+      "rough": 0.44999998807907104,
+      "metal": 0.6200000047683716
+    },
+    "Foot11": {
+      "color": [
+        0.5799999833106995,
+        0.6200000047683716,
+        0.6299999952316284
+      ],
+      "rough": 0.25,
+      "metal": 0.800000011920929
+    },
+    "Foot13": {
+      "color": [
+        0.24500000476837158,
+        0.2840000092983246,
+        0.24799999594688416
+      ],
+      "rough": 0.3400000035762787,
+      "metal": 0.4699999988079071
+    },
+    "Foot06": {
+      "color": [
+        0.0989999994635582,
+        0.12399999797344208,
+        0.12999999523162842
+      ],
+      "rough": 0.3199999928474426,
+      "metal": 0.6899999976158142
+    },
+    "Foot12": {
+      "color": [
+        0.03799999877810478,
+        0.04800000041723251,
+        0.04800000041723251
+      ],
+      "rough": 0.4000000059604645,
+      "metal": 0.5899999737739563
+    },
+    "Foot01": {
+      "color": [
+        0.3700000047683716,
+        0.23499999940395355,
+        0.09200000017881393
+      ],
+      "rough": 0.44999998807907104,
+      "metal": 0.6800000071525574
+    },
+    "Foot04": {
+      "color": [
+        0.24500000476837158,
+        0.257999986410141,
+        0.23800000548362732
+      ],
+      "rough": 0.44999998807907104,
+      "metal": 0.5299999713897705
+    },
+    "Foot10": {
+      "color": [
+        0.02800000086426735,
+        0.029999999329447746,
+        0.02800000086426735
+      ],
+      "rough": 0.7200000286102295,
+      "metal": 0.019999999552965164
+    },
+    "Foot07": {
+      "color": [
+        0.6000000238418579,
+        0.32499998807907104,
+        0.05299999937415123
+      ],
+      "rough": 0.3199999928474426,
+      "metal": 0.550000011920929
+    },
+    "Foot05": {
+      "color": [
+        0.24500000476837158,
+        0.2800000011920929,
+        0.23499999940395355
+      ],
+      "rough": 0.38999998569488525,
+      "metal": 0.46000000834465027
+    }
+  }
+}

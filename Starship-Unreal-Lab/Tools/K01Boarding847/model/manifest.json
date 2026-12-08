@@ -1,0 +1,94 @@
+{
+  "parts": {
+    "SM_K01_ForwardShell829": {
+      "triangles": 11620,
+      "slots": [
+        "K01_Ivory",
+        "mat_0237",
+        "mat_0236",
+        "K01_Graphite",
+        "mat_0238",
+        "K01_SkirtMetal",
+        "K01_FootSteel",
+        "K01_PressFrame",
+        "K01_WindowSeal"
+      ],
+      "boundsLocalCm": [
+        [
+          -947.0,
+          -624.0,
+          -152.0
+        ],
+        [
+          1061.0,
+          624.0,
+          304.5
+        ]
+      ],
+      "sha256": "405ca11a257c4675eddcac8a5b4b1670812477d2c26c23865662b156a41a5b1a",
+      "part": "SM_K01_ForwardShell829",
+      "fbx": "SM_K01_ForwardShell829.fbx",
+      "slotAssets": {
+        "K01_Ivory": "/Game/K01ShellMatch830/Materials/MI_K01_Ivory",
+        "mat_0237": "/Game/Wayfarer/Materials/Instances/MI_mat_0237",
+        "mat_0236": "/Game/Wayfarer/Materials/Instances/MI_mat_0236",
+        "K01_Graphite": "/Game/K01ShellMatch830/Materials/MI_K01_Graphite",
+        "mat_0238": "/Game/Wayfarer/Materials/Instances/MI_mat_0238",
+        "K01_SkirtMetal": "/Game/K01ShellMatch830/Materials/MI_K01_SkirtMetal",
+        "K01_FootSteel": "/Game/K01ShellMatch830/Materials/MI_K01_FootSteel",
+        "K01_PressFrame": "/Game/K01Windshield831/Materials/MI_K01_PressFrame",
+        "K01_WindowSeal": "/Game/K01Windshield831/Materials/MI_K01_WindowSeal"
+      },
+      "pivotCm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "uvChannels": 2,
+      "asset": "/Game/K01Windshield831/Meshes/SM_K01_ForwardShell829",
+      "baseSha256": "806a268edd213c5f01e07c95c46ae6e15d867f0756b43ba09b50abe82e37afbb",
+      "sectionTriangles": {
+        "mat_0237": 1744,
+        "K01_Ivory": 4930,
+        "mat_0236": 16,
+        "K01_Graphite": 2146,
+        "mat_0238": 352,
+        "K01_SkirtMetal": 214,
+        "K01_PressFrame": 1096,
+        "K01_WindowSeal": 1030,
+        "K01_FootSteel": 92
+      },
+      "orientationWitnessesLocalCm": [
+        [
+          -929.0,
+          623.99998,
+          -13.0
+        ],
+        [
+          -929.0,
+          -623.99998,
+          -13.0
+        ],
+        [
+          1058.84695,
+          158.97193,
+          -8.0
+        ]
+      ],
+      "sourcePivotCm": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "doorStart": 6718,
+  "doorFrameAdded": 3654,
+  "removedPaintTriangles": 160,
+  "newPaintTriangles": 3120
+}

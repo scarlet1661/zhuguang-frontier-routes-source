@@ -1,0 +1,20 @@
+"""Fixed MAIN497 ordinary build using established restored-host installer."""
+import ctypes,sys
+from pathlib import Path
+sys.dont_write_bytecode=True
+L=Path(__file__).resolve().parents[2];O=L/'Automation/Evidence/Review496/normal'
+sys.path.insert(0,str(L/'Tools'))
+from UI298 import release
+def build():
+    p=L/'Tools/UI298/release.py';t=p.read_text('utf8')
+    a='for f,data in changes.items():f.parent.mkdir(parents=True,exist_ok=True);f.write_bytes(data)';assert t.count(a)==1
+    t=t.replace(a,'''for f,data in changes.items():
+                f.parent.mkdir(parents=True,exist_ok=True);f.write_bytes(data)
+                if f.is_relative_to(HOST/SOURCE):
+                    original=LAB/f.relative_to(HOST)
+                    if original.is_file() and original.read_bytes()==data:
+                        st=original.stat();os.utime(f,ns=(st.st_atime_ns,st.st_mtime_ns))''',1)
+    exec(compile(t,str(p),'exec'),release.__dict__)
+    ctypes.windll.kernel32.SetErrorMode(0x8003)
+    release.OUT=O;release.DEST=L/'Builds/Wayfarer-Playable-497';release.build(497)
+if __name__=='__main__':build()

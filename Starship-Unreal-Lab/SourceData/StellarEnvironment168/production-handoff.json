@@ -1,0 +1,330 @@
+{
+  "task": "ART-GP-006 / MAIN-169",
+  "revision": 1,
+  "status": "production-authoring-handoff-not-installation-approval",
+  "coordinateContract": "SourceData/StellarEnvironment168/contract.json",
+  "coordinateContractRevision": 2,
+  "coordinateContractSha256": "cd819f9eec2106126bb6a9a7783cd5d510c712974b2a897ee2b1e020553cbb32",
+  "productionCanStart": true,
+  "runtimeOrSaveChangesAuthorizedByThisFile": false,
+  "firstEngineeringSlice": {
+    "place": "haven",
+    "scope": [
+      "near berth groups",
+      "repair cradle",
+      "per-piece collision proposals"
+    ],
+    "preserve": [
+      "original 07 hangar assembly",
+      "both original corridors",
+      "existing signs/interactions/door-stair-cargo animations"
+    ],
+    "remainingOrder": [
+      "haven spine and ring sectors",
+      "agri_surface terrain and facilities",
+      "relay and meadow station pieces",
+      "mine_surface terrain and facilities"
+    ],
+    "doNotWaitFor": [
+      "final LOD switch distances",
+      "new planetary lighting",
+      "full-world GPU approval"
+    ],
+    "reviewScope": "Each slice needs complete editable geometry, render meshes, verification meshes and collision intent; concept boards alone are not installable."
+  },
+  "frames": {
+    "station165": {
+      "blenderToGameplay": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          -1,
+          0
+        ]
+      ],
+      "blenderToUnrealCm": [
+        [
+          0,
+          100,
+          0
+        ],
+        [
+          100,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          100
+        ]
+      ],
+      "note": "legacy snapshot source Z is not navigation Back"
+    },
+    "surface005": {
+      "blenderToGameplay": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          -1,
+          0
+        ]
+      ],
+      "blenderToUnrealCm": [
+        [
+          0,
+          100,
+          0
+        ],
+        [
+          100,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          100
+        ]
+      ]
+    }
+  },
+  "places": [
+    {
+      "id": "haven",
+      "sourceFrame": "station165"
+    },
+    {
+      "id": "relay",
+      "sourceFrame": "station165"
+    },
+    {
+      "id": "meadow",
+      "sourceFrame": "station165"
+    },
+    {
+      "id": "agri_surface",
+      "sourceFrame": "surface005"
+    },
+    {
+      "id": "mine_surface",
+      "sourceFrame": "surface005"
+    }
+  ],
+  "coordinates": {
+    "authorUnits": "metres",
+    "ueUnits": "centimetres",
+    "placement": "Keep the frozen site-local origin and provide each piece matrix relative to it. No system coordinates baked into FBX.",
+    "fbxConvention": "Reuse accepted ART-GP-005/005B axis and scale export convention; provide explicit source-to-site matrix and a matching site-space triangulated OBJ for independent comparison.",
+    "matrixFormat": "4x4 row-major, column-vector multiplication, finite affine matrix, no negative or zero scale",
+    "objConvention": "All review OBJ vertices already expressed in frozen site-local Blender metres; no further matrix applied to these review vertices."
+  },
+  "collision": {
+    "runtimeRenderMeshPolicy": "NoCollision; engineering installs reviewed separate collision only",
+    "solid": "Identify every manually reachable visible structural solid and its proposed collision pieces. LOD and distance never disable collision.",
+    "surface": "Terrain must supply the same local-space triangulated surface and chunk seams as the visual ground. Do not substitute a height limit or invisible perimeter wall.",
+    "decoration": "Non-solid lettering, glow and other decoration require explicit per-piece reason. Do not exempt buildings, trusses, bridge decks or mine equipment as decoration.",
+    "openStructure": "Split by members/segments or provide suitable convex decomposition. A whole bridge, ring or pair of sign frames must not become one filled box over visible empty space.",
+    "suggestedProxyFormat": [
+      "id",
+      "partIds",
+      "shape (box/convex/triangleSurface)",
+      "centre/half/axisX/axisZ for boxes OR source mesh reference",
+      "units",
+      "sourceFrame"
+    ],
+    "keepExistingContacts": true,
+    "reviewR3ProposalsAcceptedForInstallation": false,
+    "blockingExamples": [
+      {
+        "place": "relay",
+        "proxy": "service_trusses",
+        "intersectionBoundsM": [
+          [
+            115.04,
+            -48.850000076293945,
+            25.090000000000003
+          ],
+          [
+            131.90799682617188,
+            12.249000000000002,
+            28.48186767578125
+          ]
+        ]
+      },
+      {
+        "place": "relay",
+        "proxy": "hangar_link",
+        "intersectionBoundsM": [
+          [
+            131.159,
+            9.262,
+            -5.738
+          ],
+          [
+            131.90799682617188,
+            20.738,
+            5.738
+          ]
+        ]
+      },
+      {
+        "place": "relay",
+        "proxy": "berth_sign",
+        "intersectionBoundsM": [
+          [
+            -12.849,
+            -47.5,
+            27.599999999999998
+          ],
+          [
+            12.849,
+            47.5,
+            28.48186767578125
+          ]
+        ]
+      },
+      {
+        "place": "meadow",
+        "proxy": "hangar_link",
+        "intersectionBoundsM": [
+          [
+            131.159,
+            9.262,
+            -5.738
+          ],
+          [
+            131.90799682617188,
+            20.738,
+            5.738
+          ]
+        ]
+      },
+      {
+        "place": "meadow",
+        "proxy": "berth_sign",
+        "intersectionBoundsM": [
+          [
+            -12.849,
+            -47.5,
+            27.599999999999998
+          ],
+          [
+            12.849,
+            47.5,
+            28.48186767578125
+          ]
+        ]
+      }
+    ],
+    "finalAcceptance": "Codex geometry + closed-solid/coverage + real-world swept hull/rotation/mechanisms + GPU + current context visibility. Current continuous test is fixed-orientation translation only."
+  },
+  "lod": {
+    "firstSliceRequired": "LOD0; split by function and spatial chunk with full source geometry. Existing distance numbers remain suggestions.",
+    "optionalNow": "Coarse variants sharing the exact pivot, placement, silhouette and material-slot identities; include per-level triangle counts.",
+    "switchDistances": "Engineering-owned after screen-size/performance checks, not a dependency for authoring LOD0.",
+    "collision": "Same world-space solid regardless of visual LOD; no disappearance during manual approach.",
+    "notFrozen": [
+      "global triangle budget",
+      "screen-size transitions",
+      "Nanite suitability for translucent/glowing/thin geometry"
+    ]
+  },
+  "materials": {
+    "slots": "Stable named slots per piece; no renumbering across LODs. Reuse current industrial style.",
+    "textures": "List file SHA, channel assignment, linear/sRGB and normal convention; avoid embedded textures and global lights.",
+    "signs": "Deliver mounting transforms and intended visible side. Digits/state and depth-tested runtime text are engineering-owned; do not duplicate existing signs."
+  },
+  "sky": {
+    "appearanceIds": [
+      "sky_agri_world",
+      "sky_mining_moon",
+      "sky_star_primary",
+      "sky_mining_parent_candidate"
+    ],
+    "currentNavigationBodies": [
+      "agri_world",
+      "mining_moon"
+    ],
+    "candidateStarAndParent": "Display-only proposal, not permission to reposition current navigation or change v9 signatures.",
+    "collision": "No collider on visual distant proxy; real navigation exclusion remains runtime-owned.",
+    "lighting": "Separate from body textures; no new scene sun or fixed-camera background installation."
+  },
+  "manifestRequiredFields": [
+    "schemaVersion",
+    "coordinateContractSha256",
+    "deliveryId",
+    "status (review-only)",
+    "sites",
+    "parts",
+    "materials",
+    "textures",
+    "collisionProposals",
+    "sourceFiles",
+    "views"
+  ],
+  "partRequiredFields": [
+    "id",
+    "siteId",
+    "sourceFrame",
+    "fbxFile",
+    "fbxSha256",
+    "reviewObjFile",
+    "reviewObjSha256",
+    "sourceToSiteMatrix",
+    "boundsSiteM",
+    "triangleCount",
+    "materialSlots",
+    "lods",
+    "collisionRole (solid/surface/decoration)",
+    "collisionIds",
+    "noCollisionReason if decoration"
+  ],
+  "fileRules": {
+    "location": "New staging below Starship-Interior/artifacts; paths in manifest relative to that delivery root; include SHA256SUMS.",
+    "source": "Complete editable .blend per site or self-contained functional slice; generation scripts are supplementary.",
+    "geometry": "Named separated FBX plus matching triangulated site-space OBJ. No whole-site Super mesh as the final near geometry.",
+    "doNotWrite": [
+      "Unreal Content",
+      "Unity",
+      "player saves",
+      "existing artist deliveries"
+    ],
+    "existingPortReplacement": "Only after an engineering import plan. Preserve current original pad/contacts/fences/services/VistaFarm and the delivered mine ridge; current agri VistaGround/VistaHills remain the only existing named candidate replacement list."
+  },
+  "views": [
+    "same-view approach",
+    "docked chase",
+    "airlock/stair eye height",
+    "service-point eye height",
+    "pad edge eye height",
+    "side/rear/top; station underside",
+    "1:1 near section and keepout overlays"
+  ],
+  "acceptanceStates": [
+    "artist identity verified",
+    "CPU geometry reviewed",
+    "Unreal imported into new assets",
+    "runtime collision and mechanisms verified",
+    "GPU/interaction accepted",
+    "desktop publication separately gated"
+  ]
+}

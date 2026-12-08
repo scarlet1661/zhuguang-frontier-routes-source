@@ -1,0 +1,47 @@
+{
+  "manifest_version": "0.3",
+  "name": "zhuguang-work-order-test",
+  "display_name": "逐光工单 · 内容制作",
+  "version": "2.1.0",
+  "description": "领取《逐光》写作工单，提交待审文稿，也可按题名在本机保存与读取独立故事或设定的原文。",
+  "author": {
+    "name": "逐光项目"
+  },
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/server/index.js"
+      ]
+    }
+  },
+  "compatibility": {
+    "platforms": [
+      "win32"
+    ]
+  },
+  "tools": [
+    {
+      "name": "read_content_order",
+      "description": "读取下一张内容工单与已保存的草稿"
+    },
+    {
+      "name": "save_content_draft",
+      "description": "保存当前工单的文字草稿"
+    },
+    {
+      "name": "submit_content",
+      "description": "提交一整份待主开发审阅的稿件"
+    },
+    {
+      "name": "save_manuscript",
+      "description": "按题名在本机归档工单之外的原稿，修订保留旧版"
+    },
+    {
+      "name": "read_manuscript",
+      "description": "读取指定题名或版本的原文"
+    }
+  ]
+}

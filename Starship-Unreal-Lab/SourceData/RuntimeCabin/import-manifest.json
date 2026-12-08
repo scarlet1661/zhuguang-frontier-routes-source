@@ -1,0 +1,7443 @@
+{
+  "version": "MAIN-124",
+  "parts": [
+    {
+      "id": "kpart_01995",
+      "sourceId": "n01957",
+      "name": "CargoMesh_1957",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack1/CargoMesh_1957",
+      "kind": "visual",
+      "origin": [
+        -301.99999809265137,
+        -148.00000190734863,
+        135.0000023841858
+      ],
+      "boundsMin": [
+        -305.2499979734421,
+        -151.25000178813934,
+        29.00000810623169
+      ],
+      "boundsMax": [
+        -298.74999821186066,
+        -144.75000202655792,
+        240.9999966621399
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0026"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_01998",
+      "sourceId": "n01960",
+      "name": "CargoMesh_1960",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack1/CargoMesh_1960",
+      "kind": "visual",
+      "origin": [
+        -301.99999809265137,
+        -148.00000190734863,
+        43.00000071525574
+      ],
+      "boundsMin": [
+        -307.49999806284904,
+        -153.00000198185444,
+        41.25000070780516
+      ],
+      "boundsMax": [
+        -296.4999981224537,
+        -143.00000183284283,
+        44.75000072270632
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_01999",
+      "sourceId": "n01961",
+      "name": "CargoMesh_1961",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack1/CargoMesh_1961",
+      "kind": "visual",
+      "origin": [
+        -301.99999809265137,
+        -148.00000190734863,
+        175.0
+      ],
+      "boundsMin": [
+        -307.49999806284904,
+        -153.00000198185444,
+        173.24999999254942
+      ],
+      "boundsMax": [
+        -296.4999981224537,
+        -143.00000183284283,
+        176.75000000745058
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02000",
+      "sourceId": "n01962",
+      "name": "CargoMesh_1962",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack1/CargoMesh_1962",
+      "kind": "visual",
+      "origin": [
+        -301.99999809265137,
+        -148.00000190734863,
+        231.99999332427979
+      ],
+      "boundsMin": [
+        -307.49999806284904,
+        -153.00000198185444,
+        230.2499933168292
+      ],
+      "boundsMax": [
+        -296.4999981224537,
+        -143.00000183284283,
+        233.74999333173037
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02001",
+      "sourceId": "n01963",
+      "name": "CargoMesh_1963",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack1/CargoMesh_1963",
+      "kind": "visual",
+      "origin": [
+        -301.99999809265137,
+        -148.00000190734863,
+        242.00000762939453
+      ],
+      "boundsMin": [
+        -306.4999982714653,
+        -152.50000208616257,
+        239.00000769644976
+      ],
+      "boundsMax": [
+        -297.49999791383743,
+        -143.5000017285347,
+        245.0000075623393
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0012"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02002",
+      "sourceId": "n01964",
+      "name": "CargoMesh_1964",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack1/CargoMesh_1964",
+      "kind": "visual",
+      "origin": [
+        -457.99999237060547,
+        -148.00000190734863,
+        135.0000023841858
+      ],
+      "boundsMin": [
+        -461.2499922513962,
+        -151.25000178813934,
+        29.00000810623169
+      ],
+      "boundsMax": [
+        -454.74999248981476,
+        -144.75000202655792,
+        240.9999966621399
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0026"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02005",
+      "sourceId": "n01967",
+      "name": "CargoMesh_1967",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack1/CargoMesh_1967",
+      "kind": "visual",
+      "origin": [
+        -457.99999237060547,
+        -148.00000190734863,
+        43.00000071525574
+      ],
+      "boundsMin": [
+        -463.49999234080315,
+        -153.00000198185444,
+        41.25000070780516
+      ],
+      "boundsMax": [
+        -452.4999924004078,
+        -143.00000183284283,
+        44.75000072270632
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02006",
+      "sourceId": "n01968",
+      "name": "CargoMesh_1968",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack1/CargoMesh_1968",
+      "kind": "visual",
+      "origin": [
+        -457.99999237060547,
+        -148.00000190734863,
+        175.0
+      ],
+      "boundsMin": [
+        -463.49999234080315,
+        -153.00000198185444,
+        173.24999999254942
+      ],
+      "boundsMax": [
+        -452.4999924004078,
+        -143.00000183284283,
+        176.75000000745058
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02007",
+      "sourceId": "n01969",
+      "name": "CargoMesh_1969",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack1/CargoMesh_1969",
+      "kind": "visual",
+      "origin": [
+        -457.99999237060547,
+        -148.00000190734863,
+        231.99999332427979
+      ],
+      "boundsMin": [
+        -463.49999234080315,
+        -153.00000198185444,
+        230.2499933168292
+      ],
+      "boundsMax": [
+        -452.4999924004078,
+        -143.00000183284283,
+        233.74999333173037
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02008",
+      "sourceId": "n01970",
+      "name": "CargoMesh_1970",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack1/CargoMesh_1970",
+      "kind": "visual",
+      "origin": [
+        -457.99999237060547,
+        -148.00000190734863,
+        242.00000762939453
+      ],
+      "boundsMin": [
+        -462.4999925494194,
+        -152.50000208616257,
+        239.00000769644976
+      ],
+      "boundsMax": [
+        -453.49999219179153,
+        -143.5000017285347,
+        245.0000075623393
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0012"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02009",
+      "sourceId": "n01971",
+      "name": "CargoMesh_1971",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack1/CargoMesh_1971",
+      "kind": "visual",
+      "origin": [
+        -301.99999809265137,
+        -281.9999933242798,
+        135.0000023841858
+      ],
+      "boundsMin": [
+        -305.2499979734421,
+        -285.2499932050705,
+        29.00000810623169
+      ],
+      "boundsMax": [
+        -298.74999821186066,
+        -278.7499934434891,
+        240.9999966621399
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0026"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02012",
+      "sourceId": "n01974",
+      "name": "CargoMesh_1974",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack1/CargoMesh_1974",
+      "kind": "visual",
+      "origin": [
+        -301.99999809265137,
+        -281.9999933242798,
+        43.00000071525574
+      ],
+      "boundsMin": [
+        -307.49999806284904,
+        -286.9999933987856,
+        41.25000070780516
+      ],
+      "boundsMax": [
+        -296.4999981224537,
+        -276.999993249774,
+        44.75000072270632
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02013",
+      "sourceId": "n01975",
+      "name": "CargoMesh_1975",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack1/CargoMesh_1975",
+      "kind": "visual",
+      "origin": [
+        -301.99999809265137,
+        -281.9999933242798,
+        175.0
+      ],
+      "boundsMin": [
+        -307.49999806284904,
+        -286.9999933987856,
+        173.24999999254942
+      ],
+      "boundsMax": [
+        -296.4999981224537,
+        -276.999993249774,
+        176.75000000745058
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02014",
+      "sourceId": "n01976",
+      "name": "CargoMesh_1976",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack1/CargoMesh_1976",
+      "kind": "visual",
+      "origin": [
+        -301.99999809265137,
+        -281.9999933242798,
+        231.99999332427979
+      ],
+      "boundsMin": [
+        -307.49999806284904,
+        -286.9999933987856,
+        230.2499933168292
+      ],
+      "boundsMax": [
+        -296.4999981224537,
+        -276.999993249774,
+        233.74999333173037
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02015",
+      "sourceId": "n01977",
+      "name": "CargoMesh_1977",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack1/CargoMesh_1977",
+      "kind": "visual",
+      "origin": [
+        -301.99999809265137,
+        -281.9999933242798,
+        242.00000762939453
+      ],
+      "boundsMin": [
+        -306.4999982714653,
+        -286.4999935030937,
+        239.00000769644976
+      ],
+      "boundsMax": [
+        -297.49999791383743,
+        -277.49999314546585,
+        245.0000075623393
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0012"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02016",
+      "sourceId": "n01978",
+      "name": "CargoMesh_1978",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack1/CargoMesh_1978",
+      "kind": "visual",
+      "origin": [
+        -457.99999237060547,
+        -281.9999933242798,
+        135.0000023841858
+      ],
+      "boundsMin": [
+        -461.2499922513962,
+        -285.2499932050705,
+        29.00000810623169
+      ],
+      "boundsMax": [
+        -454.74999248981476,
+        -278.7499934434891,
+        240.9999966621399
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0026"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02019",
+      "sourceId": "n01981",
+      "name": "CargoMesh_1981",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack1/CargoMesh_1981",
+      "kind": "visual",
+      "origin": [
+        -457.99999237060547,
+        -281.9999933242798,
+        43.00000071525574
+      ],
+      "boundsMin": [
+        -463.49999234080315,
+        -286.9999933987856,
+        41.25000070780516
+      ],
+      "boundsMax": [
+        -452.4999924004078,
+        -276.999993249774,
+        44.75000072270632
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02020",
+      "sourceId": "n01982",
+      "name": "CargoMesh_1982",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack1/CargoMesh_1982",
+      "kind": "visual",
+      "origin": [
+        -457.99999237060547,
+        -281.9999933242798,
+        175.0
+      ],
+      "boundsMin": [
+        -463.49999234080315,
+        -286.9999933987856,
+        173.24999999254942
+      ],
+      "boundsMax": [
+        -452.4999924004078,
+        -276.999993249774,
+        176.75000000745058
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02021",
+      "sourceId": "n01983",
+      "name": "CargoMesh_1983",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack1/CargoMesh_1983",
+      "kind": "visual",
+      "origin": [
+        -457.99999237060547,
+        -281.9999933242798,
+        231.99999332427979
+      ],
+      "boundsMin": [
+        -463.49999234080315,
+        -286.9999933987856,
+        230.2499933168292
+      ],
+      "boundsMax": [
+        -452.4999924004078,
+        -276.999993249774,
+        233.74999333173037
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02022",
+      "sourceId": "n01984",
+      "name": "CargoMesh_1984",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack1/CargoMesh_1984",
+      "kind": "visual",
+      "origin": [
+        -457.99999237060547,
+        -281.9999933242798,
+        242.00000762939453
+      ],
+      "boundsMin": [
+        -462.4999925494194,
+        -286.4999935030937,
+        239.00000769644976
+      ],
+      "boundsMax": [
+        -453.49999219179153,
+        -277.49999314546585,
+        245.0000075623393
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0012"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02023",
+      "sourceId": "n01985",
+      "name": "CargoMesh_1985",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack1/CargoMesh_1985",
+      "kind": "visual",
+      "origin": [
+        -379.9999952316284,
+        -216.00000858306885,
+        184.0000033378601
+      ],
+      "boundsMin": [
+        -463.99999260902405,
+        -287.5000059604645,
+        179.50000315904617
+      ],
+      "boundsMax": [
+        -295.9999978542328,
+        -144.50001120567322,
+        188.50000351667404
+      ],
+      "triangles": 588,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02026",
+      "sourceId": "n01988",
+      "name": "CargoMesh_1988",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack1/CargoMesh_1988",
+      "kind": "visual",
+      "origin": [
+        -300.9999990463257,
+        -216.00000858306885,
+        189.9999976158142
+      ],
+      "boundsMin": [
+        -302.74999905377626,
+        -287.5000059604645,
+        182.49999731779099
+      ],
+      "boundsMax": [
+        -299.2499990388751,
+        -144.50001120567322,
+        197.49999791383743
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0003"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02027",
+      "sourceId": "n01989",
+      "name": "CargoMesh_1989",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack1/CargoMesh_1989",
+      "kind": "visual",
+      "origin": [
+        -300.9999990463257,
+        -215.00000953674316,
+        240.00000953674316
+      ],
+      "boundsMin": [
+        -302.7500072494144,
+        -282.0000134408469,
+        238.25000952929258
+      ],
+      "boundsMax": [
+        -299.24999084323696,
+        -148.00000563263944,
+        241.75000954419374
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0026"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02028",
+      "sourceId": "n01990",
+      "name": "CargoMesh_1990",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack1/CargoMesh_1990",
+      "kind": "visual",
+      "origin": [
+        -459.00001525878906,
+        -216.00000858306885,
+        189.9999976158142
+      ],
+      "boundsMin": [
+        -460.75001526623964,
+        -287.5000059604645,
+        182.49999731779099
+      ],
+      "boundsMax": [
+        -457.2500152513385,
+        -144.50001120567322,
+        197.49999791383743
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0003"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02029",
+      "sourceId": "n01991",
+      "name": "CargoMesh_1991",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack1/CargoMesh_1991",
+      "kind": "visual",
+      "origin": [
+        -459.00001525878906,
+        -215.00000953674316,
+        240.00000953674316
+      ],
+      "boundsMin": [
+        -460.7500234618778,
+        -282.0000134408469,
+        238.25000952929258
+      ],
+      "boundsMax": [
+        -457.25000705570034,
+        -148.00000563263944,
+        241.75000954419374
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0026"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02030",
+      "sourceId": "n01992",
+      "name": "CargoMesh_1992",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack1/CargoMesh_1992",
+      "kind": "visual",
+      "origin": [
+        -379.9999952316284,
+        -281.9999933242798,
+        216.00000858306885
+      ],
+      "boundsMin": [
+        -456.3892734657761,
+        -283.400000045656,
+        192.65521889366315
+      ],
+      "boundsMax": [
+        -303.6107169974807,
+        -280.5999866029036,
+        239.34479827247452
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0003"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02031",
+      "sourceId": "n01993",
+      "name": "CargoMesh_1993",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack1/CargoMesh_1993",
+      "kind": "visual",
+      "origin": [
+        -318.0000066757202,
+        -147.00000286102295,
+        191.99999570846558
+      ],
+      "boundsMin": [
+        -322.00000658631325,
+        -148.40000354796646,
+        187.9999951541424
+      ],
+      "boundsMax": [
+        -314.0000067651272,
+        -145.60000217407944,
+        195.99999626278876
+      ],
+      "triangles": 384,
+      "slots": [
+        "kmat_0012"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02032",
+      "sourceId": "n01994",
+      "name": "CargoMesh_1994",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack1/CargoMesh_1994",
+      "kind": "visual",
+      "origin": [
+        -361.9999885559082,
+        -147.00000286102295,
+        191.99999570846558
+      ],
+      "boundsMin": [
+        -365.99998846650124,
+        -148.40000354796646,
+        187.9999951541424
+      ],
+      "boundsMax": [
+        -357.99998864531517,
+        -145.60000217407944,
+        195.99999626278876
+      ],
+      "triangles": 384,
+      "slots": [
+        "kmat_0012"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02033",
+      "sourceId": "n01995",
+      "name": "CargoMesh_1995",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack1/CargoMesh_1995",
+      "kind": "visual",
+      "origin": [
+        -405.9999942779541,
+        -147.00000286102295,
+        191.99999570846558
+      ],
+      "boundsMin": [
+        -409.99999418854713,
+        -148.40000354796646,
+        187.9999951541424
+      ],
+      "boundsMax": [
+        -401.99999436736107,
+        -145.60000217407944,
+        195.99999626278876
+      ],
+      "triangles": 384,
+      "slots": [
+        "kmat_0012"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02034",
+      "sourceId": "n01996",
+      "name": "CargoMesh_1996",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack1/CargoMesh_1996",
+      "kind": "visual",
+      "origin": [
+        -442.00000762939453,
+        -147.00000286102295,
+        191.99999570846558
+      ],
+      "boundsMin": [
+        -446.00000753998756,
+        -148.40000354796646,
+        187.9999951541424
+      ],
+      "boundsMax": [
+        -438.0000077188015,
+        -145.60000217407944,
+        195.99999626278876
+      ],
+      "triangles": 384,
+      "slots": [
+        "kmat_0012"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02036",
+      "sourceId": "n01998",
+      "name": "CargoMesh_1998",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack1/CargoMesh_1998",
+      "kind": "visual",
+      "origin": [
+        -301.99999809265137,
+        -148.00000190734863,
+        30.000001192092896
+      ],
+      "boundsMin": [
+        -310.99999845027924,
+        -157.0000022649765,
+        26.750001311302185
+      ],
+      "boundsMax": [
+        -292.9999977350235,
+        -139.00000154972076,
+        33.250001072883606
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0003"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02037",
+      "sourceId": "n01999",
+      "name": "CargoMesh_1999",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack1/CargoMesh_1999",
+      "kind": "visual",
+      "origin": [
+        -457.99999237060547,
+        -148.00000190734863,
+        30.000001192092896
+      ],
+      "boundsMin": [
+        -466.99999272823334,
+        -157.0000022649765,
+        26.750001311302185
+      ],
+      "boundsMax": [
+        -448.9999920129776,
+        -139.00000154972076,
+        33.250001072883606
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0003"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02038",
+      "sourceId": "n02000",
+      "name": "CargoMesh_2000",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack1/CargoMesh_2000",
+      "kind": "visual",
+      "origin": [
+        -301.99999809265137,
+        -281.9999933242798,
+        30.000001192092896
+      ],
+      "boundsMin": [
+        -310.99999845027924,
+        -290.99999368190765,
+        26.750001311302185
+      ],
+      "boundsMax": [
+        -292.9999977350235,
+        -272.9999929666519,
+        33.250001072883606
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0003"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02039",
+      "sourceId": "n02001",
+      "name": "CargoMesh_2001",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack1/CargoMesh_2001",
+      "kind": "visual",
+      "origin": [
+        -457.99999237060547,
+        -281.9999933242798,
+        30.000001192092896
+      ],
+      "boundsMin": [
+        -466.99999272823334,
+        -290.99999368190765,
+        26.750001311302185
+      ],
+      "boundsMax": [
+        -448.9999920129776,
+        -272.9999929666519,
+        33.250001072883606
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0003"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02040",
+      "sourceId": "n02002",
+      "name": "CargoMesh_2002",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack1/CargoMesh_2002",
+      "kind": "visual",
+      "origin": [
+        -379.9999952316284,
+        -216.00000858306885,
+        184.0000033378601
+      ],
+      "boundsMin": [
+        -463.99999260902405,
+        -287.5000059604645,
+        179.50000315904617
+      ],
+      "boundsMax": [
+        -295.9999978542328,
+        -144.50001120567322,
+        188.50000351667404
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0028"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02041",
+      "sourceId": "n02003",
+      "name": "CargoMesh_2003",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack1/CargoMesh_2003",
+      "kind": "visual",
+      "origin": [
+        -361.9999885559082,
+        -216.00000858306885,
+        189.6999955177307
+      ],
+      "boundsMin": [
+        -364.24998864531517,
+        -277.50000953674316,
+        189.0999955125153
+      ],
+      "boundsMax": [
+        -359.74998846650124,
+        -154.50000762939453,
+        190.29999552294612
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02042",
+      "sourceId": "n02004",
+      "name": "CargoMesh_2004",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack1/CargoMesh_2004",
+      "kind": "visual",
+      "origin": [
+        -405.9999942779541,
+        -216.00000858306885,
+        189.6999955177307
+      ],
+      "boundsMin": [
+        -408.24999436736107,
+        -277.50000953674316,
+        189.0999955125153
+      ],
+      "boundsMax": [
+        -403.74999418854713,
+        -154.50000762939453,
+        190.29999552294612
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02043",
+      "sourceId": "n02005",
+      "name": "CargoMesh_2005",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack1/CargoMesh_2005",
+      "kind": "visual",
+      "origin": [
+        -379.9999952316284,
+        -143.4999942779541,
+        177.99999713897705
+      ],
+      "boundsMin": [
+        -421.99999392032623,
+        -145.2499955001475,
+        168.9999955666065
+      ],
+      "boundsMax": [
+        -337.9999965429306,
+        -141.7499930557607,
+        186.99999871134762
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02045",
+      "sourceId": "n02007",
+      "name": "CargoMesh_2007",
+      "sourcePath": "Kestrel/InstalledHardware/InsulationCassette1/CargoMesh_2007",
+      "kind": "visual",
+      "origin": [
+        -534.9999904632568,
+        -281.6999912261963,
+        179.99999523162842
+      ],
+      "boundsMin": [
+        -537.1999904513359,
+        -282.94999165609477,
+        177.79999483227732
+      ],
+      "boundsMax": [
+        -532.7999904751778,
+        -280.4499907962978,
+        182.19999563097952
+      ],
+      "triangles": 384,
+      "slots": [
+        "kmat_0012"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02046",
+      "sourceId": "n02008",
+      "name": "CargoMesh_2008",
+      "sourcePath": "Kestrel/InstalledHardware/InsulationCassette1/CargoMesh_2008",
+      "kind": "visual",
+      "origin": [
+        -584.9999904632568,
+        -281.6999912261963,
+        179.99999523162842
+      ],
+      "boundsMin": [
+        -587.1999904513359,
+        -282.94999165609477,
+        177.79999483227732
+      ],
+      "boundsMax": [
+        -582.7999904751778,
+        -280.4499907962978,
+        182.19999563097952
+      ],
+      "triangles": 384,
+      "slots": [
+        "kmat_0012"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02047",
+      "sourceId": "n02009",
+      "name": "CargoMesh_2009",
+      "sourcePath": "Kestrel/InstalledHardware/InsulationCassette1/CargoMesh_2009",
+      "kind": "visual",
+      "origin": [
+        -534.9999904632568,
+        -281.6999912261963,
+        224.00000095367432
+      ],
+      "boundsMin": [
+        -537.1999904513359,
+        -282.94999165609477,
+        221.80000055432322
+      ],
+      "boundsMax": [
+        -532.7999904751778,
+        -280.4499907962978,
+        226.2000013530254
+      ],
+      "triangles": 384,
+      "slots": [
+        "kmat_0012"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02048",
+      "sourceId": "n02010",
+      "name": "CargoMesh_2010",
+      "sourcePath": "Kestrel/InstalledHardware/InsulationCassette1/CargoMesh_2010",
+      "kind": "visual",
+      "origin": [
+        -584.9999904632568,
+        -281.6999912261963,
+        224.00000095367432
+      ],
+      "boundsMin": [
+        -587.1999904513359,
+        -282.94999165609477,
+        221.80000055432322
+      ],
+      "boundsMax": [
+        -582.7999904751778,
+        -280.4499907962978,
+        226.2000013530254
+      ],
+      "triangles": 384,
+      "slots": [
+        "kmat_0012"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02049",
+      "sourceId": "n02011",
+      "name": "CargoMesh_2011",
+      "sourcePath": "Kestrel/InstalledHardware/InsulationCassette1/CargoMesh_2011",
+      "kind": "visual",
+      "origin": [
+        -559.9999904632568,
+        -290.00000953674316,
+        256.9999933242798
+      ],
+      "boundsMin": [
+        -594.999994790554,
+        -296.30000963807106,
+        250.6999882996083
+      ],
+      "boundsMax": [
+        -524.9999861359597,
+        -283.70000943541527,
+        263.2999983489513
+      ],
+      "triangles": 384,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02050",
+      "sourceId": "n02012",
+      "name": "CargoMesh_2012",
+      "sourcePath": "Kestrel/InstalledHardware/InsulationCassette1/CargoMesh_2012",
+      "kind": "visual",
+      "origin": [
+        -526.0000228881836,
+        -290.00000953674316,
+        256.9999933242798
+      ],
+      "boundsMin": [
+        -528.2500241398811,
+        -297.5000098347664,
+        249.49999186396593
+      ],
+      "boundsMax": [
+        -523.750021636486,
+        -282.50000923871994,
+        264.49999478459364
+      ],
+      "triangles": 384,
+      "slots": [
+        "kmat_0026"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02051",
+      "sourceId": "n02013",
+      "name": "CargoMesh_2013",
+      "sourcePath": "Kestrel/InstalledHardware/InsulationCassette1/CargoMesh_2013",
+      "kind": "visual",
+      "origin": [
+        -594.0000057220459,
+        -290.00000953674316,
+        256.9999933242798
+      ],
+      "boundsMin": [
+        -596.2500069737434,
+        -297.5000098347664,
+        249.49999186396593
+      ],
+      "boundsMax": [
+        -591.7500044703484,
+        -282.50000923871994,
+        264.49999478459364
+      ],
+      "triangles": 384,
+      "slots": [
+        "kmat_0026"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02052",
+      "sourceId": "n02014",
+      "name": "HabitatMesh_2014",
+      "sourcePath": "Kestrel/InstalledHardware/InsulationCassette1/HabitatMesh_2014",
+      "kind": "visual",
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "boundsMin": [
+        -562.5000476837158,
+        -297.00000286102295,
+        229.99999523162842
+      ],
+      "boundsMax": [
+        -557.4999809265137,
+        -279.4999837875366,
+        240.50002098083496
+      ],
+      "triangles": 280,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02055",
+      "sourceId": "n02016",
+      "name": "CargoMesh_2016",
+      "sourcePath": "Kestrel/InstalledHardware/InsulationCassette1/CargoMesh_2016",
+      "kind": "visual",
+      "origin": [
+        -559.9999904632568,
+        -301.5000104904175,
+        201.99999809265137
+      ],
+      "boundsMin": [
+        -599.4999915361404,
+        -305.50001485943784,
+        167.999993276596
+      ],
+      "boundsMax": [
+        -520.4999893903732,
+        -297.5000061213971,
+        236.00000290870673
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0003"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02056",
+      "sourceId": "n02017",
+      "name": "CargoMesh_2017",
+      "sourcePath": "Kestrel/InstalledHardware/InsulationCassette1/CargoMesh_2017",
+      "kind": "visual",
+      "origin": [
+        -559.9999904632568,
+        -295.70000171661377,
+        201.99999809265137
+      ],
+      "boundsMin": [
+        -595.9999918937683,
+        -299.45000587701793,
+        171.49999336600294
+      ],
+      "boundsMax": [
+        -523.9999890327454,
+        -291.9499975562096,
+        232.5000028192998
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02057",
+      "sourceId": "n02018",
+      "name": "CargoMesh_2018",
+      "sourcePath": "Kestrel/InstalledHardware/InsulationCassette1/CargoMesh_2018",
+      "kind": "visual",
+      "origin": [
+        -559.9999904632568,
+        -289.80000019073486,
+        201.99999809265137
+      ],
+      "boundsMin": [
+        -592.4999892711639,
+        -293.05000360608096,
+        174.9999934852122
+      ],
+      "boundsMax": [
+        -527.4999916553497,
+        -286.54999677538876,
+        229.00000270009056
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0004"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02058",
+      "sourceId": "n02019",
+      "name": "CargoMesh_2019",
+      "sourcePath": "Kestrel/InstalledHardware/InsulationCassette1/CargoMesh_2019",
+      "kind": "visual",
+      "origin": [
+        -559.9999904632568,
+        -285.80000400543213,
+        186.00000143051147
+      ],
+      "boundsMin": [
+        -584.9999904632568,
+        -287.05000469163065,
+        181.00000068843363
+      ],
+      "boundsMax": [
+        -534.9999904632568,
+        -284.5500033192336,
+        191.00000217258932
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0019"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02059",
+      "sourceId": "n02020",
+      "name": "CargoMesh_2020",
+      "sourcePath": "Kestrel/InstalledHardware/InsulationCassette1/CargoMesh_2020",
+      "kind": "visual",
+      "origin": [
+        -559.9999904632568,
+        -285.80000400543213,
+        201.99999809265137
+      ],
+      "boundsMin": [
+        -584.9999904632568,
+        -287.05000469163065,
+        196.99999735057352
+      ],
+      "boundsMax": [
+        -534.9999904632568,
+        -284.5500033192336,
+        206.9999988347292
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0019"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02060",
+      "sourceId": "n02021",
+      "name": "CargoMesh_2021",
+      "sourcePath": "Kestrel/InstalledHardware/InsulationCassette1/CargoMesh_2021",
+      "kind": "visual",
+      "origin": [
+        -559.9999904632568,
+        -285.80000400543213,
+        218.00000667572021
+      ],
+      "boundsMin": [
+        -584.9999904632568,
+        -287.05000469163065,
+        213.00000593364237
+      ],
+      "boundsMax": [
+        -534.9999904632568,
+        -284.5500033192336,
+        223.00000741779806
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0019"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02061",
+      "sourceId": "n02022",
+      "name": "CargoMesh_2022",
+      "sourcePath": "Kestrel/InstalledHardware/InsulationCassette1/CargoMesh_2022",
+      "kind": "visual",
+      "origin": [
+        -559.9999904632568,
+        -283.50000381469727,
+        179.99999523162842
+      ],
+      "boundsMin": [
+        -590.9999907016754,
+        -284.6000040469169,
+        178.7499949748218
+      ],
+      "boundsMax": [
+        -528.9999902248383,
+        -282.4000035824776,
+        181.24999548843505
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0026"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02062",
+      "sourceId": "n02023",
+      "name": "CargoMesh_2023",
+      "sourcePath": "Kestrel/InstalledHardware/InsulationCassette1/CargoMesh_2023",
+      "kind": "visual",
+      "origin": [
+        -559.9999904632568,
+        -283.50000381469727,
+        224.00000095367432
+      ],
+      "boundsMin": [
+        -590.9999907016754,
+        -284.6000040469169,
+        222.75000069686772
+      ],
+      "boundsMax": [
+        -528.9999902248383,
+        -282.4000035824776,
+        225.25000121048092
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0026"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02064",
+      "sourceId": "n02025",
+      "name": "HabitatMesh_2025",
+      "sourcePath": "Kestrel/InstalledHardware/ReliabilityController1/HabitatMesh_2025",
+      "kind": "visual",
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "boundsMin": [
+        -917.0000076293945,
+        -70.80000638961792,
+        199.19999837875366
+      ],
+      "boundsMax": [
+        -906.2000274658203,
+        -67.1999990940094,
+        230.7999849319458
+      ],
+      "triangles": 520,
+      "slots": [
+        "kmat_0026"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02065",
+      "sourceId": "n02026",
+      "name": "HabitatMesh_2026",
+      "sourcePath": "Kestrel/InstalledHardware/ReliabilityController1/HabitatMesh_2026",
+      "kind": "visual",
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "boundsMin": [
+        -917.0000076293945,
+        -18.800002336502075,
+        199.19999837875366
+      ],
+      "boundsMax": [
+        -906.2000274658203,
+        -15.200001001358032,
+        230.7999849319458
+      ],
+      "triangles": 520,
+      "slots": [
+        "kmat_0026"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02066",
+      "sourceId": "n02027",
+      "name": "ServiceMesh_2027",
+      "sourcePath": "Kestrel/InstalledHardware/ReliabilityController1/ServiceMesh_2027",
+      "kind": "visual",
+      "origin": [
+        -913.700008392334,
+        -43.00000071525574,
+        209.99999046325684
+      ],
+      "boundsMin": [
+        -914.9500084109604,
+        -59.00000035762787,
+        208.74999044463038
+      ],
+      "boundsMax": [
+        -912.4500083737075,
+        -27.000001072883606,
+        211.2499904818833
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02067",
+      "sourceId": "n02028",
+      "name": "ServiceMesh_2028",
+      "sourcePath": "Kestrel/InstalledHardware/ReliabilityController1/ServiceMesh_2028",
+      "kind": "visual",
+      "origin": [
+        -913.700008392334,
+        -43.00000071525574,
+        217.00000762939453
+      ],
+      "boundsMin": [
+        -914.9500084109604,
+        -59.00000035762787,
+        215.75000761076808
+      ],
+      "boundsMax": [
+        -912.4500083737075,
+        -27.000001072883606,
+        218.25000764802098
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02068",
+      "sourceId": "n02029",
+      "name": "ServiceMesh_2029",
+      "sourcePath": "Kestrel/InstalledHardware/ReliabilityController1/ServiceMesh_2029",
+      "kind": "visual",
+      "origin": [
+        -910.0000381469727,
+        -58.99999737739563,
+        192.99999475479126
+      ],
+      "boundsMin": [
+        -913.0000387236477,
+        -61.399997398257256,
+        190.5999940901995
+      ],
+      "boundsMax": [
+        -907.0000375702976,
+        -56.599997356534004,
+        195.39999541938303
+      ],
+      "triangles": 384,
+      "slots": [
+        "kmat_0012"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02069",
+      "sourceId": "n02030",
+      "name": "HabitatMesh_2030",
+      "sourcePath": "Kestrel/InstalledHardware/ReliabilityController1/HabitatMesh_2030",
+      "kind": "visual",
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "boundsMin": [
+        -930.2068710327148,
+        -78.29986214637756,
+        191.69999361038208
+      ],
+      "boundsMax": [
+        -905.7000160217285,
+        -58.99999737739563,
+        248.48275184631348
+      ],
+      "triangles": 280,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02070",
+      "sourceId": "n02031",
+      "name": "ServiceMesh_2031",
+      "sourcePath": "Kestrel/InstalledHardware/ReliabilityController1/ServiceMesh_2031",
+      "kind": "visual",
+      "origin": [
+        -910.0000381469727,
+        -43.00000071525574,
+        192.99999475479126
+      ],
+      "boundsMin": [
+        -913.0000387236477,
+        -45.40000073611736,
+        190.5999940901995
+      ],
+      "boundsMax": [
+        -907.0000375702976,
+        -40.60000069439411,
+        195.39999541938303
+      ],
+      "triangles": 384,
+      "slots": [
+        "kmat_0012"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02071",
+      "sourceId": "n02032",
+      "name": "HabitatMesh_2032",
+      "sourcePath": "Kestrel/InstalledHardware/ReliabilityController1/HabitatMesh_2032",
+      "kind": "visual",
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "boundsMin": [
+        -930.2068710327148,
+        -80.2198588848114,
+        191.69999361038208
+      ],
+      "boundsMax": [
+        -905.7000160217285,
+        -43.00000071525574,
+        248.48275184631348
+      ],
+      "triangles": 280,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02072",
+      "sourceId": "n02033",
+      "name": "ServiceMesh_2033",
+      "sourcePath": "Kestrel/InstalledHardware/ReliabilityController1/ServiceMesh_2033",
+      "kind": "visual",
+      "origin": [
+        -910.0000381469727,
+        -27.000001072883606,
+        192.99999475479126
+      ],
+      "boundsMin": [
+        -913.0000387236477,
+        -29.40000109374523,
+        190.5999940901995
+      ],
+      "boundsMax": [
+        -907.0000375702976,
+        -24.60000105202198,
+        195.39999541938303
+      ],
+      "triangles": 384,
+      "slots": [
+        "kmat_0012"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02073",
+      "sourceId": "n02034",
+      "name": "HabitatMesh_2034",
+      "sourcePath": "Kestrel/InstalledHardware/ReliabilityController1/HabitatMesh_2034",
+      "kind": "visual",
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "boundsMin": [
+        -930.2068710327148,
+        -82.13985562324524,
+        191.69999361038208
+      ],
+      "boundsMax": [
+        -905.7000160217285,
+        -27.000001072883606,
+        248.48275184631348
+      ],
+      "triangles": 280,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02074",
+      "sourceId": "n02035",
+      "name": "HabitatMesh_2035",
+      "sourcePath": "Kestrel/InstalledHardware/ReliabilityController1/HabitatMesh_2035",
+      "kind": "visual",
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "boundsMin": [
+        -932.7000617980957,
+        -86.61158680915833,
+        237.3701810836792
+      ],
+      "boundsMax": [
+        -927.299976348877,
+        -42.38841533660889,
+        252.62982845306396
+      ],
+      "triangles": 40,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02075",
+      "sourceId": "n02036",
+      "name": "ServiceMesh_2036",
+      "sourcePath": "Kestrel/InstalledHardware/ReliabilityController1/ServiceMesh_2036",
+      "kind": "visual",
+      "origin": [
+        -917.0000076293945,
+        -62.00000047683716,
+        229.99999523162842
+      ],
+      "boundsMin": [
+        -918.250007648021,
+        -65.00000040978193,
+        227.49999519437551
+      ],
+      "boundsMax": [
+        -915.7500076107681,
+        -59.000000543892384,
+        232.49999526888132
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0012"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02076",
+      "sourceId": "n02037",
+      "name": "ServiceMesh_2037",
+      "sourcePath": "Kestrel/InstalledHardware/ReliabilityController1/ServiceMesh_2037",
+      "kind": "visual",
+      "origin": [
+        -917.0000076293945,
+        -23.999999463558197,
+        229.99999523162842
+      ],
+      "boundsMin": [
+        -918.250007648021,
+        -26.99999939650297,
+        227.49999519437551
+      ],
+      "boundsMax": [
+        -915.7500076107681,
+        -20.999999530613422,
+        232.49999526888132
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0012"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02077",
+      "sourceId": "n02038",
+      "name": "ServiceMesh_2038",
+      "sourcePath": "Kestrel/InstalledHardware/ReliabilityController1/ServiceMesh_2038",
+      "kind": "visual",
+      "origin": [
+        -911.4999771118164,
+        -43.00000071525574,
+        229.99999523162842
+      ],
+      "boundsMin": [
+        -912.7499771304429,
+        -49.50000047683716,
+        228.74999521300197
+      ],
+      "boundsMax": [
+        -910.24997709319,
+        -36.500000953674316,
+        231.24999525025487
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0110"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02080",
+      "sourceId": "n02040",
+      "name": "ServiceMesh_2040",
+      "sourcePath": "Kestrel/InstalledHardware/ReliabilityController1/ServiceMesh_2040",
+      "kind": "visual",
+      "origin": [
+        -935.9999656677246,
+        -43.00000071525574,
+        210.99998950958252
+      ],
+      "boundsMin": [
+        -942.9999698579309,
+        -81.00000023841858,
+        182.4999857068062
+      ],
+      "boundsMax": [
+        -928.9999614775184,
+        -5.0000011920928955,
+        239.49999331235884
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0003"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02081",
+      "sourceId": "n02041",
+      "name": "ServiceMesh_2041",
+      "sourcePath": "Kestrel/InstalledHardware/ReliabilityController1/ServiceMesh_2041",
+      "kind": "visual",
+      "origin": [
+        -925.0,
+        -43.00000071525574,
+        210.99998950958252
+      ],
+      "boundsMin": [
+        -930.0000035196543,
+        -76.50000154972076,
+        186.49998558759683
+      ],
+      "boundsMax": [
+        -919.9999964803457,
+        -9.49999988079071,
+        235.4999934315682
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0028"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02082",
+      "sourceId": "n02042",
+      "name": "ServiceMesh_2042",
+      "sourcePath": "Kestrel/InstalledHardware/ReliabilityController1/ServiceMesh_2042",
+      "kind": "visual",
+      "origin": [
+        -918.0000305175781,
+        -43.00000071525574,
+        213.0000114440918
+      ],
+      "boundsMin": [
+        -921.2500322639942,
+        -65.50000011920929,
+        200.00001005530362
+      ],
+      "boundsMax": [
+        -914.7500287711621,
+        -20.500001311302185,
+        226.00001283287997
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0004"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02083",
+      "sourceId": "n02043",
+      "name": "ServiceMesh_2043",
+      "sourcePath": "Kestrel/InstalledHardware/ReliabilityController1/ServiceMesh_2043",
+      "kind": "visual",
+      "origin": [
+        -915.9999847412109,
+        -43.00000071525574,
+        192.99999475479126
+      ],
+      "boundsMin": [
+        -919.4999856978654,
+        -66.50000065565109,
+        187.99999411106114
+      ],
+      "boundsMax": [
+        -912.4999837845564,
+        -19.500000774860382,
+        197.99999539852138
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02085",
+      "sourceId": "n02045",
+      "name": "CargoMesh_2045",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack2/CargoMesh_2045",
+      "kind": "visual",
+      "origin": [
+        -301.99999809265137,
+        148.00000190734863,
+        135.0000023841858
+      ],
+      "boundsMin": [
+        -305.2499979734421,
+        144.75000202655792,
+        29.00000810623169
+      ],
+      "boundsMax": [
+        -298.74999821186066,
+        151.25000178813934,
+        240.9999966621399
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0026"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02088",
+      "sourceId": "n02048",
+      "name": "CargoMesh_2048",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack2/CargoMesh_2048",
+      "kind": "visual",
+      "origin": [
+        -301.99999809265137,
+        148.00000190734863,
+        43.00000071525574
+      ],
+      "boundsMin": [
+        -307.49999806284904,
+        143.00000183284283,
+        41.25000070780516
+      ],
+      "boundsMax": [
+        -296.4999981224537,
+        153.00000198185444,
+        44.75000072270632
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02089",
+      "sourceId": "n02049",
+      "name": "CargoMesh_2049",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack2/CargoMesh_2049",
+      "kind": "visual",
+      "origin": [
+        -301.99999809265137,
+        148.00000190734863,
+        175.0
+      ],
+      "boundsMin": [
+        -307.49999806284904,
+        143.00000183284283,
+        173.24999999254942
+      ],
+      "boundsMax": [
+        -296.4999981224537,
+        153.00000198185444,
+        176.75000000745058
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02090",
+      "sourceId": "n02050",
+      "name": "CargoMesh_2050",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack2/CargoMesh_2050",
+      "kind": "visual",
+      "origin": [
+        -301.99999809265137,
+        148.00000190734863,
+        231.99999332427979
+      ],
+      "boundsMin": [
+        -307.49999806284904,
+        143.00000183284283,
+        230.2499933168292
+      ],
+      "boundsMax": [
+        -296.4999981224537,
+        153.00000198185444,
+        233.74999333173037
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02091",
+      "sourceId": "n02051",
+      "name": "CargoMesh_2051",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack2/CargoMesh_2051",
+      "kind": "visual",
+      "origin": [
+        -301.99999809265137,
+        148.00000190734863,
+        242.00000762939453
+      ],
+      "boundsMin": [
+        -306.4999982714653,
+        143.5000017285347,
+        239.00000769644976
+      ],
+      "boundsMax": [
+        -297.49999791383743,
+        152.50000208616257,
+        245.0000075623393
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0012"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02092",
+      "sourceId": "n02052",
+      "name": "CargoMesh_2052",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack2/CargoMesh_2052",
+      "kind": "visual",
+      "origin": [
+        -457.99999237060547,
+        148.00000190734863,
+        135.0000023841858
+      ],
+      "boundsMin": [
+        -461.2499922513962,
+        144.75000202655792,
+        29.00000810623169
+      ],
+      "boundsMax": [
+        -454.74999248981476,
+        151.25000178813934,
+        240.9999966621399
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0026"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02095",
+      "sourceId": "n02055",
+      "name": "CargoMesh_2055",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack2/CargoMesh_2055",
+      "kind": "visual",
+      "origin": [
+        -457.99999237060547,
+        148.00000190734863,
+        43.00000071525574
+      ],
+      "boundsMin": [
+        -463.49999234080315,
+        143.00000183284283,
+        41.25000070780516
+      ],
+      "boundsMax": [
+        -452.4999924004078,
+        153.00000198185444,
+        44.75000072270632
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02096",
+      "sourceId": "n02056",
+      "name": "CargoMesh_2056",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack2/CargoMesh_2056",
+      "kind": "visual",
+      "origin": [
+        -457.99999237060547,
+        148.00000190734863,
+        175.0
+      ],
+      "boundsMin": [
+        -463.49999234080315,
+        143.00000183284283,
+        173.24999999254942
+      ],
+      "boundsMax": [
+        -452.4999924004078,
+        153.00000198185444,
+        176.75000000745058
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02097",
+      "sourceId": "n02057",
+      "name": "CargoMesh_2057",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack2/CargoMesh_2057",
+      "kind": "visual",
+      "origin": [
+        -457.99999237060547,
+        148.00000190734863,
+        231.99999332427979
+      ],
+      "boundsMin": [
+        -463.49999234080315,
+        143.00000183284283,
+        230.2499933168292
+      ],
+      "boundsMax": [
+        -452.4999924004078,
+        153.00000198185444,
+        233.74999333173037
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02098",
+      "sourceId": "n02058",
+      "name": "CargoMesh_2058",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack2/CargoMesh_2058",
+      "kind": "visual",
+      "origin": [
+        -457.99999237060547,
+        148.00000190734863,
+        242.00000762939453
+      ],
+      "boundsMin": [
+        -462.4999925494194,
+        143.5000017285347,
+        239.00000769644976
+      ],
+      "boundsMax": [
+        -453.49999219179153,
+        152.50000208616257,
+        245.0000075623393
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0012"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02099",
+      "sourceId": "n02059",
+      "name": "CargoMesh_2059",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack2/CargoMesh_2059",
+      "kind": "visual",
+      "origin": [
+        -301.99999809265137,
+        281.9999933242798,
+        135.0000023841858
+      ],
+      "boundsMin": [
+        -305.2499979734421,
+        278.7499934434891,
+        29.00000810623169
+      ],
+      "boundsMax": [
+        -298.74999821186066,
+        285.2499932050705,
+        240.9999966621399
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0026"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02102",
+      "sourceId": "n02062",
+      "name": "CargoMesh_2062",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack2/CargoMesh_2062",
+      "kind": "visual",
+      "origin": [
+        -301.99999809265137,
+        281.9999933242798,
+        43.00000071525574
+      ],
+      "boundsMin": [
+        -307.49999806284904,
+        276.999993249774,
+        41.25000070780516
+      ],
+      "boundsMax": [
+        -296.4999981224537,
+        286.9999933987856,
+        44.75000072270632
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02103",
+      "sourceId": "n02063",
+      "name": "CargoMesh_2063",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack2/CargoMesh_2063",
+      "kind": "visual",
+      "origin": [
+        -301.99999809265137,
+        281.9999933242798,
+        175.0
+      ],
+      "boundsMin": [
+        -307.49999806284904,
+        276.999993249774,
+        173.24999999254942
+      ],
+      "boundsMax": [
+        -296.4999981224537,
+        286.9999933987856,
+        176.75000000745058
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02104",
+      "sourceId": "n02064",
+      "name": "CargoMesh_2064",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack2/CargoMesh_2064",
+      "kind": "visual",
+      "origin": [
+        -301.99999809265137,
+        281.9999933242798,
+        231.99999332427979
+      ],
+      "boundsMin": [
+        -307.49999806284904,
+        276.999993249774,
+        230.2499933168292
+      ],
+      "boundsMax": [
+        -296.4999981224537,
+        286.9999933987856,
+        233.74999333173037
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02105",
+      "sourceId": "n02065",
+      "name": "CargoMesh_2065",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack2/CargoMesh_2065",
+      "kind": "visual",
+      "origin": [
+        -301.99999809265137,
+        281.9999933242798,
+        242.00000762939453
+      ],
+      "boundsMin": [
+        -306.4999982714653,
+        277.49999314546585,
+        239.00000769644976
+      ],
+      "boundsMax": [
+        -297.49999791383743,
+        286.4999935030937,
+        245.0000075623393
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0012"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02106",
+      "sourceId": "n02066",
+      "name": "CargoMesh_2066",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack2/CargoMesh_2066",
+      "kind": "visual",
+      "origin": [
+        -457.99999237060547,
+        281.9999933242798,
+        135.0000023841858
+      ],
+      "boundsMin": [
+        -461.2499922513962,
+        278.7499934434891,
+        29.00000810623169
+      ],
+      "boundsMax": [
+        -454.74999248981476,
+        285.2499932050705,
+        240.9999966621399
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0026"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02109",
+      "sourceId": "n02069",
+      "name": "CargoMesh_2069",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack2/CargoMesh_2069",
+      "kind": "visual",
+      "origin": [
+        -457.99999237060547,
+        281.9999933242798,
+        43.00000071525574
+      ],
+      "boundsMin": [
+        -463.49999234080315,
+        276.999993249774,
+        41.25000070780516
+      ],
+      "boundsMax": [
+        -452.4999924004078,
+        286.9999933987856,
+        44.75000072270632
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02110",
+      "sourceId": "n02070",
+      "name": "CargoMesh_2070",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack2/CargoMesh_2070",
+      "kind": "visual",
+      "origin": [
+        -457.99999237060547,
+        281.9999933242798,
+        175.0
+      ],
+      "boundsMin": [
+        -463.49999234080315,
+        276.999993249774,
+        173.24999999254942
+      ],
+      "boundsMax": [
+        -452.4999924004078,
+        286.9999933987856,
+        176.75000000745058
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02111",
+      "sourceId": "n02071",
+      "name": "CargoMesh_2071",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack2/CargoMesh_2071",
+      "kind": "visual",
+      "origin": [
+        -457.99999237060547,
+        281.9999933242798,
+        231.99999332427979
+      ],
+      "boundsMin": [
+        -463.49999234080315,
+        276.999993249774,
+        230.2499933168292
+      ],
+      "boundsMax": [
+        -452.4999924004078,
+        286.9999933987856,
+        233.74999333173037
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02112",
+      "sourceId": "n02072",
+      "name": "CargoMesh_2072",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack2/CargoMesh_2072",
+      "kind": "visual",
+      "origin": [
+        -457.99999237060547,
+        281.9999933242798,
+        242.00000762939453
+      ],
+      "boundsMin": [
+        -462.4999925494194,
+        277.49999314546585,
+        239.00000769644976
+      ],
+      "boundsMax": [
+        -453.49999219179153,
+        286.4999935030937,
+        245.0000075623393
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0012"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02113",
+      "sourceId": "n02073",
+      "name": "CargoMesh_2073",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack2/CargoMesh_2073",
+      "kind": "visual",
+      "origin": [
+        -379.9999952316284,
+        216.00000858306885,
+        184.0000033378601
+      ],
+      "boundsMin": [
+        -463.99999260902405,
+        144.50001120567322,
+        179.50000315904617
+      ],
+      "boundsMax": [
+        -295.9999978542328,
+        287.5000059604645,
+        188.50000351667404
+      ],
+      "triangles": 588,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02116",
+      "sourceId": "n02076",
+      "name": "CargoMesh_2076",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack2/CargoMesh_2076",
+      "kind": "visual",
+      "origin": [
+        -300.9999990463257,
+        216.00000858306885,
+        189.9999976158142
+      ],
+      "boundsMin": [
+        -302.74999905377626,
+        144.50001120567322,
+        182.49999731779099
+      ],
+      "boundsMax": [
+        -299.2499990388751,
+        287.5000059604645,
+        197.49999791383743
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0003"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02117",
+      "sourceId": "n02077",
+      "name": "CargoMesh_2077",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack2/CargoMesh_2077",
+      "kind": "visual",
+      "origin": [
+        -300.9999990463257,
+        215.00000953674316,
+        240.00000953674316
+      ],
+      "boundsMin": [
+        -302.7500072494144,
+        148.00000563263944,
+        238.25000952929258
+      ],
+      "boundsMax": [
+        -299.24999084323696,
+        282.0000134408469,
+        241.75000954419374
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0026"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02118",
+      "sourceId": "n02078",
+      "name": "CargoMesh_2078",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack2/CargoMesh_2078",
+      "kind": "visual",
+      "origin": [
+        -459.00001525878906,
+        216.00000858306885,
+        189.9999976158142
+      ],
+      "boundsMin": [
+        -460.75001526623964,
+        144.50001120567322,
+        182.49999731779099
+      ],
+      "boundsMax": [
+        -457.2500152513385,
+        287.5000059604645,
+        197.49999791383743
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0003"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02119",
+      "sourceId": "n02079",
+      "name": "CargoMesh_2079",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack2/CargoMesh_2079",
+      "kind": "visual",
+      "origin": [
+        -459.00001525878906,
+        215.00000953674316,
+        240.00000953674316
+      ],
+      "boundsMin": [
+        -460.7500234618778,
+        148.00000563263944,
+        238.25000952929258
+      ],
+      "boundsMax": [
+        -457.25000705570034,
+        282.0000134408469,
+        241.75000954419374
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0026"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02120",
+      "sourceId": "n02080",
+      "name": "CargoMesh_2080",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack2/CargoMesh_2080",
+      "kind": "visual",
+      "origin": [
+        -379.9999952316284,
+        281.9999933242798,
+        216.00000858306885
+      ],
+      "boundsMin": [
+        -456.3892734657761,
+        280.5999866029036,
+        192.65521889366315
+      ],
+      "boundsMax": [
+        -303.6107169974807,
+        283.400000045656,
+        239.34479827247452
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0003"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02121",
+      "sourceId": "n02081",
+      "name": "CargoMesh_2081",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack2/CargoMesh_2081",
+      "kind": "visual",
+      "origin": [
+        -318.0000066757202,
+        147.00000286102295,
+        191.99999570846558
+      ],
+      "boundsMin": [
+        -322.00000658631325,
+        145.60000217407944,
+        187.9999951541424
+      ],
+      "boundsMax": [
+        -314.0000067651272,
+        148.40000354796646,
+        195.99999626278876
+      ],
+      "triangles": 384,
+      "slots": [
+        "kmat_0012"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02122",
+      "sourceId": "n02082",
+      "name": "CargoMesh_2082",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack2/CargoMesh_2082",
+      "kind": "visual",
+      "origin": [
+        -361.9999885559082,
+        147.00000286102295,
+        191.99999570846558
+      ],
+      "boundsMin": [
+        -365.99998846650124,
+        145.60000217407944,
+        187.9999951541424
+      ],
+      "boundsMax": [
+        -357.99998864531517,
+        148.40000354796646,
+        195.99999626278876
+      ],
+      "triangles": 384,
+      "slots": [
+        "kmat_0012"
+      ],
+      "shadow": true,
+      "fbx": "batch_000.fbx"
+    },
+    {
+      "id": "kpart_02123",
+      "sourceId": "n02083",
+      "name": "CargoMesh_2083",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack2/CargoMesh_2083",
+      "kind": "visual",
+      "origin": [
+        -405.9999942779541,
+        147.00000286102295,
+        191.99999570846558
+      ],
+      "boundsMin": [
+        -409.99999418854713,
+        145.60000217407944,
+        187.9999951541424
+      ],
+      "boundsMax": [
+        -401.99999436736107,
+        148.40000354796646,
+        195.99999626278876
+      ],
+      "triangles": 384,
+      "slots": [
+        "kmat_0012"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02124",
+      "sourceId": "n02084",
+      "name": "CargoMesh_2084",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack2/CargoMesh_2084",
+      "kind": "visual",
+      "origin": [
+        -442.00000762939453,
+        147.00000286102295,
+        191.99999570846558
+      ],
+      "boundsMin": [
+        -446.00000753998756,
+        145.60000217407944,
+        187.9999951541424
+      ],
+      "boundsMax": [
+        -438.0000077188015,
+        148.40000354796646,
+        195.99999626278876
+      ],
+      "triangles": 384,
+      "slots": [
+        "kmat_0012"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02126",
+      "sourceId": "n02086",
+      "name": "CargoMesh_2086",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack2/CargoMesh_2086",
+      "kind": "visual",
+      "origin": [
+        -301.99999809265137,
+        148.00000190734863,
+        30.000001192092896
+      ],
+      "boundsMin": [
+        -310.99999845027924,
+        139.00000154972076,
+        26.750001311302185
+      ],
+      "boundsMax": [
+        -292.9999977350235,
+        157.0000022649765,
+        33.250001072883606
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0003"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02127",
+      "sourceId": "n02087",
+      "name": "CargoMesh_2087",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack2/CargoMesh_2087",
+      "kind": "visual",
+      "origin": [
+        -457.99999237060547,
+        148.00000190734863,
+        30.000001192092896
+      ],
+      "boundsMin": [
+        -466.99999272823334,
+        139.00000154972076,
+        26.750001311302185
+      ],
+      "boundsMax": [
+        -448.9999920129776,
+        157.0000022649765,
+        33.250001072883606
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0003"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02128",
+      "sourceId": "n02088",
+      "name": "CargoMesh_2088",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack2/CargoMesh_2088",
+      "kind": "visual",
+      "origin": [
+        -301.99999809265137,
+        281.9999933242798,
+        30.000001192092896
+      ],
+      "boundsMin": [
+        -310.99999845027924,
+        272.9999929666519,
+        26.750001311302185
+      ],
+      "boundsMax": [
+        -292.9999977350235,
+        290.99999368190765,
+        33.250001072883606
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0003"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02129",
+      "sourceId": "n02089",
+      "name": "CargoMesh_2089",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack2/CargoMesh_2089",
+      "kind": "visual",
+      "origin": [
+        -457.99999237060547,
+        281.9999933242798,
+        30.000001192092896
+      ],
+      "boundsMin": [
+        -466.99999272823334,
+        272.9999929666519,
+        26.750001311302185
+      ],
+      "boundsMax": [
+        -448.9999920129776,
+        290.99999368190765,
+        33.250001072883606
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0003"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02130",
+      "sourceId": "n02090",
+      "name": "CargoMesh_2090",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack2/CargoMesh_2090",
+      "kind": "visual",
+      "origin": [
+        -379.9999952316284,
+        216.00000858306885,
+        184.0000033378601
+      ],
+      "boundsMin": [
+        -463.99999260902405,
+        144.50001120567322,
+        179.50000315904617
+      ],
+      "boundsMax": [
+        -295.9999978542328,
+        287.5000059604645,
+        188.50000351667404
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0028"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02131",
+      "sourceId": "n02091",
+      "name": "CargoMesh_2091",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack2/CargoMesh_2091",
+      "kind": "visual",
+      "origin": [
+        -361.9999885559082,
+        216.00000858306885,
+        189.6999955177307
+      ],
+      "boundsMin": [
+        -364.24998864531517,
+        154.50000762939453,
+        189.0999955125153
+      ],
+      "boundsMax": [
+        -359.74998846650124,
+        277.50000953674316,
+        190.29999552294612
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02132",
+      "sourceId": "n02092",
+      "name": "CargoMesh_2092",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack2/CargoMesh_2092",
+      "kind": "visual",
+      "origin": [
+        -405.9999942779541,
+        216.00000858306885,
+        189.6999955177307
+      ],
+      "boundsMin": [
+        -408.24999436736107,
+        154.50000762939453,
+        189.0999955125153
+      ],
+      "boundsMax": [
+        -403.74999418854713,
+        277.50000953674316,
+        190.29999552294612
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02133",
+      "sourceId": "n02093",
+      "name": "CargoMesh_2093",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack2/CargoMesh_2093",
+      "kind": "visual",
+      "origin": [
+        -379.9999952316284,
+        143.4999942779541,
+        177.99999713897705
+      ],
+      "boundsMin": [
+        -421.99999392032623,
+        141.7499930557607,
+        168.9999955666065
+      ],
+      "boundsMax": [
+        -337.9999965429306,
+        145.2499955001475,
+        186.99999871134762
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02135",
+      "sourceId": "n02095",
+      "name": "CargoMesh_2095",
+      "sourcePath": "Kestrel/InstalledHardware/InsulationCassette2/CargoMesh_2095",
+      "kind": "visual",
+      "origin": [
+        -623.0000019073486,
+        -281.6999912261963,
+        179.99999523162842
+      ],
+      "boundsMin": [
+        -625.2000018954277,
+        -282.94999165609477,
+        177.79999483227732
+      ],
+      "boundsMax": [
+        -620.8000019192696,
+        -280.4499907962978,
+        182.19999563097952
+      ],
+      "triangles": 384,
+      "slots": [
+        "kmat_0012"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02136",
+      "sourceId": "n02096",
+      "name": "CargoMesh_2096",
+      "sourcePath": "Kestrel/InstalledHardware/InsulationCassette2/CargoMesh_2096",
+      "kind": "visual",
+      "origin": [
+        -673.0000019073486,
+        -281.6999912261963,
+        179.99999523162842
+      ],
+      "boundsMin": [
+        -675.2000018954277,
+        -282.94999165609477,
+        177.79999483227732
+      ],
+      "boundsMax": [
+        -670.8000019192696,
+        -280.4499907962978,
+        182.19999563097952
+      ],
+      "triangles": 384,
+      "slots": [
+        "kmat_0012"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02137",
+      "sourceId": "n02097",
+      "name": "CargoMesh_2097",
+      "sourcePath": "Kestrel/InstalledHardware/InsulationCassette2/CargoMesh_2097",
+      "kind": "visual",
+      "origin": [
+        -623.0000019073486,
+        -281.6999912261963,
+        224.00000095367432
+      ],
+      "boundsMin": [
+        -625.2000018954277,
+        -282.94999165609477,
+        221.80000055432322
+      ],
+      "boundsMax": [
+        -620.8000019192696,
+        -280.4499907962978,
+        226.2000013530254
+      ],
+      "triangles": 384,
+      "slots": [
+        "kmat_0012"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02138",
+      "sourceId": "n02098",
+      "name": "CargoMesh_2098",
+      "sourcePath": "Kestrel/InstalledHardware/InsulationCassette2/CargoMesh_2098",
+      "kind": "visual",
+      "origin": [
+        -673.0000019073486,
+        -281.6999912261963,
+        224.00000095367432
+      ],
+      "boundsMin": [
+        -675.2000018954277,
+        -282.94999165609477,
+        221.80000055432322
+      ],
+      "boundsMax": [
+        -670.8000019192696,
+        -280.4499907962978,
+        226.2000013530254
+      ],
+      "triangles": 384,
+      "slots": [
+        "kmat_0012"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02139",
+      "sourceId": "n02099",
+      "name": "CargoMesh_2099",
+      "sourcePath": "Kestrel/InstalledHardware/InsulationCassette2/CargoMesh_2099",
+      "kind": "visual",
+      "origin": [
+        -648.0000019073486,
+        -290.00000953674316,
+        256.9999933242798
+      ],
+      "boundsMin": [
+        -683.0000062346458,
+        -296.30000963807106,
+        250.6999882996083
+      ],
+      "boundsMax": [
+        -612.9999975800515,
+        -283.70000943541527,
+        263.2999983489513
+      ],
+      "triangles": 384,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02140",
+      "sourceId": "n02100",
+      "name": "CargoMesh_2100",
+      "sourcePath": "Kestrel/InstalledHardware/InsulationCassette2/CargoMesh_2100",
+      "kind": "visual",
+      "origin": [
+        -613.9999866485596,
+        -290.00000953674316,
+        256.9999933242798
+      ],
+      "boundsMin": [
+        -616.2499879002571,
+        -297.5000098347664,
+        249.49999186396593
+      ],
+      "boundsMax": [
+        -611.749985396862,
+        -282.50000923871994,
+        264.49999478459364
+      ],
+      "triangles": 384,
+      "slots": [
+        "kmat_0026"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02141",
+      "sourceId": "n02101",
+      "name": "CargoMesh_2101",
+      "sourcePath": "Kestrel/InstalledHardware/InsulationCassette2/CargoMesh_2101",
+      "kind": "visual",
+      "origin": [
+        -682.0000171661377,
+        -290.00000953674316,
+        256.9999933242798
+      ],
+      "boundsMin": [
+        -684.2500184178352,
+        -297.5000098347664,
+        249.49999186396593
+      ],
+      "boundsMax": [
+        -679.7500159144402,
+        -282.50000923871994,
+        264.49999478459364
+      ],
+      "triangles": 384,
+      "slots": [
+        "kmat_0026"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02142",
+      "sourceId": "n02102",
+      "name": "HabitatMesh_2102",
+      "sourcePath": "Kestrel/InstalledHardware/InsulationCassette2/HabitatMesh_2102",
+      "kind": "visual",
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "boundsMin": [
+        -650.5000591278076,
+        -297.00000286102295,
+        229.99999523162842
+      ],
+      "boundsMax": [
+        -645.4999923706055,
+        -279.4999837875366,
+        240.50002098083496
+      ],
+      "triangles": 280,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02145",
+      "sourceId": "n02104",
+      "name": "CargoMesh_2104",
+      "sourcePath": "Kestrel/InstalledHardware/InsulationCassette2/CargoMesh_2104",
+      "kind": "visual",
+      "origin": [
+        -648.0000019073486,
+        -301.5000104904175,
+        201.99999809265137
+      ],
+      "boundsMin": [
+        -687.5000029802322,
+        -305.50001485943784,
+        167.999993276596
+      ],
+      "boundsMax": [
+        -608.500000834465,
+        -297.5000061213971,
+        236.00000290870673
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0003"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02146",
+      "sourceId": "n02105",
+      "name": "CargoMesh_2105",
+      "sourcePath": "Kestrel/InstalledHardware/InsulationCassette2/CargoMesh_2105",
+      "kind": "visual",
+      "origin": [
+        -648.0000019073486,
+        -295.70000171661377,
+        201.99999809265137
+      ],
+      "boundsMin": [
+        -684.0000033378601,
+        -299.45000587701793,
+        171.49999336600294
+      ],
+      "boundsMax": [
+        -612.0000004768372,
+        -291.9499975562096,
+        232.5000028192998
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02147",
+      "sourceId": "n02106",
+      "name": "CargoMesh_2106",
+      "sourcePath": "Kestrel/InstalledHardware/InsulationCassette2/CargoMesh_2106",
+      "kind": "visual",
+      "origin": [
+        -648.0000019073486,
+        -289.80000019073486,
+        201.99999809265137
+      ],
+      "boundsMin": [
+        -680.5000007152557,
+        -293.05000360608096,
+        174.9999934852122
+      ],
+      "boundsMax": [
+        -615.5000030994415,
+        -286.54999677538876,
+        229.00000270009056
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0004"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02148",
+      "sourceId": "n02107",
+      "name": "CargoMesh_2107",
+      "sourcePath": "Kestrel/InstalledHardware/InsulationCassette2/CargoMesh_2107",
+      "kind": "visual",
+      "origin": [
+        -648.0000019073486,
+        -285.80000400543213,
+        186.00000143051147
+      ],
+      "boundsMin": [
+        -673.0000019073486,
+        -287.05000469163065,
+        181.00000068843363
+      ],
+      "boundsMax": [
+        -623.0000019073486,
+        -284.5500033192336,
+        191.00000217258932
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0019"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02149",
+      "sourceId": "n02108",
+      "name": "CargoMesh_2108",
+      "sourcePath": "Kestrel/InstalledHardware/InsulationCassette2/CargoMesh_2108",
+      "kind": "visual",
+      "origin": [
+        -648.0000019073486,
+        -285.80000400543213,
+        201.99999809265137
+      ],
+      "boundsMin": [
+        -673.0000019073486,
+        -287.05000469163065,
+        196.99999735057352
+      ],
+      "boundsMax": [
+        -623.0000019073486,
+        -284.5500033192336,
+        206.9999988347292
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0019"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02150",
+      "sourceId": "n02109",
+      "name": "CargoMesh_2109",
+      "sourcePath": "Kestrel/InstalledHardware/InsulationCassette2/CargoMesh_2109",
+      "kind": "visual",
+      "origin": [
+        -648.0000019073486,
+        -285.80000400543213,
+        218.00000667572021
+      ],
+      "boundsMin": [
+        -673.0000019073486,
+        -287.05000469163065,
+        213.00000593364237
+      ],
+      "boundsMax": [
+        -623.0000019073486,
+        -284.5500033192336,
+        223.00000741779806
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0019"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02151",
+      "sourceId": "n02110",
+      "name": "CargoMesh_2110",
+      "sourcePath": "Kestrel/InstalledHardware/InsulationCassette2/CargoMesh_2110",
+      "kind": "visual",
+      "origin": [
+        -648.0000019073486,
+        -283.50000381469727,
+        179.99999523162842
+      ],
+      "boundsMin": [
+        -679.0000021457672,
+        -284.6000040469169,
+        178.7499949748218
+      ],
+      "boundsMax": [
+        -617.00000166893,
+        -282.4000035824776,
+        181.24999548843505
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0026"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02152",
+      "sourceId": "n02111",
+      "name": "CargoMesh_2111",
+      "sourcePath": "Kestrel/InstalledHardware/InsulationCassette2/CargoMesh_2111",
+      "kind": "visual",
+      "origin": [
+        -648.0000019073486,
+        -283.50000381469727,
+        224.00000095367432
+      ],
+      "boundsMin": [
+        -679.0000021457672,
+        -284.6000040469169,
+        222.75000069686772
+      ],
+      "boundsMax": [
+        -617.00000166893,
+        -282.4000035824776,
+        225.25000121048092
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0026"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02154",
+      "sourceId": "n02113",
+      "name": "HabitatMesh_2113",
+      "sourcePath": "Kestrel/InstalledHardware/ReliabilityController2/HabitatMesh_2113",
+      "kind": "visual",
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "boundsMin": [
+        -917.0000076293945,
+        15.200001001358032,
+        199.19999837875366
+      ],
+      "boundsMax": [
+        -906.2000274658203,
+        18.800002336502075,
+        230.7999849319458
+      ],
+      "triangles": 520,
+      "slots": [
+        "kmat_0026"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02155",
+      "sourceId": "n02114",
+      "name": "HabitatMesh_2114",
+      "sourcePath": "Kestrel/InstalledHardware/ReliabilityController2/HabitatMesh_2114",
+      "kind": "visual",
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "boundsMin": [
+        -917.0000076293945,
+        67.1999990940094,
+        199.19999837875366
+      ],
+      "boundsMax": [
+        -906.2000274658203,
+        70.80000638961792,
+        230.7999849319458
+      ],
+      "triangles": 520,
+      "slots": [
+        "kmat_0026"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02156",
+      "sourceId": "n02115",
+      "name": "ServiceMesh_2115",
+      "sourcePath": "Kestrel/InstalledHardware/ReliabilityController2/ServiceMesh_2115",
+      "kind": "visual",
+      "origin": [
+        -913.700008392334,
+        43.00000071525574,
+        209.99999046325684
+      ],
+      "boundsMin": [
+        -914.9500084109604,
+        27.000001072883606,
+        208.74999044463038
+      ],
+      "boundsMax": [
+        -912.4500083737075,
+        59.00000035762787,
+        211.2499904818833
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02157",
+      "sourceId": "n02116",
+      "name": "ServiceMesh_2116",
+      "sourcePath": "Kestrel/InstalledHardware/ReliabilityController2/ServiceMesh_2116",
+      "kind": "visual",
+      "origin": [
+        -913.700008392334,
+        43.00000071525574,
+        217.00000762939453
+      ],
+      "boundsMin": [
+        -914.9500084109604,
+        27.000001072883606,
+        215.75000761076808
+      ],
+      "boundsMax": [
+        -912.4500083737075,
+        59.00000035762787,
+        218.25000764802098
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02158",
+      "sourceId": "n02117",
+      "name": "ServiceMesh_2117",
+      "sourcePath": "Kestrel/InstalledHardware/ReliabilityController2/ServiceMesh_2117",
+      "kind": "visual",
+      "origin": [
+        -910.0000381469727,
+        27.000001072883606,
+        192.99999475479126
+      ],
+      "boundsMin": [
+        -913.0000387236477,
+        24.60000105202198,
+        190.5999940901995
+      ],
+      "boundsMax": [
+        -907.0000375702976,
+        29.40000109374523,
+        195.39999541938303
+      ],
+      "triangles": 384,
+      "slots": [
+        "kmat_0012"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02159",
+      "sourceId": "n02118",
+      "name": "HabitatMesh_2118",
+      "sourcePath": "Kestrel/InstalledHardware/ReliabilityController2/HabitatMesh_2118",
+      "kind": "visual",
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "boundsMin": [
+        -930.2068710327148,
+        27.000001072883606,
+        191.69999361038208
+      ],
+      "boundsMax": [
+        -905.7000160217285,
+        78.29985618591309,
+        248.48275184631348
+      ],
+      "triangles": 280,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02160",
+      "sourceId": "n02119",
+      "name": "ServiceMesh_2119",
+      "sourcePath": "Kestrel/InstalledHardware/ReliabilityController2/ServiceMesh_2119",
+      "kind": "visual",
+      "origin": [
+        -910.0000381469727,
+        43.00000071525574,
+        192.99999475479126
+      ],
+      "boundsMin": [
+        -913.0000387236477,
+        40.60000069439411,
+        190.5999940901995
+      ],
+      "boundsMax": [
+        -907.0000375702976,
+        45.40000073611736,
+        195.39999541938303
+      ],
+      "triangles": 384,
+      "slots": [
+        "kmat_0012"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02161",
+      "sourceId": "n02120",
+      "name": "HabitatMesh_2120",
+      "sourcePath": "Kestrel/InstalledHardware/ReliabilityController2/HabitatMesh_2120",
+      "kind": "visual",
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "boundsMin": [
+        -930.2068710327148,
+        43.00000071525574,
+        191.69999361038208
+      ],
+      "boundsMax": [
+        -905.7000160217285,
+        80.2198588848114,
+        248.48275184631348
+      ],
+      "triangles": 280,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02162",
+      "sourceId": "n02121",
+      "name": "ServiceMesh_2121",
+      "sourcePath": "Kestrel/InstalledHardware/ReliabilityController2/ServiceMesh_2121",
+      "kind": "visual",
+      "origin": [
+        -910.0000381469727,
+        58.99999737739563,
+        192.99999475479126
+      ],
+      "boundsMin": [
+        -913.0000387236477,
+        56.599997356534004,
+        190.5999940901995
+      ],
+      "boundsMax": [
+        -907.0000375702976,
+        61.399997398257256,
+        195.39999541938303
+      ],
+      "triangles": 384,
+      "slots": [
+        "kmat_0012"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02163",
+      "sourceId": "n02122",
+      "name": "HabitatMesh_2122",
+      "sourcePath": "Kestrel/InstalledHardware/ReliabilityController2/HabitatMesh_2122",
+      "kind": "visual",
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "boundsMin": [
+        -930.2068710327148,
+        58.99999737739563,
+        191.69999361038208
+      ],
+      "boundsMax": [
+        -905.7000160217285,
+        82.13985562324524,
+        248.48275184631348
+      ],
+      "triangles": 280,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02164",
+      "sourceId": "n02123",
+      "name": "HabitatMesh_2123",
+      "sourcePath": "Kestrel/InstalledHardware/ReliabilityController2/HabitatMesh_2123",
+      "kind": "visual",
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "boundsMin": [
+        -932.7000617980957,
+        42.38841533660889,
+        237.3701810836792
+      ],
+      "boundsMax": [
+        -927.299976348877,
+        86.61158680915833,
+        252.62982845306396
+      ],
+      "triangles": 40,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02165",
+      "sourceId": "n02124",
+      "name": "ServiceMesh_2124",
+      "sourcePath": "Kestrel/InstalledHardware/ReliabilityController2/ServiceMesh_2124",
+      "kind": "visual",
+      "origin": [
+        -917.0000076293945,
+        23.999999463558197,
+        229.99999523162842
+      ],
+      "boundsMin": [
+        -918.250007648021,
+        20.999999530613422,
+        227.49999519437551
+      ],
+      "boundsMax": [
+        -915.7500076107681,
+        26.99999939650297,
+        232.49999526888132
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0012"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02166",
+      "sourceId": "n02125",
+      "name": "ServiceMesh_2125",
+      "sourcePath": "Kestrel/InstalledHardware/ReliabilityController2/ServiceMesh_2125",
+      "kind": "visual",
+      "origin": [
+        -917.0000076293945,
+        62.00000047683716,
+        229.99999523162842
+      ],
+      "boundsMin": [
+        -918.250007648021,
+        59.000000543892384,
+        227.49999519437551
+      ],
+      "boundsMax": [
+        -915.7500076107681,
+        65.00000040978193,
+        232.49999526888132
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0012"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02167",
+      "sourceId": "n02126",
+      "name": "ServiceMesh_2126",
+      "sourcePath": "Kestrel/InstalledHardware/ReliabilityController2/ServiceMesh_2126",
+      "kind": "visual",
+      "origin": [
+        -911.4999771118164,
+        43.00000071525574,
+        229.99999523162842
+      ],
+      "boundsMin": [
+        -912.7499771304429,
+        36.500000953674316,
+        228.74999521300197
+      ],
+      "boundsMax": [
+        -910.24997709319,
+        49.50000047683716,
+        231.24999525025487
+      ],
+      "triangles": 12,
+      "slots": [
+        "kmat_0110"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02170",
+      "sourceId": "n02128",
+      "name": "ServiceMesh_2128",
+      "sourcePath": "Kestrel/InstalledHardware/ReliabilityController2/ServiceMesh_2128",
+      "kind": "visual",
+      "origin": [
+        -935.9999656677246,
+        43.00000071525574,
+        210.99998950958252
+      ],
+      "boundsMin": [
+        -942.9999698579309,
+        5.0000011920928955,
+        182.4999857068062
+      ],
+      "boundsMax": [
+        -928.9999614775184,
+        81.00000023841858,
+        239.49999331235884
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0003"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02171",
+      "sourceId": "n02129",
+      "name": "ServiceMesh_2129",
+      "sourcePath": "Kestrel/InstalledHardware/ReliabilityController2/ServiceMesh_2129",
+      "kind": "visual",
+      "origin": [
+        -925.0,
+        43.00000071525574,
+        210.99998950958252
+      ],
+      "boundsMin": [
+        -930.0000035196543,
+        9.49999988079071,
+        186.49998558759683
+      ],
+      "boundsMax": [
+        -919.9999964803457,
+        76.50000154972076,
+        235.4999934315682
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0028"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02172",
+      "sourceId": "n02130",
+      "name": "ServiceMesh_2130",
+      "sourcePath": "Kestrel/InstalledHardware/ReliabilityController2/ServiceMesh_2130",
+      "kind": "visual",
+      "origin": [
+        -918.0000305175781,
+        43.00000071525574,
+        213.0000114440918
+      ],
+      "boundsMin": [
+        -921.2500322639942,
+        20.500001311302185,
+        200.00001005530362
+      ],
+      "boundsMax": [
+        -914.7500287711621,
+        65.50000011920929,
+        226.00001283287997
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0004"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02173",
+      "sourceId": "n02131",
+      "name": "ServiceMesh_2131",
+      "sourcePath": "Kestrel/InstalledHardware/ReliabilityController2/ServiceMesh_2131",
+      "kind": "visual",
+      "origin": [
+        -915.9999847412109,
+        43.00000071525574,
+        192.99999475479126
+      ],
+      "boundsMin": [
+        -919.4999856978654,
+        19.500000774860382,
+        187.99999411106114
+      ],
+      "boundsMax": [
+        -912.4999837845564,
+        66.50000065565109,
+        197.99999539852138
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0000"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02786",
+      "sourceId": "fixture/CargoBerths/Berth2/SupportBed",
+      "name": "SupportBed",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth2/SupportBed",
+      "kind": "visual",
+      "origin": [
+        -330.9999942779541,
+        -216.00000858306885,
+        189.04999494552612
+      ],
+      "boundsMin": [
+        -335.9999943524599,
+        -275.0000059604645,
+        188.49999494850636
+      ],
+      "boundsMax": [
+        -325.9999942034483,
+        -157.00001120567322,
+        189.5999949425459
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0252"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02789",
+      "sourceId": "fixture/CargoBerths/Berth2/SupportBed2",
+      "name": "SupportBed2",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth2/SupportBed2",
+      "kind": "visual",
+      "origin": [
+        -379.9999952316284,
+        -216.00000858306885,
+        189.04999494552612
+      ],
+      "boundsMin": [
+        -384.9999953061342,
+        -275.0000059604645,
+        188.49999494850636
+      ],
+      "boundsMax": [
+        -374.9999951571226,
+        -157.00001120567322,
+        189.5999949425459
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0252"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02792",
+      "sourceId": "fixture/CargoBerths/Berth2/SupportBed3",
+      "name": "SupportBed3",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth2/SupportBed3",
+      "kind": "visual",
+      "origin": [
+        -428.99999618530273,
+        -216.00000858306885,
+        189.04999494552612
+      ],
+      "boundsMin": [
+        -433.99999625980854,
+        -275.0000059604645,
+        188.49999494850636
+      ],
+      "boundsMax": [
+        -423.9999961107969,
+        -157.00001120567322,
+        189.5999949425459
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0252"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02795",
+      "sourceId": "fixture/CargoBerths/Berth2/GuideRail",
+      "name": "GuideRail",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth2/GuideRail",
+      "kind": "visual",
+      "origin": [
+        -319.9999809265137,
+        -216.00000858306885,
+        191.0499930381775
+      ],
+      "boundsMin": [
+        -322.24998101592064,
+        -281.00000619888306,
+        188.4999930858612
+      ],
+      "boundsMax": [
+        -317.7499808371067,
+        -151.00001096725464,
+        193.59999299049377
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0252"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02798",
+      "sourceId": "fixture/CargoBerths/Berth2/WearStrip",
+      "name": "WearStrip",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth2/WearStrip",
+      "kind": "visual",
+      "origin": [
+        -319.9999809265137,
+        -216.00000858306885,
+        193.7999963760376
+      ],
+      "boundsMin": [
+        -320.9499808959663,
+        -272.50000834465027,
+        193.4999963734299
+      ],
+      "boundsMax": [
+        -319.04998095706105,
+        -159.50000882148743,
+        194.0999963786453
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0246"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02799",
+      "sourceId": "fixture/CargoBerths/Berth2/LatchBody",
+      "name": "LatchBody",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth2/LatchBody",
+      "kind": "visual",
+      "origin": [
+        -319.9999809265137,
+        -264.0000104904175,
+        191.94999933242798
+      ],
+      "boundsMin": [
+        -324.4999811053276,
+        -271.0000105202198,
+        188.4999994188547
+      ],
+      "boundsMax": [
+        -315.49998074769974,
+        -257.00001046061516,
+        195.39999924600124
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0253"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02803",
+      "sourceId": "fixture/CargoBerths/Berth2/CaptiveLatch/LatchLever",
+      "name": "LatchLever",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth2/CaptiveLatch/LatchLever",
+      "kind": "visual",
+      "origin": [
+        -316.29998683929443,
+        -264.0000104904175,
+        196.2999939918518
+      ],
+      "boundsMin": [
+        -321.2999876927614,
+        -265.75001127682924,
+        195.39999403059483
+      ],
+      "boundsMax": [
+        -311.29998598582745,
+        -262.2500097040057,
+        197.1999939531088
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0254"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02804",
+      "sourceId": "fixture/CargoBerths/Berth2/LatchBody2",
+      "name": "LatchBody2",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth2/LatchBody2",
+      "kind": "visual",
+      "origin": [
+        -319.9999809265137,
+        -168.00000667572021,
+        191.94999933242798
+      ],
+      "boundsMin": [
+        -324.4999811053276,
+        -175.00000670552254,
+        188.4999994188547
+      ],
+      "boundsMax": [
+        -315.49998074769974,
+        -161.0000066459179,
+        195.39999924600124
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0253"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02808",
+      "sourceId": "fixture/CargoBerths/Berth2/_Node3D_222/LatchLever",
+      "name": "LatchLever",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth2/_Node3D_222/LatchLever",
+      "kind": "visual",
+      "origin": [
+        -316.29998683929443,
+        -168.00000667572021,
+        196.2999939918518
+      ],
+      "boundsMin": [
+        -321.2999876927614,
+        -169.75000746213198,
+        195.39999403059483
+      ],
+      "boundsMax": [
+        -311.29998598582745,
+        -166.25000588930845,
+        197.1999939531088
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0254"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02809",
+      "sourceId": "fixture/CargoBerths/Berth2/AlignmentMark",
+      "name": "AlignmentMark",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth2/AlignmentMark",
+      "kind": "visual",
+      "origin": [
+        -319.9999809265137,
+        -152.00001001358032,
+        194.20000314712524
+      ],
+      "boundsMin": [
+        -324.4999811053276,
+        -154.00000996887684,
+        193.60000314190984
+      ],
+      "boundsMax": [
+        -315.49998074769974,
+        -150.0000100582838,
+        194.80000315234065
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0254"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02810",
+      "sourceId": "fixture/CargoBerths/Berth2/GuideRail2",
+      "name": "GuideRail2",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth2/GuideRail2",
+      "kind": "visual",
+      "origin": [
+        -440.00000953674316,
+        -216.00000858306885,
+        191.0499930381775
+      ],
+      "boundsMin": [
+        -442.25000962615013,
+        -281.00000619888306,
+        188.4999930858612
+      ],
+      "boundsMax": [
+        -437.7500094473362,
+        -151.00001096725464,
+        193.59999299049377
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0252"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02813",
+      "sourceId": "fixture/CargoBerths/Berth2/WearStrip2",
+      "name": "WearStrip2",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth2/WearStrip2",
+      "kind": "visual",
+      "origin": [
+        -440.00000953674316,
+        -216.00000858306885,
+        193.7999963760376
+      ],
+      "boundsMin": [
+        -440.9500095061958,
+        -272.50000834465027,
+        193.4999963734299
+      ],
+      "boundsMax": [
+        -439.05000956729054,
+        -159.50000882148743,
+        194.0999963786453
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0246"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02814",
+      "sourceId": "fixture/CargoBerths/Berth2/LatchBody3",
+      "name": "LatchBody3",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth2/LatchBody3",
+      "kind": "visual",
+      "origin": [
+        -440.00000953674316,
+        -264.0000104904175,
+        191.94999933242798
+      ],
+      "boundsMin": [
+        -444.5000097155571,
+        -271.0000105202198,
+        188.4999994188547
+      ],
+      "boundsMax": [
+        -435.50000935792923,
+        -257.00001046061516,
+        195.39999924600124
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0253"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02818",
+      "sourceId": "fixture/CargoBerths/Berth2/_Node3D_232/LatchLever",
+      "name": "LatchLever",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth2/_Node3D_232/LatchLever",
+      "kind": "visual",
+      "origin": [
+        -443.7000274658203,
+        -264.0000104904175,
+        196.2999939918518
+      ],
+      "boundsMin": [
+        -448.7000283192873,
+        -265.75001127682924,
+        195.39999403059483
+      ],
+      "boundsMax": [
+        -438.7000266123533,
+        -262.2500097040057,
+        197.1999939531088
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0254"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02819",
+      "sourceId": "fixture/CargoBerths/Berth2/LatchBody4",
+      "name": "LatchBody4",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth2/LatchBody4",
+      "kind": "visual",
+      "origin": [
+        -440.00000953674316,
+        -168.00000667572021,
+        191.94999933242798
+      ],
+      "boundsMin": [
+        -444.5000097155571,
+        -175.00000670552254,
+        188.4999994188547
+      ],
+      "boundsMax": [
+        -435.50000935792923,
+        -161.0000066459179,
+        195.39999924600124
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0253"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02823",
+      "sourceId": "fixture/CargoBerths/Berth2/_Node3D_237/LatchLever",
+      "name": "LatchLever",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth2/_Node3D_237/LatchLever",
+      "kind": "visual",
+      "origin": [
+        -443.7000274658203,
+        -168.00000667572021,
+        196.2999939918518
+      ],
+      "boundsMin": [
+        -448.7000283192873,
+        -169.75000746213198,
+        195.39999403059483
+      ],
+      "boundsMax": [
+        -438.7000266123533,
+        -166.25000588930845,
+        197.1999939531088
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0254"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02824",
+      "sourceId": "fixture/CargoBerths/Berth2/AlignmentMark2",
+      "name": "AlignmentMark2",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth2/AlignmentMark2",
+      "kind": "visual",
+      "origin": [
+        -440.00000953674316,
+        -152.00001001358032,
+        194.20000314712524
+      ],
+      "boundsMin": [
+        -444.5000097155571,
+        -154.00000996887684,
+        193.60000314190984
+      ],
+      "boundsMax": [
+        -435.50000935792923,
+        -150.0000100582838,
+        194.80000315234065
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0254"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02825",
+      "sourceId": "fixture/CargoBerths/Berth2/BackStop",
+      "name": "BackStop",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth2/BackStop",
+      "kind": "visual",
+      "origin": [
+        -379.9999952316284,
+        -280.9999942779541,
+        190.6499981880188
+      ],
+      "boundsMin": [
+        -423.99999499320984,
+        -283.74999426305294,
+        188.4999981150031
+      ],
+      "boundsMax": [
+        -335.999995470047,
+        -278.24999429285526,
+        192.7999982610345
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0246"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02828",
+      "sourceId": "fixture/CargoBerths/Berth2/CapacityPlate",
+      "name": "CapacityPlate",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth2/CapacityPlate",
+      "kind": "visual",
+      "origin": [
+        -307.99999237060547,
+        -216.00000858306885,
+        167.99999475479126
+      ],
+      "boundsMin": [
+        -309.74999237805605,
+        -271.00000977516174,
+        151.49999409914017
+      ],
+      "boundsMax": [
+        -306.2499923631549,
+        -161.00000739097595,
+        184.49999541044235
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0253"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02835",
+      "sourceId": "fixture/CargoBerths/Berth2/CapacityCell",
+      "name": "CapacityCell",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth2/CapacityCell",
+      "kind": "visual",
+      "origin": [
+        -305.7999849319458,
+        -231.7500114440918,
+        156.49999380111694
+      ],
+      "boundsMin": [
+        -306.14998494274914,
+        -235.75001135468483,
+        155.59999383985996
+      ],
+      "boundsMax": [
+        -305.44998492114246,
+        -227.75001153349876,
+        157.39999376237392
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0255"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02836",
+      "sourceId": "fixture/CargoBerths/Berth2/CapacityCell2",
+      "name": "CapacityCell2",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth2/CapacityCell2",
+      "kind": "visual",
+      "origin": [
+        -305.7999849319458,
+        -221.25000953674316,
+        156.49999380111694
+      ],
+      "boundsMin": [
+        -306.14998494274914,
+        -225.2500094473362,
+        155.59999383985996
+      ],
+      "boundsMax": [
+        -305.44998492114246,
+        -217.25000962615013,
+        157.39999376237392
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0255"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02837",
+      "sourceId": "fixture/CargoBerths/Berth2/CapacityCell3",
+      "name": "CapacityCell3",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth2/CapacityCell3",
+      "kind": "visual",
+      "origin": [
+        -305.7999849319458,
+        -210.75000762939453,
+        156.49999380111694
+      ],
+      "boundsMin": [
+        -306.14998494274914,
+        -214.75000753998756,
+        155.59999383985996
+      ],
+      "boundsMax": [
+        -305.44998492114246,
+        -206.7500077188015,
+        157.39999376237392
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0255"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02838",
+      "sourceId": "fixture/CargoBerths/Berth2/CapacityCell4",
+      "name": "CapacityCell4",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth2/CapacityCell4",
+      "kind": "visual",
+      "origin": [
+        -305.7999849319458,
+        -200.2500057220459,
+        156.49999380111694
+      ],
+      "boundsMin": [
+        -306.14998494274914,
+        -204.25000563263893,
+        155.59999383985996
+      ],
+      "boundsMax": [
+        -305.44998492114246,
+        -196.25000581145287,
+        157.39999376237392
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0255"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02898",
+      "sourceId": "fixture/CargoBerths/Berth4/SupportBed",
+      "name": "SupportBed",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth4/SupportBed",
+      "kind": "visual",
+      "origin": [
+        -330.9999942779541,
+        216.00000858306885,
+        189.04999494552612
+      ],
+      "boundsMin": [
+        -335.9999943524599,
+        157.00001120567322,
+        188.49999494850636
+      ],
+      "boundsMax": [
+        -325.9999942034483,
+        275.0000059604645,
+        189.5999949425459
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0252"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02901",
+      "sourceId": "fixture/CargoBerths/Berth4/SupportBed2",
+      "name": "SupportBed2",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth4/SupportBed2",
+      "kind": "visual",
+      "origin": [
+        -379.9999952316284,
+        216.00000858306885,
+        189.04999494552612
+      ],
+      "boundsMin": [
+        -384.9999953061342,
+        157.00001120567322,
+        188.49999494850636
+      ],
+      "boundsMax": [
+        -374.9999951571226,
+        275.0000059604645,
+        189.5999949425459
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0252"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02904",
+      "sourceId": "fixture/CargoBerths/Berth4/SupportBed3",
+      "name": "SupportBed3",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth4/SupportBed3",
+      "kind": "visual",
+      "origin": [
+        -428.99999618530273,
+        216.00000858306885,
+        189.04999494552612
+      ],
+      "boundsMin": [
+        -433.99999625980854,
+        157.00001120567322,
+        188.49999494850636
+      ],
+      "boundsMax": [
+        -423.9999961107969,
+        275.0000059604645,
+        189.5999949425459
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0252"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02907",
+      "sourceId": "fixture/CargoBerths/Berth4/GuideRail",
+      "name": "GuideRail",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth4/GuideRail",
+      "kind": "visual",
+      "origin": [
+        -319.9999809265137,
+        216.00000858306885,
+        191.0499930381775
+      ],
+      "boundsMin": [
+        -322.24998101592064,
+        151.00001096725464,
+        188.4999930858612
+      ],
+      "boundsMax": [
+        -317.7499808371067,
+        281.00000619888306,
+        193.59999299049377
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0252"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02910",
+      "sourceId": "fixture/CargoBerths/Berth4/WearStrip",
+      "name": "WearStrip",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth4/WearStrip",
+      "kind": "visual",
+      "origin": [
+        -319.9999809265137,
+        216.00000858306885,
+        193.7999963760376
+      ],
+      "boundsMin": [
+        -320.9499808959663,
+        159.50000882148743,
+        193.4999963734299
+      ],
+      "boundsMax": [
+        -319.04998095706105,
+        272.50000834465027,
+        194.0999963786453
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0246"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02911",
+      "sourceId": "fixture/CargoBerths/Berth4/LatchBody",
+      "name": "LatchBody",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth4/LatchBody",
+      "kind": "visual",
+      "origin": [
+        -319.9999809265137,
+        168.00000667572021,
+        191.94999933242798
+      ],
+      "boundsMin": [
+        -324.4999811053276,
+        161.0000066459179,
+        188.4999994188547
+      ],
+      "boundsMax": [
+        -315.49998074769974,
+        175.00000670552254,
+        195.39999924600124
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0253"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02915",
+      "sourceId": "fixture/CargoBerths/Berth4/CaptiveLatch/LatchLever",
+      "name": "LatchLever",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth4/CaptiveLatch/LatchLever",
+      "kind": "visual",
+      "origin": [
+        -316.29998683929443,
+        168.00000667572021,
+        196.2999939918518
+      ],
+      "boundsMin": [
+        -321.2999876927614,
+        166.25000588930845,
+        195.39999403059483
+      ],
+      "boundsMax": [
+        -311.29998598582745,
+        169.75000746213198,
+        197.1999939531088
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0254"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02916",
+      "sourceId": "fixture/CargoBerths/Berth4/LatchBody2",
+      "name": "LatchBody2",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth4/LatchBody2",
+      "kind": "visual",
+      "origin": [
+        -319.9999809265137,
+        264.0000104904175,
+        191.94999933242798
+      ],
+      "boundsMin": [
+        -324.4999811053276,
+        257.00001046061516,
+        188.4999994188547
+      ],
+      "boundsMax": [
+        -315.49998074769974,
+        271.0000105202198,
+        195.39999924600124
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0253"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02920",
+      "sourceId": "fixture/CargoBerths/Berth4/_Node3D_326/LatchLever",
+      "name": "LatchLever",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth4/_Node3D_326/LatchLever",
+      "kind": "visual",
+      "origin": [
+        -316.29998683929443,
+        264.0000104904175,
+        196.2999939918518
+      ],
+      "boundsMin": [
+        -321.2999876927614,
+        262.2500097040057,
+        195.39999403059483
+      ],
+      "boundsMax": [
+        -311.29998598582745,
+        265.75001127682924,
+        197.1999939531088
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0254"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02921",
+      "sourceId": "fixture/CargoBerths/Berth4/AlignmentMark",
+      "name": "AlignmentMark",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth4/AlignmentMark",
+      "kind": "visual",
+      "origin": [
+        -319.9999809265137,
+        152.00001001358032,
+        194.20000314712524
+      ],
+      "boundsMin": [
+        -324.4999811053276,
+        150.0000100582838,
+        193.60000314190984
+      ],
+      "boundsMax": [
+        -315.49998074769974,
+        154.00000996887684,
+        194.80000315234065
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0254"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02922",
+      "sourceId": "fixture/CargoBerths/Berth4/GuideRail2",
+      "name": "GuideRail2",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth4/GuideRail2",
+      "kind": "visual",
+      "origin": [
+        -440.00000953674316,
+        216.00000858306885,
+        191.0499930381775
+      ],
+      "boundsMin": [
+        -442.25000962615013,
+        151.00001096725464,
+        188.4999930858612
+      ],
+      "boundsMax": [
+        -437.7500094473362,
+        281.00000619888306,
+        193.59999299049377
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0252"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02925",
+      "sourceId": "fixture/CargoBerths/Berth4/WearStrip2",
+      "name": "WearStrip2",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth4/WearStrip2",
+      "kind": "visual",
+      "origin": [
+        -440.00000953674316,
+        216.00000858306885,
+        193.7999963760376
+      ],
+      "boundsMin": [
+        -440.9500095061958,
+        159.50000882148743,
+        193.4999963734299
+      ],
+      "boundsMax": [
+        -439.05000956729054,
+        272.50000834465027,
+        194.0999963786453
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0246"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02926",
+      "sourceId": "fixture/CargoBerths/Berth4/LatchBody3",
+      "name": "LatchBody3",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth4/LatchBody3",
+      "kind": "visual",
+      "origin": [
+        -440.00000953674316,
+        168.00000667572021,
+        191.94999933242798
+      ],
+      "boundsMin": [
+        -444.5000097155571,
+        161.0000066459179,
+        188.4999994188547
+      ],
+      "boundsMax": [
+        -435.50000935792923,
+        175.00000670552254,
+        195.39999924600124
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0253"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02930",
+      "sourceId": "fixture/CargoBerths/Berth4/_Node3D_336/LatchLever",
+      "name": "LatchLever",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth4/_Node3D_336/LatchLever",
+      "kind": "visual",
+      "origin": [
+        -443.7000274658203,
+        168.00000667572021,
+        196.2999939918518
+      ],
+      "boundsMin": [
+        -448.7000283192873,
+        166.25000588930845,
+        195.39999403059483
+      ],
+      "boundsMax": [
+        -438.7000266123533,
+        169.75000746213198,
+        197.1999939531088
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0254"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02931",
+      "sourceId": "fixture/CargoBerths/Berth4/LatchBody4",
+      "name": "LatchBody4",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth4/LatchBody4",
+      "kind": "visual",
+      "origin": [
+        -440.00000953674316,
+        264.0000104904175,
+        191.94999933242798
+      ],
+      "boundsMin": [
+        -444.5000097155571,
+        257.00001046061516,
+        188.4999994188547
+      ],
+      "boundsMax": [
+        -435.50000935792923,
+        271.0000105202198,
+        195.39999924600124
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0253"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02935",
+      "sourceId": "fixture/CargoBerths/Berth4/_Node3D_341/LatchLever",
+      "name": "LatchLever",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth4/_Node3D_341/LatchLever",
+      "kind": "visual",
+      "origin": [
+        -443.7000274658203,
+        264.0000104904175,
+        196.2999939918518
+      ],
+      "boundsMin": [
+        -448.7000283192873,
+        262.2500097040057,
+        195.39999403059483
+      ],
+      "boundsMax": [
+        -438.7000266123533,
+        265.75001127682924,
+        197.1999939531088
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0254"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02936",
+      "sourceId": "fixture/CargoBerths/Berth4/AlignmentMark2",
+      "name": "AlignmentMark2",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth4/AlignmentMark2",
+      "kind": "visual",
+      "origin": [
+        -440.00000953674316,
+        152.00001001358032,
+        194.20000314712524
+      ],
+      "boundsMin": [
+        -444.5000097155571,
+        150.0000100582838,
+        193.60000314190984
+      ],
+      "boundsMax": [
+        -435.50000935792923,
+        154.00000996887684,
+        194.80000315234065
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0254"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02937",
+      "sourceId": "fixture/CargoBerths/Berth4/BackStop",
+      "name": "BackStop",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth4/BackStop",
+      "kind": "visual",
+      "origin": [
+        -379.9999952316284,
+        280.9999942779541,
+        190.6499981880188
+      ],
+      "boundsMin": [
+        -423.99999499320984,
+        278.24999429285526,
+        188.4999981150031
+      ],
+      "boundsMax": [
+        -335.999995470047,
+        283.74999426305294,
+        192.7999982610345
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0246"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02940",
+      "sourceId": "fixture/CargoBerths/Berth4/CapacityPlate",
+      "name": "CapacityPlate",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth4/CapacityPlate",
+      "kind": "visual",
+      "origin": [
+        -307.99999237060547,
+        216.00000858306885,
+        167.99999475479126
+      ],
+      "boundsMin": [
+        -309.74999237805605,
+        161.00000739097595,
+        151.49999409914017
+      ],
+      "boundsMax": [
+        -306.2499923631549,
+        271.00000977516174,
+        184.49999541044235
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0253"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02947",
+      "sourceId": "fixture/CargoBerths/Berth4/CapacityCell",
+      "name": "CapacityCell",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth4/CapacityCell",
+      "kind": "visual",
+      "origin": [
+        -305.7999849319458,
+        200.2500057220459,
+        156.49999380111694
+      ],
+      "boundsMin": [
+        -306.14998494274914,
+        196.25000581145287,
+        155.59999383985996
+      ],
+      "boundsMax": [
+        -305.44998492114246,
+        204.25000563263893,
+        157.39999376237392
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0255"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02948",
+      "sourceId": "fixture/CargoBerths/Berth4/CapacityCell2",
+      "name": "CapacityCell2",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth4/CapacityCell2",
+      "kind": "visual",
+      "origin": [
+        -305.7999849319458,
+        210.75000762939453,
+        156.49999380111694
+      ],
+      "boundsMin": [
+        -306.14998494274914,
+        206.7500077188015,
+        155.59999383985996
+      ],
+      "boundsMax": [
+        -305.44998492114246,
+        214.75000753998756,
+        157.39999376237392
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0255"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02949",
+      "sourceId": "fixture/CargoBerths/Berth4/CapacityCell3",
+      "name": "CapacityCell3",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth4/CapacityCell3",
+      "kind": "visual",
+      "origin": [
+        -305.7999849319458,
+        221.25000953674316,
+        156.49999380111694
+      ],
+      "boundsMin": [
+        -306.14998494274914,
+        217.25000962615013,
+        155.59999383985996
+      ],
+      "boundsMax": [
+        -305.44998492114246,
+        225.2500094473362,
+        157.39999376237392
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0255"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kpart_02950",
+      "sourceId": "fixture/CargoBerths/Berth4/CapacityCell4",
+      "name": "CapacityCell4",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth4/CapacityCell4",
+      "kind": "visual",
+      "origin": [
+        -305.7999849319458,
+        231.7500114440918,
+        156.49999380111694
+      ],
+      "boundsMin": [
+        -306.14998494274914,
+        227.75001153349876,
+        155.59999383985996
+      ],
+      "boundsMax": [
+        -305.44998492114246,
+        235.75001135468483,
+        157.39999376237392
+      ],
+      "triangles": 224,
+      "slots": [
+        "kmat_0255"
+      ],
+      "shadow": true,
+      "fbx": "batch_001.fbx"
+    }
+  ],
+  "colliders": [
+    {
+      "id": "kcontact_0000",
+      "sourceId": "n01959",
+      "name": "CollisionShape_1959",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack1/CargoMesh_1957/StaticBody_1958/CollisionShape_1959",
+      "kind": "collision",
+      "origin": [
+        -301.99999809265137,
+        -148.00000190734863,
+        135.0000023841858
+      ],
+      "boundsMin": [
+        -305.2499979734421,
+        -151.25000178813934,
+        29.00000810623169
+      ],
+      "boundsMax": [
+        -298.74999821186066,
+        -144.75000202655792,
+        240.9999966621399
+      ],
+      "triangles": 12,
+      "slots": [],
+      "shadow": false,
+      "trigger": false,
+      "sourceType": "BoxCollider",
+      "sourceNode": "kpart_01997",
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kcontact_0001",
+      "sourceId": "n01966",
+      "name": "CollisionShape_1966",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack1/CargoMesh_1964/StaticBody_1965/CollisionShape_1966",
+      "kind": "collision",
+      "origin": [
+        -457.99999237060547,
+        -148.00000190734863,
+        135.0000023841858
+      ],
+      "boundsMin": [
+        -461.2499922513962,
+        -151.25000178813934,
+        29.00000810623169
+      ],
+      "boundsMax": [
+        -454.74999248981476,
+        -144.75000202655792,
+        240.9999966621399
+      ],
+      "triangles": 12,
+      "slots": [],
+      "shadow": false,
+      "trigger": false,
+      "sourceType": "BoxCollider",
+      "sourceNode": "kpart_02004",
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "kcontact_0002",
+      "sourceId": "n01973",
+      "name": "CollisionShape_1973",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack1/CargoMesh_1971/StaticBody_1972/CollisionShape_1973",
+      "kind": "collision",
+      "origin": [
+        -301.99999809265137,
+        -281.9999933242798,
+        135.0000023841858
+      ],
+      "boundsMin": [
+        -305.2499979734421,
+        -285.2499932050705,
+        29.00000810623169
+      ],
+      "boundsMax": [
+        -298.74999821186066,
+        -278.7499934434891,
+        240.9999966621399
+      ],
+      "triangles": 12,
+      "slots": [],
+      "shadow": false,
+      "trigger": false,
+      "sourceType": "BoxCollider",
+      "sourceNode": "kpart_02011",
+      "fbx": "batch_002.fbx"
+    },
+    {
+      "id": "kcontact_0003",
+      "sourceId": "n01980",
+      "name": "CollisionShape_1980",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack1/CargoMesh_1978/StaticBody_1979/CollisionShape_1980",
+      "kind": "collision",
+      "origin": [
+        -457.99999237060547,
+        -281.9999933242798,
+        135.0000023841858
+      ],
+      "boundsMin": [
+        -461.2499922513962,
+        -285.2499932050705,
+        29.00000810623169
+      ],
+      "boundsMax": [
+        -454.74999248981476,
+        -278.7499934434891,
+        240.9999966621399
+      ],
+      "triangles": 12,
+      "slots": [],
+      "shadow": false,
+      "trigger": false,
+      "sourceType": "BoxCollider",
+      "sourceNode": "kpart_02018",
+      "fbx": "batch_002.fbx"
+    },
+    {
+      "id": "kcontact_0004",
+      "sourceId": "n01987",
+      "name": "CollisionShape_1987",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack1/CargoMesh_1985/StaticBody_1986/CollisionShape_1987",
+      "kind": "collision",
+      "origin": [
+        -379.9999952316284,
+        -216.00000858306885,
+        184.0000033378601
+      ],
+      "boundsMin": [
+        -463.99999260902405,
+        -287.5000059604645,
+        179.50000315904617
+      ],
+      "boundsMax": [
+        -295.9999978542328,
+        -144.50001120567322,
+        188.50000351667404
+      ],
+      "triangles": 12,
+      "slots": [],
+      "shadow": false,
+      "trigger": false,
+      "sourceType": "BoxCollider",
+      "sourceNode": "kpart_02025",
+      "fbx": "batch_002.fbx"
+    },
+    {
+      "id": "kcontact_0005",
+      "sourceId": "n02047",
+      "name": "CollisionShape_2047",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack2/CargoMesh_2045/StaticBody_2046/CollisionShape_2047",
+      "kind": "collision",
+      "origin": [
+        -301.99999809265137,
+        148.00000190734863,
+        135.0000023841858
+      ],
+      "boundsMin": [
+        -305.2499979734421,
+        144.75000202655792,
+        29.00000810623169
+      ],
+      "boundsMax": [
+        -298.74999821186066,
+        151.25000178813934,
+        240.9999966621399
+      ],
+      "triangles": 12,
+      "slots": [],
+      "shadow": false,
+      "trigger": false,
+      "sourceType": "BoxCollider",
+      "sourceNode": "kpart_02087",
+      "fbx": "batch_002.fbx"
+    },
+    {
+      "id": "kcontact_0006",
+      "sourceId": "n02054",
+      "name": "CollisionShape_2054",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack2/CargoMesh_2052/StaticBody_2053/CollisionShape_2054",
+      "kind": "collision",
+      "origin": [
+        -457.99999237060547,
+        148.00000190734863,
+        135.0000023841858
+      ],
+      "boundsMin": [
+        -461.2499922513962,
+        144.75000202655792,
+        29.00000810623169
+      ],
+      "boundsMax": [
+        -454.74999248981476,
+        151.25000178813934,
+        240.9999966621399
+      ],
+      "triangles": 12,
+      "slots": [],
+      "shadow": false,
+      "trigger": false,
+      "sourceType": "BoxCollider",
+      "sourceNode": "kpart_02094",
+      "fbx": "batch_002.fbx"
+    },
+    {
+      "id": "kcontact_0007",
+      "sourceId": "n02061",
+      "name": "CollisionShape_2061",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack2/CargoMesh_2059/StaticBody_2060/CollisionShape_2061",
+      "kind": "collision",
+      "origin": [
+        -301.99999809265137,
+        281.9999933242798,
+        135.0000023841858
+      ],
+      "boundsMin": [
+        -305.2499979734421,
+        278.7499934434891,
+        29.00000810623169
+      ],
+      "boundsMax": [
+        -298.74999821186066,
+        285.2499932050705,
+        240.9999966621399
+      ],
+      "triangles": 12,
+      "slots": [],
+      "shadow": false,
+      "trigger": false,
+      "sourceType": "BoxCollider",
+      "sourceNode": "kpart_02101",
+      "fbx": "batch_002.fbx"
+    },
+    {
+      "id": "kcontact_0008",
+      "sourceId": "n02068",
+      "name": "CollisionShape_2068",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack2/CargoMesh_2066/StaticBody_2067/CollisionShape_2068",
+      "kind": "collision",
+      "origin": [
+        -457.99999237060547,
+        281.9999933242798,
+        135.0000023841858
+      ],
+      "boundsMin": [
+        -461.2499922513962,
+        278.7499934434891,
+        29.00000810623169
+      ],
+      "boundsMax": [
+        -454.74999248981476,
+        285.2499932050705,
+        240.9999966621399
+      ],
+      "triangles": 12,
+      "slots": [],
+      "shadow": false,
+      "trigger": false,
+      "sourceType": "BoxCollider",
+      "sourceNode": "kpart_02108",
+      "fbx": "batch_002.fbx"
+    },
+    {
+      "id": "kcontact_0009",
+      "sourceId": "n02075",
+      "name": "CollisionShape_2075",
+      "sourcePath": "Kestrel/InstalledHardware/CargoRack2/CargoMesh_2073/StaticBody_2074/CollisionShape_2075",
+      "kind": "collision",
+      "origin": [
+        -379.9999952316284,
+        216.00000858306885,
+        184.0000033378601
+      ],
+      "boundsMin": [
+        -463.99999260902405,
+        144.50001120567322,
+        179.50000315904617
+      ],
+      "boundsMax": [
+        -295.9999978542328,
+        287.5000059604645,
+        188.50000351667404
+      ],
+      "triangles": 12,
+      "slots": [],
+      "shadow": false,
+      "trigger": false,
+      "sourceType": "BoxCollider",
+      "sourceNode": "kpart_02115",
+      "fbx": "batch_002.fbx"
+    },
+    {
+      "id": "kcontact_0010",
+      "sourceId": "fixture/CargoBerths/Berth2/SupportBed/_StaticBody3D_203/_CollisionShape3D_204",
+      "name": "_CollisionShape3D_204",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth2/SupportBed/_StaticBody3D_203/_CollisionShape3D_204",
+      "kind": "collision",
+      "origin": [
+        -330.9999942779541,
+        -216.00000858306885,
+        189.04999494552612
+      ],
+      "boundsMin": [
+        -335.9999943524599,
+        -275.0000059604645,
+        188.49999494850636
+      ],
+      "boundsMax": [
+        -325.9999942034483,
+        -157.00001120567322,
+        189.5999949425459
+      ],
+      "triangles": 12,
+      "slots": [],
+      "shadow": false,
+      "trigger": false,
+      "sourceType": "BoxCollider",
+      "sourceNode": "kpart_02788",
+      "fbx": "batch_002.fbx"
+    },
+    {
+      "id": "kcontact_0011",
+      "sourceId": "fixture/CargoBerths/Berth2/SupportBed2/_StaticBody3D_206/_CollisionShape3D_207",
+      "name": "_CollisionShape3D_207",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth2/SupportBed2/_StaticBody3D_206/_CollisionShape3D_207",
+      "kind": "collision",
+      "origin": [
+        -379.9999952316284,
+        -216.00000858306885,
+        189.04999494552612
+      ],
+      "boundsMin": [
+        -384.9999953061342,
+        -275.0000059604645,
+        188.49999494850636
+      ],
+      "boundsMax": [
+        -374.9999951571226,
+        -157.00001120567322,
+        189.5999949425459
+      ],
+      "triangles": 12,
+      "slots": [],
+      "shadow": false,
+      "trigger": false,
+      "sourceType": "BoxCollider",
+      "sourceNode": "kpart_02791",
+      "fbx": "batch_002.fbx"
+    },
+    {
+      "id": "kcontact_0012",
+      "sourceId": "fixture/CargoBerths/Berth2/SupportBed3/_StaticBody3D_209/_CollisionShape3D_210",
+      "name": "_CollisionShape3D_210",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth2/SupportBed3/_StaticBody3D_209/_CollisionShape3D_210",
+      "kind": "collision",
+      "origin": [
+        -428.99999618530273,
+        -216.00000858306885,
+        189.04999494552612
+      ],
+      "boundsMin": [
+        -433.99999625980854,
+        -275.0000059604645,
+        188.49999494850636
+      ],
+      "boundsMax": [
+        -423.9999961107969,
+        -157.00001120567322,
+        189.5999949425459
+      ],
+      "triangles": 12,
+      "slots": [],
+      "shadow": false,
+      "trigger": false,
+      "sourceType": "BoxCollider",
+      "sourceNode": "kpart_02794",
+      "fbx": "batch_002.fbx"
+    },
+    {
+      "id": "kcontact_0013",
+      "sourceId": "fixture/CargoBerths/Berth2/GuideRail/_StaticBody3D_212/_CollisionShape3D_213",
+      "name": "_CollisionShape3D_213",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth2/GuideRail/_StaticBody3D_212/_CollisionShape3D_213",
+      "kind": "collision",
+      "origin": [
+        -319.9999809265137,
+        -216.00000858306885,
+        191.0499930381775
+      ],
+      "boundsMin": [
+        -322.24998101592064,
+        -281.00000619888306,
+        188.4999930858612
+      ],
+      "boundsMax": [
+        -317.7499808371067,
+        -151.00001096725464,
+        193.59999299049377
+      ],
+      "triangles": 12,
+      "slots": [],
+      "shadow": false,
+      "trigger": false,
+      "sourceType": "BoxCollider",
+      "sourceNode": "kpart_02797",
+      "fbx": "batch_002.fbx"
+    },
+    {
+      "id": "kcontact_0014",
+      "sourceId": "fixture/CargoBerths/Berth2/LatchBody/_StaticBody3D_216/_CollisionShape3D_217",
+      "name": "_CollisionShape3D_217",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth2/LatchBody/_StaticBody3D_216/_CollisionShape3D_217",
+      "kind": "collision",
+      "origin": [
+        -319.9999809265137,
+        -264.0000104904175,
+        191.94999933242798
+      ],
+      "boundsMin": [
+        -324.4999811053276,
+        -271.0000105202198,
+        188.4999994188547
+      ],
+      "boundsMax": [
+        -315.49998074769974,
+        -257.00001046061516,
+        195.39999924600124
+      ],
+      "triangles": 12,
+      "slots": [],
+      "shadow": false,
+      "trigger": false,
+      "sourceType": "BoxCollider",
+      "sourceNode": "kpart_02801",
+      "fbx": "batch_002.fbx"
+    },
+    {
+      "id": "kcontact_0015",
+      "sourceId": "fixture/CargoBerths/Berth2/LatchBody2/_StaticBody3D_220/_CollisionShape3D_221",
+      "name": "_CollisionShape3D_221",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth2/LatchBody2/_StaticBody3D_220/_CollisionShape3D_221",
+      "kind": "collision",
+      "origin": [
+        -319.9999809265137,
+        -168.00000667572021,
+        191.94999933242798
+      ],
+      "boundsMin": [
+        -324.4999811053276,
+        -175.00000670552254,
+        188.4999994188547
+      ],
+      "boundsMax": [
+        -315.49998074769974,
+        -161.0000066459179,
+        195.39999924600124
+      ],
+      "triangles": 12,
+      "slots": [],
+      "shadow": false,
+      "trigger": false,
+      "sourceType": "BoxCollider",
+      "sourceNode": "kpart_02806",
+      "fbx": "batch_002.fbx"
+    },
+    {
+      "id": "kcontact_0016",
+      "sourceId": "fixture/CargoBerths/Berth2/GuideRail2/_StaticBody3D_226/_CollisionShape3D_227",
+      "name": "_CollisionShape3D_227",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth2/GuideRail2/_StaticBody3D_226/_CollisionShape3D_227",
+      "kind": "collision",
+      "origin": [
+        -440.00000953674316,
+        -216.00000858306885,
+        191.0499930381775
+      ],
+      "boundsMin": [
+        -442.25000962615013,
+        -281.00000619888306,
+        188.4999930858612
+      ],
+      "boundsMax": [
+        -437.7500094473362,
+        -151.00001096725464,
+        193.59999299049377
+      ],
+      "triangles": 12,
+      "slots": [],
+      "shadow": false,
+      "trigger": false,
+      "sourceType": "BoxCollider",
+      "sourceNode": "kpart_02812",
+      "fbx": "batch_002.fbx"
+    },
+    {
+      "id": "kcontact_0017",
+      "sourceId": "fixture/CargoBerths/Berth2/LatchBody3/_StaticBody3D_230/_CollisionShape3D_231",
+      "name": "_CollisionShape3D_231",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth2/LatchBody3/_StaticBody3D_230/_CollisionShape3D_231",
+      "kind": "collision",
+      "origin": [
+        -440.00000953674316,
+        -264.0000104904175,
+        191.94999933242798
+      ],
+      "boundsMin": [
+        -444.5000097155571,
+        -271.0000105202198,
+        188.4999994188547
+      ],
+      "boundsMax": [
+        -435.50000935792923,
+        -257.00001046061516,
+        195.39999924600124
+      ],
+      "triangles": 12,
+      "slots": [],
+      "shadow": false,
+      "trigger": false,
+      "sourceType": "BoxCollider",
+      "sourceNode": "kpart_02816",
+      "fbx": "batch_002.fbx"
+    },
+    {
+      "id": "kcontact_0018",
+      "sourceId": "fixture/CargoBerths/Berth2/LatchBody4/_StaticBody3D_235/_CollisionShape3D_236",
+      "name": "_CollisionShape3D_236",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth2/LatchBody4/_StaticBody3D_235/_CollisionShape3D_236",
+      "kind": "collision",
+      "origin": [
+        -440.00000953674316,
+        -168.00000667572021,
+        191.94999933242798
+      ],
+      "boundsMin": [
+        -444.5000097155571,
+        -175.00000670552254,
+        188.4999994188547
+      ],
+      "boundsMax": [
+        -435.50000935792923,
+        -161.0000066459179,
+        195.39999924600124
+      ],
+      "triangles": 12,
+      "slots": [],
+      "shadow": false,
+      "trigger": false,
+      "sourceType": "BoxCollider",
+      "sourceNode": "kpart_02821",
+      "fbx": "batch_002.fbx"
+    },
+    {
+      "id": "kcontact_0019",
+      "sourceId": "fixture/CargoBerths/Berth2/BackStop/_StaticBody3D_241/_CollisionShape3D_242",
+      "name": "_CollisionShape3D_242",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth2/BackStop/_StaticBody3D_241/_CollisionShape3D_242",
+      "kind": "collision",
+      "origin": [
+        -379.9999952316284,
+        -280.9999942779541,
+        190.6499981880188
+      ],
+      "boundsMin": [
+        -423.99999499320984,
+        -283.74999426305294,
+        188.4999981150031
+      ],
+      "boundsMax": [
+        -335.999995470047,
+        -278.24999429285526,
+        192.7999982610345
+      ],
+      "triangles": 12,
+      "slots": [],
+      "shadow": false,
+      "trigger": false,
+      "sourceType": "BoxCollider",
+      "sourceNode": "kpart_02827",
+      "fbx": "batch_002.fbx"
+    },
+    {
+      "id": "kcontact_0020",
+      "sourceId": "fixture/CargoBerths/Berth2/CapacityPlate/_StaticBody3D_244/_CollisionShape3D_245",
+      "name": "_CollisionShape3D_245",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth2/CapacityPlate/_StaticBody3D_244/_CollisionShape3D_245",
+      "kind": "collision",
+      "origin": [
+        -307.99999237060547,
+        -216.00000858306885,
+        167.99999475479126
+      ],
+      "boundsMin": [
+        -309.74999237805605,
+        -271.00000977516174,
+        151.49999409914017
+      ],
+      "boundsMax": [
+        -306.2499923631549,
+        -161.00000739097595,
+        184.49999541044235
+      ],
+      "triangles": 12,
+      "slots": [],
+      "shadow": false,
+      "trigger": false,
+      "sourceType": "BoxCollider",
+      "sourceNode": "kpart_02830",
+      "fbx": "batch_002.fbx"
+    },
+    {
+      "id": "kcontact_0021",
+      "sourceId": "fixture/CargoBerths/Berth4/SupportBed/_StaticBody3D_307/_CollisionShape3D_308",
+      "name": "_CollisionShape3D_308",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth4/SupportBed/_StaticBody3D_307/_CollisionShape3D_308",
+      "kind": "collision",
+      "origin": [
+        -330.9999942779541,
+        216.00000858306885,
+        189.04999494552612
+      ],
+      "boundsMin": [
+        -335.9999943524599,
+        157.00001120567322,
+        188.49999494850636
+      ],
+      "boundsMax": [
+        -325.9999942034483,
+        275.0000059604645,
+        189.5999949425459
+      ],
+      "triangles": 12,
+      "slots": [],
+      "shadow": false,
+      "trigger": false,
+      "sourceType": "BoxCollider",
+      "sourceNode": "kpart_02900",
+      "fbx": "batch_002.fbx"
+    },
+    {
+      "id": "kcontact_0022",
+      "sourceId": "fixture/CargoBerths/Berth4/SupportBed2/_StaticBody3D_310/_CollisionShape3D_311",
+      "name": "_CollisionShape3D_311",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth4/SupportBed2/_StaticBody3D_310/_CollisionShape3D_311",
+      "kind": "collision",
+      "origin": [
+        -379.9999952316284,
+        216.00000858306885,
+        189.04999494552612
+      ],
+      "boundsMin": [
+        -384.9999953061342,
+        157.00001120567322,
+        188.49999494850636
+      ],
+      "boundsMax": [
+        -374.9999951571226,
+        275.0000059604645,
+        189.5999949425459
+      ],
+      "triangles": 12,
+      "slots": [],
+      "shadow": false,
+      "trigger": false,
+      "sourceType": "BoxCollider",
+      "sourceNode": "kpart_02903",
+      "fbx": "batch_002.fbx"
+    },
+    {
+      "id": "kcontact_0023",
+      "sourceId": "fixture/CargoBerths/Berth4/SupportBed3/_StaticBody3D_313/_CollisionShape3D_314",
+      "name": "_CollisionShape3D_314",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth4/SupportBed3/_StaticBody3D_313/_CollisionShape3D_314",
+      "kind": "collision",
+      "origin": [
+        -428.99999618530273,
+        216.00000858306885,
+        189.04999494552612
+      ],
+      "boundsMin": [
+        -433.99999625980854,
+        157.00001120567322,
+        188.49999494850636
+      ],
+      "boundsMax": [
+        -423.9999961107969,
+        275.0000059604645,
+        189.5999949425459
+      ],
+      "triangles": 12,
+      "slots": [],
+      "shadow": false,
+      "trigger": false,
+      "sourceType": "BoxCollider",
+      "sourceNode": "kpart_02906",
+      "fbx": "batch_002.fbx"
+    },
+    {
+      "id": "kcontact_0024",
+      "sourceId": "fixture/CargoBerths/Berth4/GuideRail/_StaticBody3D_316/_CollisionShape3D_317",
+      "name": "_CollisionShape3D_317",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth4/GuideRail/_StaticBody3D_316/_CollisionShape3D_317",
+      "kind": "collision",
+      "origin": [
+        -319.9999809265137,
+        216.00000858306885,
+        191.0499930381775
+      ],
+      "boundsMin": [
+        -322.24998101592064,
+        151.00001096725464,
+        188.4999930858612
+      ],
+      "boundsMax": [
+        -317.7499808371067,
+        281.00000619888306,
+        193.59999299049377
+      ],
+      "triangles": 12,
+      "slots": [],
+      "shadow": false,
+      "trigger": false,
+      "sourceType": "BoxCollider",
+      "sourceNode": "kpart_02909",
+      "fbx": "batch_002.fbx"
+    },
+    {
+      "id": "kcontact_0025",
+      "sourceId": "fixture/CargoBerths/Berth4/LatchBody/_StaticBody3D_320/_CollisionShape3D_321",
+      "name": "_CollisionShape3D_321",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth4/LatchBody/_StaticBody3D_320/_CollisionShape3D_321",
+      "kind": "collision",
+      "origin": [
+        -319.9999809265137,
+        168.00000667572021,
+        191.94999933242798
+      ],
+      "boundsMin": [
+        -324.4999811053276,
+        161.0000066459179,
+        188.4999994188547
+      ],
+      "boundsMax": [
+        -315.49998074769974,
+        175.00000670552254,
+        195.39999924600124
+      ],
+      "triangles": 12,
+      "slots": [],
+      "shadow": false,
+      "trigger": false,
+      "sourceType": "BoxCollider",
+      "sourceNode": "kpart_02913",
+      "fbx": "batch_002.fbx"
+    },
+    {
+      "id": "kcontact_0026",
+      "sourceId": "fixture/CargoBerths/Berth4/LatchBody2/_StaticBody3D_324/_CollisionShape3D_325",
+      "name": "_CollisionShape3D_325",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth4/LatchBody2/_StaticBody3D_324/_CollisionShape3D_325",
+      "kind": "collision",
+      "origin": [
+        -319.9999809265137,
+        264.0000104904175,
+        191.94999933242798
+      ],
+      "boundsMin": [
+        -324.4999811053276,
+        257.00001046061516,
+        188.4999994188547
+      ],
+      "boundsMax": [
+        -315.49998074769974,
+        271.0000105202198,
+        195.39999924600124
+      ],
+      "triangles": 12,
+      "slots": [],
+      "shadow": false,
+      "trigger": false,
+      "sourceType": "BoxCollider",
+      "sourceNode": "kpart_02918",
+      "fbx": "batch_002.fbx"
+    },
+    {
+      "id": "kcontact_0027",
+      "sourceId": "fixture/CargoBerths/Berth4/GuideRail2/_StaticBody3D_330/_CollisionShape3D_331",
+      "name": "_CollisionShape3D_331",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth4/GuideRail2/_StaticBody3D_330/_CollisionShape3D_331",
+      "kind": "collision",
+      "origin": [
+        -440.00000953674316,
+        216.00000858306885,
+        191.0499930381775
+      ],
+      "boundsMin": [
+        -442.25000962615013,
+        151.00001096725464,
+        188.4999930858612
+      ],
+      "boundsMax": [
+        -437.7500094473362,
+        281.00000619888306,
+        193.59999299049377
+      ],
+      "triangles": 12,
+      "slots": [],
+      "shadow": false,
+      "trigger": false,
+      "sourceType": "BoxCollider",
+      "sourceNode": "kpart_02924",
+      "fbx": "batch_002.fbx"
+    },
+    {
+      "id": "kcontact_0028",
+      "sourceId": "fixture/CargoBerths/Berth4/LatchBody3/_StaticBody3D_334/_CollisionShape3D_335",
+      "name": "_CollisionShape3D_335",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth4/LatchBody3/_StaticBody3D_334/_CollisionShape3D_335",
+      "kind": "collision",
+      "origin": [
+        -440.00000953674316,
+        168.00000667572021,
+        191.94999933242798
+      ],
+      "boundsMin": [
+        -444.5000097155571,
+        161.0000066459179,
+        188.4999994188547
+      ],
+      "boundsMax": [
+        -435.50000935792923,
+        175.00000670552254,
+        195.39999924600124
+      ],
+      "triangles": 12,
+      "slots": [],
+      "shadow": false,
+      "trigger": false,
+      "sourceType": "BoxCollider",
+      "sourceNode": "kpart_02928",
+      "fbx": "batch_002.fbx"
+    },
+    {
+      "id": "kcontact_0029",
+      "sourceId": "fixture/CargoBerths/Berth4/LatchBody4/_StaticBody3D_339/_CollisionShape3D_340",
+      "name": "_CollisionShape3D_340",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth4/LatchBody4/_StaticBody3D_339/_CollisionShape3D_340",
+      "kind": "collision",
+      "origin": [
+        -440.00000953674316,
+        264.0000104904175,
+        191.94999933242798
+      ],
+      "boundsMin": [
+        -444.5000097155571,
+        257.00001046061516,
+        188.4999994188547
+      ],
+      "boundsMax": [
+        -435.50000935792923,
+        271.0000105202198,
+        195.39999924600124
+      ],
+      "triangles": 12,
+      "slots": [],
+      "shadow": false,
+      "trigger": false,
+      "sourceType": "BoxCollider",
+      "sourceNode": "kpart_02933",
+      "fbx": "batch_002.fbx"
+    },
+    {
+      "id": "kcontact_0030",
+      "sourceId": "fixture/CargoBerths/Berth4/BackStop/_StaticBody3D_345/_CollisionShape3D_346",
+      "name": "_CollisionShape3D_346",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth4/BackStop/_StaticBody3D_345/_CollisionShape3D_346",
+      "kind": "collision",
+      "origin": [
+        -379.9999952316284,
+        280.9999942779541,
+        190.6499981880188
+      ],
+      "boundsMin": [
+        -423.99999499320984,
+        278.24999429285526,
+        188.4999981150031
+      ],
+      "boundsMax": [
+        -335.999995470047,
+        283.74999426305294,
+        192.7999982610345
+      ],
+      "triangles": 12,
+      "slots": [],
+      "shadow": false,
+      "trigger": false,
+      "sourceType": "BoxCollider",
+      "sourceNode": "kpart_02939",
+      "fbx": "batch_002.fbx"
+    },
+    {
+      "id": "kcontact_0031",
+      "sourceId": "fixture/CargoBerths/Berth4/CapacityPlate/_StaticBody3D_348/_CollisionShape3D_349",
+      "name": "_CollisionShape3D_349",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth4/CapacityPlate/_StaticBody3D_348/_CollisionShape3D_349",
+      "kind": "collision",
+      "origin": [
+        -307.99999237060547,
+        216.00000858306885,
+        167.99999475479126
+      ],
+      "boundsMin": [
+        -309.74999237805605,
+        161.00000739097595,
+        151.49999409914017
+      ],
+      "boundsMax": [
+        -306.2499923631549,
+        271.00000977516174,
+        184.49999541044235
+      ],
+      "triangles": 12,
+      "slots": [],
+      "shadow": false,
+      "trigger": false,
+      "sourceType": "BoxCollider",
+      "sourceNode": "kpart_02942",
+      "fbx": "batch_002.fbx"
+    }
+  ],
+  "labels": [
+    {
+      "id": "text_kpart_02054",
+      "sourceId": "",
+      "name": "Static label",
+      "sourcePath": "Kestrel/InstalledHardware/InsulationCassette1/CargoLabel_2015/Static label",
+      "kind": "label",
+      "origin": [
+        -559.9999904632568,
+        -281.2999963760376,
+        171.00000381469727
+      ],
+      "boundsMin": [
+        -569.198974573491,
+        -281.29999747264185,
+        168.8714439049363
+      ],
+      "boundsMax": [
+        -550.8010063530227,
+        -281.29999527943335,
+        173.12856372445822
+      ],
+      "triangles": 1055,
+      "slots": [
+        "label_kpart_02054"
+      ],
+      "shadow": true,
+      "text": "INSUL / I  隔热",
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "text_kpart_02079",
+      "sourceId": "",
+      "name": "Static label",
+      "sourcePath": "Kestrel/InstalledHardware/ReliabilityController1/ServiceLabel_2039/Static label",
+      "kind": "label",
+      "origin": [
+        -909.5000267028809,
+        -43.00000071525574,
+        176.99999809265137
+      ],
+      "boundsMin": [
+        -909.500027131635,
+        -47.904375940561295,
+        175.07415786385536
+      ],
+      "boundsMax": [
+        -909.5000262741268,
+        -38.09562548995018,
+        178.92583832144737
+      ],
+      "triangles": 266,
+      "slots": [
+        "label_kpart_02079"
+      ],
+      "shadow": true,
+      "text": "CTRL / A",
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "text_kpart_02144",
+      "sourceId": "",
+      "name": "Static label",
+      "sourcePath": "Kestrel/InstalledHardware/InsulationCassette2/CargoLabel_2103/Static label",
+      "kind": "label",
+      "origin": [
+        -648.0000019073486,
+        -281.2999963760376,
+        171.00000381469727
+      ],
+      "boundsMin": [
+        -657.5779710206947,
+        -281.2999975178204,
+        168.8714439049363
+      ],
+      "boundsMax": [
+        -638.4220327940026,
+        -281.2999952342548,
+        173.12856372445822
+      ],
+      "triangles": 1057,
+      "slots": [
+        "label_kpart_02144"
+      ],
+      "shadow": true,
+      "text": "INSUL / II  隔热",
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "text_kpart_02169",
+      "sourceId": "",
+      "name": "Static label",
+      "sourcePath": "Kestrel/InstalledHardware/ReliabilityController2/ServiceLabel_2127/Static label",
+      "kind": "label",
+      "origin": [
+        -909.5000267028809,
+        43.00000071525574,
+        176.99999809265137
+      ],
+      "boundsMin": [
+        -909.500027138902,
+        38.01250047981739,
+        175.07415786385536
+      ],
+      "boundsMax": [
+        -909.5000262668597,
+        47.987500950694084,
+        178.92583832144737
+      ],
+      "triangles": 348,
+      "slots": [
+        "label_kpart_02169"
+      ],
+      "shadow": true,
+      "text": "CTRL / B",
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "text_kpart_02832",
+      "sourceId": "",
+      "name": "Static label",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth2/_Label3D_246/Static label",
+      "kind": "label",
+      "origin": [
+        -305.9999942779541,
+        -216.00000858306885,
+        177.99999713897705
+      ],
+      "boundsMin": [
+        -305.9999951465131,
+        -225.9351648390293,
+        175.654236972332
+      ],
+      "boundsMax": [
+        -305.99999340939513,
+        -206.06485232710838,
+        180.3457573056221
+      ],
+      "triangles": 863,
+      "slots": [
+        "label_kpart_02832"
+      ],
+      "shadow": true,
+      "text": "R-01 · 4 小箱",
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "text_kpart_02834",
+      "sourceId": "",
+      "name": "Static label",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth2/_Label3D_247/Static label",
+      "kind": "label",
+      "origin": [
+        -305.9000015258789,
+        -216.00000858306885,
+        168.4999942779541
+      ],
+      "boundsMin": [
+        -305.90000179863796,
+        -219.12000831216574,
+        166.2411144003272
+      ],
+      "boundsMax": [
+        -305.90000125311985,
+        -212.88000885397196,
+        170.758874155581
+      ],
+      "triangles": 330,
+      "slots": [
+        "label_kpart_02834"
+      ],
+      "shadow": true,
+      "text": "空位",
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "text_kpart_02944",
+      "sourceId": "",
+      "name": "Static label",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth4/_Label3D_350/Static label",
+      "kind": "label",
+      "origin": [
+        -305.9999942779541,
+        216.00000858306885,
+        177.99999713897705
+      ],
+      "boundsMin": [
+        -305.9999951465131,
+        206.06485232710838,
+        175.654236972332
+      ],
+      "boundsMax": [
+        -305.99999340939513,
+        225.9351648390293,
+        180.3457573056221
+      ],
+      "triangles": 954,
+      "slots": [
+        "label_kpart_02944"
+      ],
+      "shadow": true,
+      "text": "R-02 · 4 小箱",
+      "fbx": "batch_001.fbx"
+    },
+    {
+      "id": "text_kpart_02946",
+      "sourceId": "",
+      "name": "Static label",
+      "sourcePath": "MissionFixtures/CargoBerths/Berth4/_Label3D_351/Static label",
+      "kind": "label",
+      "origin": [
+        -305.9000015258789,
+        216.00000858306885,
+        168.4999942779541
+      ],
+      "boundsMin": [
+        -305.90000179863796,
+        212.88000885397196,
+        166.2411144003272
+      ],
+      "boundsMax": [
+        -305.90000125311985,
+        219.12000831216574,
+        170.758874155581
+      ],
+      "triangles": 330,
+      "slots": [
+        "label_kpart_02946"
+      ],
+      "shadow": true,
+      "text": "空位",
+      "fbx": "batch_001.fbx"
+    }
+  ],
+  "materials": [
+    {
+      "id": "kmat_0000",
+      "name": "000_ShaderMaterial_0043",
+      "shader": "Wayfarer/Industrial Finish",
+      "color": {
+        "r": 0.0941176488995552,
+        "g": 0.1411764770746231,
+        "b": 0.1568627506494522,
+        "a": 1.0
+      },
+      "emission": {
+        "r": 0.0,
+        "g": 0.0,
+        "b": 0.0,
+        "a": 1.0
+      },
+      "metallic": 0.0,
+      "roughness": 0.550000011920929,
+      "family": 4.0,
+      "broad": 0.05999999865889549,
+      "stain": 0.0,
+      "roughVariation": 0.1899999976158142,
+      "patterned": 0.0,
+      "twoSided": false,
+      "transparent": false,
+      "textures": [
+        {
+          "property": "_Detail",
+          "file": "Textures/tex_000.png",
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        {
+          "property": "_Fabric",
+          "file": "Textures/tex_001.png",
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        {
+          "property": "_Pattern",
+          "file": "Textures/tex_002.png",
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "kmat_0003",
+      "name": "003_ShaderMaterial_0110",
+      "shader": "Wayfarer/Industrial Finish",
+      "color": {
+        "r": 0.5215686559677124,
+        "g": 0.5568627715110779,
+        "b": 0.5490196347236633,
+        "a": 1.0
+      },
+      "emission": {
+        "r": 0.0,
+        "g": 0.0,
+        "b": 0.0,
+        "a": 1.0
+      },
+      "metallic": 0.800000011920929,
+      "roughness": 0.5899999737739563,
+      "family": 1.0,
+      "broad": 0.029999999329447746,
+      "stain": 0.03500000014901161,
+      "roughVariation": 0.10000000149011612,
+      "patterned": 0.0,
+      "twoSided": false,
+      "transparent": false,
+      "textures": [
+        {
+          "property": "_Detail",
+          "file": "Textures/tex_000.png",
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        {
+          "property": "_Fabric",
+          "file": "Textures/tex_001.png",
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        {
+          "property": "_Pattern",
+          "file": "Textures/tex_002.png",
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "kmat_0004",
+      "name": "004_ShaderMaterial_0113",
+      "shader": "Wayfarer/Industrial Finish",
+      "color": {
+        "r": 0.6117647290229797,
+        "g": 0.6509804129600525,
+        "b": 0.6235294342041016,
+        "a": 1.0
+      },
+      "emission": {
+        "r": 0.0,
+        "g": 0.0,
+        "b": 0.0,
+        "a": 1.0
+      },
+      "metallic": 0.0,
+      "roughness": 0.7300000190734863,
+      "family": 0.0,
+      "broad": 0.029999999329447746,
+      "stain": 0.03500000014901161,
+      "roughVariation": 0.10000000149011612,
+      "patterned": 0.0,
+      "twoSided": false,
+      "transparent": false,
+      "textures": [
+        {
+          "property": "_Detail",
+          "file": "Textures/tex_000.png",
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        {
+          "property": "_Fabric",
+          "file": "Textures/tex_001.png",
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        {
+          "property": "_Pattern",
+          "file": "Textures/tex_002.png",
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "kmat_0012",
+      "name": "012_ShaderMaterial_0046",
+      "shader": "Wayfarer/Industrial Finish",
+      "color": {
+        "r": 0.572549045085907,
+        "g": 0.4156862795352936,
+        "b": 0.2235294133424759,
+        "a": 1.0
+      },
+      "emission": {
+        "r": 0.0,
+        "g": 0.0,
+        "b": 0.0,
+        "a": 1.0
+      },
+      "metallic": 0.0,
+      "roughness": 0.550000011920929,
+      "family": 0.0,
+      "broad": 0.05999999865889549,
+      "stain": 0.0,
+      "roughVariation": 0.1899999976158142,
+      "patterned": 0.0,
+      "twoSided": false,
+      "transparent": false,
+      "textures": [
+        {
+          "property": "_Detail",
+          "file": "Textures/tex_000.png",
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        {
+          "property": "_Fabric",
+          "file": "Textures/tex_001.png",
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        {
+          "property": "_Pattern",
+          "file": "Textures/tex_002.png",
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "kmat_0019",
+      "name": "019_ShaderMaterial_0048",
+      "shader": "Wayfarer/Industrial Finish",
+      "color": {
+        "r": 0.6039215922355652,
+        "g": 0.5686274766921997,
+        "b": 0.501960813999176,
+        "a": 1.0
+      },
+      "emission": {
+        "r": 0.0,
+        "g": 0.0,
+        "b": 0.0,
+        "a": 1.0
+      },
+      "metallic": 0.0,
+      "roughness": 0.550000011920929,
+      "family": 2.0,
+      "broad": 0.05999999865889549,
+      "stain": 0.0,
+      "roughVariation": 0.1899999976158142,
+      "patterned": 0.0,
+      "twoSided": true,
+      "transparent": false,
+      "textures": [
+        {
+          "property": "_Detail",
+          "file": "Textures/tex_000.png",
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        {
+          "property": "_Fabric",
+          "file": "Textures/tex_001.png",
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        {
+          "property": "_Pattern",
+          "file": "Textures/tex_002.png",
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "kmat_0026",
+      "name": "026_ShaderMaterial_0318",
+      "shader": "Wayfarer/Industrial Finish",
+      "color": {
+        "r": 0.48627451062202454,
+        "g": 0.5372549295425415,
+        "b": 0.5372549295425415,
+        "a": 1.0
+      },
+      "emission": {
+        "r": 0.0,
+        "g": 0.0,
+        "b": 0.0,
+        "a": 1.0
+      },
+      "metallic": 0.800000011920929,
+      "roughness": 0.6100000143051147,
+      "family": 1.0,
+      "broad": 0.029999999329447746,
+      "stain": 0.03500000014901161,
+      "roughVariation": 0.10000000149011612,
+      "patterned": 0.0,
+      "twoSided": false,
+      "transparent": false,
+      "textures": [
+        {
+          "property": "_Detail",
+          "file": "Textures/tex_000.png",
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        {
+          "property": "_Fabric",
+          "file": "Textures/tex_001.png",
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        {
+          "property": "_Pattern",
+          "file": "Textures/tex_002.png",
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "kmat_0028",
+      "name": "028_ShaderMaterial_0337",
+      "shader": "Wayfarer/Industrial Finish",
+      "color": {
+        "r": 0.27843138575553894,
+        "g": 0.34117648005485535,
+        "b": 0.3686274588108063,
+        "a": 1.0
+      },
+      "emission": {
+        "r": 0.0,
+        "g": 0.0,
+        "b": 0.0,
+        "a": 1.0
+      },
+      "metallic": 0.0,
+      "roughness": 0.6800000071525574,
+      "family": 0.0,
+      "broad": 0.029999999329447746,
+      "stain": 0.03500000014901161,
+      "roughVariation": 0.10000000149011612,
+      "patterned": 0.0,
+      "twoSided": false,
+      "transparent": false,
+      "textures": [
+        {
+          "property": "_Detail",
+          "file": "Textures/tex_000.png",
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        {
+          "property": "_Fabric",
+          "file": "Textures/tex_001.png",
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        {
+          "property": "_Pattern",
+          "file": "Textures/tex_002.png",
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "kmat_0110",
+      "name": "110_StandardMaterial3D_0014",
+      "shader": "Universal Render Pipeline/Lit",
+      "color": {
+        "r": 0.5803921222686768,
+        "g": 0.772549033164978,
+        "b": 0.8196078538894653,
+        "a": 1.0
+      },
+      "emission": {
+        "r": 0.21764707565307617,
+        "g": 0.28970587253570557,
+        "b": 0.3073529601097107,
+        "a": 0.375
+      },
+      "metallic": 0.10000000149011612,
+      "roughness": 0.30000001192092896,
+      "family": 0.0,
+      "broad": 0.0,
+      "stain": 0.0,
+      "roughVariation": 0.0,
+      "patterned": 0.0,
+      "twoSided": false,
+      "transparent": false,
+      "textures": []
+    },
+    {
+      "id": "kmat_0246",
+      "name": "Material_20",
+      "shader": "Wayfarer/Industrial Finish",
+      "color": {
+        "r": 0.0941176488995552,
+        "g": 0.1411764770746231,
+        "b": 0.1568627506494522,
+        "a": 1.0
+      },
+      "emission": {
+        "r": 0.0,
+        "g": 0.0,
+        "b": 0.0,
+        "a": 1.0
+      },
+      "metallic": 0.0,
+      "roughness": 0.550000011920929,
+      "family": 4.0,
+      "broad": 0.05999999865889549,
+      "stain": 0.0,
+      "roughVariation": 0.1899999976158142,
+      "patterned": 0.0,
+      "twoSided": false,
+      "transparent": false,
+      "textures": [
+        {
+          "property": "_Detail",
+          "file": "Textures/tex_011.png",
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        {
+          "property": "_Fabric",
+          "file": "Textures/tex_012.png",
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        {
+          "property": "_Pattern",
+          "file": "Textures/tex_013.png",
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "kmat_0252",
+      "name": "Material_31",
+      "shader": "Wayfarer/Industrial Finish",
+      "color": {
+        "r": 0.5058823823928833,
+        "g": 0.5411764979362488,
+        "b": 0.529411792755127,
+        "a": 1.0
+      },
+      "emission": {
+        "r": 0.0,
+        "g": 0.0,
+        "b": 0.0,
+        "a": 1.0
+      },
+      "metallic": 0.800000011920929,
+      "roughness": 0.6000000238418579,
+      "family": 1.0,
+      "broad": 0.029999999329447746,
+      "stain": 0.03500000014901161,
+      "roughVariation": 0.10000000149011612,
+      "patterned": 0.0,
+      "twoSided": false,
+      "transparent": false,
+      "textures": [
+        {
+          "property": "_Detail",
+          "file": "Textures/tex_011.png",
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        {
+          "property": "_Fabric",
+          "file": "Textures/tex_012.png",
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        {
+          "property": "_Pattern",
+          "file": "Textures/tex_013.png",
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "kmat_0253",
+      "name": "Material_32",
+      "shader": "Wayfarer/Industrial Finish",
+      "color": {
+        "r": 0.27843138575553894,
+        "g": 0.34117648005485535,
+        "b": 0.3686274588108063,
+        "a": 1.0
+      },
+      "emission": {
+        "r": 0.0,
+        "g": 0.0,
+        "b": 0.0,
+        "a": 1.0
+      },
+      "metallic": 0.0,
+      "roughness": 0.699999988079071,
+      "family": 0.0,
+      "broad": 0.029999999329447746,
+      "stain": 0.03500000014901161,
+      "roughVariation": 0.10000000149011612,
+      "patterned": 0.0,
+      "twoSided": false,
+      "transparent": false,
+      "textures": [
+        {
+          "property": "_Detail",
+          "file": "Textures/tex_011.png",
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        {
+          "property": "_Fabric",
+          "file": "Textures/tex_012.png",
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        {
+          "property": "_Pattern",
+          "file": "Textures/tex_013.png",
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "kmat_0254",
+      "name": "Material_33",
+      "shader": "Wayfarer/Industrial Finish",
+      "color": {
+        "r": 0.7137255072593689,
+        "g": 0.6039215922355652,
+        "b": 0.3960784375667572,
+        "a": 1.0
+      },
+      "emission": {
+        "r": 0.0,
+        "g": 0.0,
+        "b": 0.0,
+        "a": 1.0
+      },
+      "metallic": 0.0,
+      "roughness": 0.8600000143051147,
+      "family": 0.0,
+      "broad": 0.029999999329447746,
+      "stain": 0.03500000014901161,
+      "roughVariation": 0.10000000149011612,
+      "patterned": 0.0,
+      "twoSided": false,
+      "transparent": false,
+      "textures": [
+        {
+          "property": "_Detail",
+          "file": "Textures/tex_011.png",
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        {
+          "property": "_Fabric",
+          "file": "Textures/tex_012.png",
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        {
+          "property": "_Pattern",
+          "file": "Textures/tex_013.png",
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "kmat_0255",
+      "name": "Material_34",
+      "shader": "Universal Render Pipeline/Lit",
+      "color": {
+        "r": 0.20392152667045593,
+        "g": 0.2666666507720947,
+        "b": 0.2862744927406311,
+        "a": 1.0
+      },
+      "emission": {
+        "r": 0.0,
+        "g": 0.0,
+        "b": 0.0,
+        "a": 1.0
+      },
+      "metallic": 0.15000000596046448,
+      "roughness": 0.75,
+      "family": 0.0,
+      "broad": 0.0,
+      "stain": 0.0,
+      "roughVariation": 0.0,
+      "patterned": 0.0,
+      "twoSided": false,
+      "transparent": false,
+      "textures": []
+    },
+    {
+      "id": "label_kpart_02054",
+      "name": "INSUL / I  隔热",
+      "shader": "StaticLabel",
+      "color": {
+        "r": 0.7803921699523926,
+        "g": 0.8078431487083435,
+        "b": 0.7686274647712708,
+        "a": 1.0
+      },
+      "emission": {
+        "r": 0.7803921699523926,
+        "g": 0.8078431487083435,
+        "b": 0.7686274647712708,
+        "a": 1.0
+      },
+      "metallic": 0,
+      "roughness": 0.8,
+      "transparent": false,
+      "twoSided": false,
+      "textures": []
+    },
+    {
+      "id": "label_kpart_02079",
+      "name": "CTRL / A",
+      "shader": "StaticLabel",
+      "color": {
+        "r": 0.7803921699523926,
+        "g": 0.8078431487083435,
+        "b": 0.7686274647712708,
+        "a": 1.0
+      },
+      "emission": {
+        "r": 0.7803921699523926,
+        "g": 0.8078431487083435,
+        "b": 0.7686274647712708,
+        "a": 1.0
+      },
+      "metallic": 0,
+      "roughness": 0.8,
+      "transparent": false,
+      "twoSided": false,
+      "textures": []
+    },
+    {
+      "id": "label_kpart_02144",
+      "name": "INSUL / II  隔热",
+      "shader": "StaticLabel",
+      "color": {
+        "r": 0.7803921699523926,
+        "g": 0.8078431487083435,
+        "b": 0.7686274647712708,
+        "a": 1.0
+      },
+      "emission": {
+        "r": 0.7803921699523926,
+        "g": 0.8078431487083435,
+        "b": 0.7686274647712708,
+        "a": 1.0
+      },
+      "metallic": 0,
+      "roughness": 0.8,
+      "transparent": false,
+      "twoSided": false,
+      "textures": []
+    },
+    {
+      "id": "label_kpart_02169",
+      "name": "CTRL / B",
+      "shader": "StaticLabel",
+      "color": {
+        "r": 0.7803921699523926,
+        "g": 0.8078431487083435,
+        "b": 0.7686274647712708,
+        "a": 1.0
+      },
+      "emission": {
+        "r": 0.7803921699523926,
+        "g": 0.8078431487083435,
+        "b": 0.7686274647712708,
+        "a": 1.0
+      },
+      "metallic": 0,
+      "roughness": 0.8,
+      "transparent": false,
+      "twoSided": false,
+      "textures": []
+    },
+    {
+      "id": "label_kpart_02832",
+      "name": "R-01 · 4 小箱",
+      "shader": "StaticLabel",
+      "color": {
+        "r": 0.7882353067398071,
+        "g": 0.8196078538894653,
+        "b": 0.7882353067398071,
+        "a": 1.0
+      },
+      "emission": {
+        "r": 0.7882353067398071,
+        "g": 0.8196078538894653,
+        "b": 0.7882353067398071,
+        "a": 1.0
+      },
+      "metallic": 0,
+      "roughness": 0.8,
+      "transparent": false,
+      "twoSided": false,
+      "textures": []
+    },
+    {
+      "id": "label_kpart_02834",
+      "name": "空位",
+      "shader": "StaticLabel",
+      "color": {
+        "r": 0.7882353067398071,
+        "g": 0.8196078538894653,
+        "b": 0.7882353067398071,
+        "a": 1.0
+      },
+      "emission": {
+        "r": 0.7882353067398071,
+        "g": 0.8196078538894653,
+        "b": 0.7882353067398071,
+        "a": 1.0
+      },
+      "metallic": 0,
+      "roughness": 0.8,
+      "transparent": false,
+      "twoSided": false,
+      "textures": []
+    },
+    {
+      "id": "label_kpart_02944",
+      "name": "R-02 · 4 小箱",
+      "shader": "StaticLabel",
+      "color": {
+        "r": 0.7882353067398071,
+        "g": 0.8196078538894653,
+        "b": 0.7882353067398071,
+        "a": 1.0
+      },
+      "emission": {
+        "r": 0.7882353067398071,
+        "g": 0.8196078538894653,
+        "b": 0.7882353067398071,
+        "a": 1.0
+      },
+      "metallic": 0,
+      "roughness": 0.8,
+      "transparent": false,
+      "twoSided": false,
+      "textures": []
+    },
+    {
+      "id": "label_kpart_02946",
+      "name": "空位",
+      "shader": "StaticLabel",
+      "color": {
+        "r": 0.7882353067398071,
+        "g": 0.8196078538894653,
+        "b": 0.7882353067398071,
+        "a": 1.0
+      },
+      "emission": {
+        "r": 0.7882353067398071,
+        "g": 0.8196078538894653,
+        "b": 0.7882353067398071,
+        "a": 1.0
+      },
+      "metallic": 0,
+      "roughness": 0.8,
+      "transparent": false,
+      "twoSided": false,
+      "textures": []
+    }
+  ],
+  "lights": [],
+  "axes": [
+    [
+      99.99999618530273,
+      -8.58306884765625e-06,
+      0.0
+    ],
+    [
+      -8.58306884765625e-06,
+      -99.99999618530273,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      99.99999618530273
+    ]
+  ]
+}
