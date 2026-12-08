@@ -1,0 +1,10 @@
+    auto Old=FWayfarerSession::Initial();const auto Paid=Array({"BR-001","BR-002","BR-003"});
+    Set(Old,"serial",4);Set(Old,"paid",Paid);Set(Old,"credits",3030);Set(Old,"economy",WFEconomy::Initial(3030,Paid));
+    Check(TEXT("pre-ledger campaign loads without losing three completed contracts"),F.Seed(Old)&&WFContractProgression::Completed(F.E())==3&&F.Reload());
+    Check(TEXT("legacy paid history opens the new offer without rewriting history"),B(F.G->Session.OrderOffer(TEXT("industrial_bulk")),"selectable")&&I(F.G->Session.OrderOffer(TEXT("industrial_bulk")),"shortfall")==4);
+    const auto Before=Json(F.D());const auto Bytes=Read(F.Store->Path());const int Writes=F.Writes;
+    F.G->Session.OrderOffer(TEXT("industrial_bulk"));
+    Check(TEXT("legacy query preserves durable bytes schema and balance"),Before==Json(F.D())&&Bytes==Read(F.Store->Path())&&Writes==F.Writes);
+    auto Mixed=Clone(F.E());Add(Mixed,"ledger",Make({{"kind","contract"},{"id","BR-003"}}));Add(Mixed,"ledger",Make({{"kind","contract"},{"id","BR-004"}}));
+    Check(TEXT("old and modern completed IDs are unioned rather than counted twice"),WFContractProgression::Completed(Mixed)==4);
+    return Finish();

@@ -1,0 +1,136 @@
+{
+  "parts": {
+    "part_02190": {
+      "triangles": 140,
+      "slots": [
+        "K01_Graphite",
+        "K01_FootSteel"
+      ],
+      "boundsLocalCm": [
+        [
+          -51.35,
+          -38.35,
+          -7.5428
+        ],
+        [
+          51.35,
+          38.35,
+          7.5428
+        ]
+      ],
+      "sha256": "51670a0adee9cc71074afcec36890d594b9be01c31f0e0355e665824abdb12aa",
+      "fbx": "part_02190.fbx",
+      "pivot": [
+        444.9999809265137,
+        -179.99999523162842,
+        -151.31551027297974
+      ],
+      "parentRuntimeNode": "part_02185",
+      "motionSource": "n02137",
+      "asset": "/Game/K01ShellMatch830/Meshes/part_02190",
+      "slotAssets": {
+        "K01_Graphite": "/Game/K01ShellMatch830/Materials/MI_K01_Graphite",
+        "K01_FootSteel": "/Game/K01ShellMatch830/Materials/MI_K01_FootSteel"
+      }
+    },
+    "part_02201": {
+      "triangles": 140,
+      "slots": [
+        "K01_Graphite",
+        "K01_FootSteel"
+      ],
+      "boundsLocalCm": [
+        [
+          -51.35,
+          -38.35,
+          -5.1096
+        ],
+        [
+          51.35,
+          38.35,
+          5.1096
+        ]
+      ],
+      "sha256": "c4e94e5a5e013adcdb935e8bb1f69a4f60da66071091f873d0c3a15c680778a9",
+      "fbx": "part_02201.fbx",
+      "pivot": [
+        -825.0,
+        -370.0000047683716,
+        -155.2459955215454
+      ],
+      "parentRuntimeNode": "part_02196",
+      "motionSource": "n02148",
+      "asset": "/Game/K01ShellMatch830/Meshes/part_02201",
+      "slotAssets": {
+        "K01_Graphite": "/Game/K01ShellMatch830/Materials/MI_K01_Graphite",
+        "K01_FootSteel": "/Game/K01ShellMatch830/Materials/MI_K01_FootSteel"
+      }
+    },
+    "part_02218": {
+      "triangles": 140,
+      "slots": [
+        "K01_Graphite",
+        "K01_FootSteel"
+      ],
+      "boundsLocalCm": [
+        [
+          -51.35,
+          -38.35,
+          -7.5428
+        ],
+        [
+          51.35,
+          38.35,
+          7.5428
+        ]
+      ],
+      "sha256": "e9d54c7e0ee154ee958245b54a71c85fdcdb23b832c4b0a5dc02fe148ea9477b",
+      "fbx": "part_02218.fbx",
+      "pivot": [
+        444.9999809265137,
+        179.99999523162842,
+        -151.31551027297974
+      ],
+      "parentRuntimeNode": "part_02213",
+      "motionSource": "n02159",
+      "asset": "/Game/K01ShellMatch830/Meshes/part_02218",
+      "slotAssets": {
+        "K01_Graphite": "/Game/K01ShellMatch830/Materials/MI_K01_Graphite",
+        "K01_FootSteel": "/Game/K01ShellMatch830/Materials/MI_K01_FootSteel"
+      }
+    },
+    "part_02229": {
+      "triangles": 140,
+      "slots": [
+        "K01_Graphite",
+        "K01_FootSteel"
+      ],
+      "boundsLocalCm": [
+        [
+          -51.35,
+          -38.35,
+          -5.1096
+        ],
+        [
+          51.35,
+          38.35,
+          5.1096
+        ]
+      ],
+      "sha256": "89850ffc8e9bfae3cf5e27fb06abda732bd1fe5c616f55fc7e2f0aa3d42ecd85",
+      "fbx": "part_02229.fbx",
+      "pivot": [
+        -825.0,
+        370.0000047683716,
+        -155.2459955215454
+      ],
+      "parentRuntimeNode": "part_02224",
+      "motionSource": "n02170",
+      "asset": "/Game/K01ShellMatch830/Meshes/part_02229",
+      "slotAssets": {
+        "K01_Graphite": "/Game/K01ShellMatch830/Materials/MI_K01_Graphite",
+        "K01_FootSteel": "/Game/K01ShellMatch830/Materials/MI_K01_FootSteel"
+      }
+    }
+  }
+}

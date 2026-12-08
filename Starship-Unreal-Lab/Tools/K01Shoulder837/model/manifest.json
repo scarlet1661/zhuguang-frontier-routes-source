@@ -1,0 +1,197 @@
+{
+  "parts": {
+    "part_02487": {
+      "triangles": 12923,
+      "slots": [
+        "mat_0237",
+        "mat_0239",
+        "K01_Sage",
+        "K01_SageFrame",
+        "K01_Plenum",
+        "K01_SafetyOchre",
+        "K01_PanelPaint",
+        "K01_CastSlate",
+        "K01_TrimSteel"
+      ],
+      "boundsLocalCm": [
+        [
+          -325.4676,
+          -215.9913,
+          -188.199
+        ],
+        [
+          620.0614,
+          147.3884,
+          247.0163
+        ]
+      ],
+      "sha256": "1a6336d34dd53654570bc5f336b39d57efcc8f0a7b482e77634b8fb651f32816",
+      "part": "part_02487",
+      "fbx": "part_02487.fbx",
+      "slotAssets": {
+        "mat_0237": "/Game/K01ShellMatch830/Materials/MI_K01_Port",
+        "mat_0239": "/Game/K01ShellMatch830/Materials/MI_K01_Port",
+        "K01_Sage": "/Game/K01ShellMatch830/Materials/MI_K01_Sage",
+        "K01_SageFrame": "/Game/K01ShellMatch830/Materials/MI_K01_SageFrame",
+        "K01_Plenum": "/Game/K01ShellMatch830/Materials/MI_K01_Graphite",
+        "K01_SafetyOchre": "/Game/K01ShellMatch830/Materials/MI_K01_Amber",
+        "K01_PanelPaint": "/Game/K01ShellMatch830/Materials/MI_K01_Ivory",
+        "K01_CastSlate": "/Game/Wayfarer/Materials/Instances/MI_mat_0240",
+        "K01_TrimSteel": "/Game/Wayfarer/Materials/Instances/MI_mat_0238"
+      },
+      "pivotCm": [
+        -774.5323657989502,
+        -447.008752822876,
+        113.19906711578369
+      ],
+      "pivot": [
+        -774.5323657989502,
+        -447.008752822876,
+        113.19906711578369
+      ],
+      "uvChannels": 2,
+      "asset": "/Game/K01ShellMatch830/Meshes/part_02487",
+      "baseSha256": "0c024a21b8b6da4525c26e200d9babb37adca119ea15f28d73c94a653385c1e5",
+      "sectionTriangles": {
+        "K01_Plenum": 626,
+        "K01_CastSlate": 1266,
+        "K01_TrimSteel": 988,
+        "K01_SafetyOchre": 354,
+        "K01_PanelPaint": 3560,
+        "mat_0237": 1905,
+        "mat_0239": 2243,
+        "K01_SageFrame": 569,
+        "K01_Sage": 1412
+      },
+      "orientationWitnessesLocalCm": [
+        [
+          -325.46759,
+          135.0436,
+          85.57491
+        ],
+        [
+          -144.46764,
+          -208.99124,
+          113.40344
+        ],
+        [
+          619.0032,
+          116.69633,
+          -147.67148
+        ]
+      ],
+      "preservedPrefixTriangles": 7665,
+      "curves": {
+        "jambApron": {
+          "stations": 58,
+          "sectionVertices": 30,
+          "endCheekTurnSamples": 7
+        },
+        "removableCover": {
+          "crownBendProfiles": 10,
+          "hemBendProfiles": 7,
+          "foreQuarterTurnProfiles": 9,
+          "foreRollRadiusCm": 22,
+          "afterRollRadiusCm": 8
+        }
+      }
+    },
+    "part_02488": {
+      "triangles": 13267,
+      "slots": [
+        "mat_0237",
+        "mat_0239",
+        "K01_Sage",
+        "K01_SageFrame",
+        "K01_Plenum",
+        "K01_SafetyOchre",
+        "K01_PanelPaint",
+        "K01_CastSlate",
+        "K01_TrimSteel"
+      ],
+      "boundsLocalCm": [
+        [
+          -325.4676,
+          -147.9537,
+          -188.199
+        ],
+        [
+          619.8015,
+          215.4681,
+          247.0163
+        ]
+      ],
+      "sha256": "7fe075f62767968428cf0ef88a9c2d5690f190d318519c4698d6e06f289e79de",
+      "part": "part_02488",
+      "fbx": "part_02488.fbx",
+      "slotAssets": {
+        "mat_0237": "/Game/K01ShellMatch830/Materials/MI_K01_Engine",
+        "mat_0239": "/Game/K01ShellMatch830/Materials/MI_K01_Engine",
+        "K01_Sage": "/Game/K01ShellMatch830/Materials/MI_K01_Sage",
+        "K01_SageFrame": "/Game/K01ShellMatch830/Materials/MI_K01_SageFrame",
+        "K01_Plenum": "/Game/K01ShellMatch830/Materials/MI_K01_Graphite",
+        "K01_SafetyOchre": "/Game/K01ShellMatch830/Materials/MI_K01_Amber",
+        "K01_PanelPaint": "/Game/K01ShellMatch830/Materials/MI_K01_Ivory",
+        "K01_CastSlate": "/Game/Wayfarer/Materials/Instances/MI_mat_0240",
+        "K01_TrimSteel": "/Game/Wayfarer/Materials/Instances/MI_mat_0238"
+      },
+      "pivotCm": [
+        -774.5324611663818,
+        447.53193855285645,
+        113.19906711578369
+      ],
+      "pivot": [
+        -774.5324611663818,
+        447.53193855285645,
+        113.19906711578369
+      ],
+      "uvChannels": 2,
+      "asset": "/Game/K01ShellMatch830/Meshes/part_02488",
+      "baseSha256": "ed6d7dc57498022b92782add40591290317e636057848ecf1870a838d3a719b6",
+      "sectionTriangles": {
+        "K01_Plenum": 626,
+        "K01_CastSlate": 1266,
+        "K01_TrimSteel": 988,
+        "K01_SafetyOchre": 354,
+        "K01_PanelPaint": 3560,
+        "mat_0237": 1984,
+        "mat_0239": 2508,
+        "K01_SageFrame": 569,
+        "K01_Sage": 1412
+      },
+      "orientationWitnessesLocalCm": [
+        [
+          -325.19829,
+          140.50134,
+          19.2814
+        ],
+        [
+          -325.23284,
+          -135.96365,
+          85.60144
+        ],
+        [
+          598.53244,
+          -54.51114,
+          -135.19907
+        ]
+      ],
+      "preservedPrefixTriangles": 8009,
+      "curves": {
+        "jambApron": {
+          "stations": 58,
+          "sectionVertices": 30,
+          "endCheekTurnSamples": 7
+        },
+        "removableCover": {
+          "crownBendProfiles": 10,
+          "hemBendProfiles": 7,
+          "foreQuarterTurnProfiles": 9,
+          "foreRollRadiusCm": 22,
+          "afterRollRadiusCm": 8
+        }
+      }
+    }
+  },
+  "base": "MAIN836 final geometry"
+}

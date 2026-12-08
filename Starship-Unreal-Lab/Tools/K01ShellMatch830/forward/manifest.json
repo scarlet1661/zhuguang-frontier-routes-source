@@ -1,0 +1,176 @@
+{
+  "triangles": 6190,
+  "slots": [
+    "K01_Ivory",
+    "mat_0237",
+    "mat_0236",
+    "K01_Graphite",
+    "mat_0238",
+    "K01_SkirtMetal",
+    "K01_FootSteel"
+  ],
+  "boundsLocalCm": [
+    [
+      -947.0,
+      -624.0,
+      -152.0
+    ],
+    [
+      1061.0,
+      624.0,
+      304.0
+    ]
+  ],
+  "sha256": "dea4dd8570eb7a3841389612766fa1423fb7b282bafb89c560c743e64ee48945",
+  "part": "SM_K01_ForwardShell829",
+  "fbx": "SM_K01_ForwardShell829.fbx",
+  "origin": [
+    0,
+    0,
+    0
+  ],
+  "rotation": [
+    0,
+    0,
+    0
+  ],
+  "scale": [
+    1,
+    1,
+    1
+  ],
+  "collision": "NoCollision",
+  "units": "UE centimetres",
+  "base": "MAIN828",
+  "materialAssets": [
+    "/Game/K01ShellMatch830/Materials/MI_K01_Ivory",
+    "/Game/Wayfarer/Materials/Instances/MI_mat_0237",
+    "/Game/Wayfarer/Materials/Instances/MI_mat_0236",
+    "/Game/K01ShellMatch830/Materials/MI_K01_Graphite",
+    "/Game/Wayfarer/Materials/Instances/MI_mat_0238",
+    "/Game/K01ShellMatch830/Materials/MI_K01_SkirtMetal",
+    "/Game/K01ShellMatch830/Materials/MI_K01_FootSteel"
+  ],
+  "hideVisualIds": [
+    "part_01138",
+    "part_01139",
+    "part_02473",
+    "part_02474",
+    "part_02477"
+  ],
+  "features": {
+    "starboard_underbeam": {
+      "firstTriangle": 0,
+      "triangles": 248
+    },
+    "starboard_rub_rail": {
+      "firstTriangle": 248,
+      "triangles": 246
+    },
+    "starboard_canopy_cheek": {
+      "firstTriangle": 494,
+      "triangles": 675
+    },
+    "starboard_panel_termination": {
+      "firstTriangle": 1169,
+      "triangles": 44
+    },
+    "starboard_lower_access": {
+      "firstTriangle": 1213,
+      "triangles": 104
+    },
+    "starboard_nose_bumper": {
+      "firstTriangle": 1317,
+      "triangles": 1003
+    },
+    "starboard_gear_fairing": {
+      "firstTriangle": 2320,
+      "triangles": 176
+    },
+    "starboard_window_reveal": {
+      "firstTriangle": 2496,
+      "triangles": 122
+    },
+    "starboard_rear_gear_fairing": {
+      "firstTriangle": 2618,
+      "triangles": 172
+    },
+    "port_underbeam": {
+      "firstTriangle": 2790,
+      "triangles": 304
+    },
+    "port_rub_rail": {
+      "firstTriangle": 3094,
+      "triangles": 302
+    },
+    "port_canopy_cheek": {
+      "firstTriangle": 3396,
+      "triangles": 675
+    },
+    "port_panel_termination": {
+      "firstTriangle": 4071,
+      "triangles": 44
+    },
+    "port_lower_access": {
+      "firstTriangle": 4115,
+      "triangles": 104
+    },
+    "port_nose_bumper": {
+      "firstTriangle": 4219,
+      "triangles": 1003
+    },
+    "port_gear_fairing": {
+      "firstTriangle": 5222,
+      "triangles": 176
+    },
+    "port_window_reveal": {
+      "firstTriangle": 5398,
+      "triangles": 122
+    },
+    "port_rear_gear_fairing": {
+      "firstTriangle": 5520,
+      "triangles": 172
+    },
+    "boarding_door_wrap": {
+      "firstTriangle": 5692,
+      "triangles": 196
+    },
+    "windshield_eyebrow": {
+      "firstTriangle": 5888,
+      "triangles": 302
+    }
+  },
+  "checkedClearance": [
+    "glazing and seals physically disjoint",
+    "doorway |x|<112 clear below z=256",
+    "forward gear well at |y|<=225 clear below z=-65"
+  ],
+  "parts": {
+    "SM_K01_ForwardShell829": {
+      "fbx": "SM_K01_ForwardShell829.fbx",
+      "triangles": 6190,
+      "boundsLocalCm": [
+        [
+          -947.0,
+          -624.0,
+          -152.0
+        ],
+        [
+          1061.0,
+          624.0,
+          304.0
+        ]
+      ],
+      "sha256": "dea4dd8570eb7a3841389612766fa1423fb7b282bafb89c560c743e64ee48945",
+      "slotAssets": {
+        "K01_Ivory": "/Game/K01ShellMatch830/Materials/MI_K01_Ivory",
+        "mat_0237": "/Game/Wayfarer/Materials/Instances/MI_mat_0237",
+        "mat_0236": "/Game/Wayfarer/Materials/Instances/MI_mat_0236",
+        "K01_Graphite": "/Game/K01ShellMatch830/Materials/MI_K01_Graphite",
+        "mat_0238": "/Game/Wayfarer/Materials/Instances/MI_mat_0238",
+        "K01_SkirtMetal": "/Game/K01ShellMatch830/Materials/MI_K01_SkirtMetal",
+        "K01_FootSteel": "/Game/K01ShellMatch830/Materials/MI_K01_FootSteel"
+      }
+    }
+  }
+}

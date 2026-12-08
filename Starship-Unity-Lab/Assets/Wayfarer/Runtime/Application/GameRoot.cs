@@ -20,6 +20,7 @@ namespace Wayfarer.ApplicationModel
         public FlightController Flight {get;private set;}
         public SaveStore Save {get;private set;}
         public bool Paused {get;private set;}=true;
+        public bool InputBlocked=>Paused||(UI&&UI.ReportOpen);
         public bool Started {get;private set;}
         public bool ExitSaveFailed {get;private set;}
         bool discardOnQuit;
@@ -71,13 +72,15 @@ namespace Wayfarer.ApplicationModel
         public void Notify(string message){if(string.IsNullOrEmpty(message))return;Message=message;MessageUntil=Time.unscaledTime+8;}
         // A protected (newer or unverifiable) campaign still opens for viewing, as in Godot;
         // every write is refused by the session, and the file itself is never touched.
-        public void Resume(){Started=true;Paused=false;UI.ClosePanel();Player.InputEnabled=true;Player.ApplyCursor();if(Session.ReadOnly)Notify(Save.Warning+" 当前只能查看，进度不会保存。");}
-        public void Pause(){Paused=true;Flight.SuspendManual();HoldInterpolation();Player.InputEnabled=false;Player.ApplyCursor();if(Started&&!Session.ReadOnly&&!Flight.Checkpoint())Notify(Save.Warning);}
+        public void Resume(){if(UI.ReportOpen)return;Started=true;Paused=false;UI.ClosePanel();Player.InputEnabled=true;Player.ApplyCursor();if(Session.ReadOnly)Notify(Save.Warning+" 当前只能查看，进度不会保存。");}
+        public void Pause(){Paused=true;Flight.SuspendManual();HoldInterpolation();Player.InputEnabled=false;Player.ApplyCursor(false);if(Started&&!Session.ReadOnly&&!Flight.Checkpoint())Notify(Save.Warning);}
         public void TogglePause(){if(Paused)Resume();else Pause();}
         public void Import(string path){if(Started)return;var data=Save.ImportLegacy(path);if(data==null){Notify(Save.Warning);return;}Session=new GameSession(data,Save.Persist,new System.Random());Flight=new FlightController(Session);Flight.Notice+=Notify;Session.Notice+=Notify;Session.Changed+=RefreshUpgrades;Cargo.Finish(data);Mechanism.SetDocked(Flight.Dock!="",true);RefreshUpgrades();UpdateLanding(true);cabinStatus.Tick(0);HoldInterpolation();UpdateWorld();Notify("旧版进度已导入 Unity，原文件未改动。");}
         void Update()
         {
             if(Session==null)return;
+            if(UI.ReportOpen){if(Input.GetKeyDown(KeyCode.Escape))UI.CloseReport();return;}
+            if(Input.GetKeyDown(KeyCode.F8)){UI.OpenReport();return;}
             if(Input.GetKeyDown(KeyCode.Escape)){if(UI.Panel!="")UI.ClosePanel();else if(UI.ServicesOpen)UI.CloseServices();else TogglePause();}
             if(Paused)return;
             if(Input.GetKeyDown(KeyCode.F12))CaptureScreenshot();
@@ -98,22 +101,23 @@ namespace Wayfarer.ApplicationModel
         void FixedUpdate()
         {
             var input=Vector3.zero;
-            if(Session!=null&&!Paused&&UI.Panel==""&&(Player.External||Player.Seated)){
+            if(Session!=null&&!InputBlocked&&UI.Panel==""&&(Player.External||Player.Seated)){
                 input=new Vector3((Input.GetKey(KeyCode.A)?1:0)-(Input.GetKey(KeyCode.D)?1:0),(Input.GetKey(KeyCode.UpArrow)?1:0)-(Input.GetKey(KeyCode.DownArrow)?1:0),(Input.GetKey(KeyCode.W)?1:0)-(Input.GetKey(KeyCode.S)?1:0));
             }
             FixedStep(Time.fixedDeltaTime,input);
         }
         // Like Godot flight.blocked(): an open journal, deck map or station terminal holds the
         // voyage and cold-chain clock; gates and cargo animation keep running in Update.
-        internal void FixedStep(float dt,Vector3 manual=default){if(Session==null||Paused)return;if(UI.Panel!=""){Flight.SuspendManual();HoldInterpolation();return;}SimulateFlight(dt,manual);}
+        internal void FixedStep(float dt,Vector3 manual=default){if(Session==null||InputBlocked)return;if(UI.Panel!=""){Flight.SuspendManual();HoldInterpolation();return;}SimulateFlight(dt,manual);}
         // The same presentation step is used by the client and nographics checks:
         // warehouse gates and receivers must run with the vehicle, not just its timeline.
         // Gates advance here only (once per frame); renderAlpha=1 draws the latest flight state.
         internal void SimulatePresentation(float dt,float renderAlpha=1)
         {
+            if(UI.ReportOpen)return;
             dt=Mathf.Min(dt,.1f);Cargo.Tick(dt);Mechanism.SetDocked(Flight.Dock!="");UpdateLanding();Mechanism.Tick(dt);cabinStatus.Tick(dt);UpdateWorld(renderAlpha);UpdateGates(dt);
         }
-        internal void SimulateFlight(float dt,Vector3 manual=default){HoldInterpolation();Flight.Tick(dt,Mechanism.Stowed,manual,Player.External||Player.Seated);UpdateLanding();UpdateWorld();}
+        internal void SimulateFlight(float dt,Vector3 manual=default){if(UI.ReportOpen)return;HoldInterpolation();Flight.Tick(dt,Mechanism.Stowed,manual,Player.External||Player.Seated);UpdateLanding();UpdateWorld();}
         void UpdateLanding(bool instant=false)=>Mechanism.SetLanding(Flight.Dock!=""||(Flight.Docking&&Flight.Distance<80),instant);
         void HoldInterpolation(){renderFrom=Flight.Position;rotationFrom=Flight.UnityRotation;}
         internal void UpdateWorld(float t=1){Quaternion inverse=Quaternion.Inverse(Quaternion.Slerp(rotationFrom,Flight.UnityRotation,t));World.localRotation=inverse;World.localPosition=-(inverse*FlightController.Reflect(Vector3.Lerp(renderFrom,Flight.Position,t)));if(Stars)Stars.localRotation=inverse;Player.UpdateOrbit();}
@@ -138,12 +142,12 @@ namespace Wayfarer.ApplicationModel
         }
         internal void HandleInteractKey()
         {
-            if(Paused)return;
+            if(InputBlocked)return;
             if(UI.OnScreen)UI.ClosePanel();else Interact();
         }
         public void Interact()
         {
-            if(Paused||UI.Panel!="")return;UpdateInteraction();
+            if(InputBlocked||UI.Panel!="")return;UpdateInteraction();
             if(Interaction=="interior")Player.SetExternal(false);
             else if(Interaction=="stand"||Interaction=="seat"){Player.ToggleSeat();Flight.SuspendManual();}
             else if(Interaction=="power"){
@@ -161,15 +165,15 @@ namespace Wayfarer.ApplicationModel
                 var p=warehouse.localPosition;p.y=Mathf.MoveTowards(p.y,(Flight.Dock==port&&Cargo.Busy||occupied)?5.5f:0,dt*9.9f);warehouse.localPosition=p;
             }
         }
-        public bool RemoteServices=>!Paused&&UI.Panel==""&&Flight.Dock!=""&&(Player.External||Player.Seated);
-        public void Travel(){if(Paused||UI.Panel!=""||!(Player.External||Player.Seated))return;if(Flight.StartJourney(Player.Aboard,Cargo.Busy))Cargo.ClearWarehouse();}
+        public bool RemoteServices=>!InputBlocked&&UI.Panel==""&&Flight.Dock!=""&&(Player.External||Player.Seated);
+        public void Travel(){if(InputBlocked||UI.Panel!=""||!(Player.External||Player.Seated))return;if(Flight.StartJourney(Player.Aboard,Cargo.Busy))Cargo.ClearWarehouse();}
         public void ChooseDestination(string id){if(RemoteServices&&!Cargo.Busy)Notify(Session.ChooseDestination(id).Message);}
         public void SelectOrder(string key){if(RemoteServices&&!Cargo.Busy)Notify(Session.SelectOrder(key).Message);}
         public void Act(string action,string station="")
         {
             bool remote=RemoteServices&&new[]{"accept","load","deliver","next","test","release"}.Contains(action);
             bool nearby=!Player.External&&!Player.Seated&&station!=""&&NearbyStation()==station&&Actions.ContainsKey(station)&&Actions[station].Contains(action);
-            if(Paused||Cargo.Busy||(!remote&&!nearby))return;
+            if(InputBlocked||Cargo.Busy||(!remote&&!nearby))return;
             // Match Godot's terminal transaction boundary: persist the current voyage before
             // committing repairs, otherwise a reload combines new repairs with an old position.
             // Failure holds navigation and leaves the action/parts/money untouched.
@@ -190,7 +194,8 @@ namespace Wayfarer.ApplicationModel
         }
         public void Quit(){if(PrepareExit())UnityEngine.Application.Quit();}
         public void QuitWithoutSaving(){if(PrepareExit(true))UnityEngine.Application.Quit();}
-        void OnApplicationFocus(bool focused){if(!focused&&Session!=null){Pause();}/* Returning focus never captures the mouse; Resume is a player action. */}
+        internal void HandleFocus(bool focused){if(!focused&&Session!=null){if(UI.ReportOpen){Paused=true;Player.InputEnabled=false;Player.ApplyCursor();}else Pause();}/* Returning focus never captures the mouse; Resume is a player action. */}
+        void OnApplicationFocus(bool focused)=>HandleFocus(focused);
         void OnApplicationQuit(){if(Session!=null&&!discardOnQuit)ExitCheckpoint();}
     }
 }

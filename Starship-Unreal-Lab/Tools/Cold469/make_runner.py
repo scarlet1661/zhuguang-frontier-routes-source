@@ -1,0 +1,15 @@
+from pathlib import Path
+L=Path(__file__).resolve().parents[2];HERE=Path(__file__).parent
+s=(L/'Tools/Cold468/verify.py').read_text('utf8')
+s=s.replace('Cold468','Cold469').replace('MAIN468','MAIN469').replace('WF468','WF469').replace('cold468','cold469')
+s=s.replace("CAND=L/'Tools/Cold467'",'CAND=HERE')
+s=s.replace('journey.inl','lifecycle.inl')
+s=s.replace('Full native cold-freight voyage; reuse the MAIN467 isolated overlay.', 'Isolated cooling-fault lifetime and post-delivery repair; preserve current release.')
+s=s.replace('Full native cold-freight voyage; reuse the MAIN469 isolated overlay.', 'Isolated cooling-fault lifetime and post-delivery repair; preserve current release.')
+s=s.replace("task='MAIN469',test_only=True,", "task='MAIN469',test_only=True,impacts=('core','transaction','ui'),")
+s=s.replace("    head=template.read_text", "    shutil.copy2(E/'test-plan.json',out/'test-plan.json')\n    head=template.read_text")
+s=s.replace('One full accept/load/navigation/delivery/unload/reopen voyage per ship, same cold contract and pump fault. Reuse accepted repair, geometry and materials. Record actual settlement and existing next-order fault lifecycle. No cost/speed choice, new schema, GPU or publication.', 'Only changed lifecycle: next orders/free departure/next contract, post-settlement repair, rejected commits and reopen, old installation identity, exact schema migration archive and existing vessel swap guard. Reuse MAIN468 full voyage. No balance changes, visuals or installation.')
+s=s.replace("    bindings=L/'Content/Vessels/C03/bindings.json'", "    bindings=L/'Content/Vessels/C03/bindings.json'\n    settled=Path(read(L/'Automation/Evidence/Cold468/native-current.json')['folder'])/'C03-standby-settled.json'")
+s=s.replace('(seed,cold,baseline,bindings,', '(seed,cold,baseline,bindings,settled,')
+s=s.replace('WF469_BINDINGS=str(bindings),', 'WF469_SETTLED=str(settled),WF469_BINDINGS=str(bindings),')
+(HERE/'verify.py').write_text(s,encoding='utf8',newline='\n')

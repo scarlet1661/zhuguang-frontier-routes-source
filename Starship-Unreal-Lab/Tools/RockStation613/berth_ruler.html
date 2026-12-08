@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>砾环泊位 · 现场测距</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#11181c;color:#e0e9e7;font:16px/1.55 "Microsoft YaHei",sans-serif}main{max-width:1328px;margin:auto;padding:20px 24px}header{display:flex;align-items:baseline;justify-content:space-between;gap:1em}h1{font-size:22px;margin:0}p{margin:.45em 0 .8em;color:#c5d2cc}button{background:#23312f;color:#e0e9e7;border:1px solid #81968d;border-radius:4px;padding:.45em .8em;cursor:pointer}canvas{display:block;width:100%;height:auto;cursor:crosshair}output{display:block;margin:.75em 0;font-variant-numeric:tabular-nums;white-space:pre-line}small{color:#a1b4ac}
+</style>
+<main><header><h1>砾环泊位 · 现场测距</h1><button type="button" id="reset">清除选点</button></header>
+<p>在框内点两个现场表面，可量水平距离和高差。第三次点击开始新一组。</p>
+<canvas id="view" width="1280" height="720" aria-label="砾环泊位实拍，北侧作业区可选点"></canvas>
+<output id="result" aria-live="polite">正在读取实拍与几何。</output>
+<small>MAIN701 泊位实拍 · 坐标为站点米。每个像素取场景模型的首个交点；薄边以实拍轮廓为准，两点连线只表示直线测量。</small></main>
+<script>
+'use strict';
+{
+const data=/*DATA*/null;
+const view=document.getElementById('view'), ctx=view.getContext('2d'), result=document.getElementById('result');
+const [left,top,right,bottom]=data.rect;
+const names={'000':'门架','009':'甲板','025':'浮标','reuse00':'值班舱','reuse03':'连廊','northWall':'北壁采面','foundation574/rock00':'母岩','berth':'泊位坪'};
+const colors=['#83efdb','#ffc87b'];
+let points=[], pixels, photo;
+function loadPng(raw){return new Promise((resolve,reject)=>{const im=new Image(); im.onload=()=>resolve(im); im.onerror=reject; im.src='data:image/png;base64,'+raw;});}
+function draw(){
+  ctx.drawImage(photo,0,0);ctx.lineWidth=1;ctx.strokeStyle='#83efdb';ctx.setLineDash([7,6]);ctx.strokeRect(left+.5,top+.5,right-left,bottom-top);ctx.setLineDash([]);
+  if(points.length===2){ctx.beginPath();ctx.moveTo(points[0].x+.5,points[0].y+.5);ctx.lineTo(points[1].x+.5,points[1].y+.5);ctx.strokeStyle='#ffffff';ctx.stroke();}
+  points.forEach((p,i)=>{ctx.beginPath();ctx.arc(p.x+.5,p.y+.5,5,0,2*Math.PI);ctx.strokeStyle=colors[i];ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle='#152126';ctx.fillRect(p.x-10,p.y-29,20,19);ctx.font='bold 14px Arial';ctx.fillStyle=colors[i];ctx.fillText('AB'[i],p.x-5,p.y-15);});
+  const lines=points.map((p,i)=>'AB'[i]+'　'+(names[p.id]||'构件')+' ('+p.id+')　　XYZ　'+p.pos.map(n=>n.toFixed(1)).join(' / ')+' m');
+  if(points.length===2){
+    const [dx,dy,dz]=points[1].pos.map((v,i)=>v-points[0].pos[i]);
+    lines.push('A → B　水平 '+Math.hypot(dx,dy).toFixed(1)+' m　　高差 '+(dz>=0?'+':'')+dz.toFixed(1)+' m　　直距 '+Math.hypot(dx,dy,dz).toFixed(1)+' m');
+  }
+  result.textContent=lines.join('\n')||(pixels?'请选择起点。':'正在读取几何。');
+}
+view.addEventListener('click',e=>{
+  if(!pixels)return;
+  const box=view.getBoundingClientRect();
+  const x=Math.floor((e.clientX-box.left)*view.width/box.width),y=Math.floor((e.clientY-box.top)*view.height/box.height);
+  if(x<left||x>=right||y<top||y>=bottom){draw();result.textContent+='　请点框内。';return;}
+  const n=4*((y-top)*(right-left)+x-left);
+  const id=data.names[pixels[n+2]-1];
+  if(!id){draw();result.textContent+='　此处无场景交点。';return;}
+  const depth=(pixels[n]*256+pixels[n+1])/100;
+  const pos=data.eye.map((v,i)=>v+depth*(data.axes[0][i]+((x+.5-640)*data.axes[1][i]+(360-y-.5)*data.axes[2][i])/data.focal));
+  if(points.length===2)points=[];points.push({x,y,id,pos});draw();
+});
+document.getElementById('reset').onclick=()=>{points=[];if(photo)draw();};
+Promise.all([loadPng(data.photo),loadPng(data.depth)]).then(([base,depth])=>{
+  const off=document.createElement('canvas');off.width=depth.width;off.height=depth.height;
+  const c=off.getContext('2d');c.drawImage(depth,0,0);pixels=c.getImageData(0,0,depth.width,depth.height).data;
+  photo=base;draw();
+}).catch(()=>{result.textContent='读取失败，请重新生成测距页。';});
+}
+</script></html>

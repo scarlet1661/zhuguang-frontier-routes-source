@@ -1,0 +1,20 @@
+{
+  "interfaceId": "MAIN175-Berth07-MaterialSplit",
+  "revision": 1,
+  "scope": "minimal art patch authoring only; no gameplay or installation approval",
+  "baseDelivery": "ART-GP-006-main173-closeout / ART-GP-006A-haven-r4 + ART-GP-006B-haven-ring-r3",
+  "assetId": "SM_AGP006_Haven_Berth07Marker",
+  "baseFbxSha256": "20b796a2e6a2732cef8fcd3641a14b326b414255a0635a099e5ff1b7ccde7511",
+  "slots": [
+    {"index": 0, "name": "MI_AGP006_Berth07Green", "geometry": "the two existing blank board solids", "triangles": 24},
+    {"index": 1, "name": "MI_AGP006_Berth07Guide", "geometry": "the four existing guide strips", "triangles": 48}
+  ],
+  "materialDefaults": "Both slots initially use the exact original recipe. No changed colours, brightness, textures, flashing or animation. Runtime intensity is engineering-owned and remains a candidate pending GPU review.",
+  "geometry": {"triangles": 72, "vertices": 48, "pivotUeCm": [0, 0, 0], "positionsNormalsUVsWindingUnchanged": true, "materialGroupingIndexReorderAllowedWithGeometricEquivalenceEvidence": true},
+  "sockets": {"authority": "existing FBX nodes", "names": ["SOCKET_Berth07Board_PosY", "SOCKET_Berth07Board_NegY"], "positionsRotationsParentsUnchanged": true, "unrealAxisCorrectionOwner": "Codex; never bake the importer correction back into the FBX"},
+  "collision": "reference unchanged A-r4 collision file by SHA; do not regenerate, embed auto collision, or change board/guide roles",
+  "unchanged": ["all other A/B meshes", "existing board safe area and 2cm socket offset", "closed berth state", "original 07 hangar", "door/stair/cargo mechanisms", "routes", "player save", "Unity backup"],
+  "delivery": "Starship-Interior/artifacts/gameplay-art/ART-GP-006-main175-marker-slot/staging",
+  "required": ["editable source", "replacement marker FBX only", "same-frame triangulated review OBJ", "manifest naming this interface and baseline SHA", "slot-to-triangle mapping and independent readback", "before/after geometry and socket comparison", "unchanged collision file SHA reference", "FILELIST.json", "SHA256SUMS.txt", "README stating no installation/GPU verification"],
+  "futureStateBoundary": "separate board and guide bindings only; no new docking permission, occupancy, flow or blink behavior is authorized"
+}

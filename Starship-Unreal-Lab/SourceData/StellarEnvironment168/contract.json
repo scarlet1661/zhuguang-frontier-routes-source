@@ -1,0 +1,1063 @@
+{
+  "task": "ART-GP-006 / MAIN-168",
+  "revision": 2,
+  "status": "authoring-interface-frozen-not-installation-approval",
+  "evidenceSha256": "11148266e2b6a46de8a792d481444bd98488b4502403fe1f8889795451727879",
+  "sourceHashes": {
+    "Plugins/WayfarerRuntime/Source/WayfarerRuntime/Private/WayfarerStellar.cpp": "4f4b701c24a776a2f3c6a8c44cf019e4547d57a81be04c67dcfbdc58bd16604c",
+    "Plugins/WayfarerRuntime/Source/WayfarerRuntime/Private/WayfarerStellarTransit.cpp": "f1fda41121740214ad950c90ed912219ac045746100e8273ff677676ed8b61fc",
+    "Plugins/WayfarerRuntime/Source/WayfarerRuntime/Private/WayfarerFlight.cpp": "08d420fb8ca99cbbf7a5d9e9571bfdfa22cde273ad2d3730efa5f359b9cf6ecf",
+    "Plugins/WayfarerRuntime/Source/WayfarerRuntime/Private/WayfarerSurfaceNavigation.cpp": "fa5bf37eaaf544e730272e68bbe5e0bc22776b6c637cf8a7fd3ed6d6e2b2c9ae",
+    "Plugins/WayfarerRuntime/Source/WayfarerRuntime/Private/WayfarerSurfacePort.cpp": "beeef01559d10b184841df90e48146cd6e0e05d7894e10d2113010b4c8e25dc6",
+    "Plugins/WayfarerRuntime/Source/WayfarerRuntime/Public/WayfarerSurfaceNavigation.h": "db67d0f1aec0ef1ce571a50e9701cf9da8f9fada7e4d1c7ba0ebfdca54337e15",
+    "Plugins/WayfarerRuntime/Source/WayfarerRuntime/Private/WayfarerCatalog.cpp": "888afacd6b54e7ceff0344e5dcdb2c37296d902a587673dc9c62f5633c67bb2c"
+  },
+  "units": "Blender metres, gameplay local/system metres with Y up, Unreal centimetres with Z up",
+  "frames": {
+    "station165": {
+      "blenderToGameplay": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          -1,
+          0
+        ]
+      ],
+      "blenderToUnrealCm": [
+        [
+          0,
+          100,
+          0
+        ],
+        [
+          100,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          100
+        ]
+      ],
+      "note": "legacy snapshot source Z is not navigation Back"
+    },
+    "surface005": {
+      "blenderToGameplay": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          -1,
+          0
+        ]
+      ],
+      "blenderToUnrealCm": [
+        [
+          0,
+          100,
+          0
+        ],
+        [
+          100,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          100
+        ]
+      ]
+    }
+  },
+  "navigation": {
+    "saveSchema": 9,
+    "transitRules": 2,
+    "coordinatesFrozenToCurrentRuntime": true,
+    "adoptClaudeSunPositionSuggestions": false,
+    "routeSignatures": [
+      {
+        "origin": "haven",
+        "destination": "relay",
+        "signature": "117e8a790dee3a51304e0e8006d463d6",
+        "localArrivalGateGameplayM": [
+          0,
+          0,
+          -300
+        ]
+      },
+      {
+        "origin": "haven",
+        "destination": "meadow",
+        "signature": "b6cdde3db3632eda346573b14d5b4024",
+        "localArrivalGateGameplayM": [
+          0,
+          0,
+          -300
+        ]
+      },
+      {
+        "origin": "haven",
+        "destination": "agri_surface",
+        "signature": "925247dca86cc25b88f67fa75952c811",
+        "localArrivalGateGameplayM": [
+          0,
+          120,
+          300
+        ]
+      },
+      {
+        "origin": "haven",
+        "destination": "mine_surface",
+        "signature": "2046c50caee095d3b1e97efb23e6dc5c",
+        "localArrivalGateGameplayM": [
+          0,
+          120,
+          300
+        ]
+      },
+      {
+        "origin": "relay",
+        "destination": "haven",
+        "signature": "c590b61458f73e4b7803361444f90cae",
+        "localArrivalGateGameplayM": [
+          0,
+          0,
+          -300
+        ]
+      },
+      {
+        "origin": "relay",
+        "destination": "meadow",
+        "signature": "74142c5b2c191456bc81f985edfd814d",
+        "localArrivalGateGameplayM": [
+          0,
+          0,
+          -300
+        ]
+      },
+      {
+        "origin": "relay",
+        "destination": "agri_surface",
+        "signature": "5e378d53387f679cfc368685079b5cf3",
+        "localArrivalGateGameplayM": [
+          0,
+          120,
+          300
+        ]
+      },
+      {
+        "origin": "relay",
+        "destination": "mine_surface",
+        "signature": "cb062c84e4238286e42e783df4e57cc2",
+        "localArrivalGateGameplayM": [
+          0,
+          120,
+          300
+        ]
+      },
+      {
+        "origin": "meadow",
+        "destination": "haven",
+        "signature": "fd2d8a11326970ea933c10d5b042f9d4",
+        "localArrivalGateGameplayM": [
+          0,
+          0,
+          -300
+        ]
+      },
+      {
+        "origin": "meadow",
+        "destination": "relay",
+        "signature": "d911efd1a631974229ed15838f54c6ca",
+        "localArrivalGateGameplayM": [
+          0,
+          0,
+          -300
+        ]
+      },
+      {
+        "origin": "meadow",
+        "destination": "agri_surface",
+        "signature": "070f64cfdb9c6cb388231b640ed1d1ad",
+        "localArrivalGateGameplayM": [
+          0,
+          120,
+          300
+        ]
+      },
+      {
+        "origin": "meadow",
+        "destination": "mine_surface",
+        "signature": "2eaaf1b0f4b6faeb8d8858a9e9130687",
+        "localArrivalGateGameplayM": [
+          0,
+          120,
+          300
+        ]
+      },
+      {
+        "origin": "agri_surface",
+        "destination": "haven",
+        "signature": "dcaaf18859fa68cadea171f893e7bdae",
+        "localArrivalGateGameplayM": [
+          0,
+          0,
+          -300
+        ]
+      },
+      {
+        "origin": "agri_surface",
+        "destination": "relay",
+        "signature": "ffbbeadf7bf2bf55737da4eb6b3fe6bb",
+        "localArrivalGateGameplayM": [
+          0,
+          0,
+          -300
+        ]
+      },
+      {
+        "origin": "agri_surface",
+        "destination": "meadow",
+        "signature": "9e7c6af5083d82d6ce6ab77f1ad43f55",
+        "localArrivalGateGameplayM": [
+          0,
+          0,
+          -300
+        ]
+      },
+      {
+        "origin": "agri_surface",
+        "destination": "mine_surface",
+        "signature": "1a883554fb75715360284c401cd40ea3",
+        "localArrivalGateGameplayM": [
+          0,
+          120,
+          300
+        ]
+      },
+      {
+        "origin": "mine_surface",
+        "destination": "haven",
+        "signature": "ddeac9f3af734c8457536608f85aa3eb",
+        "localArrivalGateGameplayM": [
+          0,
+          0,
+          -300
+        ]
+      },
+      {
+        "origin": "mine_surface",
+        "destination": "relay",
+        "signature": "c9929fbe4aa8685ac69f752d2960ab1b",
+        "localArrivalGateGameplayM": [
+          0,
+          0,
+          -300
+        ]
+      },
+      {
+        "origin": "mine_surface",
+        "destination": "meadow",
+        "signature": "99be81abee018fcc1f5f7390ae69fbb4",
+        "localArrivalGateGameplayM": [
+          0,
+          0,
+          -300
+        ]
+      },
+      {
+        "origin": "mine_surface",
+        "destination": "agri_surface",
+        "signature": "5a8bf31ff14d3f9fce509866e0130d5f",
+        "localArrivalGateGameplayM": [
+          0,
+          120,
+          300
+        ]
+      }
+    ]
+  },
+  "places": [
+    {
+      "id": "haven",
+      "surface": false,
+      "sourceFrame": "station165",
+      "sceneOriginGameplayM": [
+        0,
+        0,
+        0
+      ],
+      "systemOriginM": [
+        42000000000,
+        1201200000,
+        -9007500000
+      ],
+      "systemRight": [
+        1,
+        0,
+        0
+      ],
+      "systemUp": [
+        0,
+        1,
+        0
+      ],
+      "systemBack": [
+        0,
+        0,
+        1
+      ],
+      "localGateGameplayM": [
+        0,
+        0,
+        -300
+      ],
+      "localGateBlenderM": [
+        0,
+        300,
+        0
+      ],
+      "quantumGateSystemM": [
+        42000000000,
+        1201200000,
+        -9007550000
+      ],
+      "quantumGateBlenderM": [
+        0,
+        50000,
+        0
+      ],
+      "hullBlenderM": {
+        "min": [
+          -6.419717407226563,
+          -12.430001220703126,
+          -1.6350001192092896
+        ],
+        "max": [
+          6.4197149658203125,
+          10.678000488281251,
+          4.112862243652343
+        ]
+      },
+      "protectedOriginalAssemblyBlenderM": {
+        "min": [
+          -29.00000015258789,
+          -48.850000076293945,
+          -12
+        ],
+        "max": [
+          131.90799682617188,
+          81.00000122070313,
+          28.48186767578125
+        ]
+      },
+      "automaticDeparturePolylineBlenderM": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          300,
+          0
+        ],
+        [
+          0,
+          50000,
+          0
+        ]
+      ],
+      "newSolidExclusionVolumesBlenderM": [
+        {
+          "min": [
+            -29.00000015258789,
+            -48.850000076293945,
+            -12
+          ],
+          "max": [
+            131.90799682617188,
+            81.00000122070313,
+            28.48186767578125
+          ],
+          "kind": "original-assembly-preserve"
+        },
+        {
+          "min": [
+            -32,
+            48,
+            -10
+          ],
+          "max": [
+            32,
+            50000,
+            32
+          ],
+          "kind": "automatic-outbound-corridor"
+        },
+        {
+          "min": [
+            -32,
+            -700,
+            -10
+          ],
+          "max": [
+            32,
+            -48,
+            32
+          ],
+          "kind": "legacy-opposite-approach-preserve"
+        }
+      ],
+      "rotationSweepRule": "These boxes are authoring reserves, not full manual clearance. Engineering tests whole-hull angular + translational sweep against collision proxies before import."
+    },
+    {
+      "id": "relay",
+      "surface": false,
+      "sourceFrame": "station165",
+      "sceneOriginGameplayM": [
+        0,
+        0,
+        -6000
+      ],
+      "systemOriginM": [
+        49000000000,
+        6000000000,
+        4000000000
+      ],
+      "systemRight": [
+        0.9793983476900749,
+        0.20193780364743813,
+        0
+      ],
+      "systemUp": [
+        -0.20091625822630405,
+        0.9744438523975746,
+        0.10045812911315202
+      ],
+      "systemBack": [
+        0.020286293951640676,
+        -0.09838852566545728,
+        0.9949412868582171
+      ],
+      "localGateGameplayM": [
+        0,
+        0,
+        -300
+      ],
+      "localGateBlenderM": [
+        0,
+        300,
+        0
+      ],
+      "quantumGateSystemM": [
+        48999998985.6853,
+        6000004919.426283,
+        3999950252.935657
+      ],
+      "quantumGateBlenderM": [
+        2.3109953417588258e-07,
+        50000.000000019616,
+        -4.502799129113555e-07
+      ],
+      "hullBlenderM": {
+        "min": [
+          -6.419717407226563,
+          -12.430001220703126,
+          -1.6350001192092896
+        ],
+        "max": [
+          6.4197149658203125,
+          10.678000488281251,
+          4.112862243652343
+        ]
+      },
+      "protectedOriginalAssemblyBlenderM": {
+        "min": [
+          -29.00000015258789,
+          -48.850000076293945,
+          -12
+        ],
+        "max": [
+          131.90799682617188,
+          81.00000122070313,
+          28.48186767578125
+        ]
+      },
+      "automaticDeparturePolylineBlenderM": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          300,
+          0
+        ],
+        [
+          2.3109953417588258e-07,
+          50000.000000019616,
+          -4.502799129113555e-07
+        ]
+      ],
+      "newSolidExclusionVolumesBlenderM": [
+        {
+          "min": [
+            -29.00000015258789,
+            -48.850000076293945,
+            -12
+          ],
+          "max": [
+            131.90799682617188,
+            81.00000122070313,
+            28.48186767578125
+          ],
+          "kind": "original-assembly-preserve"
+        },
+        {
+          "min": [
+            -32,
+            48,
+            -10
+          ],
+          "max": [
+            32,
+            50000,
+            32
+          ],
+          "kind": "automatic-outbound-corridor"
+        },
+        {
+          "min": [
+            -32,
+            -700,
+            -10
+          ],
+          "max": [
+            32,
+            -48,
+            32
+          ],
+          "kind": "legacy-opposite-approach-preserve"
+        }
+      ],
+      "rotationSweepRule": "These boxes are authoring reserves, not full manual clearance. Engineering tests whole-hull angular + translational sweep against collision proxies before import."
+    },
+    {
+      "id": "meadow",
+      "surface": false,
+      "sourceFrame": "station165",
+      "sceneOriginGameplayM": [
+        -4800,
+        0,
+        -3000
+      ],
+      "systemOriginM": [
+        42007800000,
+        1200900000,
+        -8999000000
+      ],
+      "systemRight": [
+        0.9677242345244678,
+        -0.2520115194074135,
+        0
+      ],
+      "systemUp": [
+        0.25074077956601015,
+        0.962844593533479,
+        -0.10029631182640407
+      ],
+      "systemBack": [
+        0.025275825934331825,
+        0.0970591715878342,
+        0.9949576120790378
+      ],
+      "localGateGameplayM": [
+        0,
+        0,
+        -300
+      ],
+      "localGateBlenderM": [
+        0,
+        300,
+        0
+      ],
+      "quantumGateSystemM": [
+        42007798736.2087,
+        1200895147.0414207,
+        -8999049747.880604
+      ],
+      "quantumGateBlenderM": [
+        -1.1800541415141197e-06,
+        49999.99999986073,
+        -2.2956010070629418e-07
+      ],
+      "hullBlenderM": {
+        "min": [
+          -6.419717407226563,
+          -12.430001220703126,
+          -1.6350001192092896
+        ],
+        "max": [
+          6.4197149658203125,
+          10.678000488281251,
+          4.112862243652343
+        ]
+      },
+      "protectedOriginalAssemblyBlenderM": {
+        "min": [
+          -29.00000015258789,
+          -48.850000076293945,
+          -12
+        ],
+        "max": [
+          131.90799682617188,
+          81.00000122070313,
+          28.48186767578125
+        ]
+      },
+      "automaticDeparturePolylineBlenderM": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          300,
+          0
+        ],
+        [
+          -1.1800541415141197e-06,
+          49999.99999986073,
+          -2.2956010070629418e-07
+        ]
+      ],
+      "newSolidExclusionVolumesBlenderM": [
+        {
+          "min": [
+            -29.00000015258789,
+            -48.850000076293945,
+            -12
+          ],
+          "max": [
+            131.90799682617188,
+            81.00000122070313,
+            28.48186767578125
+          ],
+          "kind": "original-assembly-preserve"
+        },
+        {
+          "min": [
+            -32,
+            48,
+            -10
+          ],
+          "max": [
+            32,
+            50000,
+            32
+          ],
+          "kind": "automatic-outbound-corridor"
+        },
+        {
+          "min": [
+            -32,
+            -700,
+            -10
+          ],
+          "max": [
+            32,
+            -48,
+            32
+          ],
+          "kind": "legacy-opposite-approach-preserve"
+        }
+      ],
+      "rotationSweepRule": "These boxes are authoring reserves, not full manual clearance. Engineering tests whole-hull angular + translational sweep against collision proxies before import."
+    },
+    {
+      "id": "agri_surface",
+      "surface": true,
+      "sourceFrame": "surface005",
+      "sceneOriginGameplayM": [
+        -4800,
+        -800,
+        -4400
+      ],
+      "systemOriginM": [
+        42000000000,
+        1206001000,
+        -9000000000
+      ],
+      "systemRight": [
+        1,
+        0,
+        0
+      ],
+      "systemUp": [
+        0,
+        1,
+        0
+      ],
+      "systemBack": [
+        0,
+        0,
+        1
+      ],
+      "localGateGameplayM": [
+        0,
+        120,
+        300
+      ],
+      "localGateBlenderM": [
+        0,
+        -300,
+        120
+      ],
+      "quantumGateSystemM": [
+        42000000000,
+        1206400000,
+        -9000000000
+      ],
+      "quantumGateBlenderM": [
+        0,
+        0,
+        399000
+      ],
+      "hullBlenderM": {
+        "min": [
+          -6.419717407226563,
+          -12.430001220703126,
+          -1.6350001192092896
+        ],
+        "max": [
+          6.4197149658203125,
+          10.678000488281251,
+          4.112862243652343
+        ]
+      },
+      "existingContactCount": 6,
+      "existingPadTopUeCm": -165.50001192092896,
+      "automaticDeparturePolylineBlenderM": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          120
+        ],
+        [
+          0,
+          -300,
+          120
+        ],
+        [
+          0,
+          0,
+          399000
+        ]
+      ],
+      "newSolidExclusionVolumesBlenderM": [
+        {
+          "min": [
+            -6.919717407226563,
+            -12.930001220703126,
+            -1.6540001192092897
+          ],
+          "max": [
+            6.9197149658203125,
+            11.178000488281251,
+            124.61286224365234
+          ],
+          "kind": "translation-sweep-0.5m-margin-clamped-above-preserved-pad"
+        },
+        {
+          "min": [
+            -6.919717407226563,
+            -312.9300012207031,
+            117.8649998807907
+          ],
+          "max": [
+            6.9197149658203125,
+            11.178000488281251,
+            124.61286224365234
+          ],
+          "kind": "translation-sweep-0.5m-margin-clamped-above-preserved-pad"
+        },
+        {
+          "min": [
+            -6.919717407226563,
+            -312.9300012207031,
+            117.8649998807907
+          ],
+          "max": [
+            6.9197149658203125,
+            11.178000488281251,
+            399004.61286224367
+          ],
+          "kind": "translation-sweep-0.5m-margin-clamped-above-preserved-pad"
+        },
+        {
+          "min": [
+            -61,
+            -71,
+            -1.6540001192092897
+          ],
+          "max": [
+            61,
+            71,
+            16
+          ],
+          "kind": "original-apron-no-new-solids"
+        }
+      ],
+      "rotationSweepRule": "These boxes are authoring reserves, not full manual clearance. Engineering tests whole-hull angular + translational sweep against collision proxies before import.",
+      "groundMarginPolicy": "Authoring reserve begins at least 1mm above preserved pad; actual hull ground clearance is unchanged. No new pad collision or runtime rule."
+    },
+    {
+      "id": "mine_surface",
+      "surface": true,
+      "sourceFrame": "surface005",
+      "sceneOriginGameplayM": [
+        4200,
+        -650,
+        -4200
+      ],
+      "systemOriginM": [
+        55000371517.9329,
+        -2798328169.301939,
+        18000557276.899353
+      ],
+      "systemRight": [
+        0.9761870601839528,
+        -0.21693045781865625,
+        1.3877787807814457e-17
+      ],
+      "systemUp": [
+        0.20628424925175873,
+        0.9282791216329142,
+        0.30942637387763805
+      ],
+      "systemBack": [
+        -0.06712400494644272,
+        -0.30205802225899214,
+        0.9509234034079381
+      ],
+      "localGateGameplayM": [
+        0,
+        120,
+        300
+      ],
+      "localGateBlenderM": [
+        0,
+        -300,
+        120
+      ],
+      "quantumGateSystemM": [
+        55000453825.34835,
+        -2797957785.9324074,
+        18000680738.02253
+      ],
+      "quantumGateBlenderM": [
+        -4.1378199615134147e-07,
+        5.761394277215004e-07,
+        398999.9999998223
+      ],
+      "hullBlenderM": {
+        "min": [
+          -6.419717407226563,
+          -12.430001220703126,
+          -1.6350001192092896
+        ],
+        "max": [
+          6.4197149658203125,
+          10.678000488281251,
+          4.112862243652343
+        ]
+      },
+      "existingContactCount": 6,
+      "existingPadTopUeCm": -165.50001192092896,
+      "automaticDeparturePolylineBlenderM": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          120
+        ],
+        [
+          0,
+          -300,
+          120
+        ],
+        [
+          -4.1378199615134147e-07,
+          5.761394277215004e-07,
+          398999.9999998223
+        ]
+      ],
+      "newSolidExclusionVolumesBlenderM": [
+        {
+          "min": [
+            -6.919717407226563,
+            -12.930001220703126,
+            -1.6540001192092897
+          ],
+          "max": [
+            6.9197149658203125,
+            11.178000488281251,
+            124.61286224365234
+          ],
+          "kind": "translation-sweep-0.5m-margin-clamped-above-preserved-pad"
+        },
+        {
+          "min": [
+            -6.919717407226563,
+            -312.9300012207031,
+            117.8649998807907
+          ],
+          "max": [
+            6.9197149658203125,
+            11.178000488281251,
+            124.61286224365234
+          ],
+          "kind": "translation-sweep-0.5m-margin-clamped-above-preserved-pad"
+        },
+        {
+          "min": [
+            -6.919717821008559,
+            -312.9300012207031,
+            117.8649998807907
+          ],
+          "max": [
+            6.9197149658203125,
+            11.178001064420679,
+            399004.61286206596
+          ],
+          "kind": "translation-sweep-0.5m-margin-clamped-above-preserved-pad"
+        },
+        {
+          "min": [
+            -61,
+            -71,
+            -1.6540001192092897
+          ],
+          "max": [
+            61,
+            71,
+            16
+          ],
+          "kind": "original-apron-no-new-solids"
+        }
+      ],
+      "rotationSweepRule": "These boxes are authoring reserves, not full manual clearance. Engineering tests whole-hull angular + translational sweep against collision proxies before import.",
+      "groundMarginPolicy": "Authoring reserve begins at least 1mm above preserved pad; actual hull ground clearance is unchanged. No new pad collision or runtime rule."
+    }
+  ],
+  "bodies": [
+    {
+      "id": "agri_world",
+      "centerSystemM": [
+        42000000000,
+        1200000000,
+        -9000000000
+      ],
+      "navigationRadiusM": 6000000,
+      "quantumExclusionRadiusM": 6300000,
+      "appearanceId": "sky_agri_world"
+    },
+    {
+      "id": "mining_moon",
+      "centerSystemM": [
+        55000000000,
+        -2800000000,
+        18000000000
+      ],
+      "navigationRadiusM": 1800000,
+      "quantumExclusionRadiusM": 2100000,
+      "appearanceId": "sky_mining_moon"
+    }
+  ],
+  "sky": {
+    "starAppearanceId": "sky_star_primary",
+    "ringedParentCandidateId": "sky_mining_parent_candidate",
+    "starAndParentNotNavigationBodies": true,
+    "lightAndAppearanceSeparate": true,
+    "planetCentreMustUseSystemPosition": true,
+    "angularDiameterFormula": "2*asin(radius/distance), only for distance > radius; body direction transformed by active local frame and view",
+    "proxyCollider": false,
+    "starDiscCastsShadow": false,
+    "ringOcclusionAndDaylight": "separate review required; no coordinate or sun change in revision 1"
+  },
+  "collision": {
+    "authorMeshCollision": "NoCollision; engineering creates reviewed collision proxies at integration",
+    "reachableSolidRule": "all manually reachable station/terrain solids need co-located collision regardless of LOD or distance",
+    "lodDistancesAreNotSafetyBoundaries": true,
+    "continuousSweepRequired": true,
+    "doNotChangeExistingSixSurfaceBoxes": true,
+    "noInvisibleWallSubstitute": true
+  },
+  "lod": {
+    "frozenDistances": false,
+    "reason": "600m/300m/3km are concept grouping only. Final transitions require measured screen coverage and GPU acceptance.",
+    "requireSamePivotAcrossLods": true,
+    "maxTriangleBudgets": "not frozen; provide per-piece counts before production",
+    "sourceChunking": "split by named function and spatial extent; keep ring, spine, berth groups, terrain and buildings separate"
+  },
+  "delivery": {
+    "replaceAllowedAfterReview": [
+      "agri_surface/VistaGround",
+      "agri_surface/VistaHills"
+    ],
+    "protectedSurfacePieces": [
+      "Floor",
+      "PadMarkings",
+      "CargoGuide",
+      "WalkGuide",
+      "Fence",
+      "ServiceDesk",
+      "VistaFarm"
+    ],
+    "originalStationAssembly": "preserve all current nodes, geometry, signs, door animation, interaction and collision",
+    "require": [
+      "editable source with complete new geometry",
+      "FBX per named piece",
+      "sourceFrame id and local transform",
+      "per-piece bounds and material slots",
+      "LOD variants with same pivot",
+      "proposed collision proxy bounds",
+      "SHA256SUMS",
+      "approach/berth/ground views and 1:1 sections"
+    ],
+    "notAnAuthorizationToOverwriteUnreal": true
+  },
+  "supersedesSha256": "0bff37011cdc5d73ad2675ce0ab19d0b002d77e9306d0eebf2a4ef7768c1bcab",
+  "revisionReason": "v1 symmetric 0.5m padding falsely intersected the preserved pad and 46 delivered ground triangles. Clamp only the lower authoring margin to 1mm above the preserved pad. Full actual hull remains included; runtime and route coordinates unchanged."
+}

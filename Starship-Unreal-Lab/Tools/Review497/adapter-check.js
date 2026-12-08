@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict');
+const {adaptInterstellar:a}=require(process.argv[2]);
+const base={Interstellar:true,CanCancelInterstellar:false,InterstellarResumeRequired:false,DynamicVisible:true,Auto:true,Eta:14,Distance:'999 m'};
+let r=a({snapshot:base,ui:{showBrake:true,message:'按 C 继续跃迁。'}});
+assert.equal(r.actions.x,null);assert.equal(r.actions.c,null);assert.equal(r.instrument.distance,'—');assert.equal(r.instrument.readout,'约 14 秒');assert.deepEqual(r.hints,[]);
+r=a({snapshot:{...base,CanCancelInterstellar:true}});assert.equal(r.actions.x.caption,'取消跃迁');
+r=a({snapshot:{...base,DynamicVisible:false,Auto:false,Eta:-1,InterstellarResumeRequired:true}});assert.equal(r.actions.c.caption,'继续');assert.equal(r.instrument.readout,'—');
+r=a({snapshot:{Interstellar:false,DynamicVisible:true,Speed:75,Distance:'240 m'},ui:{showBrake:true,canStop:true}});assert.equal(r.actions.x.caption,'制动');assert.equal(r.instrument.distance,'240 m');
+r=a({snapshot:{DynamicVisible:true,Mode:'跨星系跃迁'},ui:{showBrake:true,message:'按 C 继续跃迁。'}});assert.equal(r.actions.x,null);assert.equal(r.actions.c,null);
+console.log('Five independent inputs: explicit flags, no Message inference, no cross-system distance, same-system preserved.');

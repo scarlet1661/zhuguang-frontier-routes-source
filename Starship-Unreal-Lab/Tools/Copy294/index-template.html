@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>逐光 · 玩家文本索引</title>
+<style>
+*{box-sizing:border-box}body{font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif;color:#e5edef;background:#132127;margin:0}main{max-width:1440px;margin:auto;padding:20px}h1{font-size:25px;margin:2px 0}a{color:#85dacd}p{margin:6px 0 12px}header,footer{display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin:12px 0}label{display:grid;gap:4px;font-size:13px}input,select,button{font:inherit;border:1px solid #65818a;background:#1b313a;color:#fff;padding:6px 10px;border-radius:4px}input{width:min(370px,85vw)}button{cursor:pointer}button:disabled{opacity:.45}table{width:100%;border-collapse:collapse}td,th{vertical-align:top;text-align:left;padding:8px;border-bottom:1px solid #38505a}th{color:#91cabc}td:nth-child(2){min-width:180px;max-width:460px;white-space:pre-wrap;overflow-wrap:anywhere}td:nth-child(3),td:nth-child(4){font-size:13px}td:first-child{min-width:105px}small{display:block;color:#adc1c6;overflow-wrap:anywhere}#status{font-weight:bold}details{margin:12px 0}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #fbdf83}.wrap{overflow:auto}summary{cursor:pointer}footer{align-items:center}
+</style>
+<main><a href="评审报告.md">← 评审报告与标准草案</a><h1>逐光 · 玩家文本索引</h1>
+<p>MAIN293 开发源码快照。每行是带出处的一次文字定义或片段，数量不等于玩家会读到的句数。默认显示游玩相关条目。点击来源可打开本机原文件；行列或 JSON 路径见链接下方。</p>
+<header><label>查原文、稳定 ID、文件或理由<input id="q" type="search" placeholder="例如 保存失败、温室、hud.next、PartsBrief"></label><label>来源状态<select id="state"></select></label><label>界面归属<select id="area"></select></label><label>编辑意见<select id="act"></select></label><button id="reset">重置</button></header>
+<details><summary>怎样读这份清单</summary><p>“运行源码”含条件文案、动态拼接、兼用日志及数字格式；“文案表定义”不保证当前分支会调用；“场景绑定”依模型、地点和视角出现。“条件／待核”含备用或无法仅凭字面判定的文字。旧稿、隐藏项与技术键可通过状态筛选查看。界面归属与未命中专评的编辑意见为静态初筛，不据此自动删字。</p><p id="coverage"></p><button id="export">导出完整 JSON（含扫描范围与技术附录）</button></details>
+<div id="status" aria-live="polite"></div><div class="wrap"><table><thead><tr><th>来源 · 界面</th><th>原文／格式模板</th><th>编辑意见</th><th>出处</th></tr></thead><tbody id="rows"></tbody></table></div><footer><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></footer></main>
+<script>
+const data=/*INVENTORY*/null;
+const el=id=>document.getElementById(id), all=data.rows, live=new Set(["运行源码","文案表定义","场景绑定","条件／待核"]);
+function addOption(s,value,label){s.add(new Option(label,value))}
+function menu(id,i){const s=el(id);if(id==="state")addOption(s,"live","游玩相关（含待核）");addOption(s,"","全部");for(const v of [...new Set(all.map(r=>r[i]))].sort())addOption(s,v,v)}
+menu("state",0);menu("area",1);menu("act",6);
+let result=[],pg=0;const size=50;
+function update(){const q=el("q").value.trim().toLowerCase(),st=el("state").value,ar=el("area").value,act=el("act").value;result=all.filter(r=>(st==="live"?live.has(r[0]):!st||r[0]===st)&&(!ar||r[1]===ar)&&(!act||r[6]===act)&&(!q||r.some(v=>v.toLowerCase().includes(q))));pg=0;render()}
+function child(node,tag,v){const c=document.createElement(tag);c.textContent=v;node.append(c);return c}
+function render(){const body=el("rows");body.replaceChildren();for(const r of result.slice(pg*size,(pg+1)*size)){const tr=body.insertRow(),a=tr.insertCell();child(a,"span",r[1]);child(a,"small",r[0]);tr.insertCell().textContent=r[2]||"〔空，不绘制文字〕";const b=tr.insertCell();child(b,"strong",r[6]);child(b,"small",r[7]);const c=tr.insertCell(),link=child(c,"a",r[3].split("/").pop());link.href="../../"+r[3].split("/").map(encodeURIComponent).join("/");child(c,"small",r[4]+" · "+r[5]);link.title=r[3]}
+el("status").textContent="匹配 "+result.length+" 处";el("page").textContent=(pg+1)+" / "+Math.max(1,Math.ceil(result.length/size));el("prev").disabled=pg===0;el("next").disabled=(pg+1)*size>=result.length}
+for(const id of ["q","area","state","act"])el(id).addEventListener("input",update);
+el("reset").onclick=()=>{el("q").value=el("area").value=el("act").value="";el("state").value="live";update()};
+el("prev").onclick=()=>{--pg;render()};el("next").onclick=()=>{++pg;render()};
+el("coverage").textContent="索引来源 "+Object.keys(data.inputs).length+" 个带指纹文件；历史快照 "+data.historicalOccurrences+" 处。资产包按导出类盘点，纹理像素不等同于字符串；细节和版本差异见报告。";
+el("export").onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="逐光-文本索引.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+update();
+</script></html>

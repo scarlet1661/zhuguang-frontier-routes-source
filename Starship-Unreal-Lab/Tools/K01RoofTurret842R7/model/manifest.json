@@ -1,0 +1,141 @@
+{
+  "parts": {
+    "SM_K01Def_base_T2": {
+      "triangles": 4992,
+      "slots": [
+        "Graphite",
+        "SkirtMetal",
+        "VentWell",
+        "DoorReturn"
+      ],
+      "boundsLocalCm": [
+        [
+          -81.85,
+          -81.85,
+          -40.0594
+        ],
+        [
+          81.85,
+          81.85,
+          12.82
+        ]
+      ],
+      "sha256": "dd5ee5af5a101248dffdee22d07d44e329f3ae66142e1b9d09108797eb8bdee7",
+      "fbx": "SM_K01Def_base_T2.fbx",
+      "asset": "/Game/Turret250/Meshes/SM_K01Def_base_T2",
+      "part": "SM_K01Def_base_T2",
+      "slotAssets": {
+        "Graphite": "/Game/K01ShellMatch830/Materials/MI_K01_Graphite",
+        "SkirtMetal": "/Game/K01ShellMatch830/Materials/MI_K01_SkirtMetal",
+        "VentWell": "/Game/K01ShellMatch830/Materials/MI_K01_VentWell",
+        "DoorReturn": "/Game/K01ShellMatch830/Materials/MI_K01_DoorReturn"
+      },
+      "sectionTriangles": {
+        "VentWell": 2112,
+        "Graphite": 960,
+        "DoorReturn": 1536,
+        "SkirtMetal": 384
+      },
+      "orientationWitnessesLocalCm": [
+        [
+          -65.085417,
+          47.287324,
+          12.800001
+        ],
+        [
+          65.489924,
+          -47.581217,
+          11.9
+        ],
+        [
+          -9.502899,
+          -80.289584,
+          -22.327955
+        ]
+      ],
+      "uvChannels": 2,
+      "pivot": [
+        -300,
+        0,
+        373
+      ],
+      "pivotCm": [
+        -300,
+        0,
+        373
+      ],
+      "sourcePivotCm": [
+        -300,
+        0,
+        373
+      ]
+    },
+    "SM_K01Def_yaw": {
+      "triangles": 5296,
+      "slots": [
+        "Graphite",
+        "SkirtMetal",
+        "Ivory"
+      ],
+      "boundsLocalCm": [
+        [
+          -79.65,
+          -79.65,
+          2.9
+        ],
+        [
+          79.65,
+          79.65,
+          6.7
+        ]
+      ],
+      "sha256": "e56d79a6967d9e03598e5bc7f61852922893add1408eeec528d305ae98636124",
+      "fbx": "SM_K01Def_yaw.fbx",
+      "asset": "/Game/Turret250/Meshes/SM_K01Def_yaw",
+      "part": "SM_K01Def_yaw",
+      "slotAssets": {
+        "Graphite": "/Game/K01ShellMatch830/Materials/MI_K01_Graphite",
+        "SkirtMetal": "/Game/K01ShellMatch830/Materials/MI_K01_SkirtMetal",
+        "Ivory": "/Game/K01ShellMatch830/Materials/MI_K01_Ivory"
+      },
+      "sectionTriangles": {
+        "Graphite": 1782,
+        "SkirtMetal": 1402,
+        "Ivory": 2112
+      },
+      "orientationWitnessesLocalCm": [
+        [
+          -63.418412,
+          46.076173,
+          6.55
+        ],
+        [
+          64.438206,
+          -46.817094,
+          4.72
+        ],
+        [
+          -36.160344,
+          -70.96867,
+          3.93
+        ]
+      ],
+      "uvChannels": 2,
+      "pivot": [
+        -300,
+        0,
+        382.5
+      ],
+      "pivotCm": [
+        -300,
+        0,
+        382.5
+      ],
+      "sourcePivotCm": [
+        -300,
+        0,
+        382.5
+      ]
+    }
+  }
+}

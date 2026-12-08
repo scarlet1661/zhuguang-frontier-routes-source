@@ -1,0 +1,213 @@
+{
+  "task": "MAIN-152",
+  "reviewManifest": "e80caac176f2ad8ddba5d423c3c7ebeba590aeb25caa68f4fff8cb760df9f65b",
+  "logicalSize": 24,
+  "sourcePixels": 64,
+  "icons": [
+    {
+      "key": "contract.relief",
+      "name": "contract_relief",
+      "source": "C:\\Users\\A\\Documents\\ChatGPT\\游戏\\Starship-Interior\\artifacts\\gameplay-art-b0\\staging\\ART-GP-source-fix-main148\\icons\\64\\contract_relief.png",
+      "sha256": "3dbc1e2cddeeb1a249512793ae5ca9e545d6eab753b2bd46c973b521a4ecc715",
+      "tint": {
+        "normal": "text.secondary",
+        "selected": "accent.teal",
+        "disabled": "text.disabled"
+      },
+      "fallback": "边境补给"
+    },
+    {
+      "key": "contract.medical",
+      "name": "contract_medical",
+      "source": "C:\\Users\\A\\Documents\\ChatGPT\\游戏\\Starship-Interior\\artifacts\\gameplay-art-b0\\staging\\ART-GP-001\\icons\\64\\contract_medical.png",
+      "sha256": "81819d2e64f66382fd08e106d6b71227d8be36c720d2e1945815ef9596661af0",
+      "tint": {
+        "normal": "text.secondary",
+        "selected": "accent.teal",
+        "disabled": "text.disabled"
+      },
+      "fallback": "医疗专送"
+    },
+    {
+      "key": "contract.bulk",
+      "name": "contract_bulk",
+      "source": "C:\\Users\\A\\Documents\\ChatGPT\\游戏\\Starship-Interior\\artifacts\\gameplay-art-b0\\staging\\ART-GP-source-fix-main148\\icons\\64\\contract_bulk.png",
+      "sha256": "3092ff9e5ba5457f6391aef82d9140ca3ccfe7062a295364f0b1f8a73d9d17ff",
+      "tint": {
+        "normal": "text.secondary",
+        "selected": "accent.teal",
+        "disabled": "text.disabled"
+      },
+      "fallback": "工程物资"
+    },
+    {
+      "key": "contract.greenhouse",
+      "name": "contract_greenhouse",
+      "source": "C:\\Users\\A\\Documents\\ChatGPT\\游戏\\Starship-Interior\\artifacts\\gameplay-art-b0\\staging\\ART-GP-001\\icons\\64\\contract_greenhouse.png",
+      "sha256": "85f959f5957f88f4453026b56c85f46f09c4bcb7b4afe9779ccaef930e2b9d8a",
+      "tint": {
+        "normal": "text.secondary",
+        "selected": "accent.teal",
+        "disabled": "text.disabled"
+      },
+      "fallback": "温室循环泵补给"
+    },
+    {
+      "key": "contract.cold_bulk",
+      "name": "contract_cold_bulk",
+      "source": "C:\\Users\\A\\Documents\\ChatGPT\\游戏\\Starship-Interior\\artifacts\\gameplay-art-b0\\staging\\ART-GP-source-fix-main148\\icons\\64\\contract_cold_bulk.png",
+      "sha256": "2bc4625cc5634180a016dc0ca733549dcc43d2a2fe4931b022587bb259fc12ab",
+      "tint": {
+        "normal": "text.secondary",
+        "selected": "accent.teal",
+        "disabled": "text.disabled"
+      },
+      "fallback": "整批冷链"
+    },
+    {
+      "key": "status.risk",
+      "name": "status_risk",
+      "source": "C:\\Users\\A\\Documents\\ChatGPT\\游戏\\Starship-Interior\\artifacts\\gameplay-art-b0\\staging\\ART-GP-001\\icons\\64\\status_risk.png",
+      "sha256": "99a711d0e1bac50e684af8564e579f7451b6ca3ece6961762274a3a581abcb33",
+      "tint": {
+        "normal": "state.warn",
+        "selected": "state.warn",
+        "disabled": "text.disabled"
+      },
+      "fallback": "已知风险"
+    },
+    {
+      "key": "status.completed",
+      "name": "status_completed",
+      "source": "C:\\Users\\A\\Documents\\ChatGPT\\游戏\\Starship-Interior\\artifacts\\gameplay-art-b0\\staging\\ART-GP-001\\icons\\64\\status_completed.png",
+      "sha256": "e5ef8ef345ed2b8fc78ad650b79636b056fa4f0f354621ea96f18546122b5bc7",
+      "tint": {
+        "normal": "state.ok",
+        "selected": "state.ok",
+        "disabled": "text.disabled"
+      },
+      "fallback": "已完成"
+    },
+    {
+      "key": "status.damaged",
+      "name": "status_damaged",
+      "source": "C:\\Users\\A\\Documents\\ChatGPT\\游戏\\Starship-Interior\\artifacts\\gameplay-art-b0\\staging\\ART-GP-source-fix-main148\\icons\\64\\status_damaged.png",
+      "sha256": "6529cd9325440462a593dfac7e755480e04e1cf8d05b5428f35ed654bae9446a",
+      "tint": {
+        "normal": "state.error",
+        "selected": "state.error",
+        "disabled": "text.disabled"
+      },
+      "fallback": "受损"
+    },
+    {
+      "key": "status.terms_locked",
+      "name": "status_terms_locked",
+      "source": "C:\\Users\\A\\Documents\\ChatGPT\\游戏\\Starship-Interior\\artifacts\\gameplay-art-b0\\staging\\ART-GP-source-fix-main148\\icons\\64\\status_terms_locked.png",
+      "sha256": "c3367e431db7c289173d9ec7183bf6d533e1b14d6f19bf6f040a9e81b427c798",
+      "tint": {
+        "normal": "accent.teal",
+        "selected": "accent.teal",
+        "disabled": "text.disabled"
+      },
+      "fallback": "条款已锁定"
+    },
+    {
+      "key": "good.water",
+      "name": "good_water",
+      "source": "C:\\Users\\A\\Documents\\ChatGPT\\游戏\\Starship-Interior\\artifacts\\gameplay-art-b0\\staging\\ART-GP-002\\icons\\64\\good_water.png",
+      "sha256": "ff8c0c934933957b8f528eb67d7f499224b7061b21f0b91705fb5188971155ad",
+      "tint": {
+        "normal": "accent.amber",
+        "selected": "accent.teal",
+        "disabled": "text.disabled"
+      },
+      "fallback": "净水"
+    },
+    {
+      "key": "good.food",
+      "name": "good_food",
+      "source": "C:\\Users\\A\\Documents\\ChatGPT\\游戏\\Starship-Interior\\artifacts\\gameplay-art-b0\\staging\\ART-GP-002\\icons\\64\\good_food.png",
+      "sha256": "fc996fb389f9ea02b9c2cac5b7209fa4e8a25bc1c84d863534356865690116d2",
+      "tint": {
+        "normal": "accent.amber",
+        "selected": "accent.teal",
+        "disabled": "text.disabled"
+      },
+      "fallback": "食品"
+    },
+    {
+      "key": "good.medicine",
+      "name": "good_medicine",
+      "source": "C:\\Users\\A\\Documents\\ChatGPT\\游戏\\Starship-Interior\\artifacts\\gameplay-art-b0\\staging\\ART-GP-002\\icons\\64\\good_medicine.png",
+      "sha256": "6204b7e03da73c395f7f0391da6987149342c8f19b8eff35207ad00299b330c4",
+      "tint": {
+        "normal": "accent.amber",
+        "selected": "accent.teal",
+        "disabled": "text.disabled"
+      },
+      "fallback": "药品"
+    },
+    {
+      "key": "good.ore",
+      "name": "good_ore",
+      "source": "C:\\Users\\A\\Documents\\ChatGPT\\游戏\\Starship-Interior\\artifacts\\gameplay-art-b0\\staging\\ART-GP-002\\icons\\64\\good_ore.png",
+      "sha256": "d116c2126167b023be082f0948392027a9a76367172d965f874b99c9faa94cee",
+      "tint": {
+        "normal": "accent.amber",
+        "selected": "accent.teal",
+        "disabled": "text.disabled"
+      },
+      "fallback": "矿料"
+    },
+    {
+      "key": "good.parts",
+      "name": "good_parts",
+      "source": "C:\\Users\\A\\Documents\\ChatGPT\\游戏\\Starship-Interior\\artifacts\\gameplay-art-b0\\staging\\ART-GP-source-fix-main148\\icons\\64\\good_parts.png",
+      "sha256": "c0a0907204b1be9c19916d1d699f67b434704a63b0139dcd9ced10dd5e940947",
+      "tint": {
+        "normal": "accent.amber",
+        "selected": "accent.teal",
+        "disabled": "text.disabled"
+      },
+      "fallback": "工程配件"
+    },
+    {
+      "key": "upgrade.hold",
+      "name": "upgrade_hold",
+      "source": "C:\\Users\\A\\Documents\\ChatGPT\\游戏\\Starship-Interior\\artifacts\\gameplay-art-b0\\staging\\ART-GP-004-fix-main145\\icons\\64\\upgrade_hold.png",
+      "sha256": "c9d6a86e9767637cca774ca310731da5c94d06e1d51a84bd2f33f4c518ac6da2",
+      "tint": {
+        "normal": "text.secondary",
+        "selected": "accent.teal",
+        "disabled": "text.disabled"
+      },
+      "fallback": "货舱扩容"
+    },
+    {
+      "key": "upgrade.insulation",
+      "name": "upgrade_insulation",
+      "source": "C:\\Users\\A\\Documents\\ChatGPT\\游戏\\Starship-Interior\\artifacts\\gameplay-art-b0\\staging\\ART-GP-source-fix-main148\\icons\\64\\upgrade_insulation.png",
+      "sha256": "a6308ef784299912f4ba6069ca165ad8696e46da41cc39c00afd1868b66fdae3",
+      "tint": {
+        "normal": "text.secondary",
+        "selected": "accent.teal",
+        "disabled": "text.disabled"
+      },
+      "fallback": "隔热增强"
+    },
+    {
+      "key": "upgrade.reliability",
+      "name": "upgrade_reliability",
+      "source": "C:\\Users\\A\\Documents\\ChatGPT\\游戏\\Starship-Interior\\artifacts\\gameplay-art-b0\\staging\\ART-GP-004-fix-main145\\icons\\64\\upgrade_reliability.png",
+      "sha256": "42628ad1e918f27903a1c502cd7b2014caa0b9c7a6d777af0d81551b3551cfd7",
+      "tint": {
+        "normal": "text.secondary",
+        "selected": "accent.teal",
+        "disabled": "text.disabled"
+      },
+      "fallback": "可靠性提升"
+    }
+  ],
+  "artModified": false
+}
