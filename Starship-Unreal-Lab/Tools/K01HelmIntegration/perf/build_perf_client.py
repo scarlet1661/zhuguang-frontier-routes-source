@@ -45,19 +45,21 @@ def write_if_changed(path: Path, data: bytes) -> None:
         path.write_bytes(data)
 
 
-def verify_single_file_diff(base_hashes: dict[str, str], host_hashes: dict[str, str]) -> dict[str, str]:
-    """Prove host source tree differs from R22 effective inputs ONLY in HelmInstallAudit.inl."""
+def verify_single_file_diff(base_hashes: dict[str, str], host_hashes: dict[str, str], allowed=(PRI_INL,)) -> dict:
+    """Prove host source tree differs from R22 effective inputs ONLY in the allowed files."""
     if set(base_hashes.keys()) != set(host_hashes.keys()):
         added = sorted(set(host_hashes) - set(base_hashes))
         removed = sorted(set(base_hashes) - set(host_hashes))
         raise ValueError(f"Source file set diverged from R22 selection: added={added}, removed={removed}")
     changed = sorted(k for k in base_hashes if base_hashes[k] != host_hashes[k])
-    if changed != [PRI_INL]:
-        raise ValueError(f"Expected ONLY [{PRI_INL}] to differ from R22 selection, got {changed}")
+    if changed != sorted(allowed):
+        raise ValueError(f"Expected ONLY {sorted(allowed)} to differ from R22 selection, got {changed}")
     return {
         "onlyChangedFile": PRI_INL,
         "r22InlSHA256": base_hashes[PRI_INL],
         "perfInlSHA256": host_hashes[PRI_INL],
+        "onlyChangedFiles": changed,
+        "changedSHA256": {k: host_hashes[k] for k in changed},
     }
 
 
@@ -69,6 +71,7 @@ def build_perf_exe(
     host_dir: Path,
     out_dir: Path,
     dry_run: bool = False,
+    extra: dict[str, Path] | None = None,
 ) -> dict:
     ev = lab_root / "Automation/Evidence"
     prod_dir = ev / "IntegratedDeparture/production-r9"  # the selection that produced the desktop R22 EXE (ef92591f1a71)
@@ -99,10 +102,11 @@ def build_perf_exe(
         if actual != base_hashes[rel_key]:
             raise ValueError(f"R22 effective source drifted on disk: {rel_key}")
 
-    patched_bytes = patched_inl.read_bytes()
-    expected_hashes = dict(base_hashes)
-    expected_hashes[PRI_INL] = sha256_bytes(patched_bytes)
-    diff_proof = verify_single_file_diff(base_hashes, expected_hashes)
+    overrides = {PRI_INL: patched_inl.read_bytes(), **{k: v.read_bytes() for k, v in (extra or {}).items()}}
+    if not set(overrides) <= set(base_hashes):
+        raise ValueError("Override is not part of the R22 source selection")
+    expected_hashes = {**base_hashes, **{k: sha256_bytes(v) for k, v in overrides.items()}}
+    diff_proof = verify_single_file_diff(base_hashes, expected_hashes, tuple(overrides))
 
     if dry_run:
         return {
@@ -134,7 +138,7 @@ def build_perf_exe(
     # Copy exact R22 effective sources, swapping ONLY HelmInstallAudit.inl
     host_src = host_dir / plugin / "Source"
     for rel_key, rel_path in base_paths.items():
-        data = patched_bytes if rel_key == PRI_INL else (lab_root / rel_path).read_bytes()
+        data = overrides.get(rel_key) or (lab_root / rel_path).read_bytes()
         write_if_changed(host_src / rel_key, data)
 
     # Post-stage verification: hash every file in host_src
@@ -143,7 +147,7 @@ def build_perf_exe(
         for p in host_src.rglob("*")
         if p.is_file()
     }
-    verify_single_file_diff(base_hashes, staged_hashes)
+    verify_single_file_diff(base_hashes, staged_hashes, tuple(overrides))
 
     # Compile Shipping binary under resource_budget.reserve('build')
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -179,15 +183,12 @@ def build_perf_exe(
 
     exe_name = "WayfarerCandidate-Win64-Shipping.exe"
     dst_exe = out_dir / exe_name
-    dst_pdb = dst_exe.with_suffix(".pdb")
-    shutil.copy2(host_dir / "Binaries/Win64" / exe_name, dst_exe)
-    shutil.copy2(host_dir / "Binaries/Win64" / dst_pdb.name, dst_pdb)
+    shutil.copy2(host_dir / "Binaries/Win64" / exe_name, dst_exe)  # the 250 MB PDB stays in the host
 
     receipt = {
         "purpose": "Isolated Shipping frame-time/GPU/draw-call probe EXE",
         "binary": exe_name,
         "sha256": sha256_file(dst_exe),
-        "pdbSHA256": sha256_file(dst_pdb),
         "r22ReferenceExeSHA256": prod_build["sha256"],
         "r22EffectiveHostInputSHA256": sha256_file(eff_inputs_path),
         "diffProof": diff_proof,
@@ -208,9 +209,12 @@ def main() -> int:
     p.add_argument("--template", type=Path, required=True, help="Template host directory (same as build_desktop.py)")
     p.add_argument("--host", type=Path, required=True, help="3rd isolated host directory (e.g. %LOCALAPPDATA%/Temp/ZGHelmPerfProbe)")
     p.add_argument("--out", type=Path, required=True, help="Output dir (e.g. Automation/Evidence/K01HelmIntegration/perf-client)")
+    p.add_argument("--override", action="append", default=[], metavar="KEY=PATH",
+                   help="Further source of the R22 selection to replace, e.g. WayfarerRuntime/Private/X.cpp=file")
     p.add_argument("--dry-run", action="store_true", help="Verify single-file source diff without compiling")
     args = p.parse_args()
-    res = build_perf_exe(args.lab, args.patched_inl, args.engine, args.template, args.host, args.out, dry_run=args.dry_run)
+    res = build_perf_exe(args.lab, args.patched_inl, args.engine, args.template, args.host, args.out, dry_run=args.dry_run,
+                         extra={k: Path(v) for k, v in (o.split("=", 1) for o in args.override)})
     print(json.dumps(res, indent=2, ensure_ascii=False))
     return 0
 

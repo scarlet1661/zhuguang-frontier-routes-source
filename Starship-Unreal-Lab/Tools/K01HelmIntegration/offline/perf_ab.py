@@ -74,7 +74,7 @@ def desktop_five():
     return {k: digest(Path(installed["target"]) / k) for k in keys}, {k: installed["hashes"][k] for k in keys}
 
 
-def launch(native, height, log, probe=None, samples=0, cvars=(), lamp_floor=0):
+def launch(native, height, log, probe=None, samples=0, cvars=(), lamp_floor=0, keep=None):
     """One monitored launch of the released EXE with this round mounted; returns seconds per camera hold."""
     base = load(NORMAL / "static.json")
     source = Path(base["root"])
@@ -159,6 +159,11 @@ def launch(native, height, log, probe=None, samples=0, cvars=(), lamp_floor=0):
               and raw["presentationMetrics"]["modules"] == cooked["modules"]
               and not raw["presentationMetrics"]["missing"], "Incomplete ordinary client run")
         stamps = [(fixture / (s["name"] + ".png")).stat().st_mtime_ns for s in shots]
+        if keep:  # first pass of every camera, for a same-camera visual comparison of two clients
+            keep.mkdir(parents=True, exist_ok=True)
+            for s in shots:
+                if s["name"].endswith(".0"):
+                    shutil.copyfile(fixture / (s["name"] + ".png"), keep / (s["name"][:-2] + ".png"))
         check(stamps == sorted(stamps), "Screenshots are out of order")
         holds = {}
         for shot, before, after in zip(shots[1:], stamps, stamps[1:]):
@@ -181,48 +186,63 @@ def main():
     parser.add_argument("--label", default="")
     parser.add_argument("--drop-lamps-below", type=float, default=0, help="Diagnostic only: omit cockpit lamps under this many candela")
     parser.add_argument("--cvar", action="append", default=[], help="Diagnostic only: extra name=value for the fixture Engine.ini")
+    parser.add_argument("--client-b", default="", help="Folder under K01HelmIntegration with another measurement client for B; "
+                        "A keeps perf-client, so a == b compares two clients on one round")
+    parser.add_argument("--keep-shots", action="store_true", help="Keep round 0 first-pass screenshots of both sides")
     parser.add_argument("--samples", type=int, default=0,
                         help="Frames sampled inside the engine per camera hold; needs the measurement-only client")
     args = parser.parse_args()
     check(guard.normal_token(guard.kernel.GetCurrentProcess()) and not STOP.exists(), "Stop or elevated token")
     natives = [EVIDENCE / args.a, EVIDENCE / args.b]
+    names = [args.a, args.b + ("@" + args.client_b if args.client_b else "")]
+    check(names[0] != names[1] and (not args.client_b or args.samples), "Nothing to compare")
     before, expected = desktop_five()
     check(before == expected, "Desktop R22 selection differs before measuring")
     OUT.mkdir(exist_ok=True)
-    tag = f"{args.a}-vs-{args.b}-{args.height}"
+    tag = f"{args.a}-vs-{names[1].replace('@', '+')}-{args.height}"
     log = OUT / (tag + ".log")
     runs = []
     probe = None
     if args.samples:
-        probe = load(EVIDENCE / "perf-client/build.json")
-        probe["exe"] = str(EVIDENCE / "perf-client" / probe["binary"])
-        check(digest(Path(probe["exe"])) == probe["sha256"] and probe["r22ReferenceExeSHA256"] == expected[EXE]
-              and probe["diffProof"]["onlyChangedFile"].endswith("HelmInstallAudit.inl"), "Measurement client")
+        probes = []
+        for folder in ("perf-client", args.client_b or "perf-client"):
+            probe = load(EVIDENCE / folder / "build.json")
+            probe["exe"] = str(EVIDENCE / folder / probe["binary"])
+            check(digest(Path(probe["exe"])) == probe["sha256"] and probe["r22ReferenceExeSHA256"] == expected[EXE]
+                  and "WayfarerRuntime/Private/HelmInstallAudit.inl" in probe["diffProof"].get(
+                      "onlyChangedFiles", [probe["diffProof"]["onlyChangedFile"]]), "Measurement client")
+            probes.append(probe)
+        probe = probes[0]
+    else:
+        probes = [None, None]
     with acceptance_session(), reserve("cook", timeout=600):
         for index in range(args.rounds):
-            for native in (natives if index % 2 == 0 else natives[::-1]):  # A-B, B-A, ... against drift
+            for side in ((0, 1) if index % 2 == 0 else (1, 0)):  # A-B, B-A, ... against drift
                 started = time.monotonic()
-                holds, engine = launch(native, args.height, log, probe, args.samples, args.cvar, args.drop_lamps_below)
-                runs.append(dict(round=index, native=native.name, holdSeconds=holds, engine=engine, memoryAndCommit=sample(),
+                native = natives[side]
+                keep = OUT / (tag + ("-" + args.label if args.label else "") + "-shots") / names[side].replace("@", "+")
+                holds, engine = launch(native, args.height, log, probes[side], args.samples, args.cvar, args.drop_lamps_below,
+                                       keep if args.keep_shots and index == 0 else None)
+                runs.append(dict(round=index, native=names[side], holdSeconds=holds, engine=engine, memoryAndCommit=sample(),
                                  launchSeconds=round(time.monotonic() - started, 1)))
-                print(index, native.name, {k: round(statistics.median(v) / 60 * 1000, 2) for k, v in holds.items()},
+                print(index, names[side], {k: round(statistics.median(v) / 60 * 1000, 2) for k, v in holds.items()},
                       flush=True)
     after, _ = desktop_five()
     check(after == before, "Desktop R22 selection changed while measuring")
     summary = {}
     for name in runs[0]["holdSeconds"]:
         row = {}
-        for native in natives:
-            values = [v for r in runs if r["native"] == native.name for v in r["holdSeconds"][name]]
-            per_run = [statistics.median(r["holdSeconds"][name]) for r in runs if r["native"] == native.name]
-            row[native.name] = dict(samples=len(values), medianHoldMs=round(statistics.median(values) * 1000, 2),
+        for side in names:
+            values = [v for r in runs if r["native"] == side for v in r["holdSeconds"][name]]
+            per_run = [statistics.median(r["holdSeconds"][name]) for r in runs if r["native"] == side]
+            row[side] = dict(samples=len(values), medianHoldMs=round(statistics.median(values) * 1000, 2),
                                     minHoldMs=round(min(values) * 1000, 2), maxHoldMs=round(max(values) * 1000, 2),
                                     perRunMedianHoldMs=[round(v * 1000, 2) for v in per_run],
                                     upperBoundFrameMs=round(statistics.median(values) / 60 * 1000, 3))
-        a, b = (row[n.name]["medianHoldMs"] for n in natives)
+        a, b = (row[n]["medianHoldMs"] for n in names)
         row["deltaHoldMs"] = round(b - a, 2)
         row["deltaPercent"] = round((b - a) / a * 100, 2)
-        paired = [y - x for x, y in zip(row[natives[0].name]["perRunMedianHoldMs"], row[natives[1].name]["perRunMedianHoldMs"])]
+        paired = [y - x for x, y in zip(row[names[0]]["perRunMedianHoldMs"], row[names[1]]["perRunMedianHoldMs"])]
         row["pairedDeltaHoldMs"] = [round(v, 2) for v in paired]
         row["independentSamples"] = len(paired)
         summary[name] = row
@@ -233,9 +253,9 @@ def main():
         for name in runs[0]["engine"]:
             metrics[name] = {}
             for key in keys:
-                per = {n.name: [statistics.median(p[key] for p in r["engine"][name]) for r in runs if r["native"] == n.name]
-                       for n in natives}
-                paired = [b - a for a, b in zip(per[natives[0].name], per[natives[1].name])]
+                per = {n: [statistics.median(p[key] for p in r["engine"][name]) for r in runs if r["native"] == n]
+                       for n in names}
+                paired = [b - a for a, b in zip(per[names[0]], per[names[1]])]
                 mean = statistics.fmean(paired)
                 half = (statistics.stdev(paired) / len(paired) ** .5 * T95[len(paired) - 1]) if len(paired) > 1 else None
                 metrics[name][key] = {**{k: round(statistics.median(v), 3) for k, v in per.items()},
@@ -246,12 +266,13 @@ def main():
         method="Seconds between consecutive screenshots of the phase-108 cockpit observer: 60 held frames plus one "
                "screenshot write. t.MaxFPS=0, no fixed time step, RenderOffScreen. Not frame time, GPU time or draw calls.",
         releasedClient=expected[EXE], height=args.height, rounds=args.rounds, passesPerLaunch=PASSES,
-        order="A-B on even rounds, B-A on odd rounds: " + " ".join(n.name for n in natives),
+        order="A-B on even rounds, B-A on odd rounds: " + " ".join(names),
         frameCap="t.MaxFPS=0 written to the fixture Engine.ini; whether another cap (60) still applied was not verified",
-        geometry={n.name: load(n / "cooked.json")["glbSHA256"] for n in natives},
-        compiledTriangles={n.name: load(n / "cooked.json")["compiledTriangles"] for n in natives},
+        geometry={s: load(n / "cooked.json")["glbSHA256"] for s, n in zip(names, natives)},
+        compiledTriangles={s: load(n / "cooked.json")["compiledTriangles"] for s, n in zip(names, natives)},
         summary=summary, engineMetrics=metrics, engineSamplesPerHold=args.samples, diagnosticCvars=args.cvar, diagnosticLampFloorCd=args.drop_lamps_below,
         measurementClient=probe and dict(sha256=probe["sha256"], onlyChangedFile=probe["diffProof"]["onlyChangedFile"]),
+        measurementClientB=args.client_b and dict(sha256=probes[1]["sha256"], onlyChangedFiles=probes[1]["diffProof"]["onlyChangedFiles"]),
         summary_note="holdSeconds include the sampled frames when engineSamplesPerHold > 0", runs=runs, desktopR22FiveUnchanged=True, personalSaveAccessed=False,
         scriptSHA256=digest(Path(__file__).resolve())))
     print(json.dumps(metrics or summary, ensure_ascii=False, indent=1))

@@ -16,4 +16,4 @@ def best(p, d, k='r', HT=HR):
     rows.sort(key=lambda r: (r[0], abs(r[2]) + abs(r[3]) * 0.3)); return rows[0]
 for p in [int(a) for a in sys.argv[2].split(',')]:
     print('frame', p, 'now', [round(M[p]['arm_r'][x], 1) for x in ('ext', 'side', 'pron', 'elbow')], 'elbow', [round(v, 1) for v in M[p]['arm_r']['elbowPos']], 'sh', [round(v, 1) for v in M[p]['arm_r']['shoulder']], 'wrist', [round(float(v), 1) for v in hp(HR[p], rig.H['hand_r'])])
-    for d in ((-6, 0, 0), (-10, 0, 0), (-14, 0, 0), (-10, -6, 0), (-10, 0, -5), (-10, -6, -5), (-14, -6, -5), (-8, -4, -8), (-6, -10, 0), (-6, -14, 0), (-12, -12, 0), (-6, 0, -8), (-14, 0, -8)): print('   d', d, best(p, d))
+    for d in ((0, 0, 0), (0, 0, -4), (0, 0, -8), (-4, 0, -4), (-3, 0, -6), (-6, 0, -8), (0, -6, -4), (0, -6, 0), (4, 0, -6), (0, 6, -6)): print('   d', d, best(p, d))

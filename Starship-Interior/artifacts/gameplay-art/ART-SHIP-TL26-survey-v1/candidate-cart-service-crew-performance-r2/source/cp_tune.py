@@ -22,8 +22,9 @@ CASES = {
     'lock': dict(k='r', part=LATCH, ref=18, frames=(18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6), pt=(-289.4, -354.15, 88.0), A=(-0.55, 0.45, -0.70), N=(0.63, 0.77, 0.0), g=(15.9, 0.0, 0.0), touch=('mq_r_wing',), mode='follow', up=(0.5, -0.3, 0.8), see=('mq_r_wing',)),
     'carry': dict(k='r', part=LID, ref=M1, frames=(32, 34, 36, 38, 40, 42), pt=(-284.3, -351.65, 84.45), A=(-0.90, 0.10, -0.42), N=(0, 0, -1), g=(15.9, 0.0, 0.0), touch=('mq_t_lid', 'mq_t_lid_lip'), mode='follow', up=(0.6, -0.3, 0.74)),
     'steady': dict(k='l', part=LID, ref=42, frames=(42, 60, 78, 86, 93, 100), pt=(-293.8, -350.6, 85.0), A=(-0.3, 0.0, -0.95), N=(-0.95, 0.0, 0.3), g=(15.9, 0.0, -3.0), touch=('mq_t_lid', 'mq_t_lid_lip'), mode='ride', up=(0.5, 0.3, 0.8)),
-    'raise': dict(k='r', part=GRIP, ref=51, frames=(51, 54, 57, 60), pt=None, A=(-0.30, 0.25, -0.92), N=(-0.8, 0, -0.6), g=(15.9, 0.0, 0.0), touch=('mq_g_lip', 'mq_g_plate'), mode='follow', up=(0.5, -0.3, 0.8)),
-    'fold': dict(k='r', part=GRIP, ref=60, frames=(60, 59, 58, 57, 56, 55, 54, 53, 52, 51), pt=None, A=(-0.30, 0.25, -0.92), N=(-0.8, 0, -0.6), g=(15.9, 0.0, 0.0), touch=('mq_g_plate', 'mq_g_lip'), mode='follow', up=(0.5, -0.3, 0.8)),
+    # R2: raise and fold as the lock: the hand on edge from the operator's right, so the eye above keeps the plate in sight
+    'raise': dict(k='r', part=GRIP, ref=51, frames=(51, 54, 57, 60), pt=None, A=(-0.80, 0.10, -0.59), N=(0.0, 0.8, 0.3), g=(15.9, 0.0, 0.0), touch=('mq_g_lip', 'mq_g_plate'), mode='follow', up=(0.5, -0.3, 0.8), see=('mq_g_plate', 'mq_g_lip')),
+    'fold': dict(k='r', part=GRIP, ref=60, frames=(60, 59, 58, 57, 56, 55, 54, 53, 52, 51), pt=None, A=(-0.80, 0.10, -0.59), N=(0.0, 0.8, 0.3), g=(15.9, 0.0, 0.0), touch=('mq_g_plate', 'mq_g_lip'), mode='follow', up=(0.5, -0.3, 0.8), see=('mq_g_plate', 'mq_g_lip')),
     'pull': dict(k='r', part=GRIP, ref=60, frames=(60, 66, 72, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 100), pt=None, A=(0, 1, 0), N=(0, 0, -1), g=(6.5, 1.1, 4.33), touch=('mq_g_plate',), mode='ride', up=None),
 }
 EYE_WORK = np.array([-374.7, -282.0, 136.2])                                                         # head eye of the working stance (R1 check.json); the per-frame eye is checked later on the solved figure
@@ -35,16 +36,17 @@ def hidden_share(eye, T, P, rad):
     return out / float(len(T))
 def case_pt(sc, c, nm):
     fix = sc.variant == 'fix'
-    if nm == 'raise': return (-288.0, -356.3, 85.45) if fix else (-288.0, -351.85, 85.3)                 # beside the lip, on the side it is pushed from (given in the folded plate)
+    if nm == 'raise': return (-286.3, -356.3, 85.45) if fix else (-288.0, -351.85, 85.3)                 # beside the lip, on the side it is pushed from (given in the folded plate)
     if nm == 'fold': return None                                                                          # given in the world at the reference frame, see run()
     if nm == 'pull': return None
     return c['pt']
 def run(art, var, nm, n, seed=None, rs=7):
+    if os.environ.get('CP_AN'): CASES[nm].update(json.loads(os.environ['CP_AN']))              # trial of another base direction (probe only)
     out, rig, sc, HS = setup(art, var); c = dict(CASES[nm]); k = c['k']; P, reg, _ = HS[k]; rng = np.random.default_rng(rs); fix = var == 'fix'
     if nm == 'pull': Pw0 = wp(sc, PLUG, 60, (-285.8, -351.7, 88.3) if fix else (-285.8, -355.7, 87.0))
     elif nm == 'fold': Pw0 = wp(sc, PLUG, 60, (-288.0, -350.6, 88.4) if fix else (-288.0, -354.6, 87.2))  # operator side of the standing plate near its top: pushed over, away from the operator (fix: toward the far side too, it folds that way)
     else: Pw0 = wp(sc, c['part'], c['ref'], case_pt(sc, c, nm))
-    CP = {'unlock': (-286.6, -355.0, 88.0), 'lock': (-289.4, -355.0, 88.0), 'liftpush': (-289.9, -355.5, 88.0), 'carry': (-284.3, -350.4, 85.3), 'raise': (-288.0, -355.5, 85.25) if fix else (-288.0, -352.7, 85.25), 'fold': (-289.8, -355.0, 85.0) if fix else (-288.0, -353.2, 84.6)}.get(nm); cpl = None if CP is None else np.array(CP, float)
+    CP = {'unlock': (-286.6, -355.0, 88.0), 'lock': (-289.4, -355.0, 88.0), 'liftpush': (-289.9, -355.5, 88.0), 'carry': (-284.3, -350.4, 85.3), 'raise': (-286.3, -355.5, 85.25) if fix else (-288.0, -352.7, 85.25), 'fold': (-286.2, -355.0, 85.0) if fix else (-288.0, -353.2, 84.6)}.get(nm); cpl = None if CP is None else np.array(CP, float)
     if nm == 'fold': Pw0 = wp(sc, GRIP, 60, CP) + np.array([0.85 if fix else -0.85, 0, 0.0])
     Lp = hp(inv4(sc.M(c['part'], c['ref'])), Pw0)                                                         # the anchor in the frame of the part
     def build(q): return placement(rig, sc, nm, q, HS)[1]
@@ -78,11 +80,11 @@ def run(art, var, nm, n, seed=None, rs=7):
         if s < bs: best, bs = q, s
         if bs < 1e-6: break
     s, rows = score(best, True); res = {'case': nm, 'variant': var, 'hand': k, 'score(0 = no crossing, contact within 0.12 cm)': r3(s), 'q(roll, pitch, yaw deg; hand anchor shift along, to palm, to thumb cm; world shift cm)': [r3(v) for v in best], 'gaps': rows, 'tries': i + 1}
-    json.dump(res, open(os.path.join(out, 'work', 'tune_%s_%s.json' % (var, nm)), 'w', encoding='utf-8'), indent=1); print(nm, var, 'score', r3(s), 'q', [r3(v) for v in best], 'tries', i + 1, [(r[0], r[1][:2]) for r in rows if not isinstance(r[1], str)][:3], [r[2] for r in rows if isinstance(r[1], str)][:12], flush=True)
+    json.dump(res, open(os.path.join(out, 'work', 'tune_%s_%s%s.json' % (var, nm, os.environ.get('CP_TAG', ''))), 'w', encoding='utf-8'), indent=1); print(nm, var, 'score', r3(s), 'q', [r3(v) for v in best], 'tries', i + 1, [(r[0], r[1][:2]) for r in rows if not isinstance(r[1], str)][:3], [r[2] for r in rows if isinstance(r[1], str)][:12], flush=True)
 def placement(rig, sc, nm, q, hs=None):
     # the tuned placement as a function of the mechanism frame (first-half numbering): hand bone world matrix
     c = dict(CASES[nm]); k = c['k']; fix = sc.variant == 'fix'; q = np.array(q, float)
-    CP = {'raise': (-288.0, -355.5, 85.25) if fix else (-288.0, -352.7, 85.25), 'fold': (-289.8, -355.0, 85.0) if fix else (-288.0, -353.2, 84.6)}
+    CP = {'raise': (-286.3, -355.5, 85.25) if fix else (-288.0, -352.7, 85.25), 'fold': (-286.2, -355.0, 85.0) if fix else (-288.0, -353.2, 84.6)}
     if nm == 'pull': Pw0 = wp(sc, PLUG, 60, (-285.8, -351.7, 88.3) if fix else (-285.8, -355.7, 87.0))
     elif nm == 'fold': Pw0 = wp(sc, GRIP, 60, CP['fold']) + np.array([0.85 if fix else -0.85, 0, 0.0])
     else: Pw0 = wp(sc, c['part'], c['ref'], case_pt(sc, c, nm))
