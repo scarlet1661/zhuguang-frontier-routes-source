@@ -11,6 +11,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[3]
 CATALOG = ROOT / "Starship-Unreal-Lab/Automation/Verification/Storage1208/cloud"
+STREAM_VOLUMES = Path("G:/我的云端硬盘/AI/逐光·历史构建与冷备 2026-12")
 
 
 def sha(path):
@@ -80,11 +81,17 @@ def restore_rows(index, rows, destination, offsets, mapped):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("path", help="Original path, relative to the game workspace")
-    parser.add_argument("--volumes", type=Path, help="Folder containing the listed Drive downloads")
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--volumes", type=Path, help="Folder containing the listed Drive downloads")
+    source.add_argument("--stream", action="store_const", dest="volumes", const=STREAM_VOLUMES,
+                        help="Read the required volumes directly from this PC's Google Drive mount")
     parser.add_argument("--to", type=Path, default=ROOT, help="Optional separate restore root")
     args = parser.parse_args()
+    if args.volumes is not None and not args.volumes.is_dir():
+        parser.error(f"Archive folder unavailable: {args.volumes}. Check Drive or pass --volumes.")
     path = Path(args.path).as_posix()
-    receipts = json.loads((CATALOG / "drive-verified.json").read_text())
+    receipt = CATALOG / "drive-verified.json"
+    receipts = json.loads(receipt.read_text()) if receipt.exists() else {}
     for catalog in sorted(CATALOG.glob("*-index.json.gz")):
         index = load_catalog(catalog.name.split("-index.")[0])
         for item in index["rows"]:
@@ -94,7 +101,9 @@ def main():
             if args.volumes is None:
                 for v in required:
                     name = index["volumes"][v][0]
-                    print(name, "https://drive.google.com/open?id=" + receipts[name]["id"])
+                    info = receipts.get(name)
+                    print(name, "https://drive.google.com/open?id=" + info["id"] if info else
+                          "https://drive.google.com/drive/folders/1gHJyhmfuX86zn0AkbWvSZckCe9Z-4TDQ")
             else:
                 materialize(index, [dict(item, paths=[path])], args.volumes, args.to.resolve())
                 print("Restored and verified", item["sha256"], path)
