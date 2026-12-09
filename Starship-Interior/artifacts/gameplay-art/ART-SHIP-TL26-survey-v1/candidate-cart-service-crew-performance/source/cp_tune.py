@@ -20,7 +20,7 @@ CASES = {
     'unlock': dict(k='r', part=LATCH, ref=6, frames=(6, 9, 12, 15, 18), pt=(-286.6, -354.15, 88.0), A=(-0.45, 0.25, -0.86), N=(-0.8, 0, -0.6), g=(15.9, 0.0, 0.0), touch=('mq_r_wing',), mode='follow', up=(0.5, -0.3, 0.8)),
     'lock': dict(k='r', part=LATCH, ref=18, frames=(18, 15, 12, 9, 6), pt=(-289.4, -354.15, 88.0), A=(-0.45, 0.35, -0.82), N=(-0.4, 0.75, -0.5), g=(15.9, 0.0, 0.0), touch=('mq_r_wing',), mode='follow', up=(0.5, -0.3, 0.8)),
     'carry': dict(k='r', part=LID, ref=M1, frames=(32, 34, 36, 38, 40, 42), pt=(-284.3, -351.65, 84.45), A=(-0.90, 0.10, -0.42), N=(0, 0, -1), g=(15.9, 0.0, 0.0), touch=('mq_t_lid', 'mq_t_lid_lip'), mode='follow', up=(0.6, -0.3, 0.74)),
-    'steady': dict(k='l', part=LID, ref=42, frames=(42, 60, 78, 86, 93, 100), pt=(-293.4, -351.65, 84.45), A=(-0.5, -0.4, -0.75), N=(0.3, -0.9, -0.3), g=(15.9, 0.0, 0.0), touch=('mq_t_lid', 'mq_t_lid_lip'), mode='ride', up=(0.5, 0.3, 0.8)),
+    'steady': dict(k='l', part=LID, ref=42, frames=(42, 60, 78, 86, 93, 100), pt=(-293.8, -350.6, 85.0), A=(-0.3, 0.0, -0.95), N=(-0.95, 0.0, 0.3), g=(15.9, 0.0, -3.0), touch=('mq_t_lid', 'mq_t_lid_lip'), mode='ride', up=(0.5, 0.3, 0.8)),
     'raise': dict(k='r', part=GRIP, ref=51, frames=(51, 54, 57, 60), pt=None, A=(-0.30, 0.25, -0.92), N=(-0.8, 0, -0.6), g=(15.9, 0.0, 0.0), touch=('mq_g_lip', 'mq_g_plate'), mode='follow', up=(0.5, -0.3, 0.8)),
     'fold': dict(k='r', part=GRIP, ref=60, frames=(60, 57, 54, 51), pt=None, A=(-0.30, 0.25, -0.92), N=(-0.8, 0, -0.6), g=(15.9, 0.0, 0.0), touch=('mq_g_plate', 'mq_g_lip'), mode='follow', up=(0.5, -0.3, 0.8)),
     'pull': dict(k='r', part=GRIP, ref=60, frames=(60, 66, 72, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 100), pt=None, A=(0, 1, 0), N=(0, 0, -1), g=(6.5, 1.1, 4.33), touch=('mq_g_plate',), mode='ride', up=None),
@@ -57,7 +57,7 @@ def run(art, var, nm, n, seed=None, rs=7):
             worst = min(worst, pen)
             if detail: rows.append((m, [(names[j], r3(D[:, j].min()), str(reg[int(np.argmin(D[:, j]))]), int((D[:, j] < 0.15).sum())) for j in np.argsort(D.min(0))[:6] if D[:, j].min() < 0.4]))
         miss += max(0.0, np.abs(q[:3]).max() - 60.0) / 60.0
-        if OTH is not None: Pl = hp(f(42), P[::12]); miss += max(0.0, 1.5 - float(np.sqrt(((Pl[:, None] - OTH[None]) ** 2).sum(-1)).min()))
+        if OTH is not None: Pl = hp(f(42), P[::12]); miss += 2.0 * max(0.0, 0.7 - float(np.sqrt(((Pl[:, None] - OTH[None]) ** 2).sum(-1)).min()))
         tot = -worst * 40 + 3.0 * miss + wmiss
         return (tot, rows) if detail else tot
     best = np.zeros(10); best[:len(seed or [])] = seed or []; bs = score(best); i = -1; sig = np.array([14, 14, 14, 0.6, 0.5, 0.25, 0.8, 0.8, 0.8, 25.0 if nm == 'carry' else 0.0])
@@ -90,7 +90,7 @@ def placement(rig, sc, nm, q, hs=None):
         Mx = M0.copy(); Mx[:3, 3] += hp(sc.M(c['part'], m), Lq) - (Pw0 + q[6:9])
         if hs is not None:                                                                    # a pushing fingertip is re-seated on the part at every frame: slid along the line of the hand until 0.03 cm off the surface
             tipm = hs[k][1] == 'tip'
-            for _ in range(14):
+            for _ in range(40):
                 Pt = hp(Mx, hs[k][0][tipm]); D_ = sc.sd(Pt, m, tb).min(1); i0 = int(np.argmin(D_)); g = float(D_[i0])
                 if abs(g - 0.03) < 0.004: break
                 gr = np.array([sc.sd(Pt[i0:i0 + 1] + e, m, tb).min() - g for e in np.eye(3) * 0.02]) / 0.02; gr = gr / max(np.linalg.norm(gr), 1e-6)      # straight toward (or off) the nearest surface

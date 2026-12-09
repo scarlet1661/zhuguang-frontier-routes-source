@@ -15,8 +15,8 @@ jl = lambda p: json.load(open(p, encoding='utf-8'))
 FP = {'eye': [-371.928, -282.0, 148.622], 'target': [-376.2, -282.0, 86.0], 'hfov': 46.0, 'from': 'candidate-cart-relay-exchange/data/keys.json (service eye of its survey), unchanged'}
 EXT = {'eye': [-215.0, -207.0, 165.0], 'target': [-345.0, -280.0, 80.0], 'hfov': 86.0, 'note': 'inside the machinery room, behind and to the left of the engineer (the wider side of the aisle), three-quarter view: body, feet and push bar; wide lens because the room is short'}
 DOOR = {'eye': [-150.0, -270.0, 162.0], 'target': [-340.0, -280.0, 80.0], 'hfov': 50.0, 'from': 'door station of candidate-machinery-cart-return-a (eye unchanged), aimed at the cart'}
-KEYS = [(0, 'parent pose (frame 112 of the 238 clock): standing behind the cart, hands off the bar'), (40, 'stepped in, both feet down'), (62, 'leaning over the push bar, hands above the box'), (74, 'unlock: right fingertips push the wing round'), (97, 'left fingertips lift the lid by the wing end'),
-        (113, 'hand-over: right fingertips under the lip, left still on the wing'), (125, 'right hand has pushed the lid over to its stop'), (136, 'hand-over: left fingertips keep the lid, right hand leaves'), (152, 'right fingertips tip the grip upright'), (170, 'grip plate in the web of the thumb'),
+KEYS = [(0, 'parent pose (frame 112 of the 238 clock): standing behind the cart, hands off the bar'), (40, 'stepped in, both feet down'), (62, 'leaning over the push bar, hands above the box'), (74, 'unlock: right fingertips push the wing round'), (80, 'wing on its release stop'), (97, 'left fingertips lift the lid by the wing end'),
+        (113, 'hand-over: right fingertips under the lip, left still on the wing'), (125, 'right hand has pushed the lid over to its stop'), (136, 'hand-over: left fingertips keep the lid, right hand leaves'), (152, 'right fingertips tip the grip upright'), (156, 'grip plate upright'), (170, 'grip plate in the web of the thumb'),
         (188, 'plug pulled 9 cm'), (196, 'turning it over: forearm rotates'), (210, 'key lug and blades to the eye: exchange trigger'), (286, 'grip pushed down'), (364, 'lock: right fingertips push the wing back'), (398, 'hands back, upright, before stepping out')]
 def box_faces(lo, hi):
     x0, y0, z0 = lo; x1, y1, z1 = hi; c = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0), (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)]
@@ -40,16 +40,24 @@ def plan():
         for p in range(0, NF, 3): SH.append(shot('seq_%s_%03d' % (v, p), p, cam, 'performance frame %d' % p)); order.append(SH[-1]['name'])
     json.dump({'placements': {}, 'details': {}, 'follow': {}, 'shots': SH}, open(os.path.join(OUT, 'data', 'shots.json'), 'w', encoding='utf-8', newline='\n'), separators=(',', ':'))
     json.dump({'cameras': {'firstPerson': FP, 'threeQuarter': EXT, 'door': DOOR}, 'keys': [{'frame': p, 'what': w} for p, w in KEYS], 'order': order, 'sequenceStep': 3, 'playback': '10 frames per second of the 30 fps performance (every third frame)'}, open(os.path.join(OUT, 'data', 'render-plan.json'), 'w', encoding='utf-8', newline='\n'), ensure_ascii=False, indent=1)
-    print('CP_PLAN', len(SH), len(add), flush=True)
+    # the as-built plate with the best pose the search found for the real mitten (it still crosses parts): pictures of what blocks
+    from cp_grips import setup; from cp_tune import placement; from cp_core import hp
+    o2, rig, sc2, HS = setup(ART, 'asbuilt'); q = jl(os.path.join(OUT, 'work', 'tune_asbuilt_pull.json')); q = q[[k for k in q if k.startswith('q(')][0]]; Mh = placement(rig, sc2, 'pull', q, HS)[1](60)
+    np.savez_compressed(os.path.join(OUT, 'work', 'asbuilt_hand.npz'), V=hp(Mh, rig.V0)[None].astype(np.float32), hand=(rig.DOM == rig.bi('hand_r')))
+    AS = []
+    for nm, eye, tg, fov in (('asb_fp_empty', FP['eye'], FP['target'], 24.0), ('asb_fp', FP['eye'], FP['target'], 24.0), ('asb_right', [-362.0, -310.0, 114.0], [-378.0, -282.0, 88.0], 36.0)):
+        xf = dict(base); xf.update({p_: (sc2.Mm @ sc2.LOC[60][p_]).tolist() for p_ in Scene.MOVING}); AS.append({'name': nm, 'kind': 'look', 'eye': eye, 'target': tg, 'hfov': fov, 'tags': [TAG], 'state': T['state'], 'xf': xf, 'hide': list(T['hide']), 'tint': [], 'exposure': 0.0, 'frame': 0, 'mech': 60, 'nofigure': nm.endswith('_empty')})
+    json.dump({'placements': {}, 'details': {}, 'follow': {}, 'shots': AS}, open(os.path.join(OUT, 'data', 'shots_asbuilt.json'), 'w', encoding='utf-8', newline='\n'), separators=(',', ':'))
+    print('CP_PLAN', len(SH), len(add), len(AS), flush=True)
 def render():
     import bpy
-    samples = int(AV[2]); first = int(AV[3]); count = int(AV[4]); PL = jl(os.path.join(OUT, 'data', 'render-plan.json')); SHS = {s['name']: s for s in jl(os.path.join(OUT, 'data', 'shots.json'))['shots']}
-    dest = lambda nm: os.path.join(OUT, 'keys' if nm.startswith('key_') else 'seq', nm + '.png'); todo = [nm for nm in PL['order'][first:first + count] if not os.path.exists(dest(nm))]
+    samples = int(AV[2]); first = int(AV[3]); count = int(AV[4]); ASB = len(AV) > 5 and AV[5] == 'asb'; SJ = os.path.join(OUT, 'data', 'shots_asbuilt.json' if ASB else 'shots.json'); SHS = {s['name']: s for s in jl(SJ)['shots']}; PL = {'order': list(SHS)} if ASB else jl(os.path.join(OUT, 'data', 'render-plan.json'))
+    dest = lambda nm: os.path.join(OUT, 'blocker' if ASB else ('keys' if nm.startswith('key_') else 'seq'), nm + '.png'); todo = [nm for nm in PL['order'][first:first + count] if not os.path.exists(dest(nm))]
     if not todo: print('CP_SKIP', first, count, flush=True); return
-    F = np.load(os.path.join(OUT, 'work', 'figure_fix.npz')); V = F['V']; D = np.load(os.path.join(OUT, 'work', 'engineer_dump.npz'), allow_pickle=False); faces = D['loopV0'].astype(int).reshape(-1, 3); uv = D['uv0'].astype(float); zone = D['zone0'].astype(int); S3 = np.array([1.0, -1.0, 1.0]); ST = {}
+    F = np.load(os.path.join(OUT, 'work', 'asbuilt_hand.npz' if ASB else 'figure_fix.npz')); V = F['V']; D = np.load(os.path.join(OUT, 'work', 'engineer_dump.npz'), allow_pickle=False); faces = D['loopV0'].astype(int).reshape(-1, 3); uv = D['uv0'].astype(float); zone = D['zone0'].astype(int); S3 = np.array([1.0, -1.0, 1.0]); ST = {}
     def build():
         mat = bpy.data.materials.new('MI_Engineer_preview'); mat.use_nodes = True; nt = mat.node_tree; bs = nt.nodes['Principled BSDF']; tx = nt.nodes.new('ShaderNodeTexImage'); tx.image = bpy.data.images.load(os.path.join(ENG, 'textures', 'T_Engineer_BaseColor.png')); nt.links.new(tx.outputs['Color'], bs.inputs['Base Color']); bs.inputs['Roughness'].default_value = 0.8
-        for nm, sel in (('Crew_Body', ~np.isin(zone, (8, 9))), ('Crew_Head', np.isin(zone, (8, 9)))):
+        for nm, sel in ((('Crew_Body', F['hand'][faces].all(1)),) if ASB else (('Crew_Body', ~np.isin(zone, (8, 9))), ('Crew_Head', np.isin(zone, (8, 9))))):
             fi = np.flatnonzero(sel); vi, inv = np.unique(faces[fi], return_inverse=True); me = bpy.data.meshes.new(nm); me.from_pydata((V[0][vi] * S3).tolist(), [], inv.reshape(-1, 3).tolist()); me.update(); l = me.uv_layers.new(name='UVMap'); l.data.foreach_set('uv', uv.reshape(-1, 3, 2)[fi].ravel()); me.polygons.foreach_set('use_smooth', [True] * len(me.polygons)); me.materials.append(mat)
             ob = bpy.data.objects.new(nm, me); bpy.context.scene.collection.objects.link(ob); ST[nm] = (ob, vi)
     @bpy.app.handlers.persistent
@@ -59,8 +67,8 @@ def render():
         if not ST or ST['Crew_Body'][0].name not in bpy.data.objects: ST.clear(); build()
         p = SHS[nm]['frame']
         print('CP_FIGURE', nm, p, flush=True)
-        for k, (ob, vi) in ST.items(): ob.data.vertices.foreach_set('co', (V[p][vi] * S3).astype(np.float64).ravel()); ob.data.update(); ob.hide_render = (k == 'Crew_Head' and '_fp_' in nm)
-    bpy.app.handlers.render_pre.append(pre); argv0 = sys.argv; sys.argv = [argv0[0], '--', P0, NPZ, OUT, TAG, 'render:%d:%s' % (samples, ','.join(todo)), os.path.join(OUT, 'data', 'shots.json')]
+        for k, (ob, vi) in ST.items(): ob.data.vertices.foreach_set('co', (V[p][vi] * S3).astype(np.float64).ravel()); ob.data.update(); ob.hide_render = bool(SHS[nm].get('nofigure')) or (k == 'Crew_Head' and '_fp_' in nm)
+    bpy.app.handlers.render_pre.append(pre); argv0 = sys.argv; sys.argv = [argv0[0], '--', P0, os.path.join(RX, 'data', 'pieces_relay.npz') if ASB else NPZ, OUT, TAG, 'render:%d:%s' % (samples, ','.join(todo)), SJ]
     try: exec(compile(open(R4, encoding='utf-8').read(), R4, 'exec'), {'__name__': '__main__', '__file__': R4})
     finally: sys.argv = argv0
     for nm in todo:

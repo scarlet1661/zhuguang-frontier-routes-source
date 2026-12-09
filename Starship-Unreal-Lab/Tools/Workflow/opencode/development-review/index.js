@@ -234,7 +234,7 @@ export default {
       // The reviewer has no tools. Only the proposed source diff is sent, never chat history.
       try {
         const model = sessionModels.get(event.sessionID)
-        if (!model || !["openai","deepseek","anthropic"].includes(model.providerID)) return
+        if (!model || !["openai","deepseek","anthropic","claude-agent"].includes(model.providerID)) return
         const generator = ctx.generate ?? ctx.experimental?.generate
         const review = await generator.text({
           model,

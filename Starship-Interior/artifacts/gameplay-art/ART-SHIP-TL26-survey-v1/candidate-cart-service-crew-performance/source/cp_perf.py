@@ -34,9 +34,9 @@ def solve(art, var):
     # ---------------- hand tracks of one half. opening: unlock / raise; closing (played backward): lock / fold
     def half(closing):
         A = PL['lock' if closing else 'unlock']; Rz_ = PL['fold' if closing else 'raise']; pre = lambda M, d=7.0: shift(M, -d * (M[:3, :3] @ rig.HA['r'][0]) + np.array([0, 0, 1.0])); preL = lambda M, d=7.0: shift(M, -d * (M[:3, :3] @ rig.HA['l'][0]) + np.array([0, 0, 1.0]))          # drawn back along the line of the hand
-        R = [(56, shift(A(6), (7.0, 0.0, 13.0)), 0), (62, shift(A(6), (1.0, 0.0, 7.0)), 0), (68, A(6), 0), ('c', 68, 80, A), (86, pre(A(18), 9.0), 0), (104, pre(PL['carry'](M1), 8.0), 2.0), (111, PL['carry'](M1), 0), ('c', 111, 138, PL['carry']),
+        R = [(56, shift(A(6), (5.0, 0.0, 14.0)), 0), (62, shift(A(6), (-0.6, 0.0, 7.0)), 0), (68, A(6), 0), ('c', 68, 80, A), (86, shift(pre(A(18), 9.0), (3.0, -6.0, 4.0)) if closing else pre(A(18), 9.0), 0), (104, pre(PL['carry'](M1), 8.0), 2.0), (111, PL['carry'](M1), 0), ('c', 111, 138, PL['carry']),
              (142, pre(PL['carry'](42), 6.0), 0), (145, pre(Rz_(51), 5.0), 0), (147, Rz_(51), 0), ('c', 147, 156, Rz_), (160, pre(Rz_(60), 6.0), 0), (164, shift(PL['pull'](60), (0.0, -5.0, 8.0)), 0), (167, shift(PL['pull'](60), (0.0, -5.0, 0.0)), 0), (170, PL['pull'](60), 0), ('c', 170, MID, PL['pull'])]
-        L = [(58, preL(PL['liftpush'](18), 14.0), 0), (84, preL(PL['liftpush'](18)), 0), (90, PL['liftpush'](18), 0), ('c', 90, 115, PL['liftpush']), (121, preL(PL['liftpush'](M1), 7.0), 0), (128, preL(PL['steady'](42), 7.0), 0),
+        L = [(58, shift(preL(PL['liftpush'](18), 14.0), (0.0, 5.0, 3.0)), 0), (84, preL(PL['liftpush'](18)), 0), (90, PL['liftpush'](18), 0), ('c', 90, 115, PL['liftpush']), (121, preL(PL['liftpush'](M1), 7.0), 0), (128, preL(PL['steady'](42), 7.0), 0),
              (134, PL['steady'](42), 0), ('c', 134, MID, PL['steady'])]
         tr = {}
         for k, S in (('r', R), ('l', L)):
@@ -49,6 +49,7 @@ def solve(art, var):
             on[:pts[0][0]] = -1; tr[k] = (T, on, pts[0][0])
         return tr
     op, cl = half(False), half(True); HT = {k: np.concatenate([op[k][0], cl[k][0][::-1][1:]]) for k in 'lr'}; ONC = {k: np.concatenate([op[k][1], cl[k][1][::-1][1:]]) for k in 'lr'}; MECH = np.array([mech_of(p) for p in range(NF)]); READY = {k: op[k][2] for k in 'lr'}
+    SOFT = {k: np.array([0.6 * ease(float(np.clip((READY[k] - min(p, NF - 1 - p)) / 8.0, 0, 1))) for p in range(NF)]) for k in 'lr'}      # while the hands come up from the sides (and go back) the hand eases toward the line of the forearm, up to 0.6 of the way; the placed pose from the first station above the box on
     # ---------------- body keys (first half), mirrored in time
     def kf(keys, p):
         for (a, va), (b, vb) in zip(keys[:-1], keys[1:]):
@@ -78,13 +79,15 @@ def solve(art, var):
         for k in 'lr':
             sh = P['clavicle_' + k] + Q['clavicle_' + k] @ (H['upperarm_' + k] - H['clavicle_' + k]); Mh = HT[k][p]
             if q < READY[k]:
-                o_ = 1.0 if k == 'l' else -1.0; Qh0 = rig.hand_q(k, (0, 0, -1.0), (0, -o_, 0.0)); Mg = M4(Qh0, sh + np.array([-3.0, 5.0 * o_, -sum(rig.LA) + 1.5]) - Qh0 @ H['hand_' + k]); Mr = HT[k][READY[k] if p <= MID else NF - 1 - READY[k]]; Mv = shift(Mr, np.array([-338.0, sh[1] + 3.0 * o_, 126.0]) - hp(Mr, H['hand_' + k])); Mv[:3, :3] = rig.hand_q(k, (-0.8, 0.0, -0.6), (0.0, -0.5 * o_, -0.85)); Mv[:3, 3] = np.array([-338.0, sh[1] + 3.0 * o_, 126.0]) - Mv[:3, :3] @ H['hand_' + k]
-                Mh = Mg if q <= 28 else (lerpM(Mg, Mv, ease((q - 28) / 16.0), 0.0, H['hand_' + k]) if q <= 44 else lerpM(Mv, Mr, ease((q - 44) / (READY[k] - 44)), 5.0, H['hand_' + k]))      # up on the operator side of the push bar first, then over it
+                o_ = 1.0 if k == 'l' else -1.0; Qh0 = rig.hand_q(k, (0, 0, -1.0), (0, -o_, 0.0)); Mg = M4(Qh0, sh + np.array([-3.0, 5.0 * o_, -sum(rig.LA) + 1.5]) - Qh0 @ H['hand_' + k]); Mr = HT[k][READY[k] if p <= MID else NF - 1 - READY[k]]; Mv = shift(Mr, np.array([-338.0, sh[1] + 3.0 * o_, 117.0]) - hp(Mr, H['hand_' + k])); Mv[:3, :3] = rig.hand_q(k, (-0.7, 0.0, -0.7), (0.0, -0.5 * o_, -0.85)); Mv[:3, 3] = np.array([-338.0, sh[1] + 3.0 * o_, 117.0]) - Mv[:3, :3] @ H['hand_' + k]
+                Mh = Mg if q <= 28 else (lerpM(Mg, Mv, ease((q - 28) / 16.0), 0.0, H['hand_' + k]) if q <= 44 else lerpM(Mv, Mr, ease((q - 44) / (READY[k] - 44)), 7.0, H['hand_' + k]))      # up on the operator side of the push bar first, then over it
             Qh = Mh[:3, :3]; wr = hp(Mh, H['hand_' + k]); u = nz(wr - sh); e1 = np.cross(u, [0, 0, 1.0]); e1 = nz(e1 if np.linalg.norm(e1) > 0.05 else np.cross(u, [1.0, 0, 0])); e2 = np.cross(u, e1); rows = []
             pv0 = np.array([0.3, 0.4 * (1.0 if k == 'l' else -1.0), -1.0]); wq = ease(float(np.clip((q - 44) / 16.0, 0, 1)))                # the elbow of the parent pose until the stance is taken, then the searched one
             for a in (AR if pole is None else [None]):
                 pv = (math.cos(a) * e1 + math.sin(a) * e2) if pole is None else nz(pv0) * (1 - wq) + nz(pole[k]) * wq
-                w = rig.arm(k, sh, Mh, pv); w['share'] = 0.6 * wq; rows.append(w)
+                w = rig.arm(k, sh, Mh, pv)
+                if pole is not None and SOFT[k][p] > 0: Qs = slerp(Mh[:3, :3], w['q2'], SOFT[k][p]); w = rig.arm(k, sh, M4(Qs, wr - Qs @ H['hand_' + k]), pv)
+                w['share'] = 0.6 * wq; rows.append(w)
             cand[k] = rows
         return Q, P, FM, cand, m
     def arm_cost(c, k, mch):

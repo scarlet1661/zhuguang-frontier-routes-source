@@ -199,7 +199,7 @@ def main():
         raise SystemExit("remote main differs from the verified snapshot")
     receipt = dict(repo=REPO, main=check, previous=head, files=len(desired), changed=len(changed),
                    removed=removed, withheld=sorted(withheld))
-    out = R / "Automation/Evidence/SourcePublish/github-main.json"
+    out = Path(__file__).resolve().parents[2] / "Automation/Evidence/SourcePublish/github-main.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_bytes(json.dumps(receipt, ensure_ascii=False, indent=1).encode())
     print("PUSHED", check, out)

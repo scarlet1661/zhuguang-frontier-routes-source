@@ -137,6 +137,13 @@ def cushion_welt(group):
         rings.append(ring)
     obj = solid("R26 | seat cushion piped front welt", rings, [BOXING], [0] * (len(rings) - 1),
                 group, caps=True)
+    # The upholstery finish is textured through the tailored cover layer; give the welt its own
+    # continuous centimetre coordinates on the seat front plane instead of a stretched default.
+    layer = obj.data.uv_layers.new(name="Tailored cover cm")
+    for poly in obj.data.polygons:
+        for loop in poly.loop_indices:
+            vertex = obj.data.vertices[obj.data.loops[loop].vertex_index].co
+            layer.data[loop].uv = (vertex.y, vertex.z)
     return dict(object=obj.name, module=SEAT, action="add")
 
 
