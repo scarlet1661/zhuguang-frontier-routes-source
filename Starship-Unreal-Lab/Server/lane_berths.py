@@ -37,6 +37,7 @@ class Berths:
         f = pose["flight"]
         x,y,z = (a-b for a,b in zip(f["pos"],PAD))
         mine = pose["frame"]=="mine_surface" and not f.get("stellar_transfer")
+        in_approach_corridor = mine and not f["dock"] and abs(x)<=60 and abs(y-120)<=6 and -5<=z<=360
         if phase=="docked" and mine and not f["dock"] and y>=119.98:
             phase="released"
         elif v["order"]!=f"BR-{pose['serial']:03}":
@@ -45,7 +46,7 @@ class Berths:
             phase="departed"
         elif phase=="departed" and not f["dock"] and f.get("stellar_transfer"):
             phase="in-transit"
-        elif phase=="in-transit" and mine and not f["dock"] and abs(x)<=60 and abs(y-120)<=6 and -5<=z<=360:
+        elif phase=="in-transit" and in_approach_corridor:
             phase="approach"
         elif phase=="assigned" and mine:
             centered = math.hypot(x,z-OFFSETS[berth])<=.5
@@ -55,7 +56,7 @@ class Berths:
             elif (centered and f["dock"]=="mine_surface" and abs(y)<=.1 and pose["speed"]<.5
                   and self.descent_seen(v["voyage"])):
                 phase="docked"
-        if phase=="approach" and mine and not f["dock"]:
+        if phase=="approach" and in_approach_corridor:
             occupied={r[0] for r in self.db.execute("SELECT berth FROM lane_voyages WHERE phase IN ('assigned','docked')")}
             berth=next((k for k in OFFSETS if k not in occupied),None)
             if berth: phase="assigned"

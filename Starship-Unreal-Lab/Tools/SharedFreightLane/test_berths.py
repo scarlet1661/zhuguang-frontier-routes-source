@@ -44,8 +44,14 @@ class ApronTest(unittest.TestCase):
             ports=Berths(db)
             self.assertEqual(ports.current("b"),original)
             self.assertEqual(at_pad("c",300,120)["phase"],"approach")
+            # C leaves the corridor before B releases berth 01.
+            outside=at_pad("c",361,120)
+            self.assertEqual((outside["phase"],outside["berth"]),("approach",""))
             at_pad("b",42,120)
-            self.assertEqual(at_pad("c",300,120)["berth"],"01")
+            outside=at_pad("c",361,120)
+            self.assertEqual((outside["phase"],outside["berth"]),("approach",""))
+            returned=at_pad("c",360,120)
+            self.assertEqual((returned["phase"],returned["berth"]),("assigned","01"))
             self.assertEqual(ports.current("a")["berth"],"02")
 
 if __name__=="__main__":unittest.main()

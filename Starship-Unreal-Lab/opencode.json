@@ -27,6 +27,7 @@
         "gpt-6.2-astra": {
           "name": "GPT-6.2 Astra",
           "package": "@opencode/ai/providers/openai/responses",
+          "body": {"prompt_cache_key": "zhuguang-opencode-development"},
           "settings": {"reasoningEffort": "high"},
           "variants": [{"id": "high", "settings": {"reasoningEffort": "high"}}]
         }
