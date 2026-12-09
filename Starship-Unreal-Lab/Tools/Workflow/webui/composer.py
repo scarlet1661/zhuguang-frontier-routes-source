@@ -37,7 +37,7 @@ def patch(source):
       if(location.pathname==='/')history.replaceState(history.state,'','/');
     }
     const next=core.selectWorkflow""")
-    change("    const profile=kind==='chat'?core.chatProfile", """    if(kind==='project')return {model:projectModel,video:false,shortName:'GPT-6.2 Sol',name:'逐光开发 · OpenAI API',description:'本机工程'};
+    change("    const profile=kind==='chat'?core.chatProfile", """    if(kind==='project')return {model:projectModel,video:false,shortName:'GPT-6.2 Astra · 高',name:'逐光开发 · OpenAI API',description:'本机工程'};
     const profile=kind==='chat'?core.chatProfile""")
     change("    if(core.chatProfiles.some(p=>p.model===id)) {", """    if(id===projectModel){
       mode=preferredMode='project';hasChosenMode=true;nativeSyncEnabled=true;render();return;
@@ -47,7 +47,7 @@ def patch(source):
     change("    const strategy=root.querySelector('[data-chat-strategy]');\n    strategy.value",
            "    root.querySelector('.zg-workflow-label').hidden=mode!=='project';\n    const strategy=root.querySelector('[data-chat-strategy]');\n    strategy.value")
     change("    modeButtons = [...root.querySelectorAll('[data-mode]')];", """    const badge=document.createElement('span');badge.className='luc-summary zg-workflow-label';
-    badge.textContent='GPT-6.2 Sol · 逐光工程';badge.hidden=true;root.append(badge);
+    badge.textContent='GPT-6.2 Astra · 高 · 逐光工程';badge.hidden=true;root.append(badge);
     modeButtons = [...root.querySelectorAll('[data-mode]')];""")
     change("    if (!nativeSyncEnabled || !core.eligible(body))", """    if(mode==='project' && !body?.task && !body?.__task__){
       if(!body || body.model!==projectModel)throw new Error('逐光 API 模型尚未选中，请刷新工作栏。');
@@ -66,7 +66,9 @@ def patch(source):
 
 def deploy():
     data = SOURCE.read_bytes()
-    if b"const projectModel=" in data:
+    if hashlib.sha256(data).hexdigest()=="137442113b4abf59aa86cc0cfb2ecfc9f2a52a1c71a1545932f4b8228e129d7a":
+        modified = data.replace(b"GPT-6.2 Sol", "GPT-6.2 Astra · 高".encode())
+    elif b"const projectModel=" in data:
         modified = data
     else:
         if hashlib.sha256(data).hexdigest() != ORIGINAL:
@@ -78,7 +80,7 @@ def deploy():
         js.write_bytes(modified)
         subprocess.run(["node","--check",str(js)],check=True)
         live = subprocess.check_output(["docker","exec","open-webui","cat","/app/build/local-unified-chat.js"])
-        if hashlib.sha256(live).hexdigest() not in (ORIGINAL,hashlib.sha256(modified).hexdigest()):
+        if hashlib.sha256(live).hexdigest() not in (ORIGINAL,hashlib.sha256(data).hexdigest(),hashlib.sha256(modified).hexdigest()):
             raise ValueError("runtime composer is newer")
         index = Path(d) / "index.html"
         subprocess.run(["docker","cp","open-webui:/app/build/index.html",str(index)],check=True)

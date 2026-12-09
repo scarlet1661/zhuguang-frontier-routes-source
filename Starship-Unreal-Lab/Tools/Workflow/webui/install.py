@@ -14,7 +14,7 @@ LAB = HERE.parents[2] if sys.platform == "win32" else None
 DATA = Path("C:/AI/KnowledgeBase")
 MODEL = "zhuguang-dev-api"
 TOOL = "zhuguang_workspace"
-BASE = "gpt-6.2-sol"
+BASE = "gpt-6.2-astra"
 
 
 def docker(*args):
@@ -105,8 +105,9 @@ def install_preset(code):
         db.execute("""insert into model(id,user_id,base_model_id,name,params,meta,created_at,updated_at,is_active)
             values(?,?,?,?,?,?,?,?,1) on conflict(id) do update set base_model_id=excluded.base_model_id,
             params=excluded.params,meta=excluded.meta,updated_at=excluded.updated_at,is_active=1""",
-            (MODEL,uid,BASE,"逐光开发 · OpenAI API",json.dumps(dict(system=system,function_calling="native")),
-             json.dumps(dict(toolIds=[TOOL],description="GPT-6.2 Sol · 共享本机工程与进度")),stamp,stamp))
+            (MODEL,uid,BASE,"逐光开发 · OpenAI API",json.dumps(dict(system=system,function_calling="native",
+                 custom_params={"reasoning":{"effort":"high"}})),
+             json.dumps(dict(toolIds=[TOOL],description="GPT-6.2 Astra · 高推理 · 共享本机工程与进度")),stamp,stamp))
 
 
 if __name__ == "__main__":
