@@ -4,6 +4,8 @@ import os from "node:os"
 import { createHash } from "node:crypto"
 import { execFile } from "node:child_process"
 import { fileURLToPath } from "node:url"
+import { localInspection } from "./shell-review.js"
+import { helmCheck } from "./helm-check.js"
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..")
 const docker = "C:/Program Files/Docker/Docker/resources/bin/docker.exe"
@@ -53,7 +55,9 @@ async function codePath(name, newFile = false) {
   const abs = path.resolve(root, name)
   const rel = path.relative(root, abs).replaceAll("\\", "/")
   const buildInput = /(?:^|\/)(?:CMakeLists\.txt|Makefile|[\w.-]+\.cmake)$/i.test(rel)
-  if (!ordinary.test(rel) || !(code.test(rel) || buildInput) || sensitive.test(rel) || rel.includes(":")) return
+  const developerNote = newFile && /^Docs\/.+\.md$/i.test(rel) &&
+    !/(?:用户长期约定|权限|约定与|开发交接\/当前|玩家界面文案必读)/.test(rel)
+  if (!(developerNote || ordinary.test(rel) && (code.test(rel) || buildInput)) || sensitive.test(rel) || rel.includes(":")) return
   // Refuse links and aliases even when an ancestor of a new file is missing.
   let current = root
   if (rel.split("/").some(x => /[. ]$/.test(x) || /^(?:con|prn|aux|nul|com\d|lpt\d)(?:\.|$)/i.test(x))) return
@@ -95,6 +99,7 @@ else:
 sys.exit(subprocess.run(args).returncode)`
 
 async function check(input, context) {
+  if (input.mode === "helm-photo" || input.mode === "helm-inspect") return helmCheck(root,input,context)
   if (input.mode === "ue-compile") return unrealCompile(input.entry,context)
   const modes = {"python-test": /\.py$/i, "python-compile": /\.py$/i, "cpp-compile": /\.(?:cpp|cc)$/i, "offline-command": /./}
   if (!Object.hasOwn(modes, input.mode) || !modes[input.mode].test(input.entry)) throw Error("模式与入口不符")
@@ -178,6 +183,20 @@ export default {
       }
     }
     const sessionModels = new Map()
+    const shellCalls = new Map()
+    function callKey(session, message, id) {
+      if ([session,message,id].every(x => typeof x === "string" && x.length)) return JSON.stringify([session,message,id])
+    }
+    await ctx.tool.hook("execute.before", event => {
+      const key = callKey(event.sessionID,event.messageID,event.id)
+      if (key && event.tool === "shell" && typeof event.input?.command === "string") {
+        shellCalls.set(key,{command:event.input.command,workdir:event.input.workdir})
+        if (shellCalls.size > 256) shellCalls.delete(shellCalls.keys().next().value)
+      }
+    })
+    await ctx.tool.hook("execute.after", event => {
+      shellCalls.delete(callKey(event.sessionID,event.messageID,event.id))
+    })
     await ctx.session.hook("model.request", event => {
       // Record only the selected model. Never retain the prompt or message history.
       sessionModels.delete(event.sessionID)
@@ -185,7 +204,14 @@ export default {
       if (sessionModels.size > 128) sessionModels.delete(sessionModels.keys().next().value)
     })
     await ctx.permission.hook("evaluate", async event => {
-      if (event.agent !== "build" || event.action !== "edit" || !event.resources.length) return
+      if (!["build","general"].includes(event.agent) || event.effect === "deny" || !event.resources.length) return
+      if (event.action === "shell") {
+        const source = event.source
+        const key = callKey(event.sessionID,source?.messageID,source?.id)
+        if (source?.type === "tool" && await localInspection(root,shellCalls.get(key))) event.effect = "allow"
+        return
+      }
+      if (event.action !== "edit") return
       const local = await Promise.all(event.resources.map(name => codePath(name, true)))
       event.effect = "ask"
       event.message = "请确认这项修改的范围。"
@@ -221,9 +247,9 @@ export default {
     })
     await ctx.tool.transform(editor => editor.add({
       name:"project_dev_check",
-      description:"日常开发自动检查。ue-compile 用本机 MSVC 和 UE 5.8 编译现有 WayfarerRuntime 单元；其他模式在离线临时环境运行。entry 和 dependencies 填工程相对路径，列入测试需要导入的源码。offline-command 支持自定 argv，适用于连续构建、链接和运行回归。打包请使用项目原入口。",
+      description:"工程内编译测试。ue-compile 本机 UE/MSVC，offline-command 离线构建运行，dependencies 填源文件。驾驶舱 helm-inspect 检查 R25 耳机材质；helm-photo 按 argv 机位渲染 R24/R25，entry 填 Automation/Evidence/K01HelmOffline/R25/K01-R25.blend（或 R24 同名）。",
       options:{codemode:false},
-      input:{type:"object", properties:{mode:{type:"string",enum:["python-test","python-compile","cpp-compile","ue-compile","offline-command"]},
+      input:{type:"object", properties:{mode:{type:"string",enum:["python-test","python-compile","cpp-compile","ue-compile","offline-command","helm-inspect","helm-photo"]},
         entry:{type:"string"},dependencies:{type:"array",items:{type:"string"}},argv:{type:"array",items:{type:"string"}}},required:["mode","entry"],additionalProperties:false},
       execute:check,
     }))

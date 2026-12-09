@@ -62,6 +62,7 @@
     {"action":"shell","resource":"git reset --hard*","effect":"deny"},
     {"action":"shell","resource":"git clean -f*","effect":"deny"},
     {"action":"shell","resource":"git push --force*","effect":"deny"},
+    {"action":"subagent","resource":"general","effect":"allow"},
     {"action":"subagent","resource":"project-review","effect":"allow"}
   ],
   "agents": {
