@@ -61,7 +61,12 @@ def main():
         is left as strict as it was: the stopped step is run again and must pass with nothing seen.
         """
         stops = sorted(logs.glob("*-stop.json"), key=lambda p: p.stat().st_mtime) if logs.is_dir() else []
-        if not stops or json.loads(stops[-1].read_bytes()).get("process") != "zen.exe":
+        if not stops:
+            return None
+        record = json.loads(stops[-1].read_bytes())
+        # Only the engine's own status probe: named zen.exe, ordinary token, no window, not listening.
+        if (record.get("process") != "zen.exe" or not record.get("normalToken") or record.get("windows")
+                or any(e.get("state") == 2 for e in record.get("endpoints", []))):
             return None
         step = stops[-1].name.rsplit("-", 2)[0]
         done = logs / (stops[-1].name.replace("-stop.json", "-safety.json"))
@@ -73,7 +78,7 @@ def main():
         run("build + self-check", [*blender, str(OFFLINE / args.base), *tail, str(HERE / f"{tag}_cabin.py")],
             timings)
         pending = ["all"]
-    probes = 0
+    probes = waits = 0
     while pending:
         step = pending[0]
         started = time.monotonic()
@@ -87,8 +92,9 @@ def main():
             continue
         text = result.stdout.decode("utf8", "replace")
         stopped = engine_probe_stop()
-        if "deferred by CPU-work lane" in text:
-            time.sleep(15)
+        if "deferred by CPU-work lane" in text and waits < 20:
+            waits += 1
+            time.sleep(min(60, 15 * waits))
         elif stopped and probes < 3:
             probes += 1
             pending = steps[steps.index(stopped):]

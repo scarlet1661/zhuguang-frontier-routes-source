@@ -4,8 +4,10 @@ Each lane runs in its own hard-capped Windows job and publishes its CPU use. Twi
 supervisor measures what everything that is not a lane is using and resets the cap: the lanes
 together get the whole machine minus that load minus a reserve, kept between the 20% floor and
 88%, split equally between the lanes that are running. A rise in outside load lowers the cap at
-once; spare capacity is taken back in steps. Renders no longer exclude a cook or a client acceptance: those
-show up as outside load and push the cap down by themselves.
+once; spare capacity is taken back in steps. Renders no longer exclude a cook, a build or a client
+acceptance. While one of those is announced the lanes hold their floor share: a GPU-bound client uses
+little CPU, so its load alone would let the renders climb beside it. If a supervisor is killed, its
+job closes and takes its Blender with it.
 """
 import ctypes
 from ctypes import wintypes as W
@@ -17,7 +19,7 @@ from pathlib import Path
 import subprocess
 import sys
 import time
-from Workflow.resource_budget import reserve
+from Workflow.resource_budget import acceptance_pending, reserve
 
 BLENDER=Path('C:/Program Files/Blender Foundation/Blender 5.2/blender.exe')
 FLOOR,CEILING,RESERVE,STEP_UP=20,88,12,8  # percent of the whole machine; STEP_UP per half second
@@ -34,19 +36,38 @@ def next_cap(current,outside,active=1):
     return int(target if target<current else min(target,current+STEP_UP))
 
 class LaneLoad:
-    """Each lane publishes its own CPU use so the others can tell lanes from outside load."""
+    """Each lane publishes its CPU use, so the others can count live lanes and tell them from outside load.
+
+    One writer per slot. The sequence number is odd while a slot is being written; readers retry.
+    """
     def __init__(self):
         import mmap,struct
-        self.struct=struct.Struct('dd')  # percent of machine, time.time() of the report
-        self.view=mmap.mmap(-1,self.struct.size*LANES,tagname=r'Local\WayfarerBlenderLaneLoad')
-    def report(self,lane,percent):
-        self.struct.pack_into(self.view,lane*self.struct.size,percent,time.time())
+        self.struct=struct.Struct('QddIQ')  # sequence, percent of machine, time.monotonic(), pid, sequence
+        self.view=mmap.mmap(-1,self.struct.size*LANES,tagname=r'Local\WayfarerBlenderLaneLoadV2')
+        self.sequence=0
+    def report(self,lane,percent,pid=None):
+        pid=os.getpid() if pid is None else pid
+        at=lane*self.struct.size
+        self.sequence+=2
+        self.struct.pack_into(self.view,at,self.sequence-1,percent,time.monotonic(),pid,self.sequence-1)
+        self.struct.pack_into(self.view,at,self.sequence,percent,time.monotonic(),pid,self.sequence)
+    def live(self,lane):
+        """(percent) of every other lane that reported within three seconds."""
+        rows=[]
+        for index in range(LANES):
+            if index==lane:continue
+            for _ in range(4):
+                first,percent,stamp,pid,second=self.struct.unpack_from(self.view,index*self.struct.size)
+                if first==second and not first&1:
+                    if pid and 0<=time.monotonic()-stamp<3:rows.append(percent)
+                    break
+        return rows
     def others(self,lane):
-        """Recent use of the other lanes; a lane that stopped reporting three seconds ago is gone."""
-        rows=[self.struct.unpack_from(self.view,i*self.struct.size) for i in range(LANES) if i!=lane]
-        return sum(percent for percent,stamp in rows if time.time()-stamp<3)
+        return sum(self.live(lane))
+    def active(self,lane):
+        return 1+len(self.live(lane))
     def close(self,lane):
-        self.report(lane,0.);self.view.close()
+        self.report(lane,0.,0);self.view.close()
 kernel=ctypes.WinDLL('kernel32',use_last_error=True)
 
 def api(name,args,result):
@@ -95,6 +116,20 @@ def set_cap(job,percent):
     rate=(W.DWORD*2)(0x1|0x4,100*percent)
     checked(set_job(job,15,ctypes.byref(rate),ctypes.sizeof(rate)))
 
+class BasicLimits(ctypes.Structure):
+    _fields_=[('processTime',ctypes.c_longlong),('jobTime',ctypes.c_longlong),('flags',W.DWORD),
+              ('minWorkingSet',ctypes.c_size_t),('maxWorkingSet',ctypes.c_size_t),('activeProcesses',W.DWORD),
+              ('affinity',ctypes.c_size_t),('priority',W.DWORD),('scheduling',W.DWORD)]
+
+class ExtendedLimits(ctypes.Structure):
+    _fields_=[('basic',BasicLimits),('io',ctypes.c_ulonglong*6),('processMemory',ctypes.c_size_t),
+              ('jobMemory',ctypes.c_size_t),('peakProcess',ctypes.c_size_t),('peakJob',ctypes.c_size_t)]
+
+def kill_on_close(job):
+    """A killed supervisor must not leave Blender running under a frozen cap in a lane others think is free."""
+    limits=ExtendedLimits();limits.basic.flags=0x2000  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+    checked(set_job(job,9,ctypes.byref(limits),ctypes.sizeof(limits)))
+
 def checked(value):
     if not value:raise ctypes.WinError(ctypes.get_last_error())
     return value
@@ -127,18 +162,13 @@ def main(args):
         slot.enter_context(reserve('blender'))
         # One job per lane: callers arrive inside different parent jobs (terminal, relay session),
         # and Windows refuses to put them into one shared job. Each lane starts at its floor share.
-        def running():
-            count=1
-            for index,other in enumerate(lanes):
-                if index==lane:continue
-                state=wait(other,0)
-                if state in (0,0x80):release(other)
-                else:count+=1
-            return count
-        job=checked(create_job(None,None))
-        set_cap(job,next_cap(CEILING,100,running()))
         board=LaneLoad()
+        board.report(lane,0.)
         resources.callback(board.close,lane)
+        running=lambda:board.active(lane)  # read-only: probing the lane mutexes made lanes miscount each other
+        job=checked(create_job(None,None))
+        kill_on_close(job)
+        set_cap(job,next_cap(CEILING,100,running()))
         # This short-lived wrapper joins before starting Blender. Its children
         # inherit the job during creation, including native denoising helpers.
         checked(assign(job,this_process()))
@@ -189,7 +219,7 @@ def main(args):
                     busy=100*(1-(idle1-idle0)/span)
                     mine=100*(ours1-ours0)/span
                     board.report(lane,mine)
-                    outside=max(0.,busy-mine-board.others(lane))
+                    outside=100. if acceptance_pending() else max(0.,busy-mine-board.others(lane))
                     cap=next_cap(caps[-1],outside,running())
                     if cap!=caps[-1]:set_cap(job,cap)
                     caps.append(cap);outside_seen.append(outside)

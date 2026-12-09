@@ -1,0 +1,14 @@
+import sys, io
+p = sys.argv[1]; t = io.open(p, encoding='utf-8').read()
+def rep(a, b, n=1):
+    global t
+    assert t.count(a) == n, (a[:60], t.count(a)); t = t.replace(a, b)
+rep("    'lock': dict(k='r', part=LATCH, ref=18, frames=(18, 15, 12, 9, 6), pt=(-289.4, -354.15, 88.0), A=(-0.45, 0.35, -0.82), N=(-0.4, 0.75, -0.5), g=(15.9, 0.0, 0.0), touch=('mq_r_wing',), mode='follow', up=(0.5, -0.3, 0.8)),",
+    "    # R2: the hand comes in from the operator's right, on edge (thumb up, palm away from the operator), low over the lid; the wing stays in sight of the eye (see=...)\n"
+    "    'lock': dict(k='r', part=LATCH, ref=18, frames=(18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6), pt=(-289.4, -354.15, 88.0), A=(-0.25, 0.9, -0.35), N=(-0.9, -0.2, -0.35), g=(15.9, 0.0, 0.0), touch=('mq_r_wing',), mode='follow', up=(0.5, -0.3, 0.8), see=('mq_r_wing',)),")
+rep("'fold': dict(k='r', part=GRIP, ref=60, frames=(60, 57, 54, 51),", "'fold': dict(k='r', part=GRIP, ref=60, frames=(60, 59, 58, 57, 56, 55, 54, 53, 52, 51),")
+rep("def case_pt(sc, c, nm):", "EYE_WORK = np.array([-374.7, -282.0, 136.2])                                                         # head eye of the working stance (R1 check.json); the per-frame eye is checked later on the solved figure\ndef hidden_share(eye, T, P, rad):\n    # share of target points T whose sight line from the eye passes within rad of an occluder point P (between eye and target)\n    out = 0\n    for t in T:\n        d = t - eye; L = np.linalg.norm(d); d = d / L; v = P - eye; s = v @ d; ok = (s > 5.0) & (s < L - 0.3); dist = np.linalg.norm(v - np.outer(s, d), axis=1); out += bool((ok & (dist < rad)).any())\n    return out / float(len(T))\ndef case_pt(sc, c, nm):")
+rep("            worst = min(worst, pen)\n", "            if c.get('see'):\n                Tg = np.concatenate([np.stack(np.meshgrid(*[np.linspace(b['lo'][a_], b['hi'][a_], 4) for a_ in range(3)], indexing='ij'), -1).reshape(-1, 3) for b in sc.boxes if b['piece'] in c['see'] and b['part'] == c['part']]); Tw = hp(sc.M(c['part'], m), Tg)\n                fa = wb['elbow'][None] + np.outer(np.linspace(0.0, 1.0, 9), wb['wr'] - wb['elbow']); hs_ = max(hidden_share(EYE_WORK, Tw, Pw[::3], 0.35), hidden_share(EYE_WORK, Tw, fa, 4.2)); hid = max(hid, hs_); rows.append((m, 'hidden', r3(hs_), '')) if detail else None\n            worst = min(worst, pen)\n")
+rep("f = build(q); worst = 0.0; miss = 0.0; wmiss = 0.0; rows = []", "f = build(q); worst = 0.0; miss = 0.0; wmiss = 0.0; rows = []; hid = 0.0")
+rep("tot = -worst * 40 + 3.0 * miss + wmiss", "tot = -worst * 40 + 3.0 * miss + wmiss + 4.0 * max(0.0, hid - 0.3)")
+io.open(p, 'w', encoding='utf-8', newline='\n').write(t); print('patched')

@@ -117,9 +117,14 @@ def main():
                 columns=[v,norm,base_uv,planar/8]
                 if key.startswith('K01 upholstery |'):
                     tailored=mesh.uv_layers.get('Tailored cover cm')
-                    if not tailored:raise ValueError(f'{o.name}: missing original tailored UVs')
-                    coordinates=arr(tailored.uv,'vector',2,'f4')[loops] * (5.1/11.3)
-                    coordinates[:,1]=1-coordinates[:,1]
+                    if tailored:
+                        coordinates=arr(tailored.uv,'vector',2,'f4')[loops] * (5.1/11.3)
+                        coordinates[:,1]=1-coordinates[:,1]
+                    elif __import__('re').match(r'R\d+[a-z]? \| ',o.name):
+                        # A detail-round part trimmed in a seat cloth (R31 visor binding) has no seat
+                        # pattern. Use the same centimetre scale on its dominant plane. Seats still fail.
+                        coordinates=(planar*(5.1/11.3)).astype('f4')
+                    else:raise ValueError(f'{o.name}: missing original tailored UVs')
                     columns[2]=coordinates
                     values=[]
                     for name in ('Compressed nap','Cheek return'):
