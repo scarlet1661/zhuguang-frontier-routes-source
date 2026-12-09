@@ -77,7 +77,7 @@ def verify(folder):
     climbed=max(abudget['cpuLimitPercent']['max'],bbudget['cpuLimitPercent']['max'])
     if resting<40:assert climbed>f+step,('Cap stayed at the floor on an idle machine',resting,abudget,bbudget)
     # Outside load arrives during a render: the cap must come back down to the floor.
-    cproc,clog=launch(folder,'c',14)
+    cproc,clog=launch(folder,'c',70)  # long enough on an idle 22-thread machine to still be rendering when the load arrives
     while not (folder/'c.jsonl').is_file() or not (folder/'c.jsonl').stat().st_size:
         assert cproc.poll() is None,'c ended before it started rendering'
         time.sleep(.1)

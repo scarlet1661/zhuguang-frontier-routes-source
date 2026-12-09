@@ -23,8 +23,8 @@ CASES = {
     'carry': dict(k='r', part=LID, ref=M1, frames=(32, 34, 36, 38, 40, 42), pt=(-284.3, -351.65, 84.45), A=(-0.90, 0.10, -0.42), N=(0, 0, -1), g=(15.9, 0.0, 0.0), touch=('mq_t_lid', 'mq_t_lid_lip'), mode='follow', up=(0.6, -0.3, 0.74)),
     'steady': dict(k='l', part=LID, ref=42, frames=(42, 60, 78, 86, 93, 100), pt=(-293.8, -350.6, 85.0), A=(-0.3, 0.0, -0.95), N=(-0.95, 0.0, 0.3), g=(15.9, 0.0, -3.0), touch=('mq_t_lid', 'mq_t_lid_lip'), mode='ride', up=(0.5, 0.3, 0.8)),
     # R2: raise and fold as the lock: the hand on edge from the operator's right, so the eye above keeps the plate in sight
-    'raise': dict(k='r', part=GRIP, ref=51, frames=(51, 54, 57, 60), pt=None, A=(-0.80, 0.10, -0.59), N=(0.0, 0.8, 0.3), g=(15.9, 0.0, 0.0), touch=('mq_g_lip', 'mq_g_plate'), mode='follow', up=(0.5, -0.3, 0.8), see=('mq_g_plate', 'mq_g_lip')),
-    'fold': dict(k='r', part=GRIP, ref=60, frames=(60, 59, 58, 57, 56, 55, 54, 53, 52, 51), pt=None, A=(-0.80, 0.10, -0.59), N=(0.0, 0.8, 0.3), g=(15.9, 0.0, 0.0), touch=('mq_g_plate', 'mq_g_lip'), mode='follow', up=(0.5, -0.3, 0.8), see=('mq_g_plate', 'mq_g_lip')),
+    'raise': dict(k='r', part=GRIP, ref=51, frames=(51, 54, 57, 60), pt=None, A=(-0.40, -0.50, -0.77), N=(-0.78, 0.62, 0.0), g=(15.9, 0.0, 0.0), touch=('mq_g_lip', 'mq_g_plate'), mode='follow', up=(0.5, -0.3, 0.8), see=('mq_g_plate', 'mq_g_lip')),
+    'fold': dict(k='r', part=GRIP, ref=60, frames=(60, 59, 58, 57, 56, 55, 54, 53, 52, 51), pt=None, A=(-0.55, 0.45, -0.70), N=(0.63, 0.77, 0.0), g=(15.9, 0.0, 0.0), touch=('mq_g_plate', 'mq_g_lip'), mode='follow', up=(0.5, -0.3, 0.8), see=('mq_g_plate', 'mq_g_lip')),
     'pull': dict(k='r', part=GRIP, ref=60, frames=(60, 66, 72, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 100), pt=None, A=(0, 1, 0), N=(0, 0, -1), g=(6.5, 1.1, 4.33), touch=('mq_g_plate',), mode='ride', up=None),
 }
 EYE_WORK = np.array([-374.7, -282.0, 136.2])                                                         # head eye of the working stance (R1 check.json); the per-frame eye is checked later on the solved figure

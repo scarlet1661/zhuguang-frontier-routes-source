@@ -82,15 +82,21 @@ def run(art, var):
         for k in 'lr':
             cn = row.get('on_' + k)
             if cn not in SEE: continue
-            V = SK[p].astype(float); TR = V[fig_tri]; lo_, hi_ = None, None; per = {}; tot = [0, 0]
+            V = SK[p].astype(float); TR = V[fig_tri]; lo_, hi_ = None, None; per = {}; tot = [0, 0]; allT = []
             for part_, pc_ in SEE[cn]:
                 bx = [b for b in sc.boxes if b['part'] == part_ and b['piece'] == pc_]
                 if not bx: continue
-                Tw = np.concatenate([hp(sc.M(b['key'], m), box_surface(b['lo'], b['hi'])) for b in bx]); lo_ = np.minimum(Tw.min(0), Es[p]) - 0.5; hi_ = np.maximum(Tw.max(0), Es[p]) + 0.5; near = TR[(TR.max(1) >= lo_).all(1) & (TR.min(1) <= hi_).all(1)]; s_ = seen_share(Es[p], Tw, near); per[pc_] = float(s_.mean()); tot[0] += int(s_.sum()); tot[1] += len(s_)
+                Tw = np.concatenate([hp(sc.M(b['key'], m), box_surface(b['lo'], b['hi'])) for b in bx]); lo_ = np.minimum(Tw.min(0), Es[p]) - 0.5; hi_ = np.maximum(Tw.max(0), Es[p]) + 0.5; near = TR[(TR.max(1) >= lo_).all(1) & (TR.min(1) <= hi_).all(1)]; s_ = seen_share(Es[p], Tw, near); allT.append(Tw); per[pc_] = float(s_.mean()); tot[0] += int(s_.sum()); tot[1] += len(s_)
             share = tot[0] / float(max(tot[1], 1)); key = (k, cn, p > MID); v_ = vis.setdefault(key, {'frames': [p, p], 'min': 2.0, 'at': p, 'sum': 0.0, 'n': 0, 'pieceMin': {}}); v_['frames'][1] = p; v_['sum'] += share; v_['n'] += 1
-            if share < v_['min']: v_['min'] = share; v_['at'] = p
+            if share < v_['min']: v_['min'] = share; v_['at'] = p; v_['T'] = np.concatenate(allT)
             for pc_, s_ in per.items(): v_['pieceMin'][pc_] = min(v_['pieceMin'].get(pc_, 2.0), s_)
             row['seen_' + k] = r3(share)
+    grp = {'right mitten': ['hand_r'], 'right forearm': ['lowerarm_r'], 'right upper arm': ['upperarm_r'], 'left mitten': ['hand_l'], 'left forearm': ['lowerarm_l'], 'left upper arm': ['upperarm_l']}; dom_t = rig.DOM[fig_tri]
+    for v_ in vis.values():
+        TRp = SK[v_['at']].astype(float)[fig_tri]; v_['by'] = {}
+        for gn, bs_ in grp.items():
+            mk = np.isin(dom_t, [bi(b) for b in bs_]).any(1); h_ = 1.0 - float(seen_share(Es[v_['at']], v_['T'], TRp[mk]).mean())
+            if h_ > 0.004: v_['by'][gn] = r3(h_)
     json.dump([[r_['p'], r_.get('on_l'), r_.get('seen_l'), r_.get('on_r'), r_.get('seen_r')] for r_ in rows], open(os.path.join(out, 'work', 'seen_%s.json' % var), 'w'))
     eye_d = np.array(eye_d); sup = np.array(sup); work = slice(62, NF - 62); A = lambda k, x: np.array([mm['arm_' + k][x] for mm in MEAS])
     def rng(k, x, sl=slice(None)): v = A(k, x)[sl]; return [r1(v.min()), r1(v.max())]
@@ -120,7 +126,7 @@ def run(art, var):
            'feet': {'steps': 'left foot frames 8..24, right foot 24..40 on the way in; right 398..414, left 414..430 on the way out; flat-footed, 3 cm lift', 'bothFeetPlantedFrames': [planted[0], planted[-1]] if planted else None, 'lowestPointCm(deck = 0)': r3(min(deck)), 'footBonesAtFrame0EqualParent': bool(all(np.array_equal(DM[0][j], BCF[j]) for j in FEET))},
            'balance': {'method': 'centre of mass from segment shares (trunk 0.497, head 0.081, upper arm 0.028, forearm 0.016, hand 0.006, thigh 0.100, shank 0.0465, foot 0.0145) over the bounds of the soles on the deck', 'marginInsideTheSolesCm(min while working)': r3(sup[work, 6].min()), 'atFrame': int(62 + np.argmin(sup[work, 6])), 'comAheadOfAnklesCm(while working)': r3(float(np.mean(sup[work, 3] - sup[work, 0])) and float(np.mean(hp(DM[100][bi('foot_l')], H['foot_l'])[0] - sup[work, 0])))},
            'whatTheEyeSeesOfThePartInHand': {'method': 'every contact frame: points every 0.5 cm on the faces of the part being worked, straight lines from the eye of data/eye_curve.json at that frame, hidden when the line crosses the skinned figure (arms, mittens, trunk; head not drawn). Other parts are not counted as cover here. Share of points seen; 0 would mean the figure hides the part completely.',
-                                             'contacts': [{'hand': k, 'placement': cn, 'half': 'closing' if cl else 'opening', 'frames': v_['frames'], 'seenShare(min, mean)': [r3(v_['min']), r3(v_['sum'] / v_['n'])], 'minAtFrame': v_['at'], 'perPieceMin': {a: r3(b) for a, b in v_['pieceMin'].items()}} for (k, cn, cl), v_ in sorted(vis.items(), key=lambda kv: kv[1]['frames'][0])],
+                                             'contacts': [{'hand': k, 'placement': cn, 'half': 'closing' if cl else 'opening', 'frames': v_['frames'], 'seenShare(min, mean)': [r3(v_['min']), r3(v_['sum'] / v_['n'])], 'minAtFrame': v_['at'], 'hiddenAtThatFrameBy(share of the points, each limb alone)': v_['by'], 'perPieceMin': {a: r3(b) for a, b in v_['pieceMin'].items()}} for (k, cn, cl), v_ in sorted(vis.items(), key=lambda kv: kv[1]['frames'][0])],
                                              'leastSeenShare': r3(min(v_['min'] for v_ in vis.values())), 'everyContactFrameShowsPartOfThePart': bool(min(v_['min'] for v_ in vis.values()) > 0.0)},
            'lockingStep(frames 348..376)': lock_block,
            'eye': {'chosen': 'the camera follows the eye of the figure: data/eye_curve.json (the posture was not raised to the survey eye)', 'surveyEye': EYE.tolist(), 'from': EYE_SRC, 'headEyeWhileWorking': [r1(v) for v in eye_d[150]], 'distanceCm(min, max, frames 62..376)': [r1(np.linalg.norm(eye_d[work] - EYE, axis=1).min()), r1(np.linalg.norm(eye_d[work] - EYE, axis=1).max())], 'note': 'eye point taken 8.5 cm ahead of and 8 cm above the head joint'}}

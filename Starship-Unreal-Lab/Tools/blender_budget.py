@@ -19,7 +19,7 @@ from pathlib import Path
 import subprocess
 import sys
 import time
-from Workflow.resource_budget import acceptance_pending, reserve
+from Workflow.resource_budget import acceptance_pending, admit, reserve, sample
 
 BLENDER=Path('C:/Program Files/Blender Foundation/Blender 5.2/blender.exe')
 FLOOR,CEILING,RESERVE,STEP_UP=20,88,12,8  # percent of the whole machine; STEP_UP per half second
@@ -35,14 +35,22 @@ def next_cap(current,outside,active=1):
     target=max(FLOOR,min(CEILING,100-outside-RESERVE))//max(1,active)
     return int(target if target<current else min(target,current+STEP_UP))
 
+def next_cap_bps(current_bps,outside,active=1):
+    """Same cap rule in hundredths of a percent (1..10000), avoiding 20//3=6 -> 18% floor loss."""
+    total=int(round(max(FLOOR,min(CEILING,100-outside-RESERVE))*100))
+    target=max(1,total//max(1,active))
+    return int(target if target<current_bps else min(target,current_bps+STEP_UP*100))
+
 class LaneLoad:
-    """Each lane publishes its CPU use, so the others can count live lanes and tell them from outside load.
+    r"""Each lane publishes its CPU use, so the others can count live lanes and tell them from outside load.
 
     One writer per slot. The sequence number is odd while a slot is being written; readers retry.
+    Also reads legacy V1 board (Local\WayfarerBlenderLaneLoad) read-only if present during transition.
     """
     def __init__(self):
         import mmap,struct
         self.struct=struct.Struct('QddIQ')  # sequence, percent of machine, time.monotonic(), pid, sequence
+        self.v1_struct=struct.Struct('dd')  # legacy V1: percent of machine, time.time()
         self.view=mmap.mmap(-1,self.struct.size*LANES,tagname=r'Local\WayfarerBlenderLaneLoadV2')
         self.sequence=0
     def report(self,lane,percent,pid=None):
@@ -51,16 +59,46 @@ class LaneLoad:
         self.sequence+=2
         self.struct.pack_into(self.view,at,self.sequence-1,percent,time.monotonic(),pid,self.sequence-1)
         self.struct.pack_into(self.view,at,self.sequence,percent,time.monotonic(),pid,self.sequence)
+    def _read_v1(self):
+        """Read-only probe of legacy V1 board; never creates V1 if no legacy supervisor is running."""
+        handle=open_mapping(0x0004,False,r'Local\WayfarerBlenderLaneLoad')  # FILE_MAP_READ
+        if not handle:return {}
+        base=None
+        try:
+            size=self.v1_struct.size*LANES
+            base=map_view(handle,0x0004,0,0,size)
+            if not base:return {}
+            raw1=ctypes.string_at(base,size)
+            raw2=ctypes.string_at(base,size)
+            now=time.time()
+            found={}
+            for index in range(LANES):
+                off=index*self.v1_struct.size
+                p1,t1=self.v1_struct.unpack_from(raw1,off)
+                p2,t2=self.v1_struct.unpack_from(raw2,off)
+                if p1==p2 and t1==t2 and 0.<=p1<=100. and 0.<=now-t1<3.:
+                    found[index]=p1
+            return found
+        finally:
+            if base:unmap_view(base)
+            close(handle)
     def live(self,lane):
         """(percent) of every other lane that reported within three seconds."""
         rows=[]
+        v1=None
         for index in range(LANES):
             if index==lane:continue
+            v2_found=False
             for _ in range(4):
                 first,percent,stamp,pid,second=self.struct.unpack_from(self.view,index*self.struct.size)
                 if first==second and not first&1:
-                    if pid and 0<=time.monotonic()-stamp<3:rows.append(percent)
+                    if pid and 0<=time.monotonic()-stamp<3:
+                        rows.append(percent)
+                        v2_found=True
                     break
+            if not v2_found:
+                if v1 is None:v1=self._read_v1()
+                if index in v1:rows.append(v1[index])
         return rows
     def others(self,lane):
         return sum(self.live(lane))
@@ -89,6 +127,39 @@ process_times=api('GetProcessTimes',[W.HANDLE]+[ctypes.POINTER(W.FILETIME)]*4,W.
 system_times=api('GetSystemTimes',[ctypes.POINTER(W.FILETIME)]*3,W.BOOL)
 query_job=api('QueryInformationJobObject',[W.HANDLE,ctypes.c_int,W.LPVOID,W.DWORD,W.LPVOID],W.BOOL)
 wait_any=api('WaitForMultipleObjects',[W.DWORD,ctypes.POINTER(W.HANDLE),W.BOOL,W.DWORD],W.DWORD)
+open_mapping=api('OpenFileMappingW',[W.DWORD,W.BOOL,W.LPCWSTR],W.HANDLE)
+map_view=api('MapViewOfFile',[W.HANDLE,W.DWORD,W.DWORD,W.DWORD,ctypes.c_size_t],W.LPVOID)
+unmap_view=api('UnmapViewOfFile',[W.LPVOID],W.BOOL)
+create_snapshot=api('CreateToolhelp32Snapshot',[W.DWORD,W.DWORD],W.HANDLE)
+open_thread=api('OpenThread',[W.DWORD,W.BOOL,W.DWORD],W.HANDLE)
+resume_thread=api('ResumeThread',[W.HANDLE],W.DWORD)
+
+class ThreadEntry32(ctypes.Structure):
+    _fields_=[('dwSize',W.DWORD),('cntUsage',W.DWORD),('th32ThreadID',W.DWORD),
+              ('th32OwnerProcessID',W.DWORD),('tpBasePri',ctypes.c_long),
+              ('tpDeltaPri',ctypes.c_long),('dwFlags',W.DWORD)]
+
+thread32_first=api('Thread32First',[W.HANDLE,ctypes.POINTER(ThreadEntry32)],W.BOOL)
+thread32_next=api('Thread32Next',[W.HANDLE,ctypes.POINTER(ThreadEntry32)],W.BOOL)
+
+def resume_process(pid):
+    """Resume the initial suspended thread(s) of a child created with CREATE_SUSPENDED."""
+    snap=create_snapshot(0x00000004,0)  # TH32CS_SNAPTHREAD
+    if snap==W.HANDLE(-1).value or not snap:checked(False)
+    resumed=0
+    try:
+        entry=ThreadEntry32();entry.dwSize=ctypes.sizeof(entry)
+        if thread32_first(snap,ctypes.byref(entry)):
+            while True:
+                if entry.th32OwnerProcessID==pid:
+                    th=checked(open_thread(0x0002,False,entry.th32ThreadID))  # THREAD_SUSPEND_RESUME
+                    try:
+                        if resume_thread(th)==0xffffffff:checked(False)
+                        resumed+=1
+                    finally:close(th)
+                if not thread32_next(snap,ctypes.byref(entry)):break
+    finally:close(snap)
+    if not resumed:raise RuntimeError(f'No suspended thread found for pid {pid}')
 
 class Accounting(ctypes.Structure):
     _fields_=[(k,ctypes.c_longlong) for k in ('user','kernel','periodUser','periodKernel')]+[
@@ -106,15 +177,22 @@ def job_seconds(job):
     checked(query_job(job,1,ctypes.byref(info),ctypes.sizeof(info),None))
     return (info.user+info.kernel)*1.e-7
 
-def job_cap(job):
+def job_cap_bps(job):
     rate=(W.DWORD*2)()
     checked(query_job(job,15,ctypes.byref(rate),ctypes.sizeof(rate),None))
-    return rate[1]//100 if rate[0]&5==5 else None
+    return int(rate[1]) if rate[0]&5==5 else None
+
+def job_cap(job):
+    bps=job_cap_bps(job)
+    return bps//100 if bps is not None else None
+
+def set_cap_bps(job,bps):
+    # JobObjectCpuRateControlInformation: ENABLE | HARD_CAP, 1/100 percent (1..10000).
+    rate=(W.DWORD*2)(0x1|0x4,max(1,min(10000,int(bps))))
+    checked(set_job(job,15,ctypes.byref(rate),ctypes.sizeof(rate)))
 
 def set_cap(job,percent):
-    # JobObjectCpuRateControlInformation: ENABLE | HARD_CAP, 1/100 percent.
-    rate=(W.DWORD*2)(0x1|0x4,100*percent)
-    checked(set_job(job,15,ctypes.byref(rate),ctypes.sizeof(rate)))
+    set_cap_bps(job,int(round(100*percent)))
 
 class BasicLimits(ctypes.Structure):
     _fields_=[('processTime',ctypes.c_longlong),('jobTime',ctypes.c_longlong),('flags',W.DWORD),
@@ -154,12 +232,17 @@ def main(args):
     child=None
     resources=ExitStack()
     try:
-        got=wait_any(LANES,lanes,False,0xffffffff)
-        if got<LANES:lane=got
-        elif 0x80<=got<0x80+LANES:lane=got-0x80  # abandoned by a killed supervisor
-        else:checked(False)
+        # Check RAM/commit admission BEFORE occupying a lane mutex; if RAM drops while waiting
+        # for a free lane, release the lane immediately and wait for memory headroom again.
         slot=resources.enter_context(ExitStack())
-        slot.enter_context(reserve('blender'))
+        while True:
+            slot.enter_context(reserve('blender'))
+            got=wait_any(LANES,lanes,False,0xffffffff)
+            if got<LANES:lane=got
+            elif 0x80<=got<0x80+LANES:lane=got-0x80  # abandoned by a killed supervisor
+            else:checked(False)
+            if admit('blender',*sample()):break
+            release(lanes[lane]);lane=None;slot.close()
         # One job per lane: callers arrive inside different parent jobs (terminal, relay session),
         # and Windows refuses to put them into one shared job. Each lane starts at its floor share.
         board=LaneLoad()
@@ -168,10 +251,7 @@ def main(args):
         running=lambda:board.active(lane)  # read-only: probing the lane mutexes made lanes miscount each other
         job=checked(create_job(None,None))
         kill_on_close(job)
-        set_cap(job,next_cap(CEILING,100,running()))
-        # This short-lived wrapper joins before starting Blender. Its children
-        # inherit the job during creation, including native denoising helpers.
-        checked(assign(job,this_process()))
+        set_cap_bps(job,next_cap_bps(CEILING*100,100,running()))
         i=options.index('--python')
         flight_source=Path(__file__).resolve().parents[2]/'Starship-Interior/artifacts/gameplay-art/ART-FLIGHT-02-cockpit-motion-v1/source/fm_chase_bl.py'
         preload=['--python',str(Path(__file__).parent/'Workflow/frame_cache.py')] if Path(args[i+1]).resolve()==flight_source else []
@@ -183,19 +263,24 @@ def main(args):
         started=time.time()
         channel,peer=Pipe()
         resources.callback(channel.close)
+        # Keep the supervisor outside the capped job: spawn Blender CREATE_SUSPENDED, assign only
+        # Blender (and its future descendants) to the job, then resume. Supervisor stays responsive
+        # and close(job) in finally will not self-terminate the supervisor or swallow exit codes.
         with peer:
             os.set_handle_inheritable(peer.fileno(),True)
             startup=subprocess.STARTUPINFO(lpAttributeList={'handle_list':[peer.fileno()]})
             env['WAYFARER_FRAME_PIPE']=str(peer.fileno())
             child=subprocess.Popen(cmd,env=env,stdin=subprocess.DEVNULL,startupinfo=startup,
-                creationflags=subprocess.CREATE_NO_WINDOW|subprocess.BELOW_NORMAL_PRIORITY_CLASS)
-        owned=W.BOOL()
+                creationflags=subprocess.CREATE_NO_WINDOW|subprocess.BELOW_NORMAL_PRIORITY_CLASS|0x00000004)
         handle=W.HANDLE(int(child._handle))
+        checked(assign(job,handle))
+        owned=W.BOOL()
         checked(in_job(handle,job,ctypes.byref(owned)))
         if not owned.value:raise RuntimeError('Blender did not inherit the CPU limit')
+        resume_process(child.pid)
         last=time.monotonic();previous=cpu_seconds(handle);samples=[]
         cores=os.cpu_count() or 1
-        idle0,total0=machine_seconds();ours0=job_seconds(job);caps=[job_cap(job)];outside_seen=[]
+        idle0,total0=machine_seconds();ours0=job_seconds(job);caps_bps=[job_cap_bps(job)];outside_seen=[]
         while child.poll() is None:
             if channel.poll(.5):
                 try:message=channel.recv_bytes()
@@ -220,10 +305,11 @@ def main(args):
                     mine=100*(ours1-ours0)/span
                     board.report(lane,mine)
                     outside=100. if acceptance_pending() else max(0.,busy-mine-board.others(lane))
-                    cap=next_cap(caps[-1],outside,running())
-                    if cap!=caps[-1]:set_cap(job,cap)
-                    caps.append(cap);outside_seen.append(outside)
+                    cap_bps=next_cap_bps(caps_bps[-1],outside,running())
+                    if cap_bps!=caps_bps[-1]:set_cap_bps(job,cap_bps)
+                    caps_bps.append(cap_bps);outside_seen.append(outside)
                     idle0,total0,ours0=idle1,total1,ours1
+        caps=[round(b/100,2) for b in caps_bps]
         print('WF_BLENDER_BUDGET '+json.dumps(dict(pid=child.pid,started=started,ended=time.time(),
             threads=THREADS,lane=lane+1,lanes=LANES,
             cpuLimitPercent=dict(floor=FLOOR,ceiling=CEILING,min=min(caps),max=max(caps),last=caps[-1]),
