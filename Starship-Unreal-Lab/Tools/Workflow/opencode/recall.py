@@ -9,7 +9,7 @@ from pathlib import Path
 LAB = Path(__file__).resolve().parents[3]
 WEBUI = LAB / "Tools/Workflow/webui"
 sys.path.insert(0, str(WEBUI))
-from history import CACHE, SENSITIVE
+from history import CACHE, SENSITIVE, sync
 
 
 def recall(source, query):
@@ -20,6 +20,7 @@ def recall(source, query):
                               stdout=subprocess.PIPE, check=True, timeout=15)
         return json.loads(proc.stdout.decode("utf-8"))
     if source == "codex":
+        sync()
         path = CACHE/"visible.sqlite"
         sql = """select stamp,role,text from turns where instr(lower(text),lower(?))>0
                  order by stamp desc limit 8"""
@@ -50,6 +51,17 @@ def recall(source, query):
     return hits
 
 
+def contributor_status():
+    sys.path.insert(0, str(LAB/"Tools/Workflow/relay"))
+    from progress import snapshot
+    state = snapshot()
+    brief = {who: {k: row[k] for k in ("id", "relay", "state", "evidence", "action", "reason") if k in row}
+             for who in ("claude", "gemini", "deepseek") if (row := state.get(who))}
+    brief["school"] = state["school"]
+    brief["schoolManuscripts"] = state["schoolManuscripts"]
+    return brief
+
+
 def serve():
     schema = {"type":"object","properties":{"source":{"type":"string","enum":["codex","opencode","webui"]},
               "query":{"type":"string","maxLength":160}},"required":["source"],"additionalProperties":False}
@@ -65,11 +77,18 @@ def serve():
                       "capabilities":{"tools":{}}}
         elif method == "tools/list":
             result = {"tools":[{"name":"recall_project_history","description":"只查逐光的用户原话和完成答复。空关键词取最近八条。",
-                                "inputSchema":schema}]}
-        elif method == "tools/call" and req.get("params",{}).get("name") == "recall_project_history":
+                                "inputSchema":schema},
+                               {"name":"get_project_contributor_status",
+                                "description":"读取逐光协作者当前工单、学校文稿审稿状态与交付指纹。不派工。不需要 shell。",
+                                "inputSchema":{"type":"object","properties":{},"additionalProperties":False}}]}
+        elif method == "tools/call" and req.get("params",{}).get("name") in ("recall_project_history", "get_project_contributor_status"):
             try:
                 args = req["params"].get("arguments",{})
-                value = json.dumps(recall(args["source"],args.get("query","")),ensure_ascii=False)
+                if req["params"]["name"] == "get_project_contributor_status":
+                    payload = contributor_status()
+                else:
+                    payload = recall(args["source"],args.get("query",""))
+                value = json.dumps(payload,ensure_ascii=False)
                 result = {"content":[{"type":"text","text":value}]}
             except (KeyError,TypeError,ValueError,OSError,sqlite3.Error,subprocess.SubprocessError) as exc:
                 result = {"isError":True,"content":[{"type":"text","text":str(exc)}]}

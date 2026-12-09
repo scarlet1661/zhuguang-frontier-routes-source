@@ -15,6 +15,7 @@
   },
   "instructions": [
     "~/.codex/AGENTS.md",
+    "../AGENTS.md",
     "Docs/用户长期约定与设计意向.md",
     "Docs/开发交接/当前.md",
     "Tools/Workflow/opencode/开发端.md"
