@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # TL26 机务舱检修车: 轮机员检修表演 —— 工程可读数据导出 (Claude, ZG-TL26-CART-SERVICE-CREW-PERFORMANCE.1)
-#   <blender python> -B cp_export.py <ART dir>   -> data/crew_performance.json, data/performance_clock.json, data/mechanism_fix.json, data/placements.json, data/asbuilt_blocker.json
+#   <blender python> -B cp_export.py <ART dir>   -> data/crew_performance.json, data/performance_clock.json, data/mechanism_fix.json, data/hand_placements.json, data/asbuilt_blocker.json
 # Needs work/perf_fix.npz (cp_perf.py) and work/tune_*.json (cp_tune.py). Author-side numpy; not a client run. Frozen packages are only read.
 import sys, os, json, math, hashlib
 sys.dont_write_bytecode = True
@@ -96,7 +96,7 @@ def run(art):
             'fold': 'right fingertips on the operator side of the standing plate: push it over', 'pull': 'standing plate wedged in the web between thumb lobe and forefinger edge of the right mitten, palm down, thumb on the operator side: pull up, turn the forearm to show the underside, turn back, push home'}
     dump({'schema': 'tl26-cart-service-placements/1', 'method': 'each placement is a rigid pose of the hand bone given relative to a part (ride: fixed to the part; follow: slides with the part and is re-seated 0.03 cm off its surface every frame), found by random search for no crossing; source/cp_tune.py', 'handFrame': 'hand-local (along the mitten, toward the palm, toward the thumb), cm',
           'mitten': {'lengthCm': 16.7, 'widthCm': 8.65, 'thicknessCm(forefinger edge, centre, heel, tip)': [2.8, 3.8, 4.6, 1.6], 'thumbLobe': 'about 3 cm, splayed in the plane of the palm, web opening about 45 deg; no finger or thumb bones: the mitten is rigid on the hand bone'},
-          'placements': [{'name': nm, 'hand': CASES[nm]['k'], 'ridesOrFollows': CASES[nm]['part'], 'mode': CASES[nm]['mode'], 'mechanismFrames': [min(CASES[nm]['frames']), max(CASES[nm]['frames'])], 'what': WHAT[nm], 'touches': list(CASES[nm]['touch']), QKEY: T[nm][QKEY], 'searchScore(0 = ideal)': T[nm]['score(0 = no crossing, contact within 0.12 cm)']} for nm in T]}, os.path.join(out, 'data', 'placements.json'))
+          'placements': [{'name': nm, 'hand': CASES[nm]['k'], 'ridesOrFollows': CASES[nm]['part'], 'mode': CASES[nm]['mode'], 'mechanismFrames': [min(CASES[nm]['frames']), max(CASES[nm]['frames'])], 'what': WHAT[nm], 'touches': list(CASES[nm]['touch']), QKEY: T[nm][QKEY], 'searchScore(0 = ideal)': T[nm]['score(0 = no crossing, contact within 0.12 cm)']} for nm in T]}, os.path.join(out, 'data', 'hand_placements.json'))
     # ---- as-built blocker
     ab = jl(os.path.join(out, 'work', 'tune_asbuilt_pull.json')); o2, r2, s2, HS2 = setup(art, 'asbuilt'); bx = lambda sc_, part, pc: [b for b in sc_.boxes if b['part'] == part and b['piece'] == pc]
     dump({'schema': 'tl26-cart-service-asbuilt-blocker/1', 'question': 'can the real mitten (rigid, no finger bones) hold the as-built grip plate of the plug and turn the plug over?', 'answer': 'no pose found without crossing a part',

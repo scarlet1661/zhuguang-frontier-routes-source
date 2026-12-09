@@ -361,7 +361,7 @@ def native_import():
           [row["asset"] for row in load(OUT / "runtime.json")["modules"] if row["name"] not in selected])
     host = private_host()
     host.env["K01_DETAIL_IMPORT"] = str(PART)
-    host.run("r25-module-import", [host.engine, host.project, "-run=pythonscript",
+    host.run("r26-module-import", [host.engine, host.project, "-run=pythonscript",
              f"-script={detail.TOOLS / 'ue_import.py'}", "-NoShaderCompile", *host.flags])
     report = load(PART / "native-import.json")
     check(report["passed"] and {r["name"] for r in report["meshes"]} == selected, "Incomplete R25 native delta import")
@@ -383,8 +383,8 @@ def reopen():
     host = private_host()
     check(load(OUT / "native-import.json")["passed"] and not (OUT / "native-reopened.json").exists(),
           "Need the saved delta and a fresh reopening")
-    host.run("r25-module-reopen", [host.engine, host.project, "-run=pythonscript",
-             f"-script={HERE / 'r25_native_reopen.py'}", "-NoShaderCompile", *host.flags])
+    host.run("r26-module-reopen", [host.engine, host.project, "-run=pythonscript",
+             f"-script={HERE / 'native_reopen_round.py'}", "-NoShaderCompile", *host.flags])
     report = load(OUT / "native-reopened.json")
     check(report["passed"], "Saved static mesh readback did not pass")
 

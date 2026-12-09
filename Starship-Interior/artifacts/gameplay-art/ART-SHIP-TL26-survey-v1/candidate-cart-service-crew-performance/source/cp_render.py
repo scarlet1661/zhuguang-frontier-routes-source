@@ -37,9 +37,9 @@ def plan():
     for p in (0, 62, 136, 210): SH.append(shot('key_door_%03d' % p, p, DOOR, 'from the door station')); order.append(SH[-1]['name'])
     done = {p for p, _ in KEYS}
     for v, cam in (('fp', FP), ('ext', EXT)):
-        for p in range(0, NF, 3): SH.append(shot('seq_%s_%03d' % (v, p), p, cam, 'performance frame %d' % p)); order.append(SH[-1]['name'])
+        for p in range(0, NF, 3 if v == 'fp' else 6): SH.append(shot('seq_%s_%03d' % (v, p), p, cam, 'performance frame %d' % p)); order.append(SH[-1]['name'])
     json.dump({'placements': {}, 'details': {}, 'follow': {}, 'shots': SH}, open(os.path.join(OUT, 'data', 'shots.json'), 'w', encoding='utf-8', newline='\n'), separators=(',', ':'))
-    json.dump({'cameras': {'firstPerson': FP, 'threeQuarter': EXT, 'door': DOOR}, 'keys': [{'frame': p, 'what': w} for p, w in KEYS], 'order': order, 'sequenceStep': 3, 'playback': '10 frames per second of the 30 fps performance (every third frame)'}, open(os.path.join(OUT, 'data', 'render-plan.json'), 'w', encoding='utf-8', newline='\n'), ensure_ascii=False, indent=1)
+    json.dump({'cameras': {'firstPerson': FP, 'threeQuarter': EXT, 'door': DOOR}, 'keys': [{'frame': p, 'what': w} for p, w in KEYS], 'order': order, 'sequenceStep': {'firstPerson': 3, 'threeQuarter': 6}, 'playback': 'first person 10 pictures per second (every third frame of the 30 fps performance), three-quarter 5 per second (every sixth): both clips run at real speed'}, open(os.path.join(OUT, 'data', 'render-plan.json'), 'w', encoding='utf-8', newline='\n'), ensure_ascii=False, indent=1)
     # the as-built plate with the best pose the search found for the real mitten (it still crosses parts): pictures of what blocks
     from cp_grips import setup; from cp_tune import placement; from cp_core import hp
     o2, rig, sc2, HS = setup(ART, 'asbuilt'); q = jl(os.path.join(OUT, 'work', 'tune_asbuilt_pull.json')); q = q[[k for k in q if k.startswith('q(')][0]]; Mh = placement(rig, sc2, 'pull', q, HS)[1](60)
@@ -52,7 +52,11 @@ def plan():
 def render():
     import bpy
     samples = int(AV[2]); first = int(AV[3]); count = int(AV[4]); ASB = len(AV) > 5 and AV[5] == 'asb'; SJ = os.path.join(OUT, 'data', 'shots_asbuilt.json' if ASB else 'shots.json'); SHS = {s['name']: s for s in jl(SJ)['shots']}; PL = {'order': list(SHS)} if ASB else jl(os.path.join(OUT, 'data', 'render-plan.json'))
-    dest = lambda nm: os.path.join(OUT, 'blocker' if ASB else ('keys' if nm.startswith('key_') else 'seq'), nm + '.png'); todo = [nm for nm in PL['order'][first:first + count] if not os.path.exists(dest(nm))]
+    dest = lambda nm: os.path.join(OUT, 'blocker' if ASB else ('keys' if nm.startswith('key_') else 'seq'), nm + '.png'); raw = lambda nm: os.path.join(OUT, 'views', 'raw', 'M1_%s_look_%s.png' % (nm, TAG))
+    def sweep(but=None):                                                                       # finished pictures leave views/raw at once, so a stopped launch loses nothing
+        for nm in PL['order'][first:first + count]:
+            if nm != but and os.path.exists(raw(nm)) and not os.path.exists(dest(nm)): os.makedirs(os.path.dirname(dest(nm)), exist_ok=True); shutil.move(raw(nm), dest(nm)); print('CP_FRAME', nm, flush=True)
+    sweep(); todo = [nm for nm in PL['order'][first:first + count] if not os.path.exists(dest(nm))]
     if not todo: print('CP_SKIP', first, count, flush=True); return
     F = np.load(os.path.join(OUT, 'work', 'asbuilt_hand.npz' if ASB else 'figure_fix.npz')); V = F['V']; D = np.load(os.path.join(OUT, 'work', 'engineer_dump.npz'), allow_pickle=False); faces = D['loopV0'].astype(int).reshape(-1, 3); uv = D['uv0'].astype(float); zone = D['zone0'].astype(int); S3 = np.array([1.0, -1.0, 1.0]); ST = {}
     def build():
@@ -64,6 +68,7 @@ def render():
     def pre(scene, *a):
         nm = os.path.basename(scene.render.filepath); nm = nm[3:nm.rindex('_look_')] if '_look_' in nm else None
         if nm not in SHS: return
+        sweep(nm)
         if not ST or ST['Crew_Body'][0].name not in bpy.data.objects: ST.clear(); build()
         p = SHS[nm]['frame']
         print('CP_FIGURE', nm, p, flush=True)
@@ -71,9 +76,7 @@ def render():
     bpy.app.handlers.render_pre.append(pre); argv0 = sys.argv; sys.argv = [argv0[0], '--', P0, os.path.join(RX, 'data', 'pieces_relay.npz') if ASB else NPZ, OUT, TAG, 'render:%d:%s' % (samples, ','.join(todo)), SJ]
     try: exec(compile(open(R4, encoding='utf-8').read(), R4, 'exec'), {'__name__': '__main__', '__file__': R4})
     finally: sys.argv = argv0
-    for nm in todo:
-        os.makedirs(os.path.dirname(dest(nm)), exist_ok=True); src = os.path.join(OUT, 'views', 'raw', 'M1_%s_look_%s.png' % (nm, TAG))
-        if os.path.exists(src): shutil.move(src, dest(nm)); print('CP_FRAME', nm, flush=True)
+    sweep()
 if MODE == 'plan': plan()
 else: render()
 print('CP_DONE', MODE, flush=True)

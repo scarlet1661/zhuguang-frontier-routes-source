@@ -43,8 +43,8 @@ a = have([os.path.join(RX, 'keys', k + '_hand.png') for k, _ in PAIR]); b = have
 if a and b: save(stack([row([load(f) for f in a]), row([load(f) for f in b])]), P('sheets', 'placeholder_vs_finished.png')); made['placeholder_vs_finished'] = {'top': ['candidate-cart-relay-exchange/keys/%s_hand.png' % k for k, _ in PAIR], 'bottom(performance frames)': [p for _, p in PAIR], 'sameEye': True, 'scale': 0.5}
 fs = have([P('blocker', n + '.png') for n in ('asb_fp_empty', 'asb_fp', 'asb_right')])
 if fs: save(grid(fs, 3), P('sheets', 'asbuilt_blocker.png')); made['asbuilt_blocker'] = {'views': ['service eye, long lens, no hand: the as-built plate standing in the box', 'same eye with the mitten in the best pose found (it still crosses the lid)', 'the same from the right'], 'scale': 0.5}
-for v, nm in (('fp', 'service_first_person_10fps.mp4'), ('ext', 'service_three_quarter_10fps.mp4')):
+for v, nm in (('fp', 'service_first_person_10fps.mp4'), ('ext', 'service_three_quarter_5fps.mp4')):
     fs = sorted(f for f in os.listdir(P('seq')) if f.startswith('seq_%s_' % v)) if os.path.isdir(P('seq')) else []; want = [n for n in PL['order'] if n.startswith('seq_%s_' % v)]
-    if len(fs) == len(want) and fs: movie([P('seq', f) for f in fs], P(nm), 10, 1280, 720); made[nm] = {'frames': len(fs), 'fps': 10, 'step': 3, 'seconds': len(fs) / 10.0}
+    if len(fs) == len(want) and fs: fps = 10 if v == 'fp' else 5; movie([P('seq', f) for f in fs], P(nm), fps, 1280, 720); made[nm] = {'frames': len(fs), 'fps': fps, 'step': 30 // fps, 'seconds': len(fs) / float(fps)}
     else: missing.append('%s: %d of %d frames' % (nm, len(fs), len(want)))
 json.dump({'made': made, 'missing': missing}, open(P('data', 'media-index.json'), 'w', encoding='utf-8', newline='\n'), ensure_ascii=False, indent=1); print('CP_SHEETS', list(made), 'missing', missing[:8], flush=True)
