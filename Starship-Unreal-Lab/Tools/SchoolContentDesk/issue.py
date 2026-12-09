@@ -9,6 +9,21 @@ HERE = Path(__file__).resolve().parent
 QUEUE = HERE.parents[2] / "交付包/学校Claude-内容工单/工单"
 
 
+def school_availability(local=None):
+    local = local or Path.home() / "AppData/Local"
+    try:
+        desktop = json.loads((local / "Claude-Data/claude_pzs8sxrjxfjjc/config.json").read_bytes())
+        personal = json.loads((local / "WayfarerRelay/ClaudeProfile/.claude.json").read_bytes())["oauthAccount"]
+        active, owner = desktop["lastKnownAccountUuid"], personal["accountUuid"]
+        if not (isinstance(active, str) and active and isinstance(owner, str) and owner):
+            raise ValueError("empty account")
+    except (OSError, ValueError, KeyError, TypeError):
+        return {"state": "不可用", "reason": "无法核对桌面账号"}
+    if active == owner:
+        return {"state": "不可用", "reason": "桌面使用个人 Claude，学校工单保留在队列"}
+    return {"state": "待核验学校聊天", "reason": "投递前核对绑定的学校账号和原聊天"}
+
+
 def manuscript_status(desk=QUEUE.parent):
     """Read the version directory names and timestamps, without opening manuscripts."""
     titles = {}
@@ -50,6 +65,12 @@ def desk_status(queue=QUEUE):
             same_submission = (reviewed.get('contentSha256') == row['sha256']
                                and reviewed.get('revision') == revision)
             state = '已审' if same_submission else '新回件待审'
+        relay = desk / '后台派工'
+        receipt = relay / (stem + '.json')
+        if receipt.is_file():
+            row['dispatch'] = json.loads(receipt.read_bytes()).get('state')
+        elif (relay / (stem + '.intent')).is_file():
+            row['dispatch'] = '已登记发送，等待交稿'
         rows.append({**row, 'status': state})
     return rows
 

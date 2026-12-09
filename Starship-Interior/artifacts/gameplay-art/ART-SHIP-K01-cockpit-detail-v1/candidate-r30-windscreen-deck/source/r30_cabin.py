@@ -1,0 +1,168 @@
+"""Build R30 on the frozen R29 scene and record its change list; or photograph R29 / R30.
+
+Build:   blender K01-R29.blend --python r30_cabin.py
+Render:  blender <K01-R29.blend | K01-R30.blend> --python r30_cabin.py -- <camera> [<camera> ...]
+Nothing is written under Starship-Unreal-Lab: every output goes to this package.
+Renders are author previews on the CPU (Cycles, 48 samples, denoised, 1920x1080), not client frames.
+"""
+import hashlib
+import importlib
+import json
+import math
+import os
+from pathlib import Path
+import sys
+
+sys.dont_write_bytecode = True
+import bpy
+import numpy as np
+from mathutils import Vector
+
+HERE = Path(__file__).resolve().parent
+PACKAGE = HERE.parent
+LAB = Path(os.environ.get("K01_LAB", HERE.parents[5] / "Starship-Unreal-Lab"))
+sys.path.insert(0, str(HERE))
+sys.path.insert(1, str(LAB / "Tools/K01HelmIntegration/offline"))
+import r24_cabin as room  # read-only: camera table and the A/B instrument shade selector
+
+SOURCE = LAB / "Automation/Evidence/K01HelmOffline/R29/K01-R29.blend"
+BASE_SHA = "bb26be4ae453a96b43e7a94ab25b7ff2af305d790cb8ce6f6c7d4f764617f967"
+CANDIDATE = PACKAGE / "K01-R30.blend"
+CAMERAS = dict(room.CAMERAS)
+CAMERAS.update({  # extra author views for this round
+    "visor": ((752, 30, 196), (792, 4, 250), 70),
+    "compass": ((742, 30, 196), (822, 86, 218), 42),
+    "lamp": ((742, -30, 196), (822, -84, 216), 42),
+    "deck-aft": ((640, 40, 168), (530, 130, 2), 78),
+    "cover": ((600, 120, 95), (556, 176, 2), 62),
+    "seam": ((660, -60, 120), (628, -120, 2), 70),
+})
+
+
+def digest(path):
+    with open(path, "rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def save_json(path, value):
+    Path(path).write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
+
+
+def geometry(graph):
+    """Fingerprint of every mesh object: vertices in world space, triangle indices and material slots."""
+    rows = {}
+    for obj in bpy.data.objects:
+        if obj.type != "MESH":
+            continue
+        ev = obj.evaluated_get(graph)
+        mesh = ev.to_mesh()
+        try:
+            mesh.calc_loop_triangles()
+            h = hashlib.sha256()
+            co = np.empty(len(mesh.vertices) * 3, dtype="f8")
+            mesh.vertices.foreach_get("co", co)
+            h.update(np.round(co, 5).tobytes())
+            ix = np.empty(len(mesh.loop_triangles) * 3, dtype="i4")
+            mesh.loop_triangles.foreach_get("vertices", ix)
+            h.update(ix.tobytes())
+            slots = np.empty(len(mesh.polygons), dtype="i4")
+            mesh.polygons.foreach_get("material_index", slots)
+            h.update(slots.tobytes())
+            h.update(np.round(np.asarray(ev.matrix_world, dtype="f8"), 6).tobytes())
+            h.update("|".join(m.name if m else "" for m in mesh.materials).encode("utf8"))
+            rows[obj.name] = (h.hexdigest(), len(mesh.loop_triangles))
+        finally:
+            ev.to_mesh_clear()
+    return rows
+
+
+def build():
+    if Path(bpy.data.filepath).resolve() != SOURCE.resolve():
+        raise ValueError("R30 requires the frozen R29 scene")
+    if digest(SOURCE) != BASE_SHA:
+        raise ValueError("R29 baseline differs from the frozen revision")
+    room.preview.select_visor(False)
+    detail = importlib.import_module("r30_detail")
+    graph = bpy.context.evaluated_depsgraph_get()
+    before = geometry(graph)
+    finishes_before = sorted(m.name for m in bpy.data.materials)
+    rows = detail.build()
+    bpy.context.view_layer.update()
+    graph = bpy.context.evaluated_depsgraph_get()
+    after = geometry(graph)
+    added = [r["object"] for r in rows]
+    if len(set(added)) != len(added) or set(added) & set(before):
+        raise ValueError("New part names collide")
+    changed = sorted(n for n in before if after.get(n) != before[n])
+    if changed or set(after) - set(before) != set(added):
+        raise ValueError(("An existing object changed", changed[:5]))
+    if sorted(m.name for m in bpy.data.materials) != finishes_before:
+        raise ValueError("A finish was created")
+    used = sorted({m.name for n in added for m in bpy.data.objects[n].data.materials})
+    triangles = {n: after[n][1] for n in added}
+    bpy.context.preferences.filepaths.save_version = 0
+    temporary = CANDIDATE.with_name("new-K01-R30.blend")
+    if temporary.exists() or CANDIDATE.exists():
+        raise ValueError("A saved R30 scene is already here; move it away before rebuilding")
+    bpy.ops.wm.save_as_mainfile(filepath=str(temporary), compress=True, copy=True)
+    os.replace(temporary, CANDIDATE)
+    ident = digest(CANDIDATE)
+    save_json(PACKAGE / "changes-r30.json", dict(
+        source="K01-R30.blend", sha256=ident,
+        baseSource="Starship-Unreal-Lab/Automation/Evidence/K01HelmOffline/R29/K01-R29.blend",
+        baseSourceSHA256=BASE_SHA, collection=detail.GROUP, changes=rows, slots={},
+        mounts=detail.MOUNTS, measured=detail.MEASURED, triangles=triangles,
+        triangleDelta=sum(triangles.values()), finishesUsed=used, newFinishes=0,
+        retainedGeometry=dict(objectsCompared=len(before), changed=changed,
+                              note="vertex, triangle, material-slot and transform fingerprints of every "
+                                   "R29 mesh object are identical before and after the build in this session"),
+        authorship={"r30_detail": digest(HERE / "r30_detail.py")}))
+    print("R30", ident, len(rows), sum(triangles.values()))
+
+
+def photograph(names):
+    opened = Path(bpy.data.filepath).resolve()
+    if opened == SOURCE.resolve():
+        label, ident = "r29-before", BASE_SHA
+        if digest(SOURCE) != BASE_SHA:
+            raise ValueError("R29 baseline differs")
+    elif opened == CANDIDATE.resolve():
+        label, ident = "r30-after", digest(CANDIDATE)
+    else:
+        raise ValueError("Photograph the frozen R29 or the saved R30 scene")
+    destination = PACKAGE / "renders" / label
+    destination.mkdir(parents=True, exist_ok=True)
+    receipt = destination / "frames.json"
+    record = json.loads(receipt.read_text(encoding="utf8")) if receipt.is_file() else dict(sourceSHA256=ident, frames={})
+    if record["sourceSHA256"] != ident:
+        raise ValueError("Keep images of different sources separate")
+    record["renderer"] = "author offline preview: Blender Cycles, CPU, 48 samples, denoised, 1920x1080"
+    scene = room.preview.render_setup()
+    scene.cycles.device = "CPU"
+    room.preview.select_visor(False)
+    cam = bpy.data.cameras.new("R30 review camera")
+    obj = bpy.data.objects.new(cam.name, cam)
+    scene.collection.objects.link(obj)
+    cam.sensor_fit = "HORIZONTAL"
+    cam.clip_start, cam.clip_end = .15, 9000
+    scene.camera = obj
+    for name in names:
+        path = destination / (name + ".png")
+        if path.is_file() and name in record["frames"]:
+            continue
+        eye, aim, angle = CAMERAS[name]
+        obj.location = eye
+        obj.rotation_euler = (Vector(aim) - obj.location).to_track_quat("-Z", "Y").to_euler()
+        cam.angle = math.radians(angle)
+        scene.render.filepath = str(path)
+        bpy.ops.render.render(write_still=True)
+        record["frames"][name] = dict(sha256=digest(path), eye=eye, aim=aim, fov=angle, activeShade="A")
+        save_json(receipt, record)
+        print("FRAME", label, name, flush=True)
+
+
+if __name__ == "__main__":
+    if "--" in sys.argv and len(sys.argv) > sys.argv.index("--") + 1:
+        photograph(sys.argv[sys.argv.index("--") + 1:])
+    else:
+        build()

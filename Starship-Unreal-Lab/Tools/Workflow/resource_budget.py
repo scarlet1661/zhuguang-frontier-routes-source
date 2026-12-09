@@ -33,7 +33,7 @@ def admit(kind,ram,commit):
     return ram>=need+4*GIB and commit>=need+8*GIB
 
 def bounded_blender_running():
-    """Recognize only our live 20% hard-capped Windows job, never by image name alone."""
+    """Recognize only our live hard-capped Windows job at its 20% floor, never by image name alone."""
     K.OpenJobObjectW.argtypes=[W.DWORD,W.BOOL,W.LPCWSTR];K.OpenJobObjectW.restype=W.HANDLE
     K.QueryInformationJobObject.argtypes=[W.HANDLE,C.c_int,C.c_void_p,W.DWORD,C.c_void_p]
     job=K.OpenJobObjectW(4,False,r'Local\WayfarerBackgroundBlenderCpuBudget')
@@ -76,22 +76,28 @@ def _artist_turn():
 
 @contextlib.contextmanager
 def acceptance_session():
-    """Cover gaps between primary stages without holding a mutex a child needs."""
+    """Mark a primary acceptance as running. It no longer waits for an artist's image to finish:
+    background Blender runs beside it and its CPU cap falls as the acceptance loads the machine."""
     with acceptance_requested():
-        with _artist_turn():pass  # Drain only an active artist, even inside a reserved cook.
         yield
 
 @contextlib.contextmanager
 def reserve(kind,timeout=1800,*,three_action_compile=False):
+    if kind=='blender':
+        # Elastic lane (Tools/blender_budget.py): several renders may run, also beside a cook or a
+        # client acceptance. Admission is memory only; CPU is steered by the shared job cap.
+        end=time.monotonic()+timeout
+        while not admit(kind,*sample()):
+            if time.monotonic()>=end:raise TimeoutError('blender deferred by RAM/commit headroom')
+            time.sleep(min(1,max(0,end-time.monotonic())))
+        yield
+        return
     priority=kind in ('cook','build') and not three_action_compile
     with acceptance_requested() if priority else contextlib.nullcontext():
         while True:
             with _reserve(kind,timeout,three_action_compile):
-                with _artist_turn() if kind=='blender' else contextlib.nullcontext():
-                    if kind=='blender' and acceptance_pending():
-                        continue  # A primary request arrived while acquiring the artist turn.
-                    yield
-                    return
+                yield
+                return
 
 @contextlib.contextmanager
 def _reserve(kind,timeout,three_action_compile):
@@ -106,13 +112,9 @@ def _reserve(kind,timeout,three_action_compile):
     try:
         end=time.monotonic()+timeout
         while True:
-            if kind=='blender' and acceptance_pending():
-                if timeout==0:raise TimeoutError('blender deferred by primary acceptance')
-                started=time.monotonic()
-                time.sleep(.15)
-                end+=time.monotonic()-started
-                continue
-            # While a spare compiler is active, fresh batches yield even if the render finished.
+            # Cooks, builds and texture batches still run one at a time. Background Blender no longer
+            # takes this lane, so a bounded compile never has to share it with a render either.
+            # A spare compiler started by an older tool is still honoured until it exits.
             avail=K.WaitForSingleObject(secondary,0)
             if avail not in (0,128,258):raise C.WinError(C.get_last_error())
             if avail in (0,128):K.ReleaseMutex(secondary)
@@ -120,15 +122,9 @@ def _reserve(kind,timeout,three_action_compile):
             if wait in (0,128):
                 owned=True
                 ram,commit=sample()
-                if admit(kind,ram,commit) and not (kind=='blender' and acceptance_pending()):break
+                if admit(kind,ram,commit):break
                 K.ReleaseMutex(handle);owned=False
             elif wait!=258:raise C.WinError(C.get_last_error())
-            elif three_action_compile and avail!=258 and bounded_blender_running():
-                ram,commit=sample()
-                if ram>=40*GIB and commit>=48*GIB and K.WaitForSingleObject(secondary,0) in (0,128):
-                    spare=True
-                    if bounded_blender_running():break
-                    K.ReleaseMutex(secondary);spare=False
             if time.monotonic()>=end:raise TimeoutError(f'{kind} deferred by CPU-work lane or RAM/commit headroom')
             time.sleep(min(1,max(0,end-time.monotonic())))
         yield

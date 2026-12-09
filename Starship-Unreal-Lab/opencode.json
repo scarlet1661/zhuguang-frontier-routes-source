@@ -1,6 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "claude-agent/opus#high",
+  "model": "openai/gpt-6.2-astra#high",
   "providers": {
     "claude-agent": {
       "settings": {"configDir":"C:/Users/A/AppData/Local/WayfarerRelay/ClaudeProfile"}

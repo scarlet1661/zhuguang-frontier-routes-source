@@ -7,7 +7,7 @@ import sys
 import orders
 
 sys.path.insert(0, str(orders.w.LAB / "Tools/SchoolContentDesk"))
-from issue import desk_status, manuscript_status
+from issue import desk_status, manuscript_status, school_availability
 
 
 def follow_up(phase, approved):
@@ -40,7 +40,11 @@ def deepseek_status():
 
 def snapshot():
     live = {}
-    briefs = sorted((orders.w.OUT / "issued").glob("ZG-*.json"), key=lambda p: p.stat().st_mtime_ns, reverse=True)
+    # Direct dispatch stages an approved brief without writing a copy into issued/.
+    # The queue is the authoritative version when a brief exists in both locations.
+    candidates = {p.name: p for folder in (orders.w.OUT / "issued", orders.INBOX)
+                  for p in folder.glob("ZG-*.json")}
+    briefs = sorted(candidates.values(), key=lambda p: (p.stat().st_mtime_ns, p.name), reverse=True)
     for brief in briefs:
         job = orders.w.read(brief)
         journal = orders.w.OUT / "orders" / job["id"] / "status.json"
@@ -68,7 +72,8 @@ def snapshot():
         if len(live) == 2:
             break
     school = desk_status()
-    return dict(**live, deepseek=deepseek_status(), school=[row for row in school if row["status"] != "已审"],
+    return dict(**live, deepseek=deepseek_status(), schoolAvailability=school_availability(),
+                school=[row for row in school if row["status"] != "已审"],
                 schoolReviewed=sum(row["status"] == "已审" for row in school),
                 schoolManuscripts=manuscript_status())
 

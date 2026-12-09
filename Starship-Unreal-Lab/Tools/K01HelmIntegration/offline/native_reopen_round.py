@@ -9,7 +9,7 @@ import unreal
 
 out = Path(os.environ["K01_NATIVE_OUT"])
 host = (out / "host").resolve()
-if not re.fullmatch(r"native-r(2[6-9]|[3-9]\d)", out.name) or Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir())).resolve() != host:
+if not re.fullmatch(r"native-r(2[6-9]|[3-9]\d)[a-z]?", out.name) or Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir())).resolve() != host:
     raise RuntimeError("Expected a private native-rNN project")
 modules = json.loads((out / "runtime.json").read_bytes())["modules"]
 imported = {r["name"]: r for r in json.loads((out / "native-import.json").read_bytes())["meshes"]}

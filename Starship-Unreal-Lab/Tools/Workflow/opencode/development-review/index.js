@@ -4,7 +4,8 @@ import os from "node:os"
 import { createHash } from "node:crypto"
 import { execFile } from "node:child_process"
 import { fileURLToPath } from "node:url"
-import { localInspection } from "./shell-review.js"
+import { localInspection, routineAlternative } from "./shell-review.js"
+import { queryLogs } from "./workspace-log.js"
 import { helmCheck } from "./helm-check.js"
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..")
@@ -54,10 +55,13 @@ async function codePath(name, newFile = false) {
   if (typeof name !== "string" || /[\x00-\x1f*?"<>|]/.test(name)) return
   const abs = path.resolve(root, name)
   const rel = path.relative(root, abs).replaceAll("\\", "/")
+  if (!rel || rel === ".." || rel.startsWith("../") || path.isAbsolute(rel)) return
   const buildInput = /(?:^|\/)(?:CMakeLists\.txt|Makefile|[\w.-]+\.cmake)$/i.test(rel)
   const developerNote = newFile && /^Docs\/.+\.md$/i.test(rel) &&
     !/(?:用户长期约定|权限|约定与|开发交接\/当前|玩家界面文案必读)/.test(rel)
-  if (!(developerNote || ordinary.test(rel) && (code.test(rel) || buildInput)) || sensitive.test(rel) || rel.includes(":")) return
+  const workspaceSource = newFile && code.test(rel)
+  if (!(developerNote || workspaceSource || ordinary.test(rel) && (code.test(rel) || buildInput)) || sensitive.test(rel) || rel.includes(":")) return
+  if (newFile && /(?:^|\/)(?:Saved|Saves|PlayerData|Intermediate|Binaries|DerivedDataCache|node_modules|ThirdParty|Evidence|Backups?)(?:\/|$)/i.test(rel)) return
   // Refuse links and aliases even when an ancestor of a new file is missing.
   let current = root
   if (rel.split("/").some(x => /[. ]$/.test(x) || /^(?:con|prn|aux|nul|com\d|lpt\d)(?:\.|$)/i.test(x))) return
@@ -184,6 +188,19 @@ export default {
     }
     const sessionModels = new Map()
     const shellCalls = new Map()
+    const routineGuide = "日常操作直接选相应工具。普通源码修改用 edit/apply_patch；定位文件用 glob/grep。多份工作区文本日志的搜索、截取和比较用 project_log_query（实际路径、关键词、行数）；变量先用 glob 解出。编译、离线脚本和测试用 project_dev_check，列出所需源码和依赖。需要宿主权限、外部访问、安装发布或操作存档才请求宿主 shell。"
+    await ctx.session.hook("context", event => {
+      if (["build","general"].includes(event.agent) && event.tools?.shell)
+        event.tools.shell.description += "\n" + routineGuide
+    })
+    await ctx.tool.transform(editor => editor.add({
+      name:"project_log_query", description:"直接查一个或多个项目日志/源码文件，支持任一关键词、首尾匹配和行宽。关键词为字面文本，空数组表示取开头或末尾；返回文件名和行号。",
+      options:{codemode:false},input:{type:"object",properties:{
+        files:{type:"array",items:{type:"string"}},terms:{type:"array",items:{type:"string"}},
+        last:{type:"boolean"},limit:{type:"integer"},width:{type:"integer"}
+      },required:["files"],additionalProperties:false},
+      execute:(params,context) => queryLogs(root,params,context),
+    }))
     function callKey(session, message, id) {
       if ([session,message,id].every(x => typeof x === "string" && x.length)) return JSON.stringify([session,message,id])
     }
@@ -208,7 +225,15 @@ export default {
       if (event.action === "shell") {
         const source = event.source
         const key = callKey(event.sessionID,source?.messageID,source?.id)
-        if (source?.type === "tool" && await localInspection(root,shellCalls.get(key))) event.effect = "allow"
+        const input = source?.type === "tool" && shellCalls.get(key)
+        if (await localInspection(root,input)) event.effect = "allow"
+        else if (event.effect === "ask") {
+          const alternative = await routineAlternative(root,input)
+          if (alternative) {
+            event.effect = "deny"
+            event.message = alternative
+          }
+        }
         return
       }
       if (event.action !== "edit") return
@@ -227,7 +252,8 @@ export default {
       if (!diff || diff.length > 32000 || /-----BEGIN .*PRIVATE KEY-----|(?:sk-|ghp_)[A-Za-z0-9_-]{15,}|(?:password|api[_-]?key|secret)\s*[:=]\s*["'][^"']{5,}/i.test(diff)) return
       const changed = diff.split("\n").filter(s=>/^[+-](?![+-]{2})/.test(s)).join("\n")
       const hostEffects = /\b(?:subprocess|execFile|spawn|system|popen|unlink|rmtree|Remove-Item|PlayerData|Authorization|https?:\/\/)/i.test(changed)
-      if (files.length === 1 && files[0].additions + files[0].deletions <= 64 && !hostEffects) {
+      const lineCount = files.reduce((count,f) => count + f.additions + f.deletions, 0)
+      if (!hostEffects && lineCount <= 64 && files.every(f => typeof f.patch === "string" && f.patch.trim())) {
         event.effect = "allow"
         return
       }
