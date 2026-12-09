@@ -2,6 +2,26 @@
   "$schema": "https://opencode.ai/config.json",
   "model": "openai/gpt-6.2-astra#high",
   "providers": {
+    "anthropic": {
+      "models": {
+        "claude-opus-5-5": {
+          "package": "@opencode/ai/providers/anthropic",
+          "settings": {"thinking":{"type":"adaptive","display":"summarized"},"effort":"high"},
+          "variants": [{"id":"high","settings":{"thinking":{"type":"adaptive","display":"summarized"},"effort":"high"}}]
+        }
+      }
+    },
+    "deepseek": {
+      "models": {
+        "deepseek-flash": {
+          "name": "DeepSeek V4.1 Flash",
+          "package": "@opencode/ai/providers/deepseek",
+          "settings": {"reasoningEffort":"high"},
+          "body": {"thinking":{"type":"enabled"}},
+          "variants": [{"id":"high","settings":{"reasoningEffort":"high"},"body":{"thinking":{"type":"enabled"}}}]
+        }
+      }
+    },
     "openai": {
       "models": {
         "gpt-6.2-astra": {
