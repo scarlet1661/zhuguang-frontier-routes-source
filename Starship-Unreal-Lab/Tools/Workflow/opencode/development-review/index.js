@@ -130,6 +130,53 @@ export default {
   id:"zhuguang-development-review",
   async setup(ctx) {
     if (path.resolve(ctx.location.directory).toLowerCase() !== root.toLowerCase()) return
+    const pythonHome = "C:/Users/A/AppData/Local/Programs/Python/Python313"
+    await ctx.shell.hook("create.before", event => {
+      const key = Object.keys(event.env).find(k => k.toUpperCase() === "PATH") || "PATH"
+      const previous = event.env[key] ?? process.env.PATH ?? ""
+      event.env[key] = [path.normalize(pythonHome), ...previous.split(path.delimiter)
+        .filter(p => path.normalize(p).toLowerCase() !== path.normalize(pythonHome).toLowerCase())].join(path.delimiter)
+    })
+    // Only abbreviate the reviewed disk-management section of the exact original.
+    // OpenCode continues to discover the canonical file, including subsequent edits.
+    const globalPath = path.join(os.homedir(), ".codex", "AGENTS.md")
+    const topics = {
+      daily:["### 日常开发","### 专项精简"], cleanup:["### 专项精简","### Git、GitHub"],
+      cloud:["### Git、GitHub","### 精简如何验收"], verification:["### 精简如何验收","## 常做项目"],
+      projects:["## 常做项目","1. 理解目标与当前状态"],
+    }
+    await ctx.tool.transform(editor => editor.add({
+      name:"read_global_rules", description:"按主题读取当前用户 AGENTS.md 原文。daily 日常硬盘、cleanup 精简、cloud Git/Drive、verification 回收验收、projects 各项目约定。",
+      options:{codemode:false}, input:{type:"object", properties:{topic:{type:"string", enum:Object.keys(topics)}}, required:["topic"],additionalProperties:false},
+      async execute({topic}) {
+        const text = await fs.readFile(globalPath, "utf8")
+        const [a,b] = topics[topic]
+        const from = text.indexOf(a), to = text.indexOf(b,from+a.length)
+        return {content:from >= 0 && to > from ? text.slice(from,to).trim() : text}
+      },
+    }))
+    const raw = await fs.readFile(globalPath).catch(() => null)
+    if (raw && createHash("sha256").update(raw).digest("hex") === "35f42186e5f53552c2bc5a548712fe391849a932ea3e092862b2b30ba7b2b289") {
+      const source = raw.toString("utf8").replace(/^\uFEFF/, "").trim()
+      const start = source.indexOf("## 硬盘管理与工作文件")
+      const end = source.indexOf("1. 理解目标与当前状态", start)
+      const index = "磁盘与归档：复用现有构建；大产物先核空间；清掉本轮临时物，保留待审画面、原件、存档和未提交工作。源码与版本入私有 GitHub，大型交付入 Drive/ai，云端核验可恢复且删除不同步后才清本地副本。凭据、私有账号数据不上传。1% 仅限专项精简。构建、大文件、清理、归档或跨项目工作前，调用 read_global_rules 按主题取原文，执行对应条款。\n\n"
+      if (start >= 0 && end > start) {
+        const compact = source.slice(0,start) + index + source.slice(end)
+        await ctx.session.hook("context", event => {
+          for (const part of event.system) {
+            if (typeof part.text !== "string") continue
+            for (const newline of ["\r\n","\n"]) {
+              const original = source.replace(/\r?\n/g, newline)
+              if (part.text.includes(original)) {
+                part.text = part.text.replace(original, () => compact.replace(/\r?\n/g, newline))
+                break
+              }
+            }
+          }
+        })
+      }
+    }
     const sessionModels = new Map()
     await ctx.session.hook("model.request", event => {
       // Record only the selected model. Never retain the prompt or message history.

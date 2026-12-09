@@ -45,6 +45,7 @@
   "permissions": [
     {"action":"edit","resource":"*","effect":"ask"},
     {"action":"shell","resource":"*","effect":"ask"},
+    {"action":"shell","resource":"python --version","effect":"allow"},
     {"action":"shell","resource":"C:/Users/A/AppData/Local/Programs/Python/Python313/python.exe -B -X utf8 Tools/SchoolContentDesk/issue.py status","effect":"allow"},
     {"action":"shell","resource":"git status","effect":"allow"},
     {"action":"shell","resource":"git status --short","effect":"allow"},
