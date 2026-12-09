@@ -20,6 +20,33 @@
     "Tools/Workflow/opencode/开发端.md"
   ],
   "snapshots": false,
+  "permissions": [
+    {"action":"shell","resource":"*","effect":"ask"},
+    {"action":"shell","resource":"git status --short","effect":"allow"},
+    {"action":"shell","resource":"git rev-parse --is-inside-work-tree","effect":"allow"},
+    {"action":"shell","resource":"git diff --stat","effect":"allow"},
+    {"action":"shell","resource":"git diff --check","effect":"allow"},
+    {"action":"shell","resource":"git reset --hard*","effect":"deny"},
+    {"action":"shell","resource":"git clean -f*","effect":"deny"},
+    {"action":"shell","resource":"git push --force*","effect":"deny"},
+    {"action":"subagent","resource":"project-review","effect":"allow"}
+  ],
+  "agents": {
+    "project-review": {
+      "mode":"subagent",
+      "description":"逐光只读交付审查。检查指定改动、实测证据、存档和回退风险，列出具体缺陷或通过依据。",
+      "prompt":"你是逐光的独立代码审查者。先读调用者指定的文件和实际改动，对照用户目标核对运行路径、旧数据、发布边界与已有证据。只报告会改变交付判断的缺陷，注明文件和可复现条件。区分实测和推断。在资料不足时具体指出缺什么。不得替作者写实现、发布内容或充当个人 Claude 美术审稿。",
+      "permissions":[
+        {"action":"*","resource":"*","effect":"deny"},
+        {"action":"read","resource":"*","effect":"allow"},
+        {"action":"read","resource":"*.env*","effect":"deny"},
+        {"action":"glob","resource":"*","effect":"allow"},
+        {"action":"grep","resource":"*","effect":"allow"},
+        {"action":"shell","resource":"git diff --stat","effect":"allow"},
+        {"action":"shell","resource":"git diff --check","effect":"allow"}
+      ]
+    }
+  },
   "mcp": {
     "servers": {
       "zhuguang-history": {

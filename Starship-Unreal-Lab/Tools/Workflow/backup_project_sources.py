@@ -28,7 +28,7 @@ def allowed(path):
     if a[:2]==['Starship-Interior','artifacts'] and len(a)>3 and a[2]=='gameplay-art':
         return ext in ('py','gd','ps1','js','cs','cpp','h','sh') and not any(x.lower() in skip for x in a[2:]) and not unsafe.search(name)
     if len(a)<2 or a[0] not in bases or any(x.lower() in skip for x in a) or unsafe.search(name):return False
-    if len(a)==2:return name in ('AGENTS.md','CLAUDE.md','README.md','.gitignore','project.godot') or ext=='uproject'
+    if len(a)==2:return name in ('AGENTS.md','CLAUDE.md','README.md','.gitignore','project.godot') or ext=='uproject' or path=='Starship-Unreal-Lab/opencode.json'
     if not any(path.startswith(a[0]+'/'+b+'/') for b in bases[a[0]]) and not path.endswith('/WayfarerRuntime.uplugin'):return False
     if a[1]=='artifacts':return ext in ('py','gd','ps1','js','cs','cpp','h','sh')
     if ext=='json':
