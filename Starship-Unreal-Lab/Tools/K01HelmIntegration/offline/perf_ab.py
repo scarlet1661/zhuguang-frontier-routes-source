@@ -148,7 +148,11 @@ def launch(native, height, log, probe=None, samples=0, cvars=(), lamp_floor=0, k
                     time.sleep(.35)
             except BaseException:
                 owned.stop()
-                proc.wait()
+                try:
+                    proc.wait(timeout=30)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait(timeout=10)
                 raise
             finally:
                 owned.close()
@@ -169,8 +173,10 @@ def launch(native, height, log, probe=None, samples=0, cvars=(), lamp_floor=0, k
         for shot, before, after in zip(shots[1:], stamps, stamps[1:]):
             holds.setdefault(shot["name"].rsplit(".", 1)[0], []).append((after - before) / 1e9)
         if samples:
+            raw_samples = raw["presentationMetrics"]["samples"]
+            check(len(raw_samples) == len(shots) and raw_samples[0]["view"] == "warm-up", "Unexpected sample layout")
             rows = {}
-            for sample in raw["presentationMetrics"]["samples"][1:]:
+            for sample in raw_samples[1:]:
                 check(sample["perf"]["sampleFrames"] >= samples - 2, sample)
                 rows.setdefault(sample["view"].rsplit(".", 1)[0], []).append(sample["perf"])
             return holds, rows
@@ -212,6 +218,8 @@ def main():
                   and "WayfarerRuntime/Private/HelmInstallAudit.inl" in probe["diffProof"].get(
                       "onlyChangedFiles", [probe["diffProof"]["onlyChangedFile"]]), "Measurement client")
             probes.append(probe)
+        check(probes[0]["diffProof"]["perfInlSHA256"] == probes[1]["diffProof"]["perfInlSHA256"],
+              "The two measurement clients use different observers")
         probe = probes[0]
     else:
         probes = [None, None]
@@ -257,7 +265,7 @@ def main():
                        for n in names}
                 paired = [b - a for a, b in zip(per[names[0]], per[names[1]])]
                 mean = statistics.fmean(paired)
-                half = (statistics.stdev(paired) / len(paired) ** .5 * T95[len(paired) - 1]) if len(paired) > 1 else None
+                half = (statistics.stdev(paired) / len(paired) ** .5 * T95.get(len(paired) - 1, 1.96)) if len(paired) > 1 else None
                 metrics[name][key] = {**{k: round(statistics.median(v), 3) for k, v in per.items()},
                                       "pairedMeanDelta": round(mean, 3),
                                       "ci95": None if half is None else [round(mean - half, 3), round(mean + half, 3)],
@@ -273,7 +281,8 @@ def main():
         summary=summary, engineMetrics=metrics, engineSamplesPerHold=args.samples, diagnosticCvars=args.cvar, diagnosticLampFloorCd=args.drop_lamps_below,
         measurementClient=probe and dict(sha256=probe["sha256"], onlyChangedFile=probe["diffProof"]["onlyChangedFile"]),
         measurementClientB=args.client_b and dict(sha256=probes[1]["sha256"], onlyChangedFiles=probes[1]["diffProof"]["onlyChangedFiles"]),
-        summary_note="holdSeconds include the sampled frames when engineSamplesPerHold > 0", runs=runs, desktopR22FiveUnchanged=True, personalSaveAccessed=False,
+        summary_note="holdSeconds include the sampled frames when engineSamplesPerHold > 0", runs=runs, desktopR22FiveUnchanged=True,
+        personalSaveAccessed=False,  # the client's own report under an isolated -UserDir; not independently observed
         scriptSHA256=digest(Path(__file__).resolve())))
     print(json.dumps(metrics or summary, ensure_ascii=False, indent=1))
 

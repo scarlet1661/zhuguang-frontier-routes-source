@@ -120,10 +120,11 @@ def main():
                     if tailored:
                         coordinates=arr(tailored.uv,'vector',2,'f4')[loops] * (5.1/11.3)
                         coordinates[:,1]=1-coordinates[:,1]
-                    elif __import__('re').match(r'R\d+[a-z]? \| ',o.name):
-                        # A detail-round part trimmed in a seat cloth (R31 visor binding) has no seat
-                        # pattern. Use the same centimetre scale on its dominant plane. Seats still fail.
+                    elif o.name=='R31 | sun visor | quilted visor panel with bound edge, hinge tube and pull tab':
+                        # The one non-seat part trimmed in a seat cloth; it has no seat pattern. Same centimetre
+                        # scale on its dominant plane. Remove when R32 replaces R31. Everything else still fails.
                         coordinates=(planar*(5.1/11.3)).astype('f4')
+                        coordinates[:,1]=1-coordinates[:,1]
                     else:raise ValueError(f'{o.name}: missing original tailored UVs')
                     columns[2]=coordinates
                     values=[]

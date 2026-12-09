@@ -23,7 +23,7 @@ CASES = {
     'carry': dict(k='r', part=LID, ref=M1, frames=(32, 34, 36, 38, 40, 42), pt=(-284.3, -351.65, 84.45), A=(-0.90, 0.10, -0.42), N=(0, 0, -1), g=(15.9, 0.0, 0.0), touch=('mq_t_lid', 'mq_t_lid_lip'), mode='follow', up=(0.6, -0.3, 0.74)),
     'steady': dict(k='l', part=LID, ref=42, frames=(42, 60, 78, 86, 93, 100), pt=(-293.8, -350.6, 85.0), A=(-0.3, 0.0, -0.95), N=(-0.95, 0.0, 0.3), g=(15.9, 0.0, -3.0), touch=('mq_t_lid', 'mq_t_lid_lip'), mode='ride', up=(0.5, 0.3, 0.8)),
     # R2: raise and fold as the lock: the hand on edge from the operator's right, so the eye above keeps the plate in sight
-    'raise': dict(k='r', part=GRIP, ref=51, frames=(51, 54, 57, 60), pt=None, A=(-0.40, -0.50, -0.77), N=(-0.78, 0.62, 0.0), g=(15.9, 0.0, 0.0), touch=('mq_g_lip', 'mq_g_plate'), mode='follow', up=(0.5, -0.3, 0.8), see=('mq_g_plate', 'mq_g_lip')),
+    'raise': dict(k='r', part=GRIP, ref=51, frames=(51, 52, 53, 54, 55, 56, 57, 58, 59, 60), pt=None, A=(-0.40, -0.50, -0.77), N=(-0.78, 0.62, 0.0), g=(15.9, 0.0, 0.0), touch=('mq_g_lip', 'mq_g_plate'), mode='follow', up=(0.5, -0.3, 0.8), see=('mq_g_plate', 'mq_g_lip')),
     'fold': dict(k='r', part=GRIP, ref=60, frames=(60, 59, 58, 57, 56, 55, 54, 53, 52, 51), pt=None, A=(-0.55, 0.45, -0.70), N=(0.63, 0.77, 0.0), g=(15.9, 0.0, 0.0), touch=('mq_g_plate', 'mq_g_lip'), mode='follow', up=(0.5, -0.3, 0.8), see=('mq_g_plate', 'mq_g_lip')),
     'pull': dict(k='r', part=GRIP, ref=60, frames=(60, 66, 72, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 100), pt=None, A=(0, 1, 0), N=(0, 0, -1), g=(6.5, 1.1, 4.33), touch=('mq_g_plate',), mode='ride', up=None),
 }
@@ -53,6 +53,8 @@ def run(art, var, nm, n, seed=None, rs=7):
     OTH = None
     if nm == 'steady' and os.path.exists(os.path.join(out, 'work', 'tune_%s_pull.json' % var)):                  # the other hand while this one keeps the lid: the mittens must stay 1.5 cm apart
         fp_ = placement(rig, sc, 'pull', jl(os.path.join(out, 'work', 'tune_%s_pull.json' % var))['q(roll, pitch, yaw deg; hand anchor shift along, to palm, to thumb cm; world shift cm)'], HS)[1]; OTH = np.concatenate([hp(fp_(m), HS['r'][0][::12]) for m in range(60, 101, 4)])
+    if nm == 'raise':                                                                                 # R2: the left hand keeps the lid meanwhile: 2 cm between the mittens, 0.3 cm to anything that is not pushed
+        fs_ = placement(rig, sc, 'steady', jl(os.path.join(out, 'work', 'tune_%s_steady.json' % var))['q(roll, pitch, yaw deg; hand anchor shift along, to palm, to thumb cm; world shift cm)'], HS)[1]; OTL = {m: hp(fs_(m), HS['l'][0][::6]) for m in c['frames']}
     def score(q, detail=False):
         f = build(q); worst = 0.0; miss = 0.0; wmiss = 0.0; rows = []; hid = 0.0
         for m in c['frames']:
@@ -67,6 +69,8 @@ def run(art, var, nm, n, seed=None, rs=7):
             if c.get('see'):
                 Tg = np.concatenate([np.stack(np.meshgrid(*[np.linspace(b['lo'][a_], b['hi'][a_], 4) for a_ in range(3)], indexing='ij'), -1).reshape(-1, 3) for b in sc.boxes if b['piece'] in c['see'] and b['part'] == c['part']]); Tw = hp(sc.M(c['part'], m), Tg)
                 fa = wb['elbow'][None] + np.outer(np.linspace(0.0, 1.0, 9), wb['wr'] - wb['elbow']); hs_ = max(hidden_share(EYE_WORK, Tw, Pw[::3], 0.35), hidden_share(EYE_WORK, Tw, fa, 4.2)); hid = max(hid, hs_); rows.append((m, 'hidden', r3(hs_), '')) if detail else None
+            if nm == 'raise':
+                ap_ = float(np.sqrt(((Pw[::6][:, None] - OTL[m][None]) ** 2).sum(-1)).min()); miss += 0.3 * max(0.0, 2.0 - ap_) + (0.5 * max(0.0, 0.3 - float(D[:, o].min())) if o else 0.0); rows.append((m, 'apart', r3(ap_), '')) if detail else None
             worst = min(worst, pen)
             if detail: rows.append((m, [(names[j], r3(D[:, j].min()), str(reg[int(np.argmin(D[:, j]))]), int((D[:, j] < 0.15).sum())) for j in np.argsort(D.min(0))[:6] if D[:, j].min() < 0.4]))
         miss += max(0.0, np.abs(q[:3]).max() - 60.0) / 60.0

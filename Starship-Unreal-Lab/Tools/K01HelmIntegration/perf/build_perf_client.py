@@ -88,8 +88,8 @@ def build_perf_exe(
         prod_dir.resolve(),
         (ev / "IntegratedDeparture/normal-r22").resolve(),
     }
-    if host_dir.resolve() in forbidden or out_dir.resolve() in forbidden:
-        raise ValueError("Refusing to write into an existing host, production, or normal-r22 directory")
+    if any(p == f or p.is_relative_to(f) for p in (host_dir.resolve(), out_dir.resolve()) for f in forbidden):
+        raise ValueError("Refusing to write into or inside an existing host, production, or normal-r22 directory")
 
     eff = json.loads(eff_inputs_path.read_bytes().decode("utf-8"))
     prod_build = json.loads(prod_build_path.read_bytes().decode("utf-8"))
@@ -179,6 +179,7 @@ def build_perf_exe(
                 check=True,
                 env={**os.environ, "DOTNET_CLI_TELEMETRY_OPTOUT": "1"},
                 creationflags=subprocess.CREATE_NO_WINDOW,
+                timeout=1800,
             )
 
     exe_name = "WayfarerCandidate-Win64-Shipping.exe"
@@ -193,9 +194,7 @@ def build_perf_exe(
         "r22EffectiveHostInputSHA256": sha256_file(eff_inputs_path),
         "diffProof": diff_proof,
         "stagedSourceCount": len(staged_hashes),
-        "desktopProductionTouched": False,
-        "normalR22Touched": False,
-        "priorHostsTouched": False,
+        "forbiddenPathGuardPassed": True,  # a path check, not a measurement of those folders
     }
     (out_dir / "build.json").write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return receipt

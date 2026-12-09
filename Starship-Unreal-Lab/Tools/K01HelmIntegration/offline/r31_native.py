@@ -539,7 +539,7 @@ def shipping():
                 retained[k] = dict(path=str(src), sha256=h)
             dst = root / k
             dst.parent.mkdir(parents=True, exist_ok=True)
-            if k in retained:
+            if k in retained or k in delta:
                 shutil.copyfile(src, dst)  # never share an inode with the desktop installation
             else:
                 os.link(src, dst)
@@ -641,7 +641,11 @@ def monitored(step, logs=None):
                 time.sleep(.35)
         except BaseException:
             owned.stop()
-            proc.wait()
+            try:
+                proc.wait(timeout=30)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait(timeout=10)
             raise
         finally:
             owned.close()

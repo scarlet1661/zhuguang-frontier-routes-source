@@ -54,13 +54,15 @@ def main():
     steps = ["prepare", "import_meshes", "reopen", "cook", "shipping"]
     logs = LAB / f"Automation/Evidence/K01HelmIntegration/native-{tag}/logs"
 
-    def engine_probe_stop():
+    def engine_probe_stop(since_wall):
         """Step stopped by the safety monitor on the engine's own short-lived `zen.exe service status`.
 
         Every cook launches that probe; the 0.35 s monitor sample only sometimes meets it. The monitor
         is left as strict as it was: the stopped step is run again and must pass with nothing seen.
         """
-        stops = sorted(logs.glob("*-stop.json"), key=lambda p: p.stat().st_mtime) if logs.is_dir() else []
+        # Only stop records written by the attempt that just failed; an older one must not excuse a real failure.
+        stops = sorted((p for p in (logs.glob("*-stop.json") if logs.is_dir() else ())
+                        if p.stat().st_mtime >= since_wall - 0.5), key=lambda p: p.stat().st_mtime)
         if not stops:
             return None
         record = json.loads(stops[-1].read_bytes())
@@ -82,6 +84,7 @@ def main():
     while pending:
         step = pending[0]
         started = time.monotonic()
+        started_wall = time.time()
         result = subprocess.run([*native, step], cwd=LAB, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                 creationflags=subprocess.CREATE_NO_WINDOW)
         spent = round(time.monotonic() - started, 1)
@@ -91,7 +94,7 @@ def main():
             pending = pending[1:]
             continue
         text = result.stdout.decode("utf8", "replace")
-        stopped = engine_probe_stop()
+        stopped = engine_probe_stop(started_wall)
         if "deferred by CPU-work lane" in text and waits < 20:
             waits += 1
             time.sleep(min(60, 15 * waits))

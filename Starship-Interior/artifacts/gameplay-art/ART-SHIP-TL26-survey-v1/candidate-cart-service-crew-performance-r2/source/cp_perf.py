@@ -57,7 +57,7 @@ def solve(art, var):
                  (134, PL['steady'](42), 0), ('c', 134, MID, PL['steady'])]
         else:
             R = [(56, shift(A(6), (5.0, 0.0, 14.0)), 0), (62, shift(A(6), (-0.6, 0.0, 7.0)), 0), (68, A(6), 0), ('c', 68, 80, A), (86, pre(A(18), 9.0), 0), (102, pre(PL['carry'](M1), 8.0), 2.0), (109, PL['carry'](M1), 0), ('c', 109, 138, PL['carry']),
-                 (142, pre(PL['carry'](42), 6.0), 0), (145, turned(pre(Rz_(51), 5.0), roll=-10.0), 0), (147, Rz_(51), 0), ('c', 147, 156, Rz_), (160, turned(pre(Rz_(60), 6.0), roll=0.0 if closing else -8.0), 0), (164, shift(PL['pull'](60), (0.0, -5.0, 8.0)), 0), (167, shift(PL['pull'](60), (0.0, -5.0, 0.0)), 0), (170, PL['pull'](60), 0), ('c', 170, MID, PL['pull'])]
+                 (142, pre(PL['carry'](42), 6.0), 0), (145, shift(pre(Rz_(51), 5.0), (0.0, -2.5, 1.5)), 0), (147, Rz_(51), 0), ('c', 147, 156, Rz_), (160, turned(pre(Rz_(60), 6.0), roll=0.0 if closing else -8.0), 0), (164, shift(PL['pull'](60), (0.0, -5.0, 8.0)), 0), (167, shift(PL['pull'](60), (0.0, -5.0, 0.0)), 0), (170, PL['pull'](60), 0), ('c', 170, MID, PL['pull'])]
             L = [(58, shift(preL(PL['liftpush'](18), 14.0), (0.0, 5.0, 3.0)), 0), (84, preL(PL['liftpush'](18)), 0), (90, PL['liftpush'](18), 0), ('c', 90, 113, PL['liftpush']), (116, preL(PL['liftpush'](M1), 7.0), 0), (121, preL(PL['liftpush'](M1), 7.0), 0), (124.5, MIDL, 0), (128, preL(PL['steady'](42), 7.0), 0),
                  (134, PL['steady'](42), 0), ('c', 134, MID, PL['steady'])]
         tr = {}
