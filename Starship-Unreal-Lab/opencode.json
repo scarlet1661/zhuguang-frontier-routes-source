@@ -21,7 +21,9 @@
     "Tools/Workflow/opencode/开发端.md"
   ],
   "snapshots": false,
+  "plugins": ["./Tools/Workflow/opencode/development-review"],
   "permissions": [
+    {"action":"edit","resource":"*","effect":"ask"},
     {"action":"shell","resource":"*","effect":"ask"},
     {"action":"shell","resource":"C:/Users/A/AppData/Local/Programs/Python/Python313/python.exe -B -X utf8 Tools/SchoolContentDesk/issue.py status","effect":"allow"},
     {"action":"shell","resource":"git status","effect":"allow"},
