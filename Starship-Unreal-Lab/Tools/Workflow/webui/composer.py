@@ -1,4 +1,4 @@
-"""Add the project tab to the installed workbench without replacing its other workflows."""
+"""Keep project deep links working without adding a project tab to the workbench."""
 import hashlib
 from pathlib import Path
 import re
@@ -43,7 +43,6 @@ def patch(source):
       mode=preferredMode='project';hasChosenMode=true;nativeSyncEnabled=true;render();return;
     }
     if(core.chatProfiles.some(p=>p.model===id)) {""")
-    change("['game','游戏重建']].map", "['game','游戏重建'],['project','逐光 API']].map")
     change("    const strategy=root.querySelector('[data-chat-strategy]');\n    strategy.value",
            "    root.querySelector('.zg-workflow-label').hidden=mode!=='project';\n    const strategy=root.querySelector('[data-chat-strategy]');\n    strategy.value")
     change("    modeButtons = [...root.querySelectorAll('[data-mode]')];", """    const badge=document.createElement('span');badge.className='luc-summary zg-workflow-label';
@@ -74,6 +73,12 @@ def deploy():
         if hashlib.sha256(data).hexdigest() != ORIGINAL:
             raise ValueError("composer changed; compare the live source first")
         modified = patch(data.decode().replace("\r\n","\n")).encode()
+    old_tab = "['game','游戏重建'],['project','逐光 API']].map".encode()
+    tabs = "['game','游戏重建']].map".encode()
+    if old_tab in modified:
+        modified = modified.replace(old_tab, tabs, 1)
+    if modified.count(tabs) != 1:
+        raise ValueError("unrecognized workbench tab list")
     new_hash = hashlib.sha256(modified).hexdigest()[:12]
     with tempfile.TemporaryDirectory() as d:
         js = Path(d) / "local-unified-chat.js"

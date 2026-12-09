@@ -1,0 +1,33 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "openai/gpt-6.2-astra#high",
+  "providers": {
+    "openai": {
+      "models": {
+        "gpt-6.2-astra": {
+          "name": "GPT-6.2 Astra",
+          "package": "@opencode/ai/providers/openai/responses",
+          "settings": {"reasoningEffort": "high"},
+          "variants": [{"id": "high", "settings": {"reasoningEffort": "high"}}]
+        }
+      }
+    }
+  },
+  "instructions": [
+    "~/.codex/AGENTS.md",
+    "Docs/用户长期约定与设计意向.md",
+    "Docs/开发交接/当前.md",
+    "Tools/Workflow/opencode/开发端.md"
+  ],
+  "snapshots": false,
+  "mcp": {
+    "servers": {
+      "zhuguang-history": {
+        "type": "local",
+        "protocol": "legacy",
+        "codemode": false,
+        "command": ["C:/Users/A/AppData/Local/Programs/Python/Python313/python.exe", "-B", "-X", "utf8", "C:/Users/A/Documents/ChatGPT/游戏/Starship-Unreal-Lab/Tools/Workflow/opencode/recall.py", "--mcp"]
+      }
+    }
+  }
+}
