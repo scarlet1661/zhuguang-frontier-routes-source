@@ -74,4 +74,20 @@ def snapshot():
 
 
 if __name__ == "__main__":
-    print(json.dumps(snapshot(), ensure_ascii=False))
+    result = snapshot()
+    cache = orders.w.ROOT / ".cache/zhuguang-context"
+    if cache.is_dir():
+        import os
+        from datetime import datetime, timezone
+        from tempfile import NamedTemporaryFile
+        sys.path.insert(0,str(orders.w.LAB/"Tools/Workflow/webui"))
+        from history import sync
+        sync()
+        info = {"at":datetime.now(timezone.utc).isoformat(),
+                "contributors":{k:{n:v[n] for n in ("id","relay","evidence","state") if n in v}
+                                for k,v in result.items() if isinstance(v,dict)},
+                "school":result["school"],"schoolReviewed":result["schoolReviewed"]}
+        with NamedTemporaryFile(mode="w",encoding="utf-8",dir=cache, delete=False) as f:
+            json.dump(info,f,ensure_ascii=False)
+        os.replace(f.name,cache/"status.json")
+    print(json.dumps(result, ensure_ascii=False))
