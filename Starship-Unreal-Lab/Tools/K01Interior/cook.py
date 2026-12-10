@@ -15,6 +15,9 @@ from Workflow.resource_budget import reserve, acceptance_session
 R34 = baseline.OUT
 PACKS = {"H": ("Habitat", 998), "M": ("Engineering", 996), "C": ("Cargo", 997)}
 SURFACES = {
+    "weave":"K01 service bridge | dark rubberized woven boxing", "fine":"K01 hand | fine-grain cabinet enamel",
+    "mat_0026":"Cabin | warm grey glass-reinforced trim","mat_0034":"E2 | turned stainless",
+    "mat_0231":"K01 quadrant | graphite blue cast enamel","mat_0236":"E2 | amber phenolic",
     "mat_0003":"E2 | bead blasted alloy", "mat_0004":"Cabin | warm grey glass-reinforced trim",
     "mat_0012":"Cabin | champagne anodised retainer", "mat_0027":"Cabin | compressed shadow seal",
     "mat_0028":"Sidewall | desaturated enamel", "mat_0032":"Rebate | EPDM",
@@ -38,6 +41,9 @@ def prepare(zone):
     modules = load(folder/"runtime.json")["modules"]
     objects = load(folder/"source-map.json")["objects"]
     for row in modules:
+        if row["name"].startswith("bay") and row["name"][3:5] in ("0_","1_","3_"):
+            row["cargoMount"]={"slot":int(row["name"][3]),"rule":row["name"][5:]}
+        if row["name"] in ("n01115","n01127"): row["movesWith"]=row["name"]
         row["asset"] = root + "/" + row["asset"].split("/")[-1]
         boxes = [o["nativeBounds"] for o in objects if o["module"] == row["name"]]
         row["bounds"] = [[fn(b[side][i]*sign for b in boxes for side in (0,1))

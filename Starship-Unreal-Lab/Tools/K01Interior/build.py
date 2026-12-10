@@ -6,19 +6,31 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 LAB = HERE.parents[1]
 PERF = LAB / "Tools/K01HelmIntegration/perf"
-OUT = LAB / "Automation/Evidence/K01Interior1029"
+OUT = LAB / "Automation/Evidence/K01Interior1030" if os.getenv("K01_ROUND")=="1030" else LAB / "Automation/Evidence/K01Interior1029"
 TEMP = Path(os.environ["LOCALAPPDATA"]) / "Temp"
 sys.path.insert(0, str(PERF))
 from build_perf_client import build_perf_exe
 
 if __name__ == "__main__":
-    source = HERE / "runtime"
+    source = HERE / ("runtime1030" if os.getenv("K01_ROUND")=="1030" else "runtime")
+    extra={}
+    if source.name=="runtime1030":
+        key="WayfarerRuntime/Private/WayfarerCabinPresentation.cpp"
+        base=LAB/"Automation/Evidence/IntegratedDeparture/production-r9/source"/key
+        import hashlib
+        assert hashlib.sha256(base.read_bytes()).hexdigest()=="751d214d085a7357184a0160204c708c28587940af87076409b2ccb413091528"
+        data=base.read_text(encoding="utf8")
+        mark="    if(auto* Lid=ServiceToolsLid.Get()){"
+        assert data.count(mark)==1
+        extra[key]=OUT/"client"/base.name
+        extra[key].parent.mkdir(exist_ok=True,parents=True)
+        extra[key].write_text(data.replace(mark,(HERE/"cargo_update.inl").read_text()+mark),encoding="utf8")
     result = build_perf_exe(
         LAB, source / "HelmInstallAudit.inl", Path("C:/Program Files/Epic Games/UE_5.8/Engine"),
         TEMP / "WayfarerPackaging/20261031-182805-0c5b8b53",
         TEMP / "ZGHelmPerfProbe", OUT / "client",
         dry_run="--check" in sys.argv,
-        extra={
+        extra={**extra,
             "WayfarerRuntime/Public/WayfarerCabinPresentation.h": source / "WayfarerCabinPresentation.h",
             "WayfarerRuntime/Private/WayfarerKestrelHelm.cpp": source / "WayfarerKestrelHelm.cpp",
             "WayfarerRuntime/Private/WayfarerCargoPresentation.cpp": PERF / "WayfarerCargoPresentation.nofloat.cpp",

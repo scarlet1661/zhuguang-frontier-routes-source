@@ -61,12 +61,23 @@ def mount(root,zone,anchor):
         os.link(src, root/key)
     lights = []
     if zone.startswith("H"):
-        lights = [lamp([233,249,200],[0,-.34,-1],1.7,160,78) if zone.startswith("H02") else lamp([233,262,205],[0,-.15,-1],3.7,155,68)]
-        if zone.startswith("H02"):
+        lights = [lamp([233,249,200],[0,-.34,-1],1.7,160,78) if zone.startswith(("H02","H03")) else lamp([233,262,205],[0,-.15,-1],3.7,155,68)]
+        if zone.startswith(("H02","H03")):
             for y in (-132,132):
                 lights.append(lamp([-126,y,175],[-.92,0,-.49],1.3,225,84))
             lights.append(lamp([206,160,218],[0,.4,1],.6,175,120))
+        if zone.startswith("H03"):
+            lights[0]=lamp([204,281,171],[0,-.48,-1],1.32,163,100)
+            lights.extend([lamp([221,-215,205],[0,-1,-.45],.86,154,106),
+                           lamp([-68,-145,228],[0,-1,-.15],.63,143,90),
+                           lamp([219,175,205],[0,1,-.28],.63,158,96)])
+        if zone=='H03R2':
+            lights += [lamp([302,-223,154],[0,-1,-.08],.54,143,68),
+                       lamp([140,-219,177],[-.68,-.68,.47],.92,149,66),
+                       lamp([197,202,184],[0,1,-.15],.75,139,96)]
         lights.extend(lamp([x,0,226],[0,0,1],.42,168,108) for x in (-100,187,461))
+    if zone.startswith("C"):
+        lights=[lamp([x,side*47,210],[0,side,-.62],2.3,271,105) for x in (-376,-612) for side in (-1,1)]
     if zone.startswith("M"):
         lights = [lamp([-866,0,222],[0,0,1],.36,138,86)]
         if zone != "M01":
@@ -115,6 +126,9 @@ def worker(step):
         names = [k for k in names if k.startswith("aft") or k=="hold-service"]
     if step.startswith("detail"):
         names = [k for k in EXTRA if k not in ("airlock-in","airlock-back","aft-tool","aft-door","aft-ceiling")]
+    if OUT.name=="K01Interior1030":
+        from round1030 import plan
+        names=plan(step,names,camera,OUT)
     def verified(exe,height,views,port):
         root = camera.helm.CLIENT
         expected = {k:reference["hashes"][k] for k in keys}
@@ -154,6 +168,7 @@ if __name__ == "__main__":
     if "--worker" in sys.argv:
         worker(step)
     else:
+        (OUT/"logs").mkdir(exist_ok=True)
         baseline.__file__ = str(Path(__file__).resolve())
         with acceptance_session(), reserve("cook",timeout=120):
             baseline.monitored(step, OUT/"logs")

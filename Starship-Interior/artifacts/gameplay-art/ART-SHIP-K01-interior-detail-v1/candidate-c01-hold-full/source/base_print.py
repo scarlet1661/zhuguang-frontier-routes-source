@@ -1,4 +1,4 @@
-"""Fingerprints of the base objects and materials of the open scene (everything not named H02 | ...)."""
+"""Fingerprints of the base objects and materials of the open scene (everything not named C01 | ... or C01 stand-in | ...)."""
 import hashlib
 import sys
 
@@ -6,7 +6,7 @@ sys.dont_write_bytecode = True
 import bpy
 import numpy as np
 
-NEW = "H02 |"
+NEW = ("C01 |", "C01 stand-in |", "C01 kit |")
 
 
 def fingerprint():

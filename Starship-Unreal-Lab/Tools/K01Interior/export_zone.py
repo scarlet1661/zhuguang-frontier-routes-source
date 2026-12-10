@@ -17,7 +17,40 @@ assert hashlib.file_digest(source.open("rb"), "sha256").hexdigest() == changes["
 # A ship-fixed rack cannot carry a sliding leaf. A separate movable anchor is required.
 rows = [r for r in changes["changes"] if r["action"] == "add" and not r.get("movesWith")]
 excluded = [r for r in changes["changes"] if r.get("movesWith")]
-groups = {r["object"]:r["zone"] for r in rows}
+follow={}
+if os.getenv("K01_ROUND")=="1030":
+    for r in excluded[:]:
+        if r["movesWith"] in ("n01115","n01127"):
+            rows.append(r)
+            excluded.remove(r)
+            follow[r["object"]]=r["movesWith"]
+if changes["ticket"]=="ZG-K01-HOLD-C01-FULL-DENSITY" and os.getenv("K01_ROUND")=="1030":
+    from mathutils import Matrix,Vector
+    def basis(m):
+        f=Matrix.Diagonal((1,-1,1,1))
+        b=Matrix([m[k] for k in ("axisX","axisY","axisZ")]).transposed().to_4x4()
+        b.translation=Vector(m["origin"])
+        return f@b@f
+    kit={item["instanceOf"]:item for item in excluded}
+    slots=json.loads((source.parent/"cargo-mounts.json").read_bytes())["mounts"]
+    assert sum(m["drawn"] for m in slots)==len(excluded)==27
+    changes["parts"]=len(rows)
+    changes["triangleDelta"]=sum(r["triangles"] for r in rows)
+    for j,m in enumerate(slots):
+        ref=kit[m["part"]]
+        obj=bpy.data.objects[ref["object"]]
+        copy=obj.copy()
+        copy.name="C01 mount %02d"%j
+        bpy.context.scene.collection.objects.link(copy)
+        copy.matrix_world=basis(m)@basis(ref["placement"]).inverted()@obj.matrix_world
+        c=m["condition"]
+        rule="pallet_present" if "pallet present" in c else ("fore" if "fore row" in c else "aft")+"_row_"+("low" if "exactly 2" in c else "high")
+        rows.append(dict(object=copy.name,zone="bay%d_"%m["slot"]+rule))
+        changes["parts"]+=1
+        changes["triangleDelta"]+=ref["triangles"]
+    excluded.clear()
+    bpy.context.view_layer.update()
+groups = {r["object"]:follow.get(r["object"],r["zone"]) for r in rows}
 assert len(groups) + len(excluded) == changes["parts"]
 import bmesh
 # Check each closed component in object-local space. The glTF exporter itself
