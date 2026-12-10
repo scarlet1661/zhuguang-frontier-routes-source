@@ -5,7 +5,7 @@ g=lab.parent/Path('交付包/Antigravity-逐光美术/K01-GALLEY-SWEEP-H08')
 assert hashlib.sha256((g/'galley_sweep_h08.py').read_bytes()).hexdigest()=='0daff8c459db28ea2696a8905ca86beaa40d4e4820be5a5dc83ccfd2c793e7f0'
 sys.path.insert(0,str(g))
 import galley_sweep_h08 as gem
-out=lab/Path('Automation/Evidence/K01Interior1032/H08R2')
+out=lab/Path('Automation/Evidence/K01Interior1032')/(sys.argv[1] if len(sys.argv)>1 else 'H08R2')
 glb=gem.load_glb_meshes(out/'K01-helm.glb')
 
 parts=json.loads((out/'changes.json').read_bytes())['changes']

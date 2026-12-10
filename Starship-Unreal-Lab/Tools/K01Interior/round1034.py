@@ -37,6 +37,10 @@ def plan(step,names,camera,out):
         key('plumbing','valve',3,1)
         key('standing','top',[4,5],1)
         key('home','room')
+        if '-H08R3' in step:
+            for i,v in [(4,'upper'),(3,'sink')]:
+                for a,f in [('crack',.025),('quarter',.25),('halfway',.5),('wide',1.),('closing',.5),('shut',0)]:
+                    key(v+'-'+a,v,i,f)
     else:
         for v in ['room','body','hob','fascia','upper']:key(v,v)
         for view,idx in [('oven',1),('sink',3),('upper',4),('right',5),('cold',0)]:

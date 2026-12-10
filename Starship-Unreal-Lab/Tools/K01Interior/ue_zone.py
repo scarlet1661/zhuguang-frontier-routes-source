@@ -25,7 +25,7 @@ for zone in json.loads((out/"zones.json").read_bytes()):
     folder = out / zone
     spec = json.loads((folder/"spec.json").read_bytes())
     materials = {}
-    for finish in ("Satin1033","Mess1031","Wood1031","Enamel1032","Basin1032","Linen1032"):
+    for finish in ("Coat1035","Glaze1035","Tin1035","Satin1033","Mess1031","Wood1031","Enamel1032","Basin1032","Linen1032"):
         if spec["root"]+"/MI_"+finish not in spec["materials"].values():continue
         root=spec["root"]
         assets=ue.AssetToolsHelpers.get_asset_tools()
@@ -51,6 +51,14 @@ for zone in json.loads((out/"zones.json").read_bytes()):
             if edit.get_material_instance_texture_parameter_value(mi,channel)!=tex:raise RuntimeError(channel)
         edit.update_material_instance(mi)
         if not library.save_loaded_asset(mi,False):raise RuntimeError(root)
+    for lens in ("MI_OpalPort1035","MI_OpalStar1035"):
+        if spec["root"]+"/"+lens not in spec["materials"].values():continue
+        root=spec["root"]
+        mi=assets.create_asset(lens,root,ue.MaterialInstanceConstant,ue.MaterialInstanceConstantFactoryNew())
+        edit.set_material_instance_parent(mi,library.load_asset(root+"/MI_Coat1035"))
+        edit.set_material_instance_vector_parameter_value(mi,"SurfaceEmission",ue.LinearColor(0,0,0,1))
+        edit.update_material_instance(mi)
+        if not library.save_loaded_asset(mi,False):raise RuntimeError(lens)
     for key, path in spec["materials"].items():
         mat = library.load_asset(path)
         if not isinstance(mat, ue.MaterialInstanceConstant):

@@ -36,6 +36,11 @@ def prepare(zone):
     catalog = load(R34/"materials-source.json")
     materials = {}
     for key, entry in load(folder/"materials-source.json").items():
+        if key in ("Coat1035","Glaze1035","Tin1035"):
+            from finishes1035 import bake
+            bake(folder,key)
+            materials[entry["code"]]=root+"/MI_"+key
+            continue
         if key=="Satin1033":
             from satin1033 import bake
             bake(folder)
@@ -55,6 +60,9 @@ def prepare(zone):
             from anodize1031 import bake
             bake(folder)
             materials[entry["code"]]=root+"/MI_Mess1031"
+            continue
+        if key in ('OpalPort1035','OpalStar1035'):
+            materials[entry["code"]]=root+"/MI_"+key
             continue
         code = catalog[SURFACES[key]]["code"]
         materials[entry["code"]] = "/Game/K01HelmNative/Materials/MI_" + code[2:]
@@ -94,10 +102,12 @@ def package(host, zone):
         extras={"MI_Mess1031","T_Mess1031_BaseColor","T_Mess1031_ORM","T_Mess1031_Normal"}
     if spec["root"]+"/MI_Wood1031" in spec["materials"].values():
         extras.update({"MI_Wood1031","T_Wood1031_BaseColor","T_Wood1031_ORM","T_Wood1031_Normal"})
-    for finish in ("Satin1033","Enamel1032","Basin1032","Linen1032"):
+    for finish in ("Coat1035","Glaze1035","Tin1035","Satin1033","Enamel1032","Basin1032","Linen1032"):
         if spec["root"]+"/MI_"+finish in spec["materials"].values():
             extras.add("MI_"+finish)
             extras.update("T_"+finish+"_"+channel for channel in ("BaseColor","ORM","Normal"))
+    for lens in ("MI_OpalPort1035","MI_OpalStar1035"):
+        if spec["root"]+"/"+lens in spec["materials"].values():extras.add(lens)
     assets={f.stem for f in files if f.suffix==".uasset"}
     if assets != expected|extras:
         raise ValueError(f"Cooked set mismatch {zone}: {assets ^ (expected|extras)}")

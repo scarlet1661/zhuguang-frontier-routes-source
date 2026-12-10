@@ -73,7 +73,7 @@ def mount(root,zone,anchor):
         lights = [lamp([233,249,200],[0,-.34,-1],1.7,160,78) if zone.startswith(("H02","H03","H05","H06","H07","H08")) else lamp([233,262,205],[0,-.15,-1],3.7,155,68)]
         if zone.startswith(("H02","H03","H05","H06","H07","H08")):
             for y in (-132,132):
-                lights.append(lamp([-126,y,175],[-.92,0,-.49],1.3,225,84))
+                lights.append(lamp([-126,y,175],[-.92,0,-.49],.56 if y<0 and zone.startswith("H08R3") else 1.3,225,84))
             lights.append(lamp([206,160,218],[0,.4,1],.6,175,120))
         if zone.startswith(("H03","H05","H06","H07","H08")):
             lights[0]=lamp([204,281,171],[0,-.48,-1],1.32,163,100)
@@ -85,7 +85,15 @@ def mount(root,zone,anchor):
                        lamp([140,-219,177],[-.68,-.68,.47],.92,149,66),
                        lamp([197,202,184],[0,1,-.15],.75,139,96)]
         lights.extend(lamp([x,0,226],[0,0,1],.42,168,108) for x in (-100,187,461))
-    if zone.startswith("H08R"):
+    if zone.startswith("H08R3"):
+        if os.getenv("K01_CABINET")!="1":raise ValueError("H08R3 needs the 1035 door-light controller")
+        def internal(idx,p,d,cd,radius,width,color):
+            return dict(lamp(p,d,cd,radius,width),caseDoor=idx,rgb=color)
+        lights += [internal(1,[-129.9,-223,62],[.84,-.21,-.68],.18,61,7,[1,.785,.54]),
+                   internal(3,[-28,-211.3,86.72],[0,-1,-.83],.77,106,24,[1,.92,.8])]
+        for idx,x in [(4,-102.65),(5,-27.35)]:
+            lights.append(internal(idx,[x,-228.68,206.21],[0,-.71,-1],.132,52,41,[1,.9,.76]))
+    elif zone.startswith("H08R"):
         lights += [lamp([-129.9,-223,62],[.84,-.21,-.68],.14,63,7),
                    lamp([-28,-211.3,86.72],[0,-1,-.61],.59,115,26)]
     if zone.startswith("C"):

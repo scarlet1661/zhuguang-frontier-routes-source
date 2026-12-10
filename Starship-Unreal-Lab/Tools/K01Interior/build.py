@@ -14,7 +14,8 @@ sys.path.insert(0, str(PERF))
 from build_perf_client import build_perf_exe
 
 KITCHEN=os.getenv("K01_APPLIANCE")=="1"
-CLIENT=OUT/("client1034" if KITCHEN else "client")
+CABINET=os.getenv("K01_CABINET")=="1"
+CLIENT=OUT/("client1035d" if CABINET else "client1034" if KITCHEN else "client")
 if __name__ == "__main__":
     source = HERE / ("runtime1030" if os.getenv("K01_ROUND") in ("1030","1031","1032") else "runtime")
     extra={}
@@ -38,6 +39,9 @@ if __name__ == "__main__":
     if KITCHEN:
         import galley1034
         galley1034.stage(HERE,source,extra,key)
+        if CABINET:
+            import cabinet1035
+            cabinet1035.stage(source)
     result = build_perf_exe(
         LAB, source / "HelmInstallAudit.inl", Path("C:/Program Files/Epic Games/UE_5.8/Engine"),
         TEMP / "WayfarerPackaging/20261031-182805-0c5b8b53",
