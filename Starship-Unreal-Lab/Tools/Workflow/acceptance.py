@@ -179,6 +179,9 @@ def verify(out,version,root=LAB):
         policy='cockpit1011_final' if out.name in ('normal-r19','normal-r20','normal-r21','normal-r22') else 'cockpit1011'
         cockpit=import_module(f'{__package__}.{policy}' if __package__ else policy)
         cockpit.verify_program(root,static,build)
+    if version==1025:
+        cockpit=import_module(f'{__package__}.cockpit1025' if __package__ else 'cockpit1025')
+        cockpit.verify_program(root,static,build)
     if version==1000:
         art=import_module(f'{__package__}.exterior1000' if __package__ else 'exterior1000')
         base=load(root/art.BASE/'static.json')['hashes']
@@ -235,6 +238,8 @@ def verify(out,version,root=LAB):
                     require(r==cockpit.camera_record(root,r['resolution'][1],revision),'Cockpit inspection changed')
                 if version in (1011,1012):
                     require(r==cockpit.camera_record(root,r['resolution'][1]),'R18 Shipping cockpit photographs changed')
+                if version==1025:
+                    require(r==cockpit.camera_record(root,r['resolution'][1]),'R34 Shipping cockpit photographs changed')
             if version==728 and name=='normal-entry':
                 require(path==root/'Automation/Evidence/Circuit16/normal/client720.json','Expected accepted MAIN727 entry')
             elif version in (822,826) and name=='normal-entry':

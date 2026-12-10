@@ -769,6 +769,16 @@ def create(paths, *, task, publish=False, test_only=False, impacts=(), milestone
         current,delta=old,[]
         stability_paths=cockpit.RULES
         result=select(stability_paths,publish=True,impacts=('visual',),surfaces=surfaces)
+    if task=='MAIN1025' and publish:
+        from importlib import import_module
+        cockpit=import_module(f'{__package__}.cockpit1025' if __package__ else 'cockpit1025')
+        if (project_path(baseline,root)!=root/cockpit.BASE/'static.json' or previous.get('version')!=1012
+                or baseline_sources or baseline_runtime or test_only or impacts or milestone or surfaces!=4
+                or set(normalized)!=set(cockpit.files(root))):
+            raise ValueError('MAIN1025 requires the installed R22 production client and the R34 native cockpit round')
+        current,delta=old,[]
+        stability_paths=cockpit.RULES
+        result=select(stability_paths,publish=True,impacts=('visual',),surfaces=surfaces)
     if task=='MAIN1010' and publish:
         from importlib import import_module
         repair=import_module(f'{__package__}.cockpit1010' if __package__ else 'cockpit1010')
