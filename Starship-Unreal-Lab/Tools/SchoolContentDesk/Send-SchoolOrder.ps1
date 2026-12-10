@@ -17,7 +17,15 @@ $desk = Join-Path (Get-Item $PSScriptRoot).Parent.Parent.Parent.FullName '交付
 $brief = Join-Path $desk "工单/$Order.json"
 $filed = Join-Path $desk "待审/$Order.$Revision/文稿.json"
 $intent = Join-Path $desk "后台派工/$Order.$Revision.intent"
-function IsCurrent { (Test-Path -LiteralPath $brief) -and (Get-FileHash -LiteralPath $brief).Hash -eq $Revision -and -not (Test-Path -LiteralPath $filed) }
+function IsCurrent {
+    if (-not [IO.File]::Exists($brief) -or [IO.File]::Exists($filed)) { return $false }
+    # Windows PowerShell launched by a different shell may not discover Get-FileHash.
+    $hasher = [Security.Cryptography.SHA256]::Create()
+    try {
+        $hash = [BitConverter]::ToString($hasher.ComputeHash([IO.File]::ReadAllBytes($brief))).Replace('-','')
+        return ($hash -eq $Revision -and -not [IO.File]::Exists($filed))
+    } finally { $hasher.Dispose() }
+}
 if ((Test-Path -LiteralPath $intent) -or -not (IsCurrent)) { 'already handled'; exit 0 }
 $orig = 'https://claude.ai/chat/9528fc9d-9fc8-44c3-8666-38ea8c56bb48'
 $vp = [System.Windows.Automation.ValuePattern]::Pattern
