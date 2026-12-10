@@ -11,8 +11,8 @@ from cp_grips import setup, hand_M, HOLD, M1, LID, LATCH, PLUG, GRIP
 from cp_tune import placement, CASES
 QKEY = 'q(roll, pitch, yaw deg; hand anchor shift along, to palm, to thumb cm; world shift cm)'
 MID = 219; NF = 2 * MID + 1                                                               # performance frames 0..438 at 30 fps; frame p and frame 438 - p show the same mechanism state
-SEG = [('stand', 0, 8), ('step in: left foot', 8, 24), ('step in: right foot', 24, 40), ('lean over the bar, hands up', 40, 62), ('right fingertips to the wing', 62, 68), ('unlock: push the wing a quarter turn', 68, 80), ('left fingertips to the wing end', 80, 90), ('lift the lid by the wing end', 90, 104),
-       ('right fingertips under the lip of the lid (both hands on)', 104, 115), ('right hand pushes the lid over to its stop', 115, 125), ('left fingertips to the open lid (both hands on)', 125, 138), ('right hand to the grip', 138, 147), ('tip the grip upright', 147, 156), ('right hand takes the grip', 156, 170),
+SEG = [('stand', 0, 8), ('step in: left foot', 8, 24), ('step in: right foot', 24, 40), ('lean over the bar, hands up', 40, 62), ('right fingertips to the wing', 62, 68), ('unlock: push the wing a quarter turn', 68, 80), ('left fingertips to the wing end', 80, 90), ('lift the lid by the wing end', 90, 109),
+       ('right fingertips under the lip of the lid (both hands on)', 109, 113), ('right hand takes the lid over to its stop; left hand goes to the edge of the open lid', 113, 134), ('both hands on the open lid', 134, 138), ('right hand to the grip', 138, 147), ('tip the grip upright', 147, 156), ('right hand takes the grip', 156, 170),
        ('pull the plug', 170, 188), ('turn it over to the eye', 188, 203), ('hold: look', 203, 219)]
 def mech_first(p):
     for a, b, m0, run in ((0, 62, 0, 0), (62, 80, 0, 1), (80, 90, 18, 0), (90, 104, 18, 1), (104, 115, M1, 0), (115, 125, M1, 1), (125, 138, 42, 0), (138, 156, 42, 1), (156, 170, 60, 0), (170, 210, 60, 1), (210, 220, 100, 0)):
