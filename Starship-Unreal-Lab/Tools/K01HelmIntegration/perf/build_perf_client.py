@@ -87,6 +87,7 @@ def build_perf_exe(
         (ev / "K01HelmDesktop/production").resolve(),
         prod_dir.resolve(),
         (ev / "IntegratedDeparture/normal-r22").resolve(),
+        (ev / "IntegratedDeparture/normal-r34").resolve(),
     }
     if any(p == f or p.is_relative_to(f) for p in (host_dir.resolve(), out_dir.resolve()) for f in forbidden):
         raise ValueError("Refusing to write into or inside an existing host, production, or normal-r22 directory")

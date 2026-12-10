@@ -51,7 +51,7 @@ def start_workspace():
               "/project/guide/contributors.md": LAB/"Tools/Workflow/relay/README.md",
               "/project/guide/storage.md": LAB/"Automation/Verification/Storage1208/cloud/恢复说明.md",
               "/project/guide/storage-result.json": LAB/"Automation/Verification/Storage1208/cloud/result.json",
-              "/project/guide/desktop-install.json": LAB/"Automation/Evidence/IntegratedDeparture/normal-r22/installed.json",
+              "/project/guide/desktop-install.json": LAB/"Automation/Evidence/IntegratedDeparture/normal-r34/installed.json",
               "/project/guide/lane-berths.json": LAB/"Automation/Evidence/LaneBerths/finish.json",
               "/project/docs": LAB/"Docs",
               "/project/art-handoffs": LAB/"Automation/ArtHandoffs",

@@ -36,7 +36,8 @@ from World277.owned import Owned
 
 guard = importlib.import_module("Verify-ShippingRuntime")
 EVIDENCE = LAB / "Automation/Evidence/K01HelmIntegration"
-NORMAL = LAB / "Automation/Evidence/IntegratedDeparture/normal-r22"
+# The installed desktop program. MAIN1025 (R34 cockpit) since 2026-12-09; it was normal-r22 before.
+NORMAL = LAB / "Automation/Evidence/IntegratedDeparture/normal-r34"
 OUT = EVIDENCE / "perf-wallclock"
 STOP = LAB / "Automation/stop-shipping-acceptance"
 CONFIG = "WayfarerCandidate/Content/Vessels/K01/flightdeck.json"
@@ -203,7 +204,7 @@ def main():
     names = [args.a, args.b + ("@" + args.client_b if args.client_b else "")]
     check(names[0] != names[1] and (not args.client_b or args.samples), "Nothing to compare")
     before, expected = desktop_five()
-    check(before == expected, "Desktop R22 selection differs before measuring")
+    check(before == expected, "Installed desktop selection differs before measuring")
     OUT.mkdir(exist_ok=True)
     tag = f"{args.a}-vs-{names[1].replace('@', '+')}-{args.height}"
     log = OUT / (tag + ".log")
@@ -236,7 +237,7 @@ def main():
                 print(index, names[side], {k: round(statistics.median(v) / 60 * 1000, 2) for k, v in holds.items()},
                       flush=True)
     after, _ = desktop_five()
-    check(after == before, "Desktop R22 selection changed while measuring")
+    check(after == before, "Installed desktop selection changed while measuring")
     summary = {}
     for name in runs[0]["holdSeconds"]:
         row = {}
@@ -281,7 +282,7 @@ def main():
         summary=summary, engineMetrics=metrics, engineSamplesPerHold=args.samples, diagnosticCvars=args.cvar, diagnosticLampFloorCd=args.drop_lamps_below,
         measurementClient=probe and dict(sha256=probe["sha256"], onlyChangedFile=probe["diffProof"]["onlyChangedFile"]),
         measurementClientB=args.client_b and dict(sha256=probes[1]["sha256"], onlyChangedFiles=probes[1]["diffProof"]["onlyChangedFiles"]),
-        summary_note="holdSeconds include the sampled frames when engineSamplesPerHold > 0", runs=runs, desktopR22FiveUnchanged=True,
+        summary_note="holdSeconds include the sampled frames when engineSamplesPerHold > 0", runs=runs, desktopFiveUnchanged=True, desktopBaseline=NORMAL.name,
         personalSaveAccessed=False,  # the client's own report under an isolated -UserDir; not independently observed
         scriptSHA256=digest(Path(__file__).resolve())))
     print(json.dumps(metrics or summary, ensure_ascii=False, indent=1))
