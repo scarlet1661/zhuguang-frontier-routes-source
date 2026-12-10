@@ -2,6 +2,13 @@
 from round1031 import plan as previous
 
 def plan(step,names,camera,out):
+    if step.startswith(('appliance','doors8','controls8')):
+        from round1034 import plan as galley
+        return galley(step,names,camera,out)
+    if step.startswith('cookmap'):
+        previous(step,names,camera,out)
+        camera.JOINTS['galley-body']=([-65,-56,82],[-82,-206,74],85)
+        return ['galley-body','galley-front']
     if step.startswith("clearances"):
         camera.JOINTS.update({
           'spout-down':([-30,-242,152],[-31,-264,105],80),

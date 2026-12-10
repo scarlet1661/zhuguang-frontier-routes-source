@@ -4,7 +4,7 @@ import tempfile
 import os
 from verify_interior_pack import verify
 from pathlib import Path
-from build import LAB, OUT
+from build import LAB, OUT, CLIENT
 from cook import baseline, PACKS, R34, load, write, digest, reserve, acceptance_session
 import r8_capture as camera
 
@@ -70,21 +70,24 @@ def mount(root,zone,anchor):
         os.link(src, root/key)
     lights = []
     if zone.startswith("H"):
-        lights = [lamp([233,249,200],[0,-.34,-1],1.7,160,78) if zone.startswith(("H02","H03","H05","H06","H07")) else lamp([233,262,205],[0,-.15,-1],3.7,155,68)]
-        if zone.startswith(("H02","H03","H05","H06","H07")):
+        lights = [lamp([233,249,200],[0,-.34,-1],1.7,160,78) if zone.startswith(("H02","H03","H05","H06","H07","H08")) else lamp([233,262,205],[0,-.15,-1],3.7,155,68)]
+        if zone.startswith(("H02","H03","H05","H06","H07","H08")):
             for y in (-132,132):
                 lights.append(lamp([-126,y,175],[-.92,0,-.49],1.3,225,84))
             lights.append(lamp([206,160,218],[0,.4,1],.6,175,120))
-        if zone.startswith(("H03","H05","H06","H07")):
+        if zone.startswith(("H03","H05","H06","H07","H08")):
             lights[0]=lamp([204,281,171],[0,-.48,-1],1.32,163,100)
             lights.extend([lamp([221,-215,205],[0,-1,-.45],.86,154,106),
                            lamp([-68,-145,228],[0,-1,-.15],.63,143,90),
                            lamp([219,175,205],[0,1,-.28],.63,158,96)])
-        if zone.startswith(('H03R2','H05','H06','H07')):
+        if zone.startswith(('H03R2','H05','H06','H07','H08')):
             lights += [lamp([302,-223,154],[0,-1,-.08],.54,143,68),
                        lamp([140,-219,177],[-.68,-.68,.47],.92,149,66),
                        lamp([197,202,184],[0,1,-.15],.75,139,96)]
         lights.extend(lamp([x,0,226],[0,0,1],.42,168,108) for x in (-100,187,461))
+    if zone.startswith("H08R"):
+        lights += [lamp([-129.9,-223,62],[.84,-.21,-.68],.14,63,7),
+                   lamp([-28,-211.3,86.72],[0,-1,-.61],.59,115,26)]
     if zone.startswith("C"):
         lights=[lamp([x,side*47,210],[0,side,-.62],2.3,271,105) for x in (-376,-612) for side in (-1,1)]
     if zone.startswith("M"):
@@ -161,7 +164,7 @@ def worker(step):
         actual = {pack["id"]:pack["mountedModules"] for pack in packs if pack["mounted"] and not pack["missingAssets"]}
         requested = {z:load(OUT/z/"cooked.json")["modules"] for z in zones}
         write(dest/"mounted.json",dict(before=before,after=after,requested=requested,observed=actual))
-        audit = verify(OUT,step,RELEASE,zones=zones,port=port,height=height,staged_root=root)
+        audit = verify(OUT,step,RELEASE,zones=zones,port=port,height=height,staged_root=root,client_build=CLIENT/"build.json")
         write(dest/"verified.json",audit)
         if not audit["passed"]:
             raise ValueError(audit["errors"])
@@ -169,8 +172,8 @@ def worker(step):
             raise ValueError((actual,requested,report.get("missing")))
     original = camera.helm.observe
     camera.helm.observe = verified
-    build = load(OUT/"client/build.json")
-    exe = OUT/"client"/build["binary"]
+    build = load(CLIENT/"build.json")
+    exe = CLIENT/build["binary"]
     program = dict(exe=str(exe), hashes={baseline.EXE:build["sha256"]})
     if (OUT/step/"haven/1080/player-camera.json").exists():
         raise FileExistsError("Preserve existing capture. Supply a new take name for changed packs or lamps.")

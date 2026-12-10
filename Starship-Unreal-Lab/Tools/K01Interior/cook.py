@@ -69,10 +69,11 @@ def prepare(zone):
         row["bounds"] = [[fn(b[side][i]*sign for b in boxes for side in (0,1))
                           for i,sign in enumerate([1,-1,1])] for fn in (min,max)]
     meta={}
-    if zone.startswith(("H06","H07")):
+    if zone.startswith(("H06","H07","H08")):
         meta["retire"]=load(folder/"changes.json")["retire"]
         old=(167,169,174,176,201,1416,1417)
-        if zone.startswith("H07"):old+=(179,1332,1333,1343,1344,1348)
+        if zone.startswith(("H07","H08")):old+=(179,1332,1333,1343,1344,1348)
+        if zone.startswith("H08"):old+=(162,168,170,172,173,175,178,202,203,1334,1336,1337,1338,1339,1340,1341,*range(1385,1401),*range(1418,1422))
         if sorted(meta["retire"])!=sorted("part_%05d"%x for x in old):raise ValueError("unapproved galley substitution")
     write(folder/"spec.json",dict(**meta,root=root, modules=modules, materials=materials,
          container=f"K01{name}Native_{number}_P"))

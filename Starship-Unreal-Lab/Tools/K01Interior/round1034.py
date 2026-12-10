@@ -1,0 +1,61 @@
+"""Fixed fixture. Drive actual motors through a complete out-and-back stroke."""
+def plan(step,names,camera,out):
+    active='-H08' in step
+    table={
+        "room":([-58,12,160],[-81,-230,112],72),
+        "body":([-65,-56,82],[-82,-206,74],85),
+        "hob":([-89,-166,151],[-117,-219,108],60),
+        "fascia":([-103,-133,79],[-102,-197,77],65),
+        "oven":([-100,-90,82],[-102,-211,45],58),
+        "sink":([-12,-83,82],[-29,-237,60],64),
+        "upper":([-58,-71,163],[-65,-235,185],74),
+        "cold":([-240,-105,109],[-174,-219,100],57),
+        "inside":([-98,-149,62],[-102,-231,48],51),
+        "trap":([-32,-157,64],[-30,-256,59],62),
+    }
+    states={};knobs={}
+    def key(k,view,idx=0,f=0):
+        camera.JOINTS[k]=table[view]
+        st=[0.]*6
+        for j in (idx if isinstance(idx,list) else [idx]):
+            if active or j<3:st[j]=f
+        states[k]=st
+    if step.startswith('controls8'):
+        for name,x,inc,result in [('mode1',-119,1,10),('mode2',-119,1,20),('null',-102,1,-1),('heat1',-84.4,1,21),('heat2',-84.4,1,22),('heat3',-84.4,-1,21),('heat0',-84.4,-1,20),('back1',-119,-1,10),('back0',-119,-1,0)]:
+            table[name]=([x,-119,86],[x,-193.98,80.3],34)
+            key(name,name);knobs[name]=(inc,result)
+        table.update({
+            'chill':([-183,-112,117],[-172,-222,93],69),
+            'hinge':([-76,-158,55],[-108,-195,22],78),
+            'catch':([-84,-178,169],[-135,-210,181],67),
+            'valve':([-59,-168,68],[-27,-268,63],57),
+            'top':([-62,-115,157],[-62,-245,181],79),
+        })
+        key('cold-side','chill',0,1)
+        key('open-oven-joint','hinge',1,1)
+        key('left-hinge','catch',4,1)
+        key('plumbing','valve',3,1)
+        key('standing','top',[4,5],1)
+        key('home','room')
+    else:
+        for v in ['room','body','hob','fascia','upper']:key(v,v)
+        for view,idx in [('oven',1),('sink',3),('upper',4),('right',5),('cold',0)]:
+            v='upper' if idx==5 else view
+            key(view+'-half',v,idx,.5)
+            key(view+'-open',v,idx,1.)
+            if idx==1:key('inside','inside',1,1.)
+            if idx==3:key('trap','trap',3,1.)
+            if idx==5:key('both','upper',[4,5],1.)
+            key(view+'-back',v)
+        key('restored','body')
+    original=camera.frames
+    def tagged(keys):
+        data=original(keys)
+        for row in data:
+            k=row['name']
+            if k not in states:continue
+            row.update(kitchen=states[k],testLoad=True)
+            if k in knobs:row.update(knobStep=knobs[k][0],knobResult=knobs[k][1])
+        return data
+    camera.frames=tagged
+    return list(states)

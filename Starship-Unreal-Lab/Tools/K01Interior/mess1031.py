@@ -1,8 +1,8 @@
 """Keep the shipped sources frozen; generate the private 1031 overlays at build time."""
 import shutil
 
-def stage(here,out,source,cpp):
-    dest=out/"client"/"runtime"
+def stage(here,out,source,cpp,dest=None):
+    dest=dest or out/"client"/"runtime"
     dest.mkdir(exist_ok=True)
     for name in ("WayfarerLighting.cpp","WayfarerKestrelHelm.cpp","HelmInstallAudit.inl"):
         shutil.copyfile(source/name,dest/name)

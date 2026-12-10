@@ -13,6 +13,8 @@ TEMP = Path(os.environ["LOCALAPPDATA"]) / "Temp"
 sys.path.insert(0, str(PERF))
 from build_perf_client import build_perf_exe
 
+KITCHEN=os.getenv("K01_APPLIANCE")=="1"
+CLIENT=OUT/("client1034" if KITCHEN else "client")
 if __name__ == "__main__":
     source = HERE / ("runtime1030" if os.getenv("K01_ROUND") in ("1030","1031","1032") else "runtime")
     extra={}
@@ -24,19 +26,22 @@ if __name__ == "__main__":
         data=base.read_text(encoding="utf8")
         mark="    if(auto* Lid=ServiceToolsLid.Get()){"
         assert data.count(mark)==1
-        extra[key]=OUT/"client"/base.name
+        extra[key]=CLIENT/base.name
         extra[key].parent.mkdir(exist_ok=True,parents=True)
         extra[key].write_text(data.replace(mark,(HERE/"cargo_update.inl").read_text()+mark),encoding="utf8")
     if OUT.name in ("K01Interior1031","K01Interior1032"):
         from mess1031 import stage
-        source=stage(HERE,OUT,source,extra[key])
+        source=stage(HERE,OUT,source,extra[key],dest=CLIENT/"runtime")
         if OUT.name=="K01Interior1032":
             import mess1032
             mess1032.stage(HERE,source,extra[key])
+    if KITCHEN:
+        import galley1034
+        galley1034.stage(HERE,source,extra,key)
     result = build_perf_exe(
         LAB, source / "HelmInstallAudit.inl", Path("C:/Program Files/Epic Games/UE_5.8/Engine"),
         TEMP / "WayfarerPackaging/20261031-182805-0c5b8b53",
-        TEMP / "ZGHelmPerfProbe", OUT / "client",
+        TEMP / "ZGHelmPerfProbe", CLIENT,
         dry_run="--check" in sys.argv,
         extra={**extra,
             "WayfarerRuntime/Public/WayfarerCabinPresentation.h": source / "WayfarerCabinPresentation.h",
