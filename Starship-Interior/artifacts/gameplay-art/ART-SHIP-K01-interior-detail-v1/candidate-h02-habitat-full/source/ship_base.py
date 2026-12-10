@@ -1,6 +1,6 @@
 """Reference scene of one Kestrel bay, generated from the import source. Reusable for any X range.
 
-blender --background --factory-startup --python ship_base.py -- <out.blend> <x0> <x1> <report.json>
+blender --background --factory-startup --python ship_base.py -- <out.blend> <x0> <x1> <report.json> [client-state.json]
     e.g.  ... -- K01-HAB-BASE.blend -300 600 base-report.json      (habitat)
           ... -- K01-HOLD-BASE.blend -720 -280 base-report.json    (hold; next order)
 
@@ -78,7 +78,7 @@ def group_of(row):
     return parts[1] if len(parts) > 2 else "Kestrel root"
 
 
-def build(out, x0, x1, report):
+def build(out, x0, x1, report, client=None):
     for obj in list(bpy.data.objects):
         bpy.data.objects.remove(obj, do_unlink=True)
     for coll in list(bpy.data.collections):
@@ -135,6 +135,36 @@ def build(out, x0, x1, report):
                 obj["ship_pose_leaf"], obj["ship_pose_closed_offset"] = pose["leaf"], pose["closedOffset"]
                 obj["ship_pose_open_offset"] = pose["openOffset"]
                 posed[obj.name] = pose
+    # Optional: what the client shows today instead (client_state.py). Listed parts are tagged; their keep-out
+    # boxes and the extra zones become wire boxes that are never rendered. No base mesh is altered by this.
+    state = json.loads(Path(client).read_text(encoding="utf8")) if client else None
+    tagged = 0
+    if state:
+        keep = bpy.data.collections.new("client keep-out (not in the manifest; boxes only)")
+        root.children.link(keep)
+        keep.hide_render = True
+
+        def wire(name, lo, hi, note):
+            lo, hi = from_ship(lo), from_ship(hi)
+            lo, hi = np.minimum(lo, hi), np.maximum(lo, hi)
+            corners = [(x, y, z) for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])]
+            faces = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
+            mesh = bpy.data.meshes.new(name)
+            mesh.from_pydata(corners, [], faces)
+            box = bpy.data.objects.new(name, mesh)
+            box.display_type, box.hide_render = "WIRE", True
+            box.visible_camera = False
+            box["client_keep_out"], box["client_note"] = True, note
+            keep.objects.link(box)
+        for pid, row in state["parts"].items():
+            name = f"{pid} | {row['name']}"
+            if name in bpy.data.objects:
+                bpy.data.objects[name]["ship_client_state"] = row["state"]
+                tagged += 1
+                wire(f"keep-out | {pid}", row["keepOutMin"], row["keepOutMax"], row["state"])
+        for zone in state["zones"]:
+            wire("keep-out | zone | " + zone["name"][:40], zone["lo"], zone["hi"], zone["kind"])
+        scene["ship_client_state"] = Path(client).name
     bpy.context.view_layer.update()
     scene["ship_frame"] = "Blender (x, y, z) = ship (X, -Y, Z) cm; +X nose; ship +Y starboard"
     scene["ship_x_range"] = [x0, x1]
@@ -174,6 +204,8 @@ def build(out, x0, x1, report):
         labels=sum(b["list"] == "labels" for b in boxes), triangles=sum(b["triangles"] for b in boxes),
         triangleCountMismatches=[b["object"] for b in boxes if b["triangles"] != b["manifestTriangles"]],
         materials=sorted(made), slotOrderNotes=slot_notes,
+        clientState=dict(file=Path(client).name, sha256=digest(client), taggedObjects=tagged,
+                         zones=len(state["zones"])) if state else None,
         maxBoxDifferenceCm=round(worst, 5),
         objectsOver0p01Cm=[dict(object=b["object"], maxDifferenceCm=b["maxDifferenceCm"]) for b in boxes
                            if b["maxDifferenceCm"] > 0.01],
@@ -187,4 +219,5 @@ def build(out, x0, x1, report):
 
 if __name__ == "__main__":
     rest = sys.argv[sys.argv.index("--") + 1:]
-    build(Path(rest[0]).resolve(), float(rest[1]), float(rest[2]), Path(rest[3]).resolve())
+    build(Path(rest[0]).resolve(), float(rest[1]), float(rest[2]), Path(rest[3]).resolve(),
+          Path(rest[4]).resolve() if len(rest) > 4 else None)

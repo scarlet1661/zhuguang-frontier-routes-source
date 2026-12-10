@@ -1,0 +1,120 @@
+"""Cook only add-on meshes. The staged R34 client already supplies the referenced finishes."""
+import json
+import os
+from pathlib import Path
+import shutil
+import sys
+import tempfile
+from build import LAB, HERE, OUT
+
+sys.path.insert(0, str(LAB/"Tools/K01HelmIntegration/offline"))
+import r34_native as baseline
+from Workflow.builds import load, write, digest
+from Workflow.resource_budget import reserve, acceptance_session
+
+R34 = baseline.OUT
+PACKS = {"H": ("Habitat", 998), "M": ("Engineering", 996), "C": ("Cargo", 997)}
+SURFACES = {
+    "mat_0003":"E2 | bead blasted alloy", "mat_0004":"Cabin | warm grey glass-reinforced trim",
+    "mat_0012":"Cabin | champagne anodised retainer", "mat_0027":"Cabin | compressed shadow seal",
+    "mat_0028":"Sidewall | desaturated enamel", "mat_0032":"Rebate | EPDM",
+    "mat_0081":"E2 | turned stainless", "mat_0230":"E2 | nitrile seals",
+    "mat_0232":"Cabin | warm grey glass-reinforced trim", "mat_0233":"Cabin | charcoal anodised rail",
+    "mat_0234":"Sidewall | desaturated enamel", "mat_0235":"Pedal well | bonded charcoal phenolic grit",
+    "mat_0238":"Field | directionally brushed clip steel",
+    "graphite":"K01 quadrant | graphite blue cast enamel", "amber":"E2 | amber phenolic",
+    "mat_0033":"E2 | amber phenolic",
+}
+
+def prepare(zone):
+    folder = OUT / zone
+    name, number = PACKS[zone[0]]
+    root = f"/Game/K01{name}Native"
+    catalog = load(R34/"materials-source.json")
+    materials = {}
+    for key, entry in load(folder/"materials-source.json").items():
+        code = catalog[SURFACES[key]]["code"]
+        materials[entry["code"]] = "/Game/K01HelmNative/Materials/MI_" + code[2:]
+    modules = load(folder/"runtime.json")["modules"]
+    objects = load(folder/"source-map.json")["objects"]
+    for row in modules:
+        row["asset"] = root + "/" + row["asset"].split("/")[-1]
+        boxes = [o["nativeBounds"] for o in objects if o["module"] == row["name"]]
+        row["bounds"] = [[fn(b[side][i]*sign for b in boxes for side in (0,1))
+                          for i,sign in enumerate([1,-1,1])] for fn in (min,max)]
+    write(folder/"spec.json",dict(root=root, modules=modules, materials=materials,
+         container=f"K01{name}Native_{number}_P"))
+
+def package(host, zone):
+    folder = OUT / zone
+    pkg = folder / "pack"
+    pkg.mkdir(exist_ok=True)
+    spec = load(folder/"spec.json")
+    cooked = host.host/"Saved/Cooked/Windows"
+    meta = cooked/"K01Native/Metadata"
+    name = spec["container"]
+    source = cooked/"K01Native/Content"/spec["root"].split("/")[-1]
+    files = sorted(f for f in source.rglob("*") if f.is_file())
+    expected = {r["asset"].split(".")[-1] for r in spec["modules"]}
+    if {f.stem for f in files if f.suffix==".uasset"} != expected:
+        raise ValueError(f"Cooked set mismatch {zone}")
+    for listing,virtual in [("io","K01Native"),("pak","WayfarerCandidate")]:
+        lines = [f'"{f}" "../../../{virtual}/{f.relative_to(cooked/"K01Native").as_posix()}"' for f in files]
+        (pkg/(listing+".txt")).write_text("\n".join(lines)+"\n", encoding="utf8")
+    with tempfile.TemporaryDirectory(dir=pkg) as temp:
+        fresh = Path(temp)
+        commands = pkg/"commands.txt"
+        commands.write_text(f'-Output="{fresh/(name+".utoc")}" -ContainerName={name} -ResponseFile="{pkg/"io.txt"}"\n', encoding="utf8")
+        host.run(zone+"-io",[host.unrealpak,host.project,f"-CreateGlobalContainer={fresh/'global.utoc'}",
+            f"-CookedDirectory={cooked}",f"-Commands={commands}",f"-ScriptObjects={meta/'scriptobjects.bin'}",
+            f"-PackageStoreManifest={meta/'packagestore.manifest'}","-unattended","-notraceserver"])
+        host.run(zone+"-pak",[host.unrealpak,fresh/(name+".pak"),f"-Create={pkg/'pak.txt'}","-unattended","-notraceserver"])
+        paths = [name+ext for ext in (".pak",".utoc",".ucas")]
+        for p in paths:
+            os.replace(fresh/p,pkg/p)
+    write(folder/"cooked.json",dict(files={p:digest(pkg/p) for p in paths}, glb=digest(folder/"K01-helm.glb"),
+                                    modules=len(expected), audit=load(OUT/"imported.json")[zone]))
+
+def worker(zones):
+    with tempfile.TemporaryDirectory(prefix="zone-cook-",dir=OUT) as scratch:
+        baseline.OUT = Path(scratch)
+        try:
+            cook_zones(zones)
+        finally:
+            logs = baseline.OUT/"logs"
+            if logs.exists():
+                shutil.copytree(logs, OUT/"logs"/("-".join(zones)), dirs_exist_ok=True)
+
+def cook_zones(zones):
+    host = baseline.private_host()
+    host.env["K01_NATIVE_OUT"] = str(OUT)
+    for subdir in ["Materials", "Textures"]:
+        source = R34/"host/Content/K01HelmNative"/subdir
+        dest = host.host/"Content/K01HelmNative"/subdir
+        if not dest.exists():
+            shutil.copytree(source,dest)
+    config = host.host/"Config/DefaultGame.ini"
+    settings = config.read_text().split("+DirectoriesToAlwaysCook")[0]
+    for zone in zones:
+        prepare(zone)
+        root = load(OUT/zone/"spec.json")["root"]
+        settings += f'+DirectoriesToAlwaysCook=(Path="{root}")\n'
+    config.write_text(settings,encoding="utf8")
+    write(OUT/"zones.json", zones)
+    old = (OUT/"imported.json").stat().st_mtime_ns if (OUT/"imported.json").exists() else 0
+    host.run("import",[host.engine,host.project,"-run=pythonscript",f"-script={HERE/'ue_zone.py'}","-NoShaderCompile",*host.flags])
+    if (OUT/"imported.json").stat().st_mtime_ns <= old:
+        raise RuntimeError("Missing new Unreal import receipt")
+    host.run("cook",[host.engine,host.project,"-run=cook","-targetplatform=Windows","-NoZenStore","-unversioned",*host.flags])
+    for zone in zones:
+        package(host,zone)
+
+if __name__ == "__main__":
+    step = sys.argv[1]
+    if "--worker" in sys.argv:
+        worker(step.split("-"))
+    else:
+        (OUT/"logs").mkdir(exist_ok=True)
+        baseline.__file__ = str(Path(__file__).resolve())
+        with acceptance_session(), reserve("cook",timeout=120):
+            baseline.monitored(step, OUT/"logs")
