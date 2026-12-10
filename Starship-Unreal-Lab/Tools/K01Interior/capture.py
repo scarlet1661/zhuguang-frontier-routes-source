@@ -70,17 +70,17 @@ def mount(root,zone,anchor):
         os.link(src, root/key)
     lights = []
     if zone.startswith("H"):
-        lights = [lamp([233,249,200],[0,-.34,-1],1.7,160,78) if zone.startswith(("H02","H03","H05","H06")) else lamp([233,262,205],[0,-.15,-1],3.7,155,68)]
-        if zone.startswith(("H02","H03","H05","H06")):
+        lights = [lamp([233,249,200],[0,-.34,-1],1.7,160,78) if zone.startswith(("H02","H03","H05","H06","H07")) else lamp([233,262,205],[0,-.15,-1],3.7,155,68)]
+        if zone.startswith(("H02","H03","H05","H06","H07")):
             for y in (-132,132):
                 lights.append(lamp([-126,y,175],[-.92,0,-.49],1.3,225,84))
             lights.append(lamp([206,160,218],[0,.4,1],.6,175,120))
-        if zone.startswith(("H03","H05","H06")):
+        if zone.startswith(("H03","H05","H06","H07")):
             lights[0]=lamp([204,281,171],[0,-.48,-1],1.32,163,100)
             lights.extend([lamp([221,-215,205],[0,-1,-.45],.86,154,106),
                            lamp([-68,-145,228],[0,-1,-.15],.63,143,90),
                            lamp([219,175,205],[0,1,-.28],.63,158,96)])
-        if zone.startswith(('H03R2','H05','H06')):
+        if zone.startswith(('H03R2','H05','H06','H07')):
             lights += [lamp([302,-223,154],[0,-1,-.08],.54,143,68),
                        lamp([140,-219,177],[-.68,-.68,.47],.92,149,66),
                        lamp([197,202,184],[0,1,-.15],.75,139,96)]

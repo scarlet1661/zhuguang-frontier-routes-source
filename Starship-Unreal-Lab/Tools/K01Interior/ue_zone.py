@@ -25,7 +25,7 @@ for zone in json.loads((out/"zones.json").read_bytes()):
     folder = out / zone
     spec = json.loads((folder/"spec.json").read_bytes())
     materials = {}
-    for finish in ("Mess1031","Wood1031","Enamel1032","Basin1032","Linen1032"):
+    for finish in ("Satin1033","Mess1031","Wood1031","Enamel1032","Basin1032","Linen1032"):
         if spec["root"]+"/MI_"+finish not in spec["materials"].values():continue
         root=spec["root"]
         assets=ue.AssetToolsHelpers.get_asset_tools()

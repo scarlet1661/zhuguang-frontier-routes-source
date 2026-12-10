@@ -36,6 +36,11 @@ def prepare(zone):
     catalog = load(R34/"materials-source.json")
     materials = {}
     for key, entry in load(folder/"materials-source.json").items():
+        if key=="Satin1033":
+            from satin1033 import bake
+            bake(folder)
+            materials[entry["code"]]=root+"/MI_"+key
+            continue
         if key in ("Enamel1032","Basin1032","Linen1032"):
             from finishes1032 import bake
             bake(folder,key)
@@ -64,9 +69,11 @@ def prepare(zone):
         row["bounds"] = [[fn(b[side][i]*sign for b in boxes for side in (0,1))
                           for i,sign in enumerate([1,-1,1])] for fn in (min,max)]
     meta={}
-    if zone.startswith("H06"):
+    if zone.startswith(("H06","H07")):
         meta["retire"]=load(folder/"changes.json")["retire"]
-        if set(meta["retire"])!={"part_%05d"%x for x in (167,169,174,176,201,1416,1417)}:raise ValueError("unapproved galley substitution")
+        old=(167,169,174,176,201,1416,1417)
+        if zone.startswith("H07"):old+=(179,1332,1333,1343,1344,1348)
+        if sorted(meta["retire"])!=sorted("part_%05d"%x for x in old):raise ValueError("unapproved galley substitution")
     write(folder/"spec.json",dict(**meta,root=root, modules=modules, materials=materials,
          container=f"K01{name}Native_{number}_P"))
 
@@ -86,7 +93,7 @@ def package(host, zone):
         extras={"MI_Mess1031","T_Mess1031_BaseColor","T_Mess1031_ORM","T_Mess1031_Normal"}
     if spec["root"]+"/MI_Wood1031" in spec["materials"].values():
         extras.update({"MI_Wood1031","T_Wood1031_BaseColor","T_Wood1031_ORM","T_Wood1031_Normal"})
-    for finish in ("Enamel1032","Basin1032","Linen1032"):
+    for finish in ("Satin1033","Enamel1032","Basin1032","Linen1032"):
         if spec["root"]+"/MI_"+finish in spec["materials"].values():
             extras.add("MI_"+finish)
             extras.update("T_"+finish+"_"+channel for channel in ("BaseColor","ORM","Normal"))

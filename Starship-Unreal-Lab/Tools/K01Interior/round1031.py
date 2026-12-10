@@ -25,10 +25,12 @@ def plan(step,names,camera,out):
         for key in levels:camera.JOINTS[key]=camera.JOINTS["hold-500-port"]
         camera.frames=lambda keys:[dict(v,testLoad=True,singleBay=levels[v["name"]]) for v in original(keys)]
         return list(levels)
-    if take.startswith("probe"):
+    if take.startswith(("probe","utensil")):
         src=out.parents[2].parent/"交付包/Antigravity-逐光美术/K01-HAB-LOADED-MESH-PROBE/query_full_115_plus_spares.json"
         query=json.loads(src.read_bytes())
         query.update(readback=True,partIds=["part_%05d"%i for i in range(160,201)],cabinComponents=[],maxVerticesPerMesh=240000)
+        if take=='utensil':
+            query["partIds"]=["part_%05d"%i for i in [167,172,177,178,179,198,199,200,*range(1325,1356),*range(1400,1418)]]
         write=camera.helm.write
         def fixture(p,v):
             if p.name=="helm-views.json":write(p.with_name("hab-mesh-probe-query.json"),query)

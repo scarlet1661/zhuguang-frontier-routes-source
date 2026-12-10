@@ -2,7 +2,25 @@
 from round1031 import plan as previous
 
 def plan(step,names,camera,out):
-    previous("trim",names,camera,out)
+    if step.startswith("clearances"):
+        camera.JOINTS.update({
+          'spout-down':([-30,-242,152],[-31,-264,105],80),
+          'wall-gap':([-53,-287,142],[-103,-290,122],62),
+          'handle-gap':([-82,-219,150],[-115,-244,118],79)})
+        return ['spout-down','wall-gap','handle-gap']
+    if step.startswith("fitting"):
+        camera.JOINTS.update({
+          'grip-above':([-111,-171,161],[-108,-230,116],58),
+          'valve-side':([19,-240,125],[-21,-288,115],44),
+          'hang-detail':([-84,-245,131],[-92,-299,130],49),
+          'lid-detail':([-89,-185,146],[-124,-225,120],42),
+          'aerator':([-61,-230,114],[-32.59,-260.5,131],39),
+          'shelf':([-74,-217,147],[-119,-272,125],55)})
+        return ['grip-above','valve-side','hang-detail','lid-detail','aerator','shelf']
+    if step.startswith("utensil"):
+        previous(step,names,camera,out)
+    else:
+        previous("trim",names,camera,out)
     camera.JOINTS.update({"rail-front":([116,-194,121],[24,-253,78],51),"rail-end":([60,-161,98],[26,-261,79],45),"bowl":([6,-193,162],[-29,-246,100],57),"enamel":([13,-104,164],[-68,-215,185],68)})
     actions={"dial-home":(257.5,0,4),"dial-page":(257.5,1,14),
              "dial-gap":(263.2,1,-1),"dial-dim":(268.9,-1,13),
@@ -19,6 +37,16 @@ def plan(step,names,camera,out):
                 if step:frame.update(wheelStep=step,wheelResult=result)
         return data
     camera.frames=tagged
+    if step.startswith("utensil"):
+        camera.JOINTS.update({
+          "tap":([25,-179,143],[-24,-277,126],47),
+          "spout":([-58,-193,114],[-27,-265,133],42),
+          "saucepan":([-54,-146,144],[-115,-229,118],49),
+          "utensils":([-54,-190,131],[-77,-294,131],52),
+          "canisters":([-59,-182,131],[-118,-275,123],44),
+          "rack":([-53,-174,141],[-24,-246,107],49),
+          "galley-left":([-135,-152,148],[-35,-283,122],57)})
+        return ['hab-80-port','galley-front','sink-detail','tap','spout','saucepan','utensils','canisters','rack','galley-left','bowl','pilot-workspace-clean']
     if step.startswith("joints"):
         checks={"valance":([-116,-159,170],[-123,-226,219],54),
                 "soap-end":([-88,-208,149],[6,-300,133],51),
