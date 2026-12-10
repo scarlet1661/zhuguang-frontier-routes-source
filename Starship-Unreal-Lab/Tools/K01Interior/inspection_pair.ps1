@@ -14,10 +14,18 @@ function New-InspectionPair($file,$oldDir,$newDir,$oldName,$newName,$rows) {
     $y=60
     foreach ($row in $rows) {
         $x=16
+        $index=0
         foreach ($d in @($oldDir,$newDir)) {
-            $img=[Drawing.Image]::FromFile((Join-Path $d ($row[0]+'.png')))
+            $key=if ($row[0] -is [array]) {$row[0][$index]} else {$row[0]}
+            $index+=1
+            $img=[Drawing.Image]::FromFile((Join-Path $d ($key+'.png')))
             if ($img.Width -ne 1920 -or $img.Height -ne 1080) {throw $row[0]}
-            $g.DrawImage($img,$x,$y,800,450)
+            if ($row.Count -gt 3) {
+                $region=[Drawing.Rectangle]::new($row[3][0],$row[3][1],800,450)
+                $g.DrawImage($img,[Drawing.Rectangle]::new($x,$y,800,450),$region,[Drawing.GraphicsUnit]::Pixel)
+            } else {
+                $g.DrawImage($img,$x,$y,800,450)
+            }
             $img.Dispose()
             foreach($rect in $row[2]) {
                 $box=[Drawing.Rectangle]::new($x+$rect[0],$y+$rect[1],$rect[2],$rect[3])

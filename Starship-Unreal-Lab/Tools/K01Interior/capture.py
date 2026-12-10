@@ -49,7 +49,7 @@ def lamp(p, direction, cd, radius, width):
 
 def mount(root,zone,anchor):
     # Reuse the previous private build for unchanged zones, including its verified containers.
-    if OUT.name=="K01Interior1031" and zone in ("M02R2","C02","H03R2"):
+    if OUT.name in ("K01Interior1031","K01Interior1032") and zone in ("M02R2","C02","H03R2"):
         source=OUT.with_name("K01Interior1030")/zone
         (OUT/zone/"pack").mkdir(exist_ok=True,parents=True)
         files=["spec.json","cooked.json"]+["pack/"+p for p in load(source/"cooked.json")["files"]]
@@ -70,17 +70,17 @@ def mount(root,zone,anchor):
         os.link(src, root/key)
     lights = []
     if zone.startswith("H"):
-        lights = [lamp([233,249,200],[0,-.34,-1],1.7,160,78) if zone.startswith(("H02","H03","H05")) else lamp([233,262,205],[0,-.15,-1],3.7,155,68)]
-        if zone.startswith(("H02","H03","H05")):
+        lights = [lamp([233,249,200],[0,-.34,-1],1.7,160,78) if zone.startswith(("H02","H03","H05","H06")) else lamp([233,262,205],[0,-.15,-1],3.7,155,68)]
+        if zone.startswith(("H02","H03","H05","H06")):
             for y in (-132,132):
                 lights.append(lamp([-126,y,175],[-.92,0,-.49],1.3,225,84))
             lights.append(lamp([206,160,218],[0,.4,1],.6,175,120))
-        if zone.startswith(("H03","H05")):
+        if zone.startswith(("H03","H05","H06")):
             lights[0]=lamp([204,281,171],[0,-.48,-1],1.32,163,100)
             lights.extend([lamp([221,-215,205],[0,-1,-.45],.86,154,106),
                            lamp([-68,-145,228],[0,-1,-.15],.63,143,90),
                            lamp([219,175,205],[0,1,-.28],.63,158,96)])
-        if zone.startswith(('H03R2','H05')):
+        if zone.startswith(('H03R2','H05','H06')):
             lights += [lamp([302,-223,154],[0,-1,-.08],.54,143,68),
                        lamp([140,-219,177],[-.68,-.68,.47],.92,149,66),
                        lamp([197,202,184],[0,1,-.15],.75,139,96)]
@@ -99,7 +99,7 @@ def mount(root,zone,anchor):
                     lights.append(lamp([-863,sign*155,50],[0,sign*.86,-.71],.18 if sign<0 else .77,108,106))
     key = CONTENT+"Vessels/K01/interior-"+name.lower()+".json"
     write(root/key, {"schema":"k01-interior-pack/1","id":zone,"anchorOrigin":anchor,
-                     "modules":spec["modules"],"lamps":lights})
+                     "modules":spec["modules"],"lamps":lights,**({"retire":spec["retire"]} if spec.get("retire") else {})})
     payload[key] = digest(root/key)
     return payload
 
@@ -135,6 +135,9 @@ def worker(step):
         names = [k for k in names if k.startswith("aft") or k=="hold-service"]
     if step.startswith("detail"):
         names = [k for k in EXTRA if k not in ("airlock-in","airlock-back","aft-tool","aft-door","aft-ceiling")]
+    if OUT.name=="K01Interior1032":
+        from round1032 import plan
+        names=plan(step,names,camera,OUT)
     if OUT.name=="K01Interior1031":
         from round1031 import plan
         names=plan(step,names,camera,OUT)

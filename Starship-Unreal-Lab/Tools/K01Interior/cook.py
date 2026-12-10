@@ -36,6 +36,11 @@ def prepare(zone):
     catalog = load(R34/"materials-source.json")
     materials = {}
     for key, entry in load(folder/"materials-source.json").items():
+        if key in ("Enamel1032","Basin1032","Linen1032"):
+            from finishes1032 import bake
+            bake(folder,key)
+            materials[entry["code"]]=root+"/MI_"+key
+            continue
         if key=="wood1031":
             from board1031 import bake
             bake(folder)
@@ -58,7 +63,11 @@ def prepare(zone):
         boxes = [o["nativeBounds"] for o in objects if o["module"] == row["name"]]
         row["bounds"] = [[fn(b[side][i]*sign for b in boxes for side in (0,1))
                           for i,sign in enumerate([1,-1,1])] for fn in (min,max)]
-    write(folder/"spec.json",dict(root=root, modules=modules, materials=materials,
+    meta={}
+    if zone.startswith("H06"):
+        meta["retire"]=load(folder/"changes.json")["retire"]
+        if set(meta["retire"])!={"part_%05d"%x for x in (167,169,174,176,201,1416,1417)}:raise ValueError("unapproved galley substitution")
+    write(folder/"spec.json",dict(**meta,root=root, modules=modules, materials=materials,
          container=f"K01{name}Native_{number}_P"))
 
 def package(host, zone):
@@ -77,8 +86,13 @@ def package(host, zone):
         extras={"MI_Mess1031","T_Mess1031_BaseColor","T_Mess1031_ORM","T_Mess1031_Normal"}
     if spec["root"]+"/MI_Wood1031" in spec["materials"].values():
         extras.update({"MI_Wood1031","T_Wood1031_BaseColor","T_Wood1031_ORM","T_Wood1031_Normal"})
-    if {f.stem for f in files if f.suffix==".uasset"} != expected|extras:
-        raise ValueError(f"Cooked set mismatch {zone}")
+    for finish in ("Enamel1032","Basin1032","Linen1032"):
+        if spec["root"]+"/MI_"+finish in spec["materials"].values():
+            extras.add("MI_"+finish)
+            extras.update("T_"+finish+"_"+channel for channel in ("BaseColor","ORM","Normal"))
+    assets={f.stem for f in files if f.suffix==".uasset"}
+    if assets != expected|extras:
+        raise ValueError(f"Cooked set mismatch {zone}: {assets ^ (expected|extras)}")
     for listing,virtual in [("io","K01Native"),("pak","WayfarerCandidate")]:
         lines = [f'"{f}" "../../../{virtual}/{f.relative_to(cooked/"K01Native").as_posix()}"' for f in files]
         (pkg/(listing+".txt")).write_text("\n".join(lines)+"\n", encoding="utf8")
