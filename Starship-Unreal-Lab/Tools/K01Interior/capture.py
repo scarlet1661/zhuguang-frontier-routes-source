@@ -93,6 +93,19 @@ def mount(root,zone,anchor):
                    internal(3,[-28,-211.3,86.72],[0,-1,-.83],.77,106,24,[1,.92,.8])]
         for idx,x in [(4,-102.65),(5,-27.35)]:
             lights.append(internal(idx,[x,-228.68,206.21],[0,-.71,-1],.132,52,41,[1,.9,.76]))
+        if zone.startswith("H08R3DHab14"):
+            for unit in lights:
+                pos=unit['centre']
+                if pos[2]==226 and pos[1]==0:
+                    unit.update(cd=.76,width=133,radius=178,rgb=[.89,.943,1.0])
+                if pos==[221,-215,205]:
+                    unit.update(cd=1.06,width=123,rgb=[1,.864,.686])
+                if pos==[204,281,171]:
+                    unit.update(cd=1.10,width=114)
+            lights += [lamp([271,148,98],[.1,.98,-.79],.76,183,100),
+                       lamp([-88,145,180],[-1,.36,-.24],.81,166,89)]
+            if zone=='H08R3DHab14F':
+                lights.append(lamp([232,195,68],[0,1,-.12],.56,153,80))
     elif zone.startswith("H08R"):
         lights += [lamp([-129.9,-223,62],[.84,-.21,-.68],.14,63,7),
                    lamp([-28,-211.3,86.72],[0,-1,-.61],.59,115,26)]

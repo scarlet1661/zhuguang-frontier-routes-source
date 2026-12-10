@@ -36,6 +36,11 @@ def prepare(zone):
     catalog = load(R34/"materials-source.json")
     materials = {}
     for key, entry in load(folder/"materials-source.json").items():
+        if key in ("Deck1036","Ivory1036","Anodic1036","Twill1036","Canvas1036",):
+            from finishes1036 import bake
+            bake(folder,key)
+            materials[entry["code"]]=root+"/MI_"+key
+            continue
         if key in ("Coat1035","Glaze1035","Tin1035"):
             from finishes1035 import bake
             bake(folder,key)
@@ -82,6 +87,9 @@ def prepare(zone):
         old=(167,169,174,176,201,1416,1417)
         if zone.startswith(("H07","H08")):old+=(179,1332,1333,1343,1344,1348)
         if zone.startswith("H08"):old+=(162,168,170,172,173,175,178,202,203,1334,1336,1337,1338,1339,1340,1341,*range(1385,1401),*range(1418,1422))
+        if zone.startswith("H08R3DHab14"):old+=(160,161,1296,1297,1298,1307,1308,1309,1310)
+        if zone in ("H08R3DHab14D","H08R3DHab14E","H08R3DHab14F"):old+=tuple(range(1937,1942))
+        if zone=="H08R3DHab14F":old+=(1360,1361)
         if sorted(meta["retire"])!=sorted("part_%05d"%x for x in old):raise ValueError("unapproved galley substitution")
     write(folder/"spec.json",dict(**meta,root=root, modules=modules, materials=materials,
          container=f"K01{name}Native_{number}_P"))
@@ -102,7 +110,7 @@ def package(host, zone):
         extras={"MI_Mess1031","T_Mess1031_BaseColor","T_Mess1031_ORM","T_Mess1031_Normal"}
     if spec["root"]+"/MI_Wood1031" in spec["materials"].values():
         extras.update({"MI_Wood1031","T_Wood1031_BaseColor","T_Wood1031_ORM","T_Wood1031_Normal"})
-    for finish in ("Coat1035","Glaze1035","Tin1035","Satin1033","Enamel1032","Basin1032","Linen1032"):
+    for finish in ("Deck1036","Ivory1036","Anodic1036","Twill1036","Canvas1036","Coat1035","Glaze1035","Tin1035","Satin1033","Enamel1032","Basin1032","Linen1032"):
         if spec["root"]+"/MI_"+finish in spec["materials"].values():
             extras.add("MI_"+finish)
             extras.update("T_"+finish+"_"+channel for channel in ("BaseColor","ORM","Normal"))

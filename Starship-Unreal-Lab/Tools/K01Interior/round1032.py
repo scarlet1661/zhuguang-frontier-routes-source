@@ -2,6 +2,22 @@
 from round1031 import plan as previous
 
 def plan(step,names,camera,out):
+    if step.startswith('reach36-'):
+        views={
+            'threshold':([172,4,58],[40,0,1.7],73),
+            'rack':([-64,128,154],[-191,185,140],59),
+            'bracket':([-88,-56,114],[-189,-132,94],48),
+            'foot':([228,48,87],[231,191,45],62),
+            'curtain':([213,-97,102],[313,-177,97],73),
+            'console':([209,154,133],[240,286,146],53)}
+        if 'Hab14E-' in step or 'Hab14F-' in step or '-H08R3D-' in step:
+            views['truss']=([238,209,38],[186,291,56],70)
+            views['truss-right']=([225,213,40],[274,291,55],70)
+        camera.JOINTS.update(views)
+        return list(views)
+    if step.startswith('doors36-'):
+        import round1030
+        return round1030.plan(step,names,camera,out)
     if step.startswith(('appliance','doors8','controls8')):
         from round1034 import plan as galley
         return galley(step,names,camera,out)
