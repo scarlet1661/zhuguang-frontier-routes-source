@@ -13,7 +13,11 @@ target_sections=('/Script/Engine.RendererSettings','/Script/WindowsTargetPlatfor
 match_sections=re.findall(r'^\[([^\]\r\n]+)\][^\n]*\n([^\[]*)',client_ini,re.M)
 matched={name:body.strip() for name,body in match_sections if name in target_sections}
 if len(matched)!=len(target_sections):raise RuntimeError('Missing Shipping renderer settings')
-(host/'Config/DefaultEngine.ini').write_text('\n\n'.join(f'[{k}]\n{matched[k]}' for k in target_sections)+'\n',encoding='utf8')
+# [Zen] AutoLaunch=False: with the engine default (true) every editor process runs `zen.exe service status` once in
+# FZenServiceInstance::Initialize (UE 5.8 ZenServerInterface.cpp), a short-lived child with a TCP connection that the
+# round guard rightly stops on. False selects [Zen.ConnectExisting] (localhost:8558, what -NoZenAutoLaunch already asks
+# for) and skips that probe; the private host never launches or manages a storage server.
+(host/'Config/DefaultEngine.ini').write_text('\n\n'.join(f'[{k}]\n{matched[k]}' for k in target_sections)+'\n\n[Zen]\nAutoLaunch=False\n',encoding='utf8')
 (host/'Config/DefaultGame.ini').write_text('[/Script/UnrealEd.ProjectPackagingSettings]\nbUseIoStore=True\nbUseZenStore=False\nbShareMaterialShaderCode=False\nbSharedMaterialNativeLibraries=False\n+DirectoriesToAlwaysCook=(Path="/Game/K01HelmNative")\n',encoding='utf8')
 ue=Path('C:/Program Files/Epic Games/UE_5.8/Engine/Binaries/Win64')
 engine=ue/'UnrealEditor-Cmd.exe';unrealpak=ue/'UnrealPak.exe'
