@@ -25,6 +25,32 @@ for zone in json.loads((out/"zones.json").read_bytes()):
     folder = out / zone
     spec = json.loads((folder/"spec.json").read_bytes())
     materials = {}
+    for finish in ("Mess1031","Wood1031"):
+        if spec["root"]+"/MI_"+finish not in spec["materials"].values():continue
+        root=spec["root"]
+        assets=ue.AssetToolsHelpers.get_asset_tools()
+        edit=ue.MaterialEditingLibrary
+        mi=assets.create_asset("MI_"+finish,root,ue.MaterialInstanceConstant,ue.MaterialInstanceConstantFactoryNew())
+        edit.set_material_instance_parent(mi,library.load_asset("/Game/K01HelmNative/Materials/M_Cabin_CoatBON"))
+        for channel in ("BaseColor","ORM","Normal"):
+            name="T_"+finish+"_"+channel
+            task=ue.AssetImportTask()
+            task.filename=str(folder/(name+".png"))
+            task.destination_path=root
+            task.destination_name=name
+            task.automated=True
+            task.save=False
+            assets.import_asset_tasks([task])
+            tex=library.load_asset(root+"/"+name)
+            tex.set_editor_property("srgb",channel=="BaseColor")
+            if channel!="BaseColor":
+                tex.set_editor_property("compression_settings",ue.TextureCompressionSettings.TC_MASKS if channel=="ORM" else ue.TextureCompressionSettings.TC_NORMALMAP)
+            tex.modify()
+            if not library.save_loaded_asset(tex,False):raise RuntimeError(name)
+            edit.set_material_instance_texture_parameter_value(mi,channel,tex)
+            if edit.get_material_instance_texture_parameter_value(mi,channel)!=tex:raise RuntimeError(channel)
+        edit.update_material_instance(mi)
+        if not library.save_loaded_asset(mi,False):raise RuntimeError(root)
     for key, path in spec["materials"].items():
         mat = library.load_asset(path)
         if not isinstance(mat, ue.MaterialInstanceConstant):

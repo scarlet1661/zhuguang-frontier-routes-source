@@ -1,0 +1,46 @@
+import round1030, json, shutil
+def plan(step,names,camera,out):
+    take=step.split("-")[0]
+    if take.startswith(("doors","trace","walk")):return round1030.plan(step,names,camera,out)
+    original=camera.frames
+    names=round1030.plan("fit",names,camera,out)
+    views={
+       "meal-oblique":([141,178,151],[241,287,122],53),
+       "meal-empty":([239,158,128],[242,288,124],54),
+       "meal-loaded":([239,158,128],[242,288,124],54),
+       "sink-detail":([41,-123,154],[-42,-228,115],69),
+       "load-near":([-491,112,173],[-428,192,95],52),
+       "meal-under":([213,196,94],[243,288,109],57),
+       "galley-front":([-60,-90,141],[-67,-210,116],88),
+       "load-seated":([-425,106,124],[-428,215,95],41)}
+    camera.JOINTS.update(views)
+    states={"meal-empty":False,"meal-loaded":True,"load-near":True,"load-seated":True}
+    frames=camera.frames
+    camera.frames=lambda keys:[dict(v,testLoad=states[v["name"]]) if v["name"] in states else v for v in frames(keys)]
+    if take.startswith("trim"):
+        camera.JOINTS.update({"board-check":([-44,-193,176],[-47,-233,108],58),"glass-check":([238,201,121],[242,286,108],50)})
+        return ["hab-80-port","hab-250-starboard","mess-seat","meal-oblique","sink-detail","galley-front","board-check","glass-check","meal-empty","meal-loaded","unloaded-port"]
+    if take.startswith("partial"):
+        levels={f"partial{v}":v for v in range(9)}
+        for key in levels:camera.JOINTS[key]=camera.JOINTS["hold-500-port"]
+        camera.frames=lambda keys:[dict(v,testLoad=True,singleBay=levels[v["name"]]) for v in original(keys)]
+        return list(levels)
+    if take.startswith("probe"):
+        src=out.parents[2].parent/"交付包/Antigravity-逐光美术/K01-HAB-LOADED-MESH-PROBE/query_full_115_plus_spares.json"
+        query=json.loads(src.read_bytes())
+        query.update(readback=True,partIds=["part_%05d"%i for i in range(160,201)],cabinComponents=[],maxVerticesPerMesh=240000)
+        write=camera.helm.write
+        def fixture(p,v):
+            if p.name=="helm-views.json":write(p.with_name("hab-mesh-probe-query.json"),query)
+            write(p,v)
+        camera.helm.write=fixture
+        observe=camera.helm.observe
+        def save_probe(exe,height,views,port):
+            observe(exe,height,views,port)
+            files=list((camera.helm.CLIENT/"WayfarerCandidate/Automation/Verification").glob("save_package_*/hab-mesh-probe-output.json"))
+            assert len(files)==1,files
+            shutil.copyfile(files[0],out/step/"geometry.json")
+        camera.helm.observe=save_probe
+        return ["mess-seat"]+list(views)
+    if take.startswith("draft"):return ["mess-seat","hab-250-starboard","hab-80-port","loaded-starboard"]+list(views)
+    return [k for k in names if not k.startswith(("empty-","loaded-","unloaded-"))]+[k for k in views if k not in states]+list(states)+[k for k in names if k.startswith(("empty-","loaded-","unloaded-"))]

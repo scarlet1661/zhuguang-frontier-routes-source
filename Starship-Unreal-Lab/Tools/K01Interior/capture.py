@@ -48,6 +48,15 @@ def lamp(p, direction, cd, radius, width):
     return dict(centre=p,direction=direction,rgb=[1,.925,.815],cd=cd,radius=radius,width=width,height=9)
 
 def mount(root,zone,anchor):
+    # Reuse the previous private build for unchanged zones, including its verified containers.
+    if OUT.name=="K01Interior1031" and zone in ("M02R2","C02","H03R2"):
+        source=OUT.with_name("K01Interior1030")/zone
+        (OUT/zone/"pack").mkdir(exist_ok=True,parents=True)
+        files=["spec.json","cooked.json"]+["pack/"+p for p in load(source/"cooked.json")["files"]]
+        for rel in files:
+            dst=OUT/zone/rel
+            if not dst.exists():os.link(source/rel,dst)
+            if digest(dst)!=digest(source/rel):raise ValueError("Unexpected base "+zone+"/"+rel)
     spec = load(OUT/zone/"spec.json")
     record = load(OUT/zone/"cooked.json")
     name,num = PACKS[zone[0]]
@@ -61,17 +70,17 @@ def mount(root,zone,anchor):
         os.link(src, root/key)
     lights = []
     if zone.startswith("H"):
-        lights = [lamp([233,249,200],[0,-.34,-1],1.7,160,78) if zone.startswith(("H02","H03")) else lamp([233,262,205],[0,-.15,-1],3.7,155,68)]
-        if zone.startswith(("H02","H03")):
+        lights = [lamp([233,249,200],[0,-.34,-1],1.7,160,78) if zone.startswith(("H02","H03","H05")) else lamp([233,262,205],[0,-.15,-1],3.7,155,68)]
+        if zone.startswith(("H02","H03","H05")):
             for y in (-132,132):
                 lights.append(lamp([-126,y,175],[-.92,0,-.49],1.3,225,84))
             lights.append(lamp([206,160,218],[0,.4,1],.6,175,120))
-        if zone.startswith("H03"):
+        if zone.startswith(("H03","H05")):
             lights[0]=lamp([204,281,171],[0,-.48,-1],1.32,163,100)
             lights.extend([lamp([221,-215,205],[0,-1,-.45],.86,154,106),
                            lamp([-68,-145,228],[0,-1,-.15],.63,143,90),
                            lamp([219,175,205],[0,1,-.28],.63,158,96)])
-        if zone=='H03R2':
+        if zone.startswith(('H03R2','H05')):
             lights += [lamp([302,-223,154],[0,-1,-.08],.54,143,68),
                        lamp([140,-219,177],[-.68,-.68,.47],.92,149,66),
                        lamp([197,202,184],[0,1,-.15],.75,139,96)]
@@ -126,6 +135,9 @@ def worker(step):
         names = [k for k in names if k.startswith("aft") or k=="hold-service"]
     if step.startswith("detail"):
         names = [k for k in EXTRA if k not in ("airlock-in","airlock-back","aft-tool","aft-door","aft-ceiling")]
+    if OUT.name=="K01Interior1031":
+        from round1031 import plan
+        names=plan(step,names,camera,OUT)
     if OUT.name=="K01Interior1030":
         from round1030 import plan
         names=plan(step,names,camera,OUT)

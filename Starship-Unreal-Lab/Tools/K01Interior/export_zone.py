@@ -18,13 +18,13 @@ assert hashlib.file_digest(source.open("rb"), "sha256").hexdigest() == changes["
 rows = [r for r in changes["changes"] if r["action"] == "add" and not r.get("movesWith")]
 excluded = [r for r in changes["changes"] if r.get("movesWith")]
 follow={}
-if os.getenv("K01_ROUND")=="1030":
+if os.getenv("K01_ROUND") in ("1030","1031"):
     for r in excluded[:]:
         if r["movesWith"] in ("n01115","n01127"):
             rows.append(r)
             excluded.remove(r)
             follow[r["object"]]=r["movesWith"]
-if changes["ticket"]=="ZG-K01-HOLD-C01-FULL-DENSITY" and os.getenv("K01_ROUND")=="1030":
+if changes["ticket"]=="ZG-K01-HOLD-C01-FULL-DENSITY" and os.getenv("K01_ROUND") in ("1030","1031"):
     from mathutils import Matrix,Vector
     def basis(m):
         f=Matrix.Diagonal((1,-1,1,1))

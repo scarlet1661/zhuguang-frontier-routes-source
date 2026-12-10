@@ -36,6 +36,16 @@ def prepare(zone):
     catalog = load(R34/"materials-source.json")
     materials = {}
     for key, entry in load(folder/"materials-source.json").items():
+        if key=="wood1031":
+            from board1031 import bake
+            bake(folder)
+            materials[entry["code"]]=root+"/MI_Wood1031"
+            continue
+        if key=="wear1031":
+            from anodize1031 import bake
+            bake(folder)
+            materials[entry["code"]]=root+"/MI_Mess1031"
+            continue
         code = catalog[SURFACES[key]]["code"]
         materials[entry["code"]] = "/Game/K01HelmNative/Materials/MI_" + code[2:]
     modules = load(folder/"runtime.json")["modules"]
@@ -62,7 +72,12 @@ def package(host, zone):
     source = cooked/"K01Native/Content"/spec["root"].split("/")[-1]
     files = sorted(f for f in source.rglob("*") if f.is_file())
     expected = {r["asset"].split(".")[-1] for r in spec["modules"]}
-    if {f.stem for f in files if f.suffix==".uasset"} != expected:
+    extras=set()
+    if spec["root"]+"/MI_Mess1031" in spec["materials"].values():
+        extras={"MI_Mess1031","T_Mess1031_BaseColor","T_Mess1031_ORM","T_Mess1031_Normal"}
+    if spec["root"]+"/MI_Wood1031" in spec["materials"].values():
+        extras.update({"MI_Wood1031","T_Wood1031_BaseColor","T_Wood1031_ORM","T_Wood1031_Normal"})
+    if {f.stem for f in files if f.suffix==".uasset"} != expected|extras:
         raise ValueError(f"Cooked set mismatch {zone}")
     for listing,virtual in [("io","K01Native"),("pak","WayfarerCandidate")]:
         lines = [f'"{f}" "../../../{virtual}/{f.relative_to(cooked/"K01Native").as_posix()}"' for f in files]
