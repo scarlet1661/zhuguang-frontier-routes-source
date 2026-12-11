@@ -60,6 +60,9 @@ def verify(brief, revision, final):
 
 
 def tick(queue=QUEUE, sender=None):
+    # Retired by the player. A stale task must never read, reserve or send a live order.
+    if Path(queue).resolve()==Path(QUEUE).resolve():
+        return "retired"
     desk = queue.parent
     journal = desk / "后台派工"
     journal.mkdir(exist_ok=True)

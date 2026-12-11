@@ -13,7 +13,7 @@ Set-Location -LiteralPath $project
 if ($LASTEXITCODE -ne 0) { throw '登录未完成。' }
 $account = & $exe.FullName auth status --json | ConvertFrom-Json
 if (!$account.loggedIn -or $account.authMethod -ne 'claude.ai' -or $account.subscriptionType -ne 'max') {
-    throw '请使用 Max 订阅账号登录。'
+    throw '请使用《逐光》绑定的 Claude 个人订阅账号登录。'
 }
 [IO.File]::WriteAllText((Join-Path $evidence 'claude-login.confirmed'), [DateTimeOffset]::UtcNow.ToString('o'))
-Write-Output '逐光的专用 Max 登录已确认，派工程序会自动继续。'
+Write-Output '逐光的专用 Claude 登录已确认，派工程序会自动继续。'

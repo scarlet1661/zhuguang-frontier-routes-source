@@ -132,7 +132,7 @@ def claude(state):
     acc = json.loads(auth.stdout or '{}')
     if not(acc.get('loggedIn') and acc.get('authMethod')=='claude.ai' and acc.get('apiProvider')=='firstParty'
            and acc.get('subscriptionType')=='max'):
-        save(state, 'needs-account', notice='逐光需要 Claude Max 订阅登录')
+        save(state, 'needs-account', notice='请登录《逐光》绑定的 Claude 个人订阅账号')
         return
     model = OPUS if state.get('opusUntil', 0) > time.time() else FABLE
     runs = read(DATA / 'summary_abba.json')['runs']

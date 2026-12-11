@@ -465,5 +465,7 @@ if '22C21' in out.name:
 if '22C21C' in out.name:
     exec((folder/'cold1040.py').read_text(encoding='utf8'))
     if '21C22DE' in out.name:exec((folder/'chilled1040.py').read_text(encoding='utf8'))
+    if '21C22DEF' in out.name:exec((folder/'liner1040.py').read_text(encoding='utf8'))
+    if '22DEF23' in out.name:exec((folder/'dining1042.py').read_text(encoding='utf8'))
 exec(base7[base7.index("for row in parts[:kept]:\n    bpy.data.objects"):].replace("print('H07'","print('Hab18'"))
 

@@ -19,7 +19,7 @@ CLIENT=OUT/("client1035d" if CABINET else "client1034" if KITCHEN else "client")
 LIGHTLAB=os.getenv("K01_LIGHTLAB")=="1"
 if LIGHTLAB:
     assert KITCHEN and CABINET and OUT.name=='K01Interior1032'
-    CLIENT=OUT/{'A':'client1039','B':'client1039b','C':'client1039c'}[os.getenv('K01_LIGHT_PROFILE','A')]
+    CLIENT=OUT/{'A':'client1039','B':'client1039b','C':'client1039c','D':'client1042'}[os.getenv('K01_LIGHT_PROFILE','A')]
 if __name__ == "__main__":
     source = HERE / ("runtime1030" if os.getenv("K01_ROUND") in ("1030","1031","1032") else "runtime")
     extra={}

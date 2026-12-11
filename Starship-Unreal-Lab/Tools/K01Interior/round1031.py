@@ -29,6 +29,7 @@ def plan(step,names,camera,out):
         src=out.parents[2].parent/"交付包/Antigravity-逐光美术/K01-HAB-LOADED-MESH-PROBE/query_full_115_plus_spares.json"
         query=json.loads(src.read_bytes())
         query.update(readback=True,partIds=["part_%05d"%i for i in range(160,201)],cabinComponents=[],maxVerticesPerMesh=240000)
+        if take=='probe42':query['partIds']=['part_00180']
         if take=='probeside':
             query['partIds']=['part_%05d'%i for i in [*range(2590,2614),*range(2651,2654)]]
             query['cabinComponents']=['C02ScreenDrawer','C02DrawerRails','C02FlexLower','C02FlexTurn','C02FlexUpper']

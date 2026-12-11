@@ -20,7 +20,10 @@ def plan(step,names,camera,out):
         for j in (idx if isinstance(idx,list) else [idx]):
             if active or j<3:st[j]=f
         states[k]=st
-    if step.startswith('appliancefit'):
+    if step.startswith('appliancelamp'):
+        for i,deg in enumerate([0,3,8,12,16,20,44,88,20,12,3,0]):
+            key('cold%02d'%i,'cold',0,deg/88)
+    elif step.startswith('appliancefit'):
         table.update({
             'liner':([-180,-109,111],[-171,-230,94],64),
             'high':([-174,-140,155],[-172,-221,120],66),

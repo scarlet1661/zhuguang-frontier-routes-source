@@ -22,7 +22,7 @@ for i,a in enumerate(rows):
     for j in np.flatnonzero(((np.minimum(hi[:i],hi[i])-np.maximum(lo[:i],lo[i]))>.003).all(axis=1)):
         # The four pieces of bedding share Sleep. Check them against one another
         # and the bedside fittings as well as other zones.
-        if a['zone']==rows[j]['zone'] and a['zone'] not in ('Cold leaf','Cold liner') and not (a['object'] in fabrics or rows[j]['object'] in fabrics):continue
+        if a['zone']==rows[j]['zone'] and a['zone'] not in ('Cold leaf','Cold liner','Dining','DiningFactory9','DiningFactory8') and not (a['object'] in fabrics or rows[j]['object'] in fabrics):continue
         tested+=1
         intersections=bvh(i).overlap(bvh(j))
         if intersections:hits.append([a['object'],rows[j]['object'],len(intersections)])

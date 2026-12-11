@@ -105,6 +105,11 @@ def prepare(zone):
         if zone.startswith("H08R3DHab14F18") or zone in ("H08R3DHab14D","H08R3DHab14E","H08R3DHab14F"):old+=tuple(range(1937,1942))
         if zone=="H08R3DHab14F" or zone.startswith("H08R3DHab14F18"):old+=(1360,1361)
         if "22C21C" in zone:old+=(1409,)
+        if "22DEF23" in zone:
+            factory={r["name"]:r['triangles'] for r in modules if r['name'].startswith('DiningFactory')}
+            assert [factory['DiningFactory%d'%i] for i in range(7)]==[80,592,2912,3646,1064,864,716]
+            assert 'DiningFactory9' in factory and 'DiningFactory8' in factory
+            old+=(180,)
         if sorted(meta["retire"])!=sorted("part_%05d"%x for x in old):raise ValueError("unapproved galley substitution")
     write(folder/"spec.json",dict(**meta,root=root, modules=modules, materials=materials,
          container=f"K01{name}Native_{number}_P"))

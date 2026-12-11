@@ -58,6 +58,10 @@ def mount(root,zone,anchor):
             if not dst.exists():os.link(source/rel,dst)
             if digest(dst)!=digest(source/rel):raise ValueError("Unexpected base "+zone+"/"+rel)
     spec = load(OUT/zone/"spec.json")
+    if 'part_00180' in spec.get('retire',[]):
+        if CLIENT.name!='client1042':raise ValueError("Retained table requires the slot-aware private client")
+        restored={r['name']:r['triangles'] for r in spec['modules'] if r['name'].startswith('DiningFactory')}
+        assert [restored['DiningFactory%d'%i] for i in range(7)]==[80,592,2912,3646,1064,864,716]
     record = load(OUT/zone/"cooked.json")
     name,num = PACKS[zone[0]]
     files = {CONTENT+"Paks/"+f"K01{name}Native_{num}_P."+ext for ext in ("pak","utoc","ucas")}

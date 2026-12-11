@@ -2,6 +2,9 @@
 from round1031 import plan as previous
 
 def plan(step,names,camera,out):
+    if step.startswith('probe42-'):
+        previous(step,names,camera,out)
+        return ['hab-250-starboard']
     if step.startswith('probeside-'):
         previous(step,names,camera,out)
         camera.JOINTS.update({

@@ -1,10 +1,10 @@
 # 逐光 Unreal 游戏工程
 
-跨端查主开发对话：用 `recall_project_history` 指定来源 `claude`，或在工程根目录运行 `py -3.13 -B -X utf8 Tools/Workflow/opencode/recall.py claude "关键词"`。只检索桌面绑定的「逐光 · 主工程开发」，不含美术和学校聊天。Claude Code 已有原生只读子代理 `project-review`，用于工程验收；美术互审仍走独立作者。
+跨端查主开发对话：用 `recall_project_history` 指定来源 `claude`，或在工程根目录运行 `py -3.13 -B -X utf8 Tools/Workflow/opencode/recall.py claude "关键词"`。只检索桌面绑定的「逐光 · 主工程开发」，不含其他聊天。Claude Code 已有原生只读子代理 `project-review`，用于工程验收；美术互审仍走独立作者。
 
-当前工作、桌面基线、待验问题和证据入口共用 Docs/开发交接/当前.md；交班时更新同一页。每条项目消息按 ../AGENTS.md 取一次协作者增量；OpenCode 用 get_project_contributor_status。遇到变动再取细项。旧聊天按关键词用 recall_project_history，日志先定位故障行。已有文件片段足以判断时直接使用本轮上下文。
+本项目的 Claude 仅指个人账号。当前工作、桌面基线、待验问题和证据入口共用 Docs/开发交接/当前.md；交班时更新同一页。每条项目消息按 ../AGENTS.md 取一次协作者增量；OpenCode 用 get_project_contributor_status。遇到变动再取细项。旧聊天按关键词用 recall_project_history，日志先定位故障行。已有文件片段足以判断时直接使用本轮上下文。
 
-开工或交接用 python Tools/Workflow/start.py refresh 建索引，按任务查 Docs/开发入口.md。新阶段、设计取舍、派工、发布查 Docs/用户长期约定与设计意向.md 对应主题。未完成的依赖、原图、玩家既定要求和证据以原件为准。编译测试优先用 project_dev_check，功能交付或发布前用 project-review；美术与个人 Claude 双向互审。OpenCode 工具和历史检索细则见 Tools/Workflow/opencode/入口.md。
+开工或交接用 python Tools/Workflow/start.py refresh 建索引，按任务查 Docs/开发入口.md。新阶段、设计取舍、派工、发布查 Docs/用户长期约定与设计意向.md 对应主题。未完成的依赖、原图、玩家既定要求和证据以原件为准。编译测试优先用 project_dev_check，功能交付或发布前用 project-review；美术与Claude 双向互审。OpenCode 工具和历史检索细则见 Tools/Workflow/opencode/入口.md。
 
 个人存档、Unity/Godot 对照版及用户未提交改动受保护。使用独立合成档、普通权限、后台无窗口及原有停止和占用检查，禁止自动操作玩家桌面、整船重导或以旧灰模覆盖现装。NullRHI、CPU 和离线数据只能支持对应结论。真实客户端验收优先于辅助渲染。验证范围跟随实际变更，复用未受影响的验收。
 

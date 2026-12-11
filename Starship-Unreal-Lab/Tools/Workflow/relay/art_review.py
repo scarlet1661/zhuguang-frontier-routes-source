@@ -1,4 +1,4 @@
-"""Send named project images to the dedicated personal Max visual review chat."""
+"""Send named project images to the dedicated Claude visual review chat."""
 import argparse
 from pathlib import Path
 import time
@@ -22,7 +22,7 @@ def review(ticket, prompt, images):
             return prior
     entry, _ = quota_policy('claude')
     if (w.OUT / 'PAUSE').exists() or entry.get('needsResetTime') or entry.get('waitUntil', 0) > time.time():
-        raise RuntimeError('Personal Max dispatch is paused or waiting for quota')
+        raise RuntimeError('Claude dispatch is paused or waiting for quota')
     model = w.OPUS if entry.get('opusUntil', 0) > time.time() else w.FABLE
     result = claude_run(prompt, model, review_images=images)
     if not result['error'] and (result['session'] != w.ART_REVIEW_SESSION or result['model'] != model or not result['answer'].strip()):

@@ -6,10 +6,6 @@ import sys
 
 import orders
 
-sys.path.insert(0, str(orders.w.LAB / "Tools/SchoolContentDesk"))
-from issue import desk_status, manuscript_status, school_availability
-
-
 def follow_up(phase, approved):
     if phase == "complete":
         return "本批已交齐。核对验收及是否已续派；有值得做的下一批就派并确认收到"
@@ -71,11 +67,7 @@ def snapshot():
                          action=follow_up(phase, (orders.INBOX/brief.name).is_file()), reason=stamp.get("reason") or None)
         if len(live) == 2:
             break
-    school = desk_status()
-    return dict(**live, deepseek=deepseek_status(), schoolAvailability=school_availability(),
-                school=[row for row in school if row["status"] != "已审"],
-                schoolReviewed=sum(row["status"] == "已审" for row in school),
-                schoolManuscripts=manuscript_status())
+    return dict(**live, deepseek=deepseek_status())
 
 
 if __name__ == "__main__":
@@ -90,8 +82,7 @@ if __name__ == "__main__":
         sync()
         info = {"at":datetime.now(timezone.utc).isoformat(),
                 "contributors":{k:{n:v[n] for n in ("id","relay","evidence","state") if n in v}
-                                for k,v in result.items() if isinstance(v,dict)},
-                "school":result["school"],"schoolReviewed":result["schoolReviewed"]}
+                                for k,v in result.items() if isinstance(v,dict)}}
         with NamedTemporaryFile(mode="w",encoding="utf-8",dir=cache, delete=False) as f:
             json.dump(info,f,ensure_ascii=False)
         os.replace(f.name,cache/"status.json")

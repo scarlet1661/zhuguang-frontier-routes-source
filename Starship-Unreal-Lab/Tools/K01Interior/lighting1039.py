@@ -15,13 +15,13 @@ def stage(source):
 
 
     import os
-    if os.getenv('K01_LIGHT_PROFILE') in ('B','C'):
+    if os.getenv('K01_LIGHT_PROFILE') in ('B','C','D'):
         patch('WayfarerLighting.cpp','Light->SetIntensity(SourceIntensity*1.12f);Light->SetCastShadows(false);',
             'Light->SetIntensity(SourceIntensity*1.82f);Light->SetCastShadows(false);')
         patch('WayfarerLighting.cpp','if(Fixture->ActorHasTag(TEXT("light_part_00995")))', '''if(Fixture->ActorHasTag(TEXT("light_part_01342"))){Light->SetIntensity(SourceIntensity*Scale*.075f);}
                 if(Fixture->ActorHasTag(TEXT("light_part_01424"))){Light->SetIntensity(SourceIntensity*Scale*.15f);}
                 if(Fixture->ActorHasTag(TEXT("light_part_00995")))''')
-    if os.getenv('K01_LIGHT_PROFILE')=='C':
+    if os.getenv('K01_LIGHT_PROFILE') in ('C','D'):
         patch('WayfarerBunkPresentation.cpp','Lamp->SetIntensity(2.5f);','Lamp->SetIntensity(0.f);')
         patch('WayfarerBunkPresentation.cpp','Lamp->SetSourceRadius(.60f);','Lamp->SetSourceRadius(1.22f);')
         patch('WayfarerBunkPresentation.cpp','const bool Lit=Next>3.f;', '''const bool Lit=Next>3.f;
@@ -37,8 +37,12 @@ def stage(source):
 bool AWayfarerCabinPresentation::InspectGalley(''')
         patch('HelmInstallAudit.inl','auto SampleObj=Make({{"opalLeft",','auto SampleObj=Make({{"coldLamp",R.Cabin->ColdLampReadback()},{"opalLeft",')
 
+    if os.getenv('K01_LIGHT_PROFILE')=='D':
+        import table1042
+        table1042.stage(patch)
+
 def tune(lights,version):
-    assert version in ('A','B','C')
+    assert version in ('A','B','C','D')
     for light in lights:
         if 'caseDoor' in light:continue
         p=light['centre']
@@ -61,7 +65,7 @@ def tune(lights,version):
             light.update(cd=.62,height=19,surfaceResponse=.44,occlude=1,bounce=.7)
     lights.append(dict(centre=[-65,-225,154.8],direction=[0,-.26,-1],width=112,height=5.8,
                        cd=.57,radius=116,rgb=[1,.954,.87],surfaceResponse=.48,occlude=1,bounce=.76))
-    if version in ('B','C'):
+    if version in ('B','C','D'):
         for light in lights:
             if light['centre']==[-65,-225,154.8]:
                 light.update(centre=[-65,-224,153.7],height=6.3,width=119,cd=1.46)
@@ -72,7 +76,7 @@ def tune(lights,version):
                 light.update(cd=1.07)
         lights.append(dict(centre=[211,-188,15],direction=[0,1,-.83],width=143,height=3.4,
                            cd=.093,radius=62,rgb=[1,.78,.57],surfaceResponse=.08,occlude=1,bounce=.21))
-    if version=='C':
+    if version in ('C','D'):
         # Diffuse bounce from the dining light onto the storage door beside the monitor.
         lights.append(dict(centre=[156,219,145],direction=[-.36,1,-.19],width=58,height=55,
                            cd=.31,radius=117,rgb=[1,.905,.813],surfaceResponse=.055,occlude=1,bounce=.32))
