@@ -13,6 +13,27 @@ def plan(step,names,camera,out):
         "inside":([-98,-149,62],[-102,-231,48],51),
         "trap":([-32,-157,64],[-30,-256,59],62),
     }
+    if step.startswith('appliancestroke'):
+        # Only a start pulse and elapsed simulation ticks. Do not inject endpoint angles.
+        table['right']=table['upper']
+        clocks={}
+        for view,j in ([('cold',0),('oven',1)] if step.startswith('appliancestroke1') else [('sink',3),('upper',4),('right',5)]):
+            for phase,pulse in [('out',1),('back',-1)]:
+                prev=0
+                for t in (5,14,27,39,47,56,67,74,83):
+                    tag=f'{view}-{phase}-{t:02d}'
+                    camera.JOINTS[tag]=table[view]
+                    clocks[tag]=(j,pulse if not prev else 0,t-prev)
+                    prev=t
+        make=camera.frames
+        def timed(keys):
+            data=make(keys)
+            for row in data:
+                j,pulse,delta=clocks[row['name']]
+                row.update(leaf=j,leafPulse=pulse,leafTicks=delta,testLoad=True)
+            return data
+        camera.frames=timed
+        return list(clocks)
     states={};knobs={}
     def key(k,view,idx=0,f=0):
         camera.JOINTS[k]=table[view]

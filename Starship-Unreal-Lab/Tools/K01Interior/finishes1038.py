@@ -11,7 +11,7 @@ BASE="H08R3DHab14F18K"
 SHARED={'mat_0230':'Seal1038','mat_0032':'Seal1038','graphite':'Cast1038',
         'mat_0004':'Mould1038','mat_0232':'Mould1038'}
 KEYS=('Satin1033','Basin1032','Coat1035','Glaze1035','Liner1037','Ivory1036',
-      'Tin1035','Twill1036','Canvas1036','Seal1038','Cast1038','Mould1038','Percale1041')
+      'Tin1035','Twill1036','Canvas1036','Seal1038','Cast1038','Mould1038','Percale1041','Walk1045','Touch1045')
 def stage(root,zone):
     src=root/BASE
     dst=root/zone
@@ -32,6 +32,7 @@ def bake(folder,k):
     atlas=k in ('Tin1035','Glaze1035')
     n=2048 if isdoor or isbasin or atlas else 512 if k in SHARED.values() else 1024
     h=768 if atlas else n
+    if k=='Walk1045':n,h=4096,1024
     y,x=np.indices((h,n),dtype='f4')
     y=1-y/h;x=x/n
     rng=np.random.default_rng(23171+KEYS.index(k))
@@ -52,7 +53,10 @@ def bake(folder,k):
     large=field(6,8)*.67+field(13,16)*.33
     dust=field(n//3,h//3)
     grain=.7*field(n//6,h//6)+.30*dust
-    if k in ('Ivory1036','Liner1037','Coat1035'):
+    if k in ('Walk1045','Touch1045'):
+        from abrasion1045 import contact
+        col,rough,d=contact(k,x,y,grain,large,fine,"25AB" in folder.name)
+    elif k in ('Ivory1036','Liner1037','Coat1035'):
         # A wet powder coat levels slightly in the sprayer direction. The wide
         # scatter lobe breaks at grazing angles while the substrate stays opaque.
         peel=.39*field(n//4,h//3)+.25*grain+.29*dust+.14*fine
@@ -146,6 +150,10 @@ def bake(folder,k):
                 col+=7
                 rough=111+.48*(rough-78)
                 metal=z+222
+    if '25A' in folder.name and (isdoor or isbasin):
+        from abrasion1045 import scuff
+        metal=metal.copy()
+        scuff(k,x,y,col,rough,metal,d,grain,large,"25AB" in folder.name)
     dy,dx=[.5*(np.roll(d,-1,i)-np.roll(d,1,i)) for i in (0,1)]
     normal=np.stack([-dx,dy,z+1],axis=-1)
     normal=127.5+127.5*normal/np.linalg.norm(normal,axis=-1,keepdims=True)

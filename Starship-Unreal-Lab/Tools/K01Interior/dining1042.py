@@ -1,4 +1,5 @@
-"""Recreate only the stock non-food sections. Preserve wedge normals, UV and material indices."""
+"""Recover the original table and selected serving sections. Preserve wedge normals, UV and material indices."""
+import math
 dine=Path(__file__).resolve().parents[3]/'Starship-Interior/artifacts/gameplay-art/ART-SHIP-K01-interior-detail-v1/candidate-h23-dining-assembly'
 dh=json.loads((dine/'changes-h23.json').read_bytes())
 dc=json.loads((dine/'check.json').read_bytes())
@@ -19,8 +20,18 @@ for rec in sorted(dh['hide'],key=lambda x:x['triangles'][0]):
     assert rec['part']=='part_00180' and rec['triangles']==[cursor,cursor+rec['count']-1]
     cursor+=rec['count']
 assert cursor==261646
+restore_meal='23E' in out.name
+if restore_meal:
+    probe=root/'probe43-M02R2-H08R3DHab14F18K19B22C21C22DEF-C02/geometry.json'
+    reread=json.loads(probe.read_bytes())['items'][0]
+    for field in ['lod0Indices','lod0VerticesLocalCm','shipRelativeTransform','materialSlots','tableSections','queryId']:
+        assert reread[field]==a[field],field
+    assert reread['tableAttrs'][:len(a['tableAttrs'])]==a['tableAttrs']
+    a=reread
 verts=transforms(a)
-faces=np.array(a['lod0Indices']).reshape(-1,3)[:9874]
+all_faces=np.array(a['lod0Indices']).reshape(-1,3)
+faces=all_faces[:9874]
+if restore_meal:faces=np.concatenate((faces,all_faces[12606:]))
 attr=np.array(a['tableAttrs']).reshape(-1,6)
 idx=attr[:,0].astype(int)
 assert np.array_equal(np.unique(faces),np.sort(idx))
@@ -29,8 +40,8 @@ ix[idx]=np.arange(len(idx))
 f=ix[faces]
 v=verts[idx]
 n=attr[:,1:4];uv=attr[:,4:6].copy()
-tri=v[f]
-assert (np.sum(np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0])*n[f].mean(1),axis=1)<0).all()
+tri=v[f[:9874]]
+assert (np.sum(np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0])*n[f[:9874]].mean(1),axis=1)<0).all()
 uv[:,1]=1-uv[:,1]
 originals=bpy.data.collections.new("H23 | Original table")
 bpy.context.scene.collection.children.link(originals)
@@ -38,10 +49,27 @@ retire.append('part_00180')
 # Restored sections retain the original, already assembled interfaces. Test new
 # additions against the recovered triangles rather than against the old meal.
 # The seven retained sections in parts[:kept] are the collision reference.
-for i in range(7):
+for i in ([*range(7),9] if restore_meal else range(7)):
     _,start,count=a['tableSections'][i*3:i*3+3]
+    if i==6:
+        # The final 140 steel faces are the discarded flat fork.
+        assert start//3==9158 and count==856
+        count=9874-start//3
+    if i==9:start=9874*3
     idxs,local=np.unique(f[start//3:start//3+count],return_inverse=True)
     pts=v[idxs]
+    if i==9:
+        # The inner floor of the thrown bowl sits lower. Seat the serving
+        # on its bowl, including the difference between arcs and 96 chords.
+        assert len(pts)==191638 and count==249040
+        radial=np.hypot(pts[:,0]-184.2,pts[:,1]-227.9)
+        angle=np.arctan2(pts[:,1]-227.9,pts[:,0]-184.2)
+        radial*=np.cos((angle+np.pi/96)%(np.pi/48)-np.pi/96)/np.cos(np.pi/96)
+        glaze=87.512+np.interp(radial,[0,4,6.2,8.2,9.9,10.95],[1.05,1.12,1.5,2.35,3.75,4.98])
+        down=float(np.min(pts[:,2]-glaze))-.005
+        assert .15<down<.18
+        pts[:,2]-=down
+        old['serving']=dict(originalTriangles=count,lowerCm=down,minGapToBowlCm=float(np.min(pts[:,2]-glaze)),probeSHA256=sha(probe))
     tris=local.reshape(-1,3)
     name='DiningFactory%d'%i
     mesh=bpy.data.meshes.new(name)
@@ -62,6 +90,9 @@ entries={r['object']:r for r in dh['changes']}
 assert len(entries)==41
 with bpy.data.libraries.load(str(lib),link=False) as (dineSource,dineSink):
     assert set(dineSource.objects)==set(entries)==set(dh['append'])
+    if restore_meal:
+        entries={k:r for k,r in entries.items() if r['finish']!='M_K01_Breakfast'}
+        assert len(entries)==29
     dineSink.objects=list(entries)
 for ob in dineSink.objects:
     row=entries[ob.name]
@@ -100,6 +131,18 @@ for ob in dineSink.objects:
                 axis=min((209.4,246.6),key=lambda center: abs(cx-center))
                 ob.location.x+=.002 if cx>axis else -.002
             if 'mug handle' in ob.name:ob.location.x+=.006
+            if restore_meal and 'drink, half left' in ob.name:
+                for q in ob.data.vertices:
+                    elev=q.co.z-87.51
+                    if elev<1.95:continue
+                    up=min(1,(elev-1.25)/(4.4-1.25))*2.28
+                    radius=math.hypot(q.co.x-201.8,q.co.y+237)
+                    if radius>0.1:
+                        scale=1+(.34/7.2)*up/radius
+                        q.co.x=201.8+(q.co.x-201.8)*scale
+                        q.co.y=-237+(q.co.y+237)*scale
+                    q.co.z+=up
+                row['purpose']='Coffee below the old tide line, 6.68 cm above foot'
             if 'fork tine' in ob.name:
                 ob.location.x-=.004
                 ob.location.y-=.0025
@@ -108,5 +151,8 @@ for ob in dineSink.objects:
         pts=np.array([tuple(ob.matrix_world@q.co) for q in ob.data.vertices])*[1,-1,1]
         row.update(boundsMin=pts.min(0).tolist(),boundsMax=pts.max(0).tolist(),assemblyAllowanceCm=.002)
     parts.append(row)
-old['diningLibrary']=dict(sha256=dh['librarySHA256'],ticket=ds['ticket'],author=dh['author'],sourceSHA256=sha(probe),kept=9874,replaced=251772,count=len(entries))
+if '23D' in out.name:
+    from meal1043 import refine
+    old['serving']=refine(entries)
+old['diningLibrary']=dict(sha256=dh['librarySHA256'],ticket=ds['ticket'],author=dh['author'],sourceSHA256=sha(probe),kept=258914 if restore_meal else 9874,replaced=2732 if restore_meal else 251772,count=len(entries))
 

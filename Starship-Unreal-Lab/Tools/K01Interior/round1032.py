@@ -2,7 +2,45 @@
 from round1031 import plan as previous
 
 def plan(step,names,camera,out):
-    if step.startswith('probe42-'):
+    if step.startswith('use45-'):
+        views={
+            'basin':([6,-193,162],[-29,-246,100],57),
+            'tap-neck':([-3,-230,133],[-22,-288,109],48),
+            'wipe':([-43,-168,126],[-62,-254,105],53),
+            'handle':([-90,-138,165],[-72,-213,186],45),
+            'lower-door':([18,-134,100],[-13,-209,60],52),
+            'touch':([226,224,122],[218,282,104],40),
+            'grip':([323,50,137],[398,106,106],43),
+            'aft-grip':([-106,-70,126],[-183,-109,104],44),
+            'crossing':([143,-35,144],[21,-4,1.9],69),
+            'threshold':([172,4,58],[40,0,1.7],73),
+            'from-door':([-124,6,161],[143,18,65],82)}
+        camera.JOINTS.update(views)
+        return list(views)
+    if step.startswith('pass43-'):
+        views={
+            'fwd-foot':([320,22,90],[402,95,7],45),
+            'hold-foot':([-116,-25,71],[-188,-99,8],46),
+            'fwd-lintel':([270,42,161],[407,137,249],58),
+            'aft-lintel':([-40,-32,162],[-189,-117,246],55),
+            'channel':([298,-63,161],[103,-106,250],62),
+            'opal':([103,4,160],[290,63,249],56),
+            'threshold':([172,4,58],[40,0,1.7],73),
+            'truss':([238,209,38],[186,291,56],70),
+            'walk-in':([-141,-12,162],[402,5,193],88),
+            'walk-back':([355,21,162],[-191,-10,183],88)}
+        camera.JOINTS.update(views)
+        return list(views)
+    if step.startswith('meal42-'):
+        camera.JOINTS.update({
+            'breakfast':([220,169,130],[202,230,88],62),
+            'dish':([195,179,120],[185,227,91],43),
+            'lip':([213,170,108],[218,230,90],51),
+            'support':([149,100,41],[224,186,50],65),
+            'seat':([172,113,114],[221,177,52],53),
+            'edge':([130,123,106],[172,220,89],42)})
+        return ['breakfast','dish','lip','support','seat','edge']
+    if step.startswith(('probe42-','probe43-')):
         previous(step,names,camera,out)
         return ['hab-250-starboard']
     if step.startswith('probeside-'):

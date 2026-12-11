@@ -467,5 +467,15 @@ if '22C21C' in out.name:
     if '21C22DE' in out.name:exec((folder/'chilled1040.py').read_text(encoding='utf8'))
     if '21C22DEF' in out.name:exec((folder/'liner1040.py').read_text(encoding='utf8'))
     if '22DEF23' in out.name:exec((folder/'dining1042.py').read_text(encoding='utf8'))
+    if '24A' in out.name or '24B' in out.name:
+        from passage1043 import add_passage
+        old['passageLibrary']=add_passage(dine.parent, root, parts, coll, sha, '24B' in out.name)
+if '25A' in out.name:
+    from contact_uv1045 import assign
+    old['contactMapping']=assign(parts)
+if '47A' in out.name:
+    from cloth1047 import append as append_cloth
+    old['clothLibrary']=append_cloth(dine.parent/'candidate-h22-cloth-load',root,parts,kept,coll)
+    kept-=len(old['clothLibrary']['deleted'])
 exec(base7[base7.index("for row in parts[:kept]:\n    bpy.data.objects"):].replace("print('H07'","print('Hab18'"))
 

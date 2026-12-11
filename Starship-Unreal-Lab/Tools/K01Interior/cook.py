@@ -130,7 +130,7 @@ def package(host, zone):
         extras={"MI_Mess1031","T_Mess1031_BaseColor","T_Mess1031_ORM","T_Mess1031_Normal"}
     if spec["root"]+"/MI_Wood1031" in spec["materials"].values():
         extras.update({"MI_Wood1031","T_Wood1031_BaseColor","T_Wood1031_ORM","T_Wood1031_Normal"})
-    for finish in ("Percale1041","Seal1038","Cast1038","Mould1038","Liner1037","Tread1037","Deck1036","Ivory1036","Anodic1036","Twill1036","Canvas1036","Coat1035","Glaze1035","Tin1035","Satin1033","Enamel1032","Basin1032","Linen1032"):
+    for finish in ("Walk1045","Touch1045","Percale1041","Seal1038","Cast1038","Mould1038","Liner1037","Tread1037","Deck1036","Ivory1036","Anodic1036","Twill1036","Canvas1036","Coat1035","Glaze1035","Tin1035","Satin1033","Enamel1032","Basin1032","Linen1032"):
         if spec["root"]+"/MI_"+finish in spec["materials"].values():
             extras.add("MI_"+finish)
             extras.update("T_"+finish+"_"+channel for channel in ("BaseColor","ORM","Normal"))
