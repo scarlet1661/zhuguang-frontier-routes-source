@@ -59,8 +59,8 @@ def mount(root,zone,anchor):
             if digest(dst)!=digest(source/rel):raise ValueError("Unexpected base "+zone+"/"+rel)
     spec = load(OUT/zone/"spec.json")
     if 'part_00180' in spec.get('retire',[]):
-        if CLIENT.name not in ('client1042','client1043','client1046','client1048','client1049'):raise ValueError("Retained table requires the slot-aware private client")
-        if spec.get('pleatResponse') and CLIENT.name!='client1049':raise ValueError('Pleats require rate telemetry')
+        if CLIENT.name not in ('client1042','client1043','client1046','client1048','client1049','client1051b'):raise ValueError("Retained table requires the slot-aware private client")
+        if spec.get('pleatResponse') and CLIENT.name not in ('client1049','client1051b'):raise ValueError('Pleats require rate telemetry')
         restored={r['name']:r['triangles'] for r in spec['modules'] if r['name'].startswith('DiningFactory')}
         chair='48B3R50A' in zone
         assert chair==('seatLibraries' in spec)
@@ -145,7 +145,11 @@ def mount(root,zone,anchor):
         from lighting1039 import tune
         tune(lights,os.environ['K01_LIGHT_PROFILE'])
     key = CONTENT+"Vessels/K01/interior-"+name.lower()+".json"
-    write(root/key, {"schema":"k01-interior-pack/1","id":zone,"anchorOrigin":anchor,
+    chair_data={}
+    if zone.startswith('H') and CLIENT.name=='client1051b':
+        from chair1051 import motion
+        chair_data['chairMotion']=motion(OUT/zone)
+    write(root/key, {"schema":"k01-interior-pack/1","id":zone,"anchorOrigin":anchor,**chair_data,
                      "modules":spec["modules"],"lamps":lights,**({"retire":spec["retire"]} if spec.get("retire") else {})})
     payload[key] = digest(root/key)
     return payload

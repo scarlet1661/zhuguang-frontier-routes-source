@@ -4,6 +4,8 @@
 
 ## Claude 桌面工单
 
+自动派发范围为 Codex 核定的队列。已接单的桌面会话若在系统报 ENOTFOUND 后空闲，收件器只看对应会话末条错误及时间，核实连接恢复后按原单续办一次。未确认收件、权限提示、限额、普通空闲都不重发。依旧保留同一单号和原交付，第二次网络中断由主开发核查。已运行的旧收件进程可由主开发执行 desktop_inbox.py resume-dns 做相同检查，新代码随收件器下次正常启动生效。
+
 由 Codex 核定完整工单，执行 `orders.py enqueue <工单.json>` 或 `dispatch-personal`。桌面模式由 Automation/WorkRelay/desktop/enabled 选择，制作和互审共用 jobs 队列，一次只派一个 ID。每张 Claude 单只放一个完整步骤，交付路径相对 Starship-Interior。检查项支持 manifest、json、sha256，已通过的单沿用回执。交付不齐的旧命令行单先核对旧状态和文件，再用 `desktop_inbox.py resume <工单.json>` 接手，限定相同指纹的 needs-review 单。
 
 新单入队无需登录 CLI。主工程聊天从启动钩子运行 desktop_inbox.py start，已打开的旧会话可从该聊天运行一次同一指令。脚本只使用会话自身提供的本机收件通道，核对账号、项目、固定会话和自动审查模式。桌面关闭时工单保留。等待只看本地文件，不产生模型调用。桌面自身的权限确认和用量限制照常生效。暂停新派发使用 desktop/PAUSE，全局 PAUSE 也有效。

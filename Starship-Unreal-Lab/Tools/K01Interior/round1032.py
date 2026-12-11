@@ -2,6 +2,34 @@
 from round1031 import plan as previous
 
 def plan(step,names,camera,out):
+    if step.startswith('reading52-'):
+        views={
+            'aisle-standing':([286,-190,162],[322,-284,118],30),
+            'cradle-close':([298,-246,140],[320,-285,118],52),
+            'shelf-player':([268,-112,158],[321,-284,119],61),
+            'back':([381,-206,154],[319,-285,117],49),
+            'pillow':([245,-205,99],[320,-282,116],59),
+            'binder':([339,-254,133],[322,-284,119],48)}
+        camera.JOINTS.update(views)
+        return list(views)
+    if step.startswith('sit51'):
+        views={}
+        for t in (0,1,18,30,36,44,54,70,96,97,103,112,123,136,156,220):
+            if t!=1:views['seam-%03d'%t]=([170,113,85],[222,162,50],43)
+            if t in (1,36,96,112,136,220):
+                views['side-%03d'%t]=([228,102,64],[228,173,52],42)
+            if t in (1,18,36,54,96,97,112,123,136,220):
+                views['guest-%03d'%t]=([228,102,168],[228,173,54],76)
+        camera.JOINTS.update(views)
+        make=camera.frames
+        def seating(keys):
+            shots=make(keys)
+            for s in shots:
+                key=s['name']
+                s.update(chairTick=int(key[-3:]),guestView=key.startswith('guest-'))
+            return shots
+        camera.frames=seating
+        return list(views)
     if step.startswith('chair50-'):
         views={
             'approach':([122,65,160],[232,185,67],70),

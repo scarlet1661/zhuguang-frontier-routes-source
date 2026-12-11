@@ -127,7 +127,8 @@ def next_job():
         row=w.read(path)
         if row['phase'] in ('desktop-sending','desktop-sent','desktop-working'):return row
     queued=[w.read(p) for p in (BOX/'jobs').glob('ZG-*.json')]
-    return min((j for j in queued if j['phase']=='desktop-queued'),key=lambda j:j['at'],default=None)
+    return min((j for j in queued if j['phase']=='desktop-queued'),
+               key=lambda j:j.get('dnsRetry',{}).get('ack',j['at']),default=None)
 
 
 def session_alive(pid):
@@ -144,6 +145,42 @@ def session_alive(pid):
 def can_resume(row,peer):
     return (row['phase']=='desktop-working' and row.get('pid') and row['pid']!=peer['pid']
             and not session_alive(row['pid']))
+
+
+def dns_failure(row,peer):
+    """Only an explicit terminal service error after ACK can release this job."""
+    if (row.get('phase')!='desktop-working' or row.get('dnsRetry') or row.get('session')!=SESSION
+            or peer.get('status')!='idle' or peer['pid']!=row.get('pid') or not row.get('ackAt')):
+        return
+    from datetime import datetime
+    name=''.join(c if c.isascii() and c.isalnum() else '-' for c in str(w.LAB))
+    log=Path.home()/'.claude/projects'/name/(SESSION+'.jsonl')
+    try:
+        with log.open('rb') as f:
+            f.seek(max(0,os.fstat(f.fileno()).st_size-16384))
+            line=json.loads(f.read().rstrip().split(b'\n')[-1])
+        if (line.get('sessionId')==SESSION and line.get('isApiErrorMessage') is True
+                and not line.get('isSidechain') and line.get('type')=='assistant'
+                and line['message'].get('model')=='<synthetic>'
+                and datetime.fromisoformat(line['timestamp'])>datetime.fromisoformat(row['ackAt'])
+                and any('(ENOTFOUND)' in x.get('text','') for x in line['message']['content'])):
+            return line['uuid']
+    except (OSError,ValueError,KeyError,TypeError):
+        return
+
+
+def resume_dns(row,peer):
+    failed=dns_failure(row,peer)
+    if not failed or (BOX/'PAUSE').exists() or (w.OUT/'PAUSE').exists():return
+    import socket
+    try:
+        with socket.create_connection(('api.anthropic.com',443),timeout=4):pass
+    except OSError:return
+    live,model=target()
+    if model!=row['model'] or not listening(live) or not orders.desktop_only():return
+    if dns_failure(row,live)!=failed or next_job()!=row:return
+    state(row,'desktop-queued',dnsRetry=dict(failure=failed,ack=row['ackAt'],at=w.stamp()))
+    return row['ticket']
 
 
 def pump(row,peer,model):
@@ -167,7 +204,10 @@ def pump(row,peer,model):
         text=('【Codex 断点续办】'+row['ticket']+' 曾在本聊天接单，原进程已退出。仅核对已有成果并补齐剩余步骤，禁止重复制作或覆盖已有交付。'
               '先确认收件 '+CALL+' ack '+row['ticket']+'。原工单见 Automation/WorkRelay/desktop/jobs/'+row['ticket']+
               '.json。按原单交付，在本聊天显示实际进度和结论，然后执行 '+CALL+' finish '+row['ticket']+' "实际结论"。受阻时改用 blocked。')
-    else:text=message(row)
+    else:
+        text=message(row)
+        if row.get('dnsRetry'):
+            text='原单在 DNS 故障后续办。复用已有产物，仅补未完成步骤。\n'+text
     send(addr,text)
     state(row,'desktop-sent')
 
@@ -217,6 +257,7 @@ def listen():
         marker=REGISTRY/(str(peer['pid'])+'.json')
         status=BOX/'listener.json'
         w.write(status,dict(pid=os.getpid(),desktop=peer['pid'],session=SESSION,started=w.stamp()))
+        next_probe=0.
         try:
             while marker.exists() and session_alive(peer['pid']) and orders.desktop_only():
                 if not (BOX/'PAUSE').exists():
@@ -225,6 +266,12 @@ def listen():
                         now,model=target()
                         if now['pid']!=peer['pid']:break
                         pump(job,now,model)
+                    elif (job and job['phase']=='desktop-working' and not job.get('dnsRetry')
+                          and not (w.OUT/'PAUSE').exists() and time.monotonic()>=next_probe):
+                        next_probe=time.monotonic()+60
+                        now,_=target()
+                        if now['pid']!=peer['pid']:break
+                        resume_dns(job,now)
                 time.sleep(4)
         except Exception as exc:
             w.write(status,dict(stopped=w.stamp(),error=type(exc).__name__,line=__import__('traceback').extract_tb(exc.__traceback__)[-1].lineno))
@@ -255,6 +302,8 @@ if __name__=='__main__':
     cmd,*args=sys.argv[1:]
     if cmd=='start':print(start())
     elif cmd=='listen':listen()
+    elif cmd=='resume-dns':
+        print(resume_dns(next_job() or {},target()[0]) or '未发现满足条件的中断')
     elif cmd in ('finish','blocked','ack'):
         print(acknowledge(*args) if cmd=='ack' else finish(*args,blocked=cmd=='blocked'))
         if orders.desktop_only(): print(start())

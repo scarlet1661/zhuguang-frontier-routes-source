@@ -42,6 +42,35 @@ class Inbox(unittest.TestCase):
             self.assertEqual(d.enqueue(self.src),'complete')
             self.assertEqual(w.read(w.OUT/'orders/ZG-seat/status.json')['phase'],'complete')
 
+    def test_dns_resume_after_ack_only_once(self):
+        from datetime import datetime,timezone,timedelta
+        d.enqueue(self.src)
+        d.pump(d.next_job(),self.peer,w.FABLE)
+        d.acknowledge(self.src.stem)
+        row=d.next_job()
+        d.queue('ZG-follow','review','next')
+        self.enterContext(patch.object(Path,'home',return_value=w.OUT))
+        name=''.join(c if c.isascii() and c.isalnum() else '-' for c in str(w.LAB))
+        log=w.OUT/'.claude/projects'/name/(d.SESSION+'.jsonl')
+        log.parent.mkdir(parents=True)
+        line=dict(type='assistant',sessionId=d.SESSION,isApiErrorMessage=True,uuid='dns',
+                  timestamp=(datetime.now(timezone.utc)+timedelta(seconds=1)).isoformat(),
+                  message=dict(model='<synthetic>',content=[dict(text='offline (ENOTFOUND)')]))
+        log.write_text(d.json.dumps(line),encoding='utf8')
+        self.enterContext(patch.object(d,'listening',return_value=True))
+        with patch('socket.create_connection') as tcp:
+            self.assertIsNone(d.resume_dns(row,dict(self.peer,status='busy')))
+            self.assertIsNone(d.resume_dns(dict(row,phase='desktop-sent'),self.peer))
+            self.assertIsNone(d.resume_dns(dict(row,ackAt=line['timestamp']),self.peer))
+            tcp.assert_not_called()
+            self.assertEqual(d.resume_dns(row,self.peer),self.src.stem)
+            d.pump(d.next_job(),self.peer,w.FABLE)
+            d.acknowledge(self.src.stem)
+            self.assertIsNone(d.resume_dns(d.next_job(),self.peer))
+            self.assertIsNone(d.resume_dns(row,self.peer))
+        self.assertEqual(self.send.call_count,2)
+        self.assertIn('仅补未完成步骤',self.send.call_args.args[1])
+
     def test_session_registration_precedes_idle_status(self):
         d.enqueue(self.src)
         d.pump(d.next_job(),{'pid':123},w.FABLE)
