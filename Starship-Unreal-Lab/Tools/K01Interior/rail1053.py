@@ -7,8 +7,10 @@ src=Path(bpy.data.filepath)
 meta=json.loads((src.parent/'changes.json').read_bytes())
 assert hashlib.sha256(src.read_bytes()).hexdigest()==meta['modelSHA256']=='ecde1e605adad021dac0f5d79ca7ad82d2069fd6583041d34d86e68329d34c2c'
 out=Path(sys.argv[-1])
-assert out.is_absolute() and out.parent==src.parent.parent and out.name in [src.parent.name+k for k in ('53A','53B')]
-bias=out.name.endswith('53B')
+soft_left='--soft-left' in sys.argv
+assert out.is_absolute() and out.parent==src.parent.parent
+assert out.name in ([src.parent.name+'58-towel'] if soft_left else [src.parent.name+k for k in ('53A','53B')])
+bias=soft_left or out.name.endswith('53B')
 rows=[r for r in meta['changes'] if r['zone']=='Rail towel']
 panel,seam=[bpy.data.objects[r['object']] for r in rows]
 def skin(ob):
@@ -51,6 +53,14 @@ if bias:
     rise*=1.-ease((u-.77)/.18)
     rise+=.12*lump(w,-.72,.122)+.14*lump(u,-1.035,.125)
     rise+=.185*lump(u-.024*depth,-.42,.095)*ease(depth/2.6)
+if soft_left:
+    # Cut the extra slack at the left end back to two thirds. Keep the middle and right supported valleys.
+    left=1.-ease((u+.88)/.20)
+    old_rise=rise[top].copy()
+    rise*=1.-left/3.
+    edge_zone=u[top]<-.88
+    crown_cm=[float(values[edge_zone].max()) for values in (old_rise,rise[top])]
+    assert abs(crown_cm[1]/crown_cm[0]-2./3.)<1.e-6
 rise*=1.-ease((depth-.75)/11.)
 mid[:,:,0]+=rise*np.cos(arc)
 mid[:,:,2]+=rise*np.sin(arc)
@@ -107,7 +117,18 @@ for mask in [p[:,1]<255.925,p[:,1]>255.925]:
     p[mask]=ring.reshape(-1,3)
 apply(seam,p,rows[1])
 meta['railGather']=cloth
-if '--trial' in sys.argv:
+if soft_left:
+    import runpy
+    sys.argv.append('--test-only53')
+    fit=runpy.run_path(str(Path(__file__).with_name('clearance1047.py')))['out']
+    out.mkdir(exist_ok=True)
+    file=out/'K01-left-selvedge.blend'
+    assert not file.exists()
+    bpy.data.libraries.write(str(file),{panel,seam},compress=True)
+    receipt=dict(baseline=meta['modelSHA256'],model=file.name,sha256=hashlib.sha256(file.read_bytes()).hexdigest(),
+                 beforeAfterCrownCm=crown_cm,changes=rows,railGather=cloth,measured=fit)
+    (out/'towel.json').write_text(json.dumps(receipt,ensure_ascii=False,indent=1),encoding='utf8')
+elif '--trial' in sys.argv:
     import runpy
     sys.argv.append('--test-only53')
     runpy.run_path(str(Path(__file__).with_name('clearance1047.py')))

@@ -17,6 +17,7 @@ def sha(p):
         return hashlib.file_digest(stream,'sha256').hexdigest()
 
 manifest=package/'SHA256SUMS.txt'
+assert sha(manifest)=='0d4910b82f6910eb602952ae7347fb320506827178cc6fc96bacab436089c03d'
 paths={}
 for line in manifest.read_text(encoding='utf-8-sig').splitlines():
     digest,name=line.split(None,1)
@@ -26,6 +27,8 @@ for line in manifest.read_text(encoding='utf-8-sig').splitlines():
 assert 'receipt.json' in paths
 receipt=read(package/'receipt.json')
 assert receipt['ticket']=='ZG-K01-HAB-H20-CEILING-OPTICS' and not receipt['installed'] and not receipt['clientVerified']
+author_check=read(package/'check.json')
+assert author_check['passed'] and not author_check['fails']
 meta=read(base/'changes.json')
 assert sha(source)==meta['modelSHA256']
 rows=meta['changes']

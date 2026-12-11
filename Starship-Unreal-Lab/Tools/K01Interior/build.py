@@ -44,6 +44,14 @@ WALK=os.getenv('K01_MOVING_PERF')=='1'
 if WALK:
     assert TORSION=='B'
     CLIENT=OUT/'client1056'
+LAMP_PROBE=os.getenv('K01_LIGHT_SOURCE_PROBE')=='1'
+if LAMP_PROBE:
+    assert WALK
+    CLIENT=OUT/'client1059'
+RECESSED=os.getenv('K01_RECESSED_FIXTURE')=='1'
+if RECESSED:
+    assert LAMP_PROBE
+    CLIENT=OUT/'client1060'
 if __name__ == "__main__":
     source = HERE / ("runtime1030" if os.getenv("K01_ROUND") in ("1030","1031","1032") else "runtime")
     extra={}
@@ -88,6 +96,12 @@ if __name__ == "__main__":
     if WALK:
         import walk1056
         walk1056.stage(source)
+    if LAMP_PROBE:
+        import lamp1059
+        lamp1059.stage(source)
+    if RECESSED:
+        import downlight1060
+        downlight1060.stage(source)
     result = build_perf_exe(
         LAB, source / "HelmInstallAudit.inl", Path("C:/Program Files/Epic Games/UE_5.8/Engine"),
         TEMP / "WayfarerPackaging/20261031-182805-0c5b8b53",

@@ -51,6 +51,16 @@ if __name__=='__main__':
     runner.NORMAL=RELEASE
     runner.views,runner.write,runner.load=shots,attach,validated
     runner.OUT=OUT/(('walk56-' if walking else 'perf-')+'-'.join(sys.argv[1:]))
+    if walking and CLIENT.name=='client1060':
+        # The Shipping EXE sits several levels under this stem; CreateProcessW still
+        # rejects long application paths on this machine. Preserve full IDs in the manifest.
+        import hashlib
+        trial=dict(zones=sys.argv[1:],client=load(CLIENT/'build.json')['sha256'],
+                   bounce=os.getenv('K01_DIFFUSE_RETURN','E'))
+        ident=hashlib.sha256(repr(sorted(trial.items())).encode()).hexdigest()[:16]
+        runner.OUT=OUT/('walk60-'+ident)
+        runner.OUT.mkdir(exist_ok=True)
+        write(runner.OUT/'selection.json',trial)
     runner.OUT.mkdir(exist_ok=True)
     assert len(sys.argv)==4 and sys.argv[2].startswith('H08R3DHab14')
     stable=OUT/'client1035d'
@@ -72,7 +82,9 @@ if __name__=='__main__':
             probe=load(src/'build.json')
             if walking:
                 src=CLIENT
-                assert src.name=='client1056'
+                assert src.name in ('client1056','client1060')
+                if src.name=='client1060':
+                    assert os.getenv('K01_DIFFUSE_RETURN','E') in ('C','D','E','F')
                 probe=load(src/'build.json')
             assert probe['r22ReferenceExeSHA256']==before[runner.EXE]
             probe['exe']=str(src/probe['binary'])

@@ -22,10 +22,17 @@ def measure(zone):
     assert set(groups)==set(m['ceilingOptics']['groups'])
     package=root.parents[3]/'Starship-Interior/artifacts/gameplay-art/ART-SHIP-K01-interior-detail-v1/candidate-h20-ceiling-optics'
     views=read(package/'cameras.json')['frames']
+    inside=views.pop('from-helm-in')
+    views['from-helm']=dict(eye=[485,-18,162],pitch=-6.221127,yaw=-175.577928,fov=88)
+    before_in,keys_in,exe_in,_=take('optics57in',source)
+    after_in,new_keys_in,new_exe_in,_=take('optics57in',zone)
+    assert keys_in==new_keys_in and exe_in==new_exe_in==exe
+    views['from-helm-in']=inside
     measures={}
     for key,v in views.items():
-        with Image.open(bef/(key+'.png')) as im: a=np.asarray(im.convert('RGB'),dtype='int16')
-        with Image.open(aft/(key+'.png')) as im: b=np.asarray(im.convert('RGB'),dtype='int16')
+        old_dir,new_dir=(before_in,after_in) if key=='from-helm-in' else (bef,aft)
+        with Image.open(old_dir/(key+'.png')) as im: a=np.asarray(im.convert('RGB'),dtype='int16')
+        with Image.open(new_dir/(key+'.png')) as im: b=np.asarray(im.convert('RGB'),dtype='int16')
         assert a.shape==b.shape==(1080,1920,3)
         if 'aim' in v:
             direction=np.array(v['aim'])-v['eye']

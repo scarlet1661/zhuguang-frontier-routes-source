@@ -47,7 +47,7 @@ EXTRA = {
 def lamp(p, direction, cd, radius, width):
     return dict(centre=p,direction=direction,rgb=[1,.925,.815],cd=cd,radius=radius,width=width,height=9)
 
-def mount(root,zone,anchor):
+def mount(root,zone,anchor,optics=None):
     # Reuse the previous private build for unchanged zones, including its verified containers.
     if OUT.name in ("K01Interior1031","K01Interior1032") and zone in ("M02R2","C02","H03R2"):
         source=OUT.with_name("K01Interior1030")/zone
@@ -59,10 +59,10 @@ def mount(root,zone,anchor):
             if digest(dst)!=digest(source/rel):raise ValueError("Unexpected base "+zone+"/"+rel)
     spec = load(OUT/zone/"spec.json")
     if 'part_00180' in spec.get('retire',[]):
-        if CLIENT.name not in ('client1042','client1043','client1046','client1048','client1049','client1051b','client1055','client1055b','client1056'):raise ValueError("Retained table requires the slot-aware private client")
-        if spec.get('pleatResponse') and CLIENT.name not in ('client1049','client1051b','client1055','client1055b','client1056'):raise ValueError('Pleats require rate telemetry')
-        if spec.get('hemTorsion') and CLIENT.name not in ('client1055','client1055b','client1056'):raise ValueError('Torsion requires an angular response for the free hem')
-        if spec.get('warpConstraint') and CLIENT.name not in ('client1055b','client1056'):raise ValueError('Warp-constrained hem requires the corrected initial state')
+        if CLIENT.name not in ('client1042','client1043','client1046','client1048','client1049','client1051b','client1055','client1055b','client1056','client1059','client1060'):raise ValueError("Retained table requires the slot-aware private client")
+        if spec.get('pleatResponse') and CLIENT.name not in ('client1049','client1051b','client1055','client1055b','client1056','client1059','client1060'):raise ValueError('Pleats require rate telemetry')
+        if spec.get('hemTorsion') and CLIENT.name not in ('client1055','client1055b','client1056','client1059','client1060'):raise ValueError('Torsion requires an angular response for the free hem')
+        if spec.get('warpConstraint') and CLIENT.name not in ('client1055b','client1056','client1059','client1060'):raise ValueError('Warp-constrained hem requires the corrected initial state')
         restored={r['name']:r['triangles'] for r in spec['modules'] if r['name'].startswith('DiningFactory')}
         chair='48B3R50A' in zone
         assert chair==('seatLibraries' in spec)
@@ -151,17 +151,42 @@ def mount(root,zone,anchor):
         from lighting1039 import tune
         tune(lights,os.environ['K01_LIGHT_PROFILE'])
     key = CONTENT+"Vessels/K01/interior-"+name.lower()+".json"
-    chair_data={}
-    if 'seatLibraries' in spec and CLIENT.name in ('client1051b','client1055','client1055b','client1056'):
+    pack_options={}
+    if 'seatLibraries' in spec and CLIENT.name in ('client1051b','client1055','client1055b','client1056','client1059','client1060'):
         from chair1051 import motion
-        chair_data['chairMotion']=motion(OUT/zone)
-    write(root/key, {"schema":"k01-interior-pack/1","id":zone,"anchorOrigin":anchor,**chair_data,
+        pack_options['chairMotion']=motion(OUT/zone)
+    if optics is None:
+        optics='control' if os.getenv('K01_OPTICS_CONTROL')=='1' else os.getenv('K01_DIFFUSE_RETURN','E')
+    if CLIENT.name=='client1060' and any(m['name']=='Downlight' for m in spec['modules']) and optics!='control':
+        pack_options['recessedDownlight']=True
+        bounce_profile=optics
+        if bounce_profile!='beam':
+            # Diffuse return from the deck below the fixture and from the pale drainboard.
+            # The game uses dynamic lights. These broad surfaces contribute diffuse light only.
+            deck_cd,counter_cd={'A':(.52,.24),'B':(1.10,.50),'C':(1.10,.50),'D':(1.10,.50),'E':(1.10,.50),'F':(1.10,.50)}[bounce_profile]
+            for centre,width,height,cd,rgb in [
+                ([100,-140,7],108,112,deck_cd,[.82,.85,.85]),
+                ([-53,-247,109.2],114,68,counter_cd,[.91,.87,.77]),
+            ]:
+                shadow = bounce_profile in ('A','B','C') or (bounce_profile=='E' and centre[2]==7) or (bounce_profile=='F' and centre[2]!=7)
+                lights.append(dict(centre=centre,direction=[0,0,1],width=width,height=height,
+                                   rgb=rgb,cd=cd,radius=480,surfaceResponse=0,bounce=0,occlude=int(shadow)))
+            if bounce_profile in ('C','D','E','F'):
+                # The inner diffuser scatters a small fraction sideways into the optic cup.
+                lights.append(dict(centre=[100,-140,253.95],direction=[0,0,-1],width=5.2,height=5.2,
+                                   rgb=[1,.91,.79],cd=.024,radius=10,surfaceResponse=.36,bounce=0,occlude=1))
+    write(root/key, {"schema":"k01-interior-pack/1","id":zone,"anchorOrigin":anchor,**pack_options,
                      "modules":spec["modules"],"lamps":lights,**({"retire":spec["retire"]} if spec.get("retire") else {})})
     payload[key] = digest(root/key)
     return payload
 
 def worker(step):
     zones = step.split("-")[1:]
+    # Archived diagnostic tags select the same lighting even when launched without overrides.
+    optics={'tour20D61':'C','tour20D61e':'E','lamp60control':'control','lamp60':'beam','spill61off':'beam',
+            'lamp61a':'A','lamp61b':'B','lamp61c':'C','spill61c':'C',
+            'lamp61d':'D','spill61d':'D','lamp61e':'E','spill61e':'E','spill61f':'F'}.get(step.split('-',1)[0])
+
     if not zones or len(set(z[0] for z in zones)) != len(zones):
         raise ValueError("Choose one revision per compartment")
     if "H01" in zones:
@@ -206,7 +231,7 @@ def worker(step):
         expected = {k:reference["hashes"][k] for k in keys}
         expected[baseline.EXE] = build["sha256"]
         for zone in zones:
-            expected.update(mount(root,zone,load(root/FLIGHT)["anchorOrigin"]))
+            expected.update(mount(root,zone,load(root/FLIGHT)["anchorOrigin"],optics))
         before = {k:digest(root/k) for k in expected}
         if before != expected:
             raise ValueError("Unexpected mounted bytes before startup")

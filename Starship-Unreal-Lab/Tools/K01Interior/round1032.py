@@ -2,10 +2,37 @@
 from round1031 import plan as previous
 
 def plan(step,names,camera,out):
-    if step.startswith('optics57-'):
+    if step.startswith(('spill61off-','spill61c-','spill61d-','spill61e-','spill61f-')):
+        camera.JOINTS.update({
+            'cargo-bulkhead':([-260,-45,160],[-160,-95,172],70),
+            'helm-bulkhead':([504,-80,158],[424,-135,178],70),
+            'airlock':([46,368,160],[75,449,158],77),
+            'counter-under':([39,-94,72],[-56,-234,82],67),
+            'behind-table':([199,94,132],[232,262,98],70),
+            'bunk-pillow':([245,-51,148],[296,-245,112],60),
+        })
+        return ['cargo-bulkhead','helm-bulkhead','airlock','counter-under','behind-table','bunk-pillow']
+    if step.startswith(('lamp59-','lamp60control-','lamp60-','lamp61a-','lamp61b-','lamp61c-','lamp61d-','lamp61e-')):
+        cameras={'wide':([342,30,158],[-40,-30,233],83),
+                 'down':([100,-95,168],[100,-140,254],20),
+                 'work':([45,-63,165],[-72,-248,130],66)}
+        views={n+'-'+mode:v for n,v in cameras.items() for mode in ['on','off','restore']}
+        camera.JOINTS.update(views)
+        frames=camera.frames
+        def lighting(keys):
+            return [dict(row,opticsLamp='near-off' if row['name'].endswith('-off') else 'on') for row in frames(keys)]
+        camera.frames=lighting
+        return list(views)
+    if step.startswith(('optics57-','optics57in-')):
         import json,math
         pkg=out.parents[3]/'Starship-Interior/artifacts/gameplay-art/ART-SHIP-K01-interior-detail-v1/candidate-h20-ceiling-optics'
         views=json.loads((pkg/'cameras.json').read_bytes())['frames']
+        if step.startswith('optics57in-'):
+            views={'from-helm-in':views['from-helm-in']}
+        else:
+            # Keep the original client shot reproducible. The author also supplied a second eye inside the closed door.
+            views.pop('from-helm-in',None)
+            views['from-helm']=dict(eye=[485,-18,162],pitch=-6.221127,yaw=-175.577928,fov=88)
         for name,v in views.items():
             eye=v['eye']
             aim=v.get('aim')
@@ -14,7 +41,10 @@ def plan(step,names,camera,out):
                 direction=(math.cos(yaw)*math.cos(pitch),math.sin(yaw)*math.cos(pitch),math.sin(pitch))
                 aim=[e+100*d for e,d in zip(eye,direction)]
             camera.JOINTS[name]=(eye,aim,v['fov'])
-        return list(views)
+        if step.startswith('optics57in-'):
+            return ['from-helm-in']
+        return ['overhead','from-helm','from-hold','trough-up','trough-end','downlight','feed','cove-port',
+                'entry-light','raceway-joint','raceway-forward','vestibule']
     if step.startswith(('drape55-','drape55b-')):
         # Include both an aisle eye point and the same close-up used for the previous video.
         optics={'aisle':([219,-75,158],[315,-177,139],66),'hem':([219,-75,128],[316,-174,120],46)}
