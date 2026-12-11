@@ -8,6 +8,10 @@ sys.path.insert(0,str(Path(__file__).parent))
 from surface1030 import transforms,load_meshes
 folder=Path(bpy.data.filepath).parent
 stream='--series53' in sys.argv
+torsion='--torsion55' in sys.argv
+preserve_warp=torsion and folder.name.endswith('55B')
+if torsion:
+    stream=True
 meta=json.loads((folder/'changes.json').read_bytes())
 def local(name):
     ob=bpy.data.objects[name]
@@ -50,6 +54,11 @@ def poses():
         for q in sampled:
             if q['view'].startswith('pleats-' if stream else 'whole-'):
                 yield 'live',q['view'],np.array([q['swingX'],q['swingY']]),np.array([q['rateX'],q['rateY']])
+if torsion:
+    from fabric_check1055 import SectionMeasurements,curve
+    sections=SectionMeasurements(p)
+    phase=root/('sway53-M02R2-'+folder.name+'-C02/haven/1080/phase-108.json')
+    telemetry={v['view']:v for v in json.loads(phase.read_bytes())['presentationMetrics']['samples']}
 for degrees,az,angles,rate in poses():
         bend=np.broadcast_to(angles,(len(arm),2))
         if '48B3' in folder.name:
@@ -57,10 +66,26 @@ for degrees,az,angles,rate in poses():
             edge=np.clip(arm[:,:1]/23.,-1.,1.)
             w=np.clip(-arm[:,2:]/63.749,0,1)
             bend=angles*(1.-.042*valley*w)-rate*w*(.050-.026*valley+.015*edge)
+            if preserve_warp:bend=angles-rate*w*.05
         theta=np.linalg.norm(bend,axis=1,keepdims=True)
         axis=np.column_stack((bend/np.maximum(theta,1.e-8),np.zeros(len(arm))))
         t=np.minimum(theta,math.radians(6))*weights
-        shifted=p+np.cross(axis,arm)*np.sin(t)+(arm-axis*(arm*axis).sum(1,keepdims=True))*(np.cos(t)-1)
+        deformed=arm
+        if torsion:
+            if degrees=='live':
+                q=telemetry[az]
+                twist,fan=q['fabricTwist'],q['fabricFan']
+            else:
+                twist=2.*angles[0]
+                fan=1.6*angles[1]
+            deformed=curve(arm,w,twist,fan,fan_scale=.8 if preserve_warp else 1)
+        shifted=p+(deformed-arm)+np.cross(axis,deformed)*np.sin(t)+(deformed-axis*(deformed*axis).sum(1,keepdims=True))*(np.cos(t)-1)
+        if preserve_warp:
+            # Subtract the changing horizontal component of length from each anchored strip.
+            radial=arm[:,:2]*np.column_stack((.58*w[:,0]**.75,.38*w[:,0]**.7))
+            displaced=radial+(shifted-p)[:,:2]
+            depth=np.maximum(0,-arm[:,2:])
+            shifted[:,2:]=p[:,2:]+depth-np.sqrt(np.maximum(0,depth**2+np.sum(radial**2-displaced**2,axis=1,keepdims=True)))
         assert np.array_equal(shifted[weights[:,0]==0],p[weights[:,0]==0])
         b=tree(shifted,faces)
         issues={k:len(pairs) for k,other in others.items() if (pairs:=b.overlap(other))}
@@ -70,9 +95,11 @@ for degrees,az,angles,rate in poses():
         hem=shifted[p[:,2]<91]-p[p[:,2]<91]
         deflected.append(dict(tilt=degrees,axis=az,vertexToDuvetCm=minimum,travelCm=float(np.linalg.norm(shifted-p,axis=1).max()),
                               hemSpreadCm=np.ptp(hem[:,:2],axis=0).tolist(),rate=rate.tolist()))
+        if torsion:
+            deflected[-1].update(sections.measure(shifted),fabricTwist=twist,fabricFan=fan)
 result=dict(model=meta['modelSHA256'],peers=list(others),poses=deflected,hits=hits)
 if stream:assert sum(r['tilt']=='live' for r in deflected)==122
-(folder/('swing53.json' if stream else 'swing-check.json')).write_text(json.dumps(result,indent=1))
+(folder/('swing55.json' if torsion else 'swing53.json' if stream else 'swing-check.json')).write_text(json.dumps(result,indent=1))
 print('SWING',len(others),len(deflected),min(r['vertexToDuvetCm'] for r in deflected),str(hits)[:300])
 assert not hits
 

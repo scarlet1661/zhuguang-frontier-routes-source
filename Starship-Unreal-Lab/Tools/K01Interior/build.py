@@ -36,6 +36,14 @@ MESS_SEAT=os.getenv('K01_MESS_SEAT')=='1'
 if MESS_SEAT:
     assert PLEATS
     CLIENT=OUT/'client1051b'
+TORSION=os.getenv('K01_FABRIC_TORSION')
+if TORSION:
+    assert MESS_SEAT and TORSION in ('1','B')
+    CLIENT=OUT/('client1055b' if TORSION=='B' else 'client1055')
+WALK=os.getenv('K01_MOVING_PERF')=='1'
+if WALK:
+    assert TORSION=='B'
+    CLIENT=OUT/'client1056'
 if __name__ == "__main__":
     source = HERE / ("runtime1030" if os.getenv("K01_ROUND") in ("1030","1031","1032") else "runtime")
     extra={}
@@ -74,6 +82,12 @@ if __name__ == "__main__":
                         if MESS_SEAT:
                             import stage1051
                             stage1051.stage(HERE,source,extra,extra[key])
+                            if TORSION:
+                                import torsion1055
+                                torsion1055.stage(source,extra[key],clear_alpha=TORSION=='B')
+    if WALK:
+        import walk1056
+        walk1056.stage(source)
     result = build_perf_exe(
         LAB, source / "HelmInstallAudit.inl", Path("C:/Program Files/Epic Games/UE_5.8/Engine"),
         TEMP / "WayfarerPackaging/20261031-182805-0c5b8b53",

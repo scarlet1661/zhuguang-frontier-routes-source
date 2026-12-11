@@ -59,8 +59,10 @@ def mount(root,zone,anchor):
             if digest(dst)!=digest(source/rel):raise ValueError("Unexpected base "+zone+"/"+rel)
     spec = load(OUT/zone/"spec.json")
     if 'part_00180' in spec.get('retire',[]):
-        if CLIENT.name not in ('client1042','client1043','client1046','client1048','client1049','client1051b'):raise ValueError("Retained table requires the slot-aware private client")
-        if spec.get('pleatResponse') and CLIENT.name not in ('client1049','client1051b'):raise ValueError('Pleats require rate telemetry')
+        if CLIENT.name not in ('client1042','client1043','client1046','client1048','client1049','client1051b','client1055','client1055b','client1056'):raise ValueError("Retained table requires the slot-aware private client")
+        if spec.get('pleatResponse') and CLIENT.name not in ('client1049','client1051b','client1055','client1055b','client1056'):raise ValueError('Pleats require rate telemetry')
+        if spec.get('hemTorsion') and CLIENT.name not in ('client1055','client1055b','client1056'):raise ValueError('Torsion requires an angular response for the free hem')
+        if spec.get('warpConstraint') and CLIENT.name not in ('client1055b','client1056'):raise ValueError('Warp-constrained hem requires the corrected initial state')
         restored={r['name']:r['triangles'] for r in spec['modules'] if r['name'].startswith('DiningFactory')}
         chair='48B3R50A' in zone
         assert chair==('seatLibraries' in spec)
@@ -150,7 +152,7 @@ def mount(root,zone,anchor):
         tune(lights,os.environ['K01_LIGHT_PROFILE'])
     key = CONTENT+"Vessels/K01/interior-"+name.lower()+".json"
     chair_data={}
-    if 'seatLibraries' in spec and CLIENT.name=='client1051b':
+    if 'seatLibraries' in spec and CLIENT.name in ('client1051b','client1055','client1055b','client1056'):
         from chair1051 import motion
         chair_data['chairMotion']=motion(OUT/zone)
     write(root/key, {"schema":"k01-interior-pack/1","id":zone,"anchorOrigin":anchor,**chair_data,

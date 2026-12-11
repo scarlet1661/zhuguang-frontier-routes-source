@@ -2,6 +2,30 @@
 from round1031 import plan as previous
 
 def plan(step,names,camera,out):
+    if step.startswith('optics57-'):
+        import json,math
+        pkg=out.parents[3]/'Starship-Interior/artifacts/gameplay-art/ART-SHIP-K01-interior-detail-v1/candidate-h20-ceiling-optics'
+        views=json.loads((pkg/'cameras.json').read_bytes())['frames']
+        for name,v in views.items():
+            eye=v['eye']
+            aim=v.get('aim')
+            if aim is None:
+                pitch,yaw=map(math.radians,(v['pitch'],v['yaw']))
+                direction=(math.cos(yaw)*math.cos(pitch),math.sin(yaw)*math.cos(pitch),math.sin(pitch))
+                aim=[e+100*d for e,d in zip(eye,direction)]
+            camera.JOINTS[name]=(eye,aim,v['fov'])
+        return list(views)
+    if step.startswith(('drape55-','drape55b-')):
+        # Include both an aisle eye point and the same close-up used for the previous video.
+        optics={'aisle':([219,-75,158],[315,-177,139],66),'hem':([219,-75,128],[316,-174,120],46)}
+        ticks=(0,12,28,38,50,76,96,112,132,152,184,240,420)
+        views={f'{name}-{n:03d}':v for name,v in optics.items() for n in ticks}
+        camera.JOINTS.update(views)
+        base_frames=camera.frames
+        def drape_frames(keys):
+            return [dict(row,fabricFrame=int(row['name'][-3:]),testLoad=True) for row in base_frames(keys)]
+        camera.frames=drape_frames
+        return list(views)
     if step.startswith('rail53-'):
         views={
             'rail':([123,-167,121],[27,-255,76],39),

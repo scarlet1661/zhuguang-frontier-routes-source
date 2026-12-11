@@ -20,7 +20,7 @@ params.is_automated = True
 params.replace_existing = True
 params.override_pipelines = [ue.SoftObjectPath(pipeline.get_path_name())]
 manager = ue.InterchangeManager.get_interchange_manager_scripted()
-def sway_finish(root,pleats):
+def sway_finish(root,pleats,hem_torsion=False,warp_constraint=False):
     edit=ue.MaterialEditingLibrary
     mat=library.duplicate_asset('/Game/K01HelmNative/Materials/M_Cabin_CoatBON',root+'/M_Fabric1048')
     assert mat and not edit.get_material_property_input_node(mat,ue.MaterialProperty.MP_WORLD_POSITION_OFFSET)
@@ -33,7 +33,9 @@ def sway_finish(root,pleats):
     pins=[]
     if pleats:
         rate=node(ue.MaterialExpressionVectorParameter,-1260,1760,parameter_name='CurtainRate',default_value=ue.LinearColor(0,0,0,0))
-    for name in (['RestCM','Angles','Rate'] if pleats else ['RestCM','Angles']):
+    inputs=['RestCM','Angles','Rate'] if pleats else ['RestCM','Angles']
+    if hem_torsion:inputs.append('Fan')
+    for name in inputs:
         p=ue.CustomInput()
         p.set_editor_property('input_name',name)
         pins.append(p)
@@ -47,17 +49,46 @@ def sway_finish(root,pleats):
         float2 bend = Angles.xy * (1.0-.042*valley*w) - Rate.xy * lag;
         bend *= min(1.,.10471975/max(length(bend),1e-8));
     """
+    if warp_constraint:
+        bend="""
+            float2 bend=Angles.xy-Rate.xy*w*.05;
+            bend *= min(1.,.10471975/max(length(bend),1e-8));
+        """
+    twist="" if not hem_torsion else """
+        // Curve the midline across the width, then rotate the pleat depth about it.
+        float drop = w*w*(2.-w);
+        float arc = clamp(Fan,-.2,.2) * (1.6/22.) * drop * arm.x;
+        float depth = arm.y;
+        float snArc, csArc;
+        sincos(arc,snArc,csArc);
+        float arc2=arc*arc;
+        arm.xy = float2(arm.x*(1.-arc2*(1./6.-arc2/120.))-depth*snArc,
+                         arm.x*arc*(.5-arc2/24.)+depth*csArc);
+        float st,ct;
+        sincos(clamp(Rate.z,-.22,.22)*drop,st,ct);
+        arm.xy=float2(ct*arm.x-st*arm.y,st*arm.x+ct*arm.y);
+    """
+    preserve_length="" if not warp_constraint else """
+        // Each hanging strip keeps its distance from its own place in the narrow tie.
+        float2 radial=restArm.xy*float2(.58*pow(w,.75),.38*pow(w,.7));
+        float2 next=radial+offset.xy;
+        float hangingLength=max(0.,-restArm.z);
+        offset.z=hangingLength-sqrt(max(0.,hangingLength*hangingLength+dot(radial,radial)-dot(next,next)));
+    """
+    if warp_constraint:twist=twist.replace('1.6/22.','1.28/22.')
     rotate=node(ue.MaterialExpressionCustom,-850,1350,inputs=pins,output_type=ue.CustomMaterialOutputType.CMOT_FLOAT3,code="""
         float3 arm = RestCM.xyz - float3(318.47,-175.405,152.3);
+        float3 restArm=arm;
         float w = saturate(-arm.z / 63.749);
-    """+bend+"""
+    """+bend+twist+"""
         float theta = length(bend);
         float3 axis = float3(bend / max(theta,1e-8),0);
         float sn,cs;
         sincos(theta * w * sqrt(w),sn,cs);
-        return cross(axis,arm)*sn + (arm-axis*dot(axis,arm))*(cs-1);
-    """)
+        float3 offset=(arm-restArm) + cross(axis,arm)*sn + (arm-axis*dot(axis,arm))*(cs-1);
+    """+preserve_length+"return offset;")
     if pleats:assert edit.connect_material_expressions(rate,'',rotate,'Rate')
+    if hem_torsion:assert edit.connect_material_expressions(rate,'A',rotate,'Fan')
     world=node(ue.MaterialExpressionTransform,-490,1350,
                transform_source_type=ue.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_LOCAL,
                transform_type=ue.MaterialVectorCoordTransform.TRANSFORM_WORLD)
@@ -120,7 +151,7 @@ for zone in json.loads((out/"zones.json").read_bytes()):
     if not manager.import_asset(spec["root"], source, params):
         raise RuntimeError(zone)
     tiny = json.loads((folder/"degenerate-source.json").read_bytes())
-    sway=sway_finish(spec['root'],spec.get('pleatResponse',False)) if spec.get('clothMotion') else None
+    sway=sway_finish(spec['root'],spec.get('pleatResponse',False),spec.get('hemTorsion',False),spec.get('warpConstraint',False)) if spec.get('clothMotion') else None
     audit = []
     for row in spec["modules"]:
         mesh = library.load_asset(row["asset"])

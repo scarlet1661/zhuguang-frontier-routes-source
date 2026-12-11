@@ -23,6 +23,22 @@ def sheet(panels,name):
             draw.rectangle((x+a,y+b,x+c,y+d),outline=amber,width=2)
         draw.text((16,y+411),label,font=font(21),fill=white)
     page.crop((0,0,1460,len(panels)*500+23)).save(out/name,quality=95,subsampling=0)
+if sys.argv[2:]==['torsion55']:
+    tag='drape55b' if z.endswith('55B') else 'drape55'
+    a,ka,ea,_=take(tag,z[:-3])
+    b,kb,eb,_=take(tag,z)
+    trial=read(root/z/'trial55.json')
+    assert ka==kb and ea==eb==trial['exe']
+    rows=[]
+    for prefix,title,region,box in [
+        ('aisle','过道站姿',(80,80,1840,1080),(207,61,505,399)),
+        ('hem','帘脚近景',(395,459,1451,1059),(67,103,621,396))]:
+        key=max((k for k in trial['pixels'] if k.startswith(prefix)),key=trial['pixels'].get)
+        tick=int(key[-3:])
+        rows.append(([(a/(key+'.png'),'改前 · 隔离客户端实拍'),(b/(key+'.png'),'改后 · 同机位实拍')],
+                     region,box,f'{title}，同一段航速与转向输入，第 {tick/60:.2f} 秒。看束带下方及两侧布边。'))
+    sheet(rows,'curtain55.jpg')
+    raise SystemExit
 if sys.argv[2:]==['under54']:
     trial=read(root/z/'trial54.json')
     frames={}

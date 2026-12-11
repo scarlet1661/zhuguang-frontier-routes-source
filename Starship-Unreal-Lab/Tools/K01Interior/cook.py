@@ -100,6 +100,8 @@ def prepare(zone):
         assert [o['object'] for o in objects if o['module']=='Sleep curtain' and any(p[0]=='Twill1036' for p in o['primitiveRanges'])]==['H22 | Sleep curtain | tied curtain']
         meta['clothMotion']=True
         if '47CD48B3' in zone:meta['pleatResponse']=True
+        if '54A55A' in zone or '54A55B' in zone:meta['hemTorsion']=True
+        if '54A55B' in zone:meta['warpConstraint']=True
     if zone.startswith(("H06","H07","H08")):
         meta["retire"]=load(folder/"changes.json")["retire"]
         old=(167,169,174,176,201,1416,1417)
@@ -204,6 +206,12 @@ def cook_zones(zones):
     if (OUT/"imported.json").stat().st_mtime_ns <= old:
         raise RuntimeError("Missing new Unreal import receipt")
     host.run("cook",[host.engine,host.project,"-run=cook","-targetplatform=Windows","-NoZenStore","-unversioned",*host.flags])
+    # Unreal can finish successfully after silently substituting its checkerboard material.
+    roots = tuple(load(OUT/zone/"spec.json")["root"]+"/" for zone in zones)
+    with (baseline.OUT/"logs/cook.log").open(encoding="utf8", errors="replace") as log:
+        for line in log:
+            if "Failed to compile Material" in line and any(root in line for root in roots):
+                raise RuntimeError(line.strip())
     for zone in zones:
         package(host,zone)
 
