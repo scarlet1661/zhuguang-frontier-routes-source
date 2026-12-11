@@ -2,6 +2,23 @@
 from round1031 import plan as previous
 
 def plan(step,names,camera,out):
+    if step.startswith('flange67-'):
+        camera.JOINTS.update({
+            'oblique-on':([143,-69,167],[100,-140,253],26),
+            'service-on':([105,-126,192],[100,-140,253],24),
+            'entry-opposite':([-37,214,185],[-66,252,256],29),
+            'entry-context':([0,164,162],[0,249,250],70),
+        })
+        return ['oblique-on','service-on','entry-opposite','entry-context']
+    if step.startswith(('strip65-','strip65bounce-')):
+        camera.JOINTS.update({
+            'passage':([342,30,158],[-40,-30,233],83),
+            'forward-channel':([277,19,167],[311,62,249],45),
+            'aft-channel':([14,-3,162],[37,-62,249],48),
+            'airlock-lamp':([35,197,166],[-32,253,256],56),
+            'entry-fixing':([37,214,185],[66,252,256],29),
+        })
+        return ['passage','forward-channel','aft-channel','airlock-lamp','entry-fixing']
     if step.startswith('bedfoot62-'):
         camera.JOINTS.update({
             'hem-low':([173,-133,103],[200,-216,85],51),
@@ -9,16 +26,19 @@ def plan(step,names,camera,out):
             'berth':([204,-52,154],[254,-597,64],80),
         })
         return ['hem-low','pillow','berth']
-    if step.startswith('galley63-'):
+    if step.startswith(('galley63-', 'galley66-')):
         import json
-        from galley1063 import AUTHOR
-        frames=json.loads((AUTHOR/'cameras.json').read_bytes())['frames']
+        from galley1063 import AUTHOR, R2
+        revised = step.startswith('galley66-')
+        frames=json.loads(((R2 if revised else AUTHOR)/'cameras.json').read_bytes())['frames']
         views=('aisle-galley','door-front','door-graze-a','basin-a','table-a')
+        if revised:
+            views=('cabinet-a', 'door-graze-a', 'door-detail-a', 'table-a', 'mug-a')
         for key in views:
             row=frames[key]
             camera.JOINTS[key]=(row['eye'],row['aim'],row['fov'])
         return list(views)
-    if step.startswith(('spill61off-','spill61c-','spill61d-','spill61e-','spill61f-')):
+    if step.startswith(('spill61off-','spill61c-','spill61d-','spill61e-','spill61f-','spill65base-','spill65trial-')):
         camera.JOINTS.update({
             'cargo-bulkhead':([-260,-45,160],[-160,-95,172],70),
             'helm-bulkhead':([504,-80,158],[424,-135,178],70),
@@ -28,11 +48,16 @@ def plan(step,names,camera,out):
             'bunk-pillow':([245,-51,148],[296,-245,112],60),
         })
         return ['cargo-bulkhead','helm-bulkhead','airlock','counter-under','behind-table','bunk-pillow']
-    if step.startswith(('lamp59-','lamp60control-','lamp60-','lamp61a-','lamp61b-','lamp61c-','lamp61d-','lamp61e-')):
+    if step.startswith(('lamp59-','lamp60control-','lamp60-','lamp61a-','lamp61b-','lamp61c-','lamp61d-','lamp61e-','optic64')):
         cameras={'wide':([342,30,158],[-40,-30,233],83),
                  'down':([100,-95,168],[100,-140,254],20),
                  'work':([45,-63,165],[-72,-248,130],66)}
-        views={n+'-'+mode:v for n,v in cameras.items() for mode in ['on','off','restore']}
+        if step.startswith('optic64'):
+            cameras['oblique']=([143,-69,167],[100,-140,253],26)
+            cameras['service']=([105,-126,192],[100,-140,253],24)
+        views={n+'-'+mode:v for n,v in cameras.items()
+               for mode in (['on','off'] if step.startswith('optic64') and n in ('service','down') else
+                            ['on'] if step.startswith('optic64') else ['on','off','restore'])}
         camera.JOINTS.update(views)
         frames=camera.frames
         def lighting(keys):

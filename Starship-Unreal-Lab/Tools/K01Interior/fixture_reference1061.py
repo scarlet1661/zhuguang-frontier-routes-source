@@ -13,7 +13,9 @@ out=folder/'optic-reference'
 out.mkdir(exist_ok=True)
 source=json.loads((folder/'changes.json').read_bytes())
 objects=[r['object'] for r in source['changes'] if r['object'].startswith('H20 | Downlight |')]
-assert len(objects)==5
+parts={name.rsplit(' | ',1)[-1] for name in objects}
+fixed={'can','trim ring','lens','glare baffle','flange fixings'}
+assert parts in (fixed, fixed|{'moulded optical cover'})
 objects.append('H02 | ceiling | liner panel P3 inboard')
 samples={}
 for name in objects:
@@ -40,7 +42,10 @@ world.inputs['Strength'].default_value=.045
 # Neutral comparative BRDFs, not measured on the actual ship or consumer luminaires.
 properties={'can':((.08,.085,.086),.68,.43),'trim ring':((.56,.57,.55),.9,.3),
             'glare baffle':((.032,.035,.035),0.,.58),'lens':((.73,.71,.67),0.,.41),
-            'flange fixings':((.17,.18,.18),.78,.34),'liner panel P3 inboard':((.50,.47,.42),0.,.55)}
+            'flange fixings':((.17,.18,.18),.78,.34),'liner panel P3 inboard':((.50,.47,.42),0.,.55),
+            'moulded optical cover':((.965,.97,.95),0.,.18)}
+if source.get('flange67'):
+    properties['can']=((.44,.45,.42),.73,.36)
 for name,(vertices,triangles) in samples.items():
     part=name.split(' | ')[-1]
     mesh=bpy.data.meshes.new(part)
@@ -55,6 +60,9 @@ for name,(vertices,triangles) in samples.items():
     node.inputs['Base Color'].default_value=(*colour,1)
     node.inputs['Metallic'].default_value=metal
     node.inputs['Roughness'].default_value=rough
+    if part=='moulded optical cover':
+        node.inputs['Transmission Weight'].default_value=1.
+        node.inputs['IOR'].default_value=1.48
     mesh.materials.append(material)
     if part=='lens':
         emitter=node.inputs['Emission Strength']

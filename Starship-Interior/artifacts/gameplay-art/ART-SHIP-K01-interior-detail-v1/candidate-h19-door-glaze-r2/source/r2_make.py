@@ -66,6 +66,7 @@ def coat(package, shipped, r1, P):
     cover = up(gc.astype("f4"), (n, n)) > 0.5
     # what is screwed onto the coat (grip feet, hinge flanges, pintle bosses): a shaded, dust-holding margin round each
     things = json.loads((package / "context/coat-objects.json").read_text(encoding="utf8"))["standingOnDoors"]
+    things = [t for t in things if any(k in t["object"] for k in ("grip foot", "hinge bed", "pressed hinge flange", "pintle boss"))]
     contact = np.zeros(gc.shape, "f4")
     for t in things:
         lo, hi = np.array(t["min"], "f4"), np.array(t["max"], "f4")

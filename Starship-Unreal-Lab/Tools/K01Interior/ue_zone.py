@@ -108,6 +108,13 @@ for zone in json.loads((out/"zones.json").read_bytes()):
     folder = out / zone
     spec = json.loads((folder/"spec.json").read_bytes())
     materials = {}
+    if spec['root']+'/MI_Prism1064' in spec['materials'].values():
+        import sys
+        sys.path.insert(0,str(Path(__file__).resolve().parent))
+        from optic_material1064 import create
+        create(spec['root'],'Prism1064')
+        if spec['root']+'/MI_Reeded1065' in spec['materials'].values():
+            create(spec['root'],'Reeded1065')
     for finish in ("Walk1045","Touch1045","Percale1041","Seal1038","Cast1038","Mould1038","Liner1037","Tread1037","Deck1036","Ivory1036","Anodic1036","Twill1036","Canvas1036","Coat1035","Glaze1035","Tin1035","Satin1033","Mess1031","Wood1031","Enamel1032","Basin1032","Linen1032"):
         if spec["root"]+"/MI_"+finish not in spec["materials"].values():continue
         root=spec["root"]

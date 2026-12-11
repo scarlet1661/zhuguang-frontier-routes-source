@@ -8,7 +8,7 @@ from accept1038 import root, read, sha, take
 FONT = 'C:/Windows/Fonts/msyh.ttc'
 
 
-def comparison(tag, before_tag, old, new, rows, after_tag=None):
+def comparison(tag, before_tag, old, new, rows, after_tag=None, after_label='改后 · 同机位、同光照'):
     before, a, client, _ = take(before_tag, old)
     after, b, updated_client, _ = take(after_tag or tag, new)
     assert client == updated_client
@@ -21,7 +21,7 @@ def comparison(tag, before_tag, old, new, rows, after_tag=None):
     draw = ImageDraw.Draw(sheet)
     title = ImageFont.truetype(FONT, 21)
     note = ImageFont.truetype(FONT, 17)
-    for j, label in enumerate(('改前 · 隔离客户端实拍', '改后 · 同机位、同光照')):
+    for j, label in enumerate(('改前 · 隔离客户端实拍', after_label)):
         draw.text((10+610*j, 7), label, font=title, fill='white')
     for i, (shot, crop, box, label) in enumerate(rows):
         views = []
@@ -57,6 +57,15 @@ if __name__=='__main__':
     elif tag=='bedfoot62':
         rows=[('pillow',(370,650,1370,1070),(620,758,1020,1028),'枕边 · 看格纹走过两道褶之间时是否突然转折。'),
               ('hem-low',(445,245,1410,820),(765,415,1115,685),'低机位 · 看褶谷底和向右返回床面的坡度。')]
+        comparison(tag,tag,old,new,rows)
+    elif tag=='whole67':
+        rows=[('from-hold',(0,0,1920,1080),(540,135,1390,525),'货舱入口站姿 · 看通道灯罩、入口顶板和暗角。'),
+              ('galley',(0,0,1920,1080),(400,185,1510,720),'备餐位 · 看吊柜折边在舱内反光下的可见度。')]
+        comparison(tag,'tour20D61e',old,new,rows,'tour20D67','改后 · 同机位，更新灯具和饰面')
+    elif tag=='galley66':
+        rows=[('cabinet-a',(0,0,1920,960),(520,245,1320,750),'通道 · 看整对柜门的受光与折边。两侧均用同一客户端灯光。'),
+              ('door-detail-a',(240,0,1370,1080),(475,750,740,1060),'柜门近景 · 看拉手下固定座及漆面折线的接触边。'),
+              ('mug-a',(450,475,1430,1075),(591,858,1200,1020),'杯底近景 · 看釉层在哪里收住，以及露出的足圈怎样接到杯壁。')]
         comparison(tag,tag,old,new,rows)
     else:
         assert tag=='galley63'

@@ -37,4 +37,5 @@ if __name__=='__main__':
         rows.append(dict(n=len(g),x=round(mid.x,3),y=round(mid.y,3),bottom=round(min(p.z for p in pts),3),
                          support={k:support(t,mid.x,mid.y) for k,t in trees.items()}))
     print('Fasteners',rows)
+    print('Turned sections', {k:sorted(set((round(((v.x-100)**2+(v.y-140)**2)**.5,2),round(v.z,2)) for v in world(objects[k]))) for k in ('trim ring','lens','can','glare baffle')})
     (Path(bpy.data.filepath).parent/'fixture-contacts.json').write_text(json.dumps(rows,indent=1))

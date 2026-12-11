@@ -11,12 +11,12 @@ sys.dont_write_bytecode = True
 NOTES = dict(
     coat=dict(
         kept="shipped base colour (mean unchanged), door outlines, palm polish and scuffs; round 1's orange peel in the 3-30 mm bands",
-        added=["convex folds of the pressed panel and the door edges: coat drawn thin, 4 levels paler, roughness 0.40 (a crisp line where the fold catches light)",
-               "creases of the pressed panel: coat gathered, 4 levels darker, occlusion 0.83",
-               "a 5 mm margin round the four grip feet, the hinge flanges and the pintle bosses: 6-7 levels darker, occlusion 0.75",
-               "the shipped hand-polish marks get a tone (3.5 levels darker, 1 level warmer); round 1 and the shipped map had them in roughness only",
-               "film build over 6-28 cm: roughness +-0.028, tone +-1.2 levels; oil-canning of the thin sheet over 10-45 cm, slope 0.0035 rms"],
-        expect="roughness 0.48 mean (field 0.49, folds 0.40, polished 0.35); normal slope 0.021 rms at mip 0, 0.017 / 0.011 / 0.008 at mips 1-3; BaseColor steps of 4-7 levels on lines 2-5 mm wide; ORM red (occlusion) 0.75-1.0, was 1.0 everywhere",
+        added=["convex folds of the pressed panel and the door edges: coat drawn thin, 5 levels paler, roughness 0.40 (a crisp line where the fold catches light)",
+               "creases of the pressed panel: coat gathered, 5 levels darker, occlusion 0.83",
+               "a 5 mm margin round the four grip feet, the hinge flanges and the pintle bosses: 8-9 levels darker, occlusion 0.75",
+               "the shipped hand-polish marks get a tone (4 levels darker, 1 level warmer); round 1 and the shipped map had them in roughness only",
+               "film build over 6-28 cm: roughness +-0.016, tone +-0.5 levels; oil-canning of the thin sheet over 10-45 cm, slope 0.0035 rms"],
+        expect="roughness 0.48 mean (field 0.49, folds 0.40, polished 0.35); normal slope 0.021 rms at mip 0, 0.017 / 0.011 / 0.008 at mips 1-3; BaseColor steps of 5-9 levels on lines 2-5 mm wide; ORM red (occlusion) 0.75-1.0, was 1.0 everywhere",
         limits=["ORM red was 255 in every shipped map: whether M_Cabin_CoatBON reads it is not known to the author. If it does not, the creases and contact margins still show through BaseColor.",
                 "the fold lines are 2-3 texels (2-3 mm) wide; beyond mip 2 they fade into the panel (see measures.json toneMipsAgainstShipped)",
                 "the H21 tabs and stop rails tile this map at 32 cm per repeat: they pick up arbitrary pieces of the door's lines. They are a few cm wide, under the cabinet.",

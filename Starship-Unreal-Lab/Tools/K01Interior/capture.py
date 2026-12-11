@@ -156,10 +156,14 @@ def mount(root,zone,anchor,optics=None):
         from chair1051 import motion
         pack_options['chairMotion']=motion(OUT/zone)
     if optics is None:
-        optics='control' if os.getenv('K01_OPTICS_CONTROL')=='1' else os.getenv('K01_DIFFUSE_RETURN','E')
+        default_return='wall64b' if spec['root']+'/MI_Prism1064' in spec['materials'].values() else 'E'
+        if spec['root']+'/MI_Reeded1065' in spec['materials'].values():
+            default_return='entry65'
+        optics='control' if os.getenv('K01_OPTICS_CONTROL')=='1' else os.getenv('K01_DIFFUSE_RETURN',default_return)
     if CLIENT.name=='client1060' and any(m['name']=='Downlight' for m in spec['modules']) and optics!='control':
         pack_options['recessedDownlight']=True
-        bounce_profile=optics
+        wall_return=optics in ('wall64','wall64b','entry65')
+        bounce_profile='E' if wall_return else optics
         if bounce_profile!='beam':
             # Diffuse return from the deck below the fixture and from the pale drainboard.
             # The game uses dynamic lights. These broad surfaces contribute diffuse light only.
@@ -175,6 +179,17 @@ def mount(root,zone,anchor,optics=None):
                 # The inner diffuser scatters a small fraction sideways into the optic cup.
                 lights.append(dict(centre=[100,-140,253.95],direction=[0,0,-1],width=5.2,height=5.2,
                                    rgb=[1,.91,.79],cd=.024,radius=10,surfaceResponse=.36,bounce=0,occlude=1))
+            if wall_return:
+                # Soft spill from the light-coloured galley wall and upper cabinet fronts.
+                # Illuminate the room-facing trim from below without moving the key light.
+                lights.append(dict(centre=[18,-202,173],direction=[.24,.85,.47],
+                                   width=110,height=59,rgb=[.89,.87,.78],
+                                   cd=.52 if optics=='wall64' else 1.10,radius=248,
+                                   surfaceResponse=0,bounce=0,occlude=1))
+            if optics=='entry65':
+                lights.append(dict(centre=[5,242,8],direction=[0,0,1],width=90,height=64,
+                                   rgb=[.84,.87,.85],cd=1.15,radius=335,
+                                   surfaceResponse=0,bounce=0,occlude=1))
     write(root/key, {"schema":"k01-interior-pack/1","id":zone,"anchorOrigin":anchor,**pack_options,
                      "modules":spec["modules"],"lamps":lights,**({"retire":spec["retire"]} if spec.get("retire") else {})})
     payload[key] = digest(root/key)
@@ -185,7 +200,10 @@ def worker(step):
     # Archived diagnostic tags select the same lighting even when launched without overrides.
     optics={'tour20D61':'C','tour20D61e':'E','lamp60control':'control','lamp60':'beam','spill61off':'beam',
             'lamp61a':'A','lamp61b':'B','lamp61c':'C','spill61c':'C',
-            'lamp61d':'D','spill61d':'D','lamp61e':'E','spill61e':'E','spill61f':'F'}.get(step.split('-',1)[0])
+              'lamp61d':'D','spill61d':'D','lamp61e':'E','spill61e':'E','spill61f':'F',
+              'optic64base':'E','optic64shell':'E','optic64wall':'wall64','optic64wallb':'wall64b',
+              'strip65':'wall64b','strip65bounce':'entry65','galley66':'wall64b',
+              'spill65base':'wall64b','spill65trial':'entry65'}.get(step.split('-',1)[0])
 
     if not zones or len(set(z[0] for z in zones)) != len(zones):
         raise ValueError("Choose one revision per compartment")

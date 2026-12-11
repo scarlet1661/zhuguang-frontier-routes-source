@@ -10,6 +10,7 @@ from build import CLIENT
 names=['aft-800-look-aft','aft-850-starboard','hab-aft-look-fwd','hab-250-starboard','hold-entry-look-aft','pilot-workspace-clean']
 final_pass=sys.argv[2].startswith('H08R3DHab14F') if __name__=='__main__' else False
 walking=os.getenv('K01_MOVING_PERF')=='1'
+compare_optic=os.getenv('K01_OPTIC_AB')=='1'
 if final_pass:
     names=['hab-aft-look-fwd','hab-250-starboard','hab-250-port']
 camera.JOINTS.update({k:(v['eye'],v['aim'],v['fov']) for k,v in load(SURVEY/'cameras.json')['frames'].items()})
@@ -36,7 +37,8 @@ def attach(path,value):
         locked={runner.EXE:probe['sha256'], FLIGHT:digest(R34/'shipping-flightdeck.json')}
         locked.update({runner.PAKS+k:v['sha256'] for k,v in load(R34/'cooked.json')['patch'].items()})
         for key in zones:
-            locked.update(mount(root,key,load(root/FLIGHT)['anchorOrigin']))
+            optics='E' if compare_optic and variant=='stable' else None
+            locked.update(mount(root,key,load(root/FLIGHT)['anchorOrigin'],optics))
         assert locked=={k:digest(root/k) for k in locked}
     write(path,value)
 def validated(path):
@@ -57,6 +59,10 @@ if __name__=='__main__':
         import hashlib
         trial=dict(zones=sys.argv[1:],client=load(CLIENT/'build.json')['sha256'],
                    bounce=os.getenv('K01_DIFFUSE_RETURN','E'))
+        if compare_optic:
+            candidate = sys.argv[2].removesuffix('67B').removesuffix('66A').removesuffix('65A')
+            assert candidate.endswith('64B')
+            trial['baseline']=candidate[:-3]
         ident=hashlib.sha256(repr(sorted(trial.items())).encode()).hexdigest()[:16]
         runner.OUT=OUT/('walk60-'+ident)
         runner.OUT.mkdir(exist_ok=True)
@@ -79,12 +85,14 @@ if __name__=='__main__':
                 assert sys.argv[2].startswith('H08R3DHab14F18K19')
                 if variant=='zones':src=CLIENT
                 else:zones=['M02R2','H08R3DHab14F18K','C02']
+            if compare_optic and variant=='stable':
+                zones=['M02R2',trial['baseline'],'C02']
             probe=load(src/'build.json')
             if walking:
                 src=CLIENT
                 assert src.name in ('client1056','client1060')
                 if src.name=='client1060':
-                    assert os.getenv('K01_DIFFUSE_RETURN','E') in ('C','D','E','F')
+                    assert os.getenv('K01_DIFFUSE_RETURN','E') in ('C','D','E','F','wall64','wall64b','entry65')
                 probe=load(src/'build.json')
             assert probe['r22ReferenceExeSHA256']==before[runner.EXE]
             probe['exe']=str(src/probe['binary'])

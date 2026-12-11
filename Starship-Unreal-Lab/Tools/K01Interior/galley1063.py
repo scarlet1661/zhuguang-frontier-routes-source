@@ -12,6 +12,8 @@ OUT = LAB / 'Automation/Evidence/K01Interior1032'
 AUTHOR = LAB.parent / 'Starship-Interior/artifacts/gameplay-art/ART-SHIP-K01-interior-detail-v1/candidate-h19-galley-finish-calibration'
 MANIFEST = 'd7a129689487f5b1cab9b505a02da4dffdf73c4369920675ecbb5fe39e92a2ef'
 FAMILIES = {'coat': 'Coat1035', 'basin': 'Basin1032', 'glaze': 'Glaze1035'}
+R2 = AUTHOR.parent / 'candidate-h19-door-glaze-r2'
+R2_MANIFEST = 'd141c7e23f137d0bd3091663ef6b28e26508c55ea7b2028a9a6351c8cd2661a2'
 
 
 def digest(path):
@@ -43,8 +45,32 @@ def apply_maps(folder):
     (folder / 'galley-maps.json').write_text(json.dumps(dict(manifest=MANIFEST, maps=receipt), indent=2))
 
 
+def apply_revision(folder):
+    if digest(R2 / 'SHA256SUMS.txt') != R2_MANIFEST:
+        raise ValueError('H19 R2 manifest changed')
+    receipt = {}
+    for family in ('coat', 'glaze'):
+        manifest = json.loads((R2 / family / 'manifest.json').read_bytes())
+        for channel in ('BaseColor', 'ORM', 'Normal'):
+            entry = manifest['files'][channel]
+            source = R2 / family / f'T_{FAMILIES[family]}_{channel}.png'
+            dest = folder / source.name
+            if source != R2 / entry['file'] or digest(source) != entry['sha256']:
+                raise ValueError(source)
+            if dest.stat().st_nlink != 1 or digest(dest) != manifest['rollback']['to63A'][channel]:
+                raise ValueError(dest)
+            with Image.open(source) as image:
+                if image.mode != 'RGB' or list(image.size) != manifest['size']:
+                    raise ValueError(source)
+            shutil.copyfile(source, dest)
+            receipt[dest.name] = digest(dest)
+            if receipt[dest.name] != entry['sha256']:
+                raise ValueError(dest)
+    (folder / 'galley-r2-maps.json').write_text(json.dumps(dict(manifest=R2_MANIFEST, maps=receipt), indent=2))
+
+
 def stage(zone):
-    if not zone.isalnum() or not zone.startswith('H08R3DHab14') or not zone.endswith('63A'):
+    if not zone.isalnum() or not zone.startswith('H08R3DHab14') or not zone.endswith(('63A', '66A')):
         raise ValueError(zone)
     before, after = OUT / zone[:-3], OUT / zone
     cooked = json.loads((before / 'cooked.json').read_bytes())

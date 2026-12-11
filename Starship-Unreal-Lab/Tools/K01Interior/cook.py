@@ -39,6 +39,9 @@ def prepare(zone):
     baked=set()
     for key, entry in load(folder/"materials-source.json").items():
         finish=SHARED.get(key,key)
+        if key in ('Prism1064','Reeded1065'):
+            materials[entry["code"]]=root+'/MI_'+key
+            continue
         if zone.startswith(BASE+'19') and finish in KEYS:
             if finish not in baked:
                 industrial(folder,finish)
@@ -85,9 +88,12 @@ def prepare(zone):
             continue
         code = catalog[SURFACES[key]]["code"]
         materials[entry["code"]] = "/Game/K01HelmNative/Materials/MI_" + code[2:]
-    if zone.endswith('63A'):
-        from galley1063 import apply_maps
+    galley_r2 = '64B65A66A' in zone
+    if zone.endswith('63A') or galley_r2:
+        from galley1063 import apply_maps, apply_revision
         apply_maps(folder)
+        if galley_r2:
+            apply_revision(folder)
     modules = load(folder/"runtime.json")["modules"]
     objects = load(folder/"source-map.json")["objects"]
     for row in modules:
@@ -158,6 +164,8 @@ def package(host, zone):
     for lens in ("MI_Frost1037","MI_OpalPort1035","MI_OpalStar1035"):
         if spec["root"]+"/"+lens in spec["materials"].values():extras.add(lens)
     if spec.get('clothMotion'):extras.update({'M_Fabric1048','MI_Sway1048'})
+    for finish in ('Prism1064','Reeded1065'):
+        if spec['root']+'/MI_'+finish in spec['materials'].values():extras.update({'M_'+finish,'MI_'+finish})
     assets={f.stem for f in files if f.suffix==".uasset"}
     if assets != expected|extras:
         raise ValueError(f"Cooked set mismatch {zone}: {assets ^ (expected|extras)}")
