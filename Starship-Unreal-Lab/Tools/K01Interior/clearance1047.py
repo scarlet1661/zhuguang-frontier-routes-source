@@ -51,6 +51,7 @@ for k in ('H22 | Rail towel | folded towel','H22 | Rail towel | overlocked selve
             points,f,q=mesh('H14 | Sleep | '+nm)
             gap=min(q.find_nearest(v)[-1] for v in pos if 152<=v[2]<=161)
             out[k][nm]={'gapCm':gap,'hits':len(q.overlap(t))}
-if not trial:(here/'cloth-fit.json').write_text(json.dumps(out,indent=1),encoding='utf8')
+if not trial and '--test-only53' not in sys.argv:
+    (here/'cloth-fit.json').write_text(json.dumps(out,indent=1),encoding='utf8')
 print(json.dumps(out))
 assert not any(d['self'] or d.get('railHits') for d in out.values())

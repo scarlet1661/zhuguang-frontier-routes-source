@@ -7,6 +7,7 @@ from mathutils.bvhtree import BVHTree
 sys.path.insert(0,str(Path(__file__).parent))
 from surface1030 import transforms,load_meshes
 folder=Path(bpy.data.filepath).parent
+stream='--series53' in sys.argv
 meta=json.loads((folder/'changes.json').read_bytes())
 def local(name):
     ob=bpy.data.objects[name]
@@ -43,10 +44,11 @@ def poses():
             a=math.radians(az)
             yield degrees,az,np.array([math.cos(a),math.sin(a)])*math.radians(degrees),np.zeros(2)
     if '48B3' in folder.name:
-        phase=root/('fabric48full-M02R2-'+folder.name+'-C02/haven/1080/phase-108.json')
+        trial='sway53' if stream else 'fabric48full'
+        phase=root/(trial+'-M02R2-'+folder.name+'-C02/haven/1080/phase-108.json')
         sampled=json.loads(phase.read_bytes())['presentationMetrics']['samples']
         for q in sampled:
-            if q['view'].startswith('whole-'):
+            if q['view'].startswith('pleats-' if stream else 'whole-'):
                 yield 'live',q['view'],np.array([q['swingX'],q['swingY']]),np.array([q['rateX'],q['rateY']])
 for degrees,az,angles,rate in poses():
         bend=np.broadcast_to(angles,(len(arm),2))
@@ -69,7 +71,8 @@ for degrees,az,angles,rate in poses():
         deflected.append(dict(tilt=degrees,axis=az,vertexToDuvetCm=minimum,travelCm=float(np.linalg.norm(shifted-p,axis=1).max()),
                               hemSpreadCm=np.ptp(hem[:,:2],axis=0).tolist(),rate=rate.tolist()))
 result=dict(model=meta['modelSHA256'],peers=list(others),poses=deflected,hits=hits)
-(folder/'swing-check.json').write_text(json.dumps(result,indent=1))
+if stream:assert sum(r['tilt']=='live' for r in deflected)==122
+(folder/('swing53.json' if stream else 'swing-check.json')).write_text(json.dumps(result,indent=1))
 print('SWING',len(others),len(deflected),min(r['vertexToDuvetCm'] for r in deflected),str(hits)[:300])
 assert not hits
 

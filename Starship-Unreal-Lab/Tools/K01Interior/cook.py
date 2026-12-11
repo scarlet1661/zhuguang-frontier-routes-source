@@ -119,6 +119,10 @@ def prepare(zone):
                     'frame-r2':'5e2fbaf575a4df4008870534810c3f7ef9e1af4a160f4156c69f54b60d454fe4'}
                 assert [o['object'] for o in objects if o['module']=='DiningFactory3']==['H22 | Folding seat | seat cushion']
             expected=[80,592,3392,16626,1064,864,1500] if chair else [80,592,2912,3646,1064,864,716]
+            if '53B54A' in zone:
+                meta['underFrame']=load(folder/'changes.json')['underFrame']
+                assert chair and meta['underFrame']['library']=='256dc7033da83a88ca900e47d5850e5c85c1990c1d9b9899b25f5c1df0014623'
+                expected=[80,592,7288,16626,1064,472,3816]
             assert [factory['DiningFactory%d'%i] for i in range(7)]==expected
             assert 'DiningFactory9' in factory and 'DiningFactory8' in factory
             old+=(180,)

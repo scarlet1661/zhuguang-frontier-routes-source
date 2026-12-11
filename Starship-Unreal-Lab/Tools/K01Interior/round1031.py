@@ -30,6 +30,7 @@ def plan(step,names,camera,out):
         query=json.loads(src.read_bytes())
         query.update(readback=True,partIds=["part_%05d"%i for i in range(160,201)],cabinComponents=[],maxVerticesPerMesh=240000)
         if take in ('probe42','probe43'):query['partIds']=['part_00180']
+        if take=='probe54':query['partIds']=['part_%05d'%i for i in (181,1362,1363,1364)]
         if take=='probeside':
             query['partIds']=['part_%05d'%i for i in [*range(2590,2614),*range(2651,2654)]]
             query['cabinComponents']=['C02ScreenDrawer','C02DrawerRails','C02FlexLower','C02FlexTurn','C02FlexUpper']

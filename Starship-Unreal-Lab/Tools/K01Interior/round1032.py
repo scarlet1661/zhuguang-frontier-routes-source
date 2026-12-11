@@ -2,6 +2,29 @@
 from round1031 import plan as previous
 
 def plan(step,names,camera,out):
+    if step.startswith('rail53-'):
+        views={
+            'rail':([123,-167,121],[27,-255,76],39),
+            'selvedge':([80,-219,78],[27,-256,84],46),
+            'bar':([64,-258,121],[27,-256,90],59),
+            'towel-hem':([88,-272,54],[27,-256,54],44),
+            'edge':([56,-288,105],[27,-257,88],48),
+            'pantry':([112,-185,158],[25,-254,95],59),
+            'top':([37,-223,113],[27,-253,90],36)}
+        camera.JOINTS.update(views)
+        return list(views)
+    if step.startswith('sway53-'):
+        ticks=list(range(0,242,2))+[420]
+        views={f'pleats-{n:03}':([219,-75,128],[316,-174,120],46) for n in ticks}
+        camera.JOINTS.update(views)
+        make=camera.frames
+        def pleats(keys):
+            rows=make(keys)
+            for row in rows:
+                row.update(fabricFrame=int(row['name'][-3:]),testLoad=True)
+            return rows
+        camera.frames=pleats
+        return list(views)
     if step.startswith('reading52-'):
         views={
             'aisle-standing':([286,-190,162],[322,-284,118],30),
@@ -14,7 +37,11 @@ def plan(step,names,camera,out):
         return list(views)
     if step.startswith('sit51'):
         views={}
-        for t in (0,1,18,30,36,44,54,70,96,97,103,112,123,136,156,220):
+        if step.startswith('sit51path-'):
+            for t in sorted(set(range(0,162,2))|{97,220}):
+                views[f'guest-{t:03}']=([228,102,168],[228,173,54],76)
+        tests=() if views else (0,1,18,30,36,44,54,70,96,97,103,112,123,136,156,220)
+        for t in tests:
             if t!=1:views['seam-%03d'%t]=([170,113,85],[222,162,50],43)
             if t in (1,36,96,112,136,220):
                 views['side-%03d'%t]=([228,102,64],[228,173,52],42)
@@ -135,8 +162,11 @@ def plan(step,names,camera,out):
             'seat':([172,113,114],[221,177,52],53),
             'edge':([130,123,106],[172,220,89],42)})
         return ['breakfast','dish','lip','support','seat','edge']
-    if step.startswith(('probe42-','probe43-')):
+    if step.startswith(('probe42-','probe43-','probe54-')):
         previous(step,names,camera,out)
+        if step.startswith('probe54-'):
+            camera.JOINTS.update({'bay54':([275,143,78],[353,245,41],69),'frame54':([215,133,51],[241,260,55],72)})
+            return ['bay54','frame54','hab-250-starboard']
         return ['hab-250-starboard']
     if step.startswith('probeside-'):
         previous(step,names,camera,out)

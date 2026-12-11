@@ -23,6 +23,37 @@ def sheet(panels,name):
             draw.rectangle((x+a,y+b,x+c,y+d),outline=amber,width=2)
         draw.text((16,y+411),label,font=font(21),fill=white)
     page.crop((0,0,1460,len(panels)*500+23)).save(out/name,quality=95,subsampling=0)
+if sys.argv[2:]==['under54']:
+    trial=read(root/z/'trial54.json')
+    frames={}
+    for tag in ('chair50','probe54'):
+        a,ka,ea,_=take(tag,z[:-3])
+        b,kb,eb,_=take(tag,z)
+        assert ka==kb and ea==eb==trial['client']
+        for view,*_ in ka:
+            frames[view]=[(a/(view+'.png'),'改前 · 隔离客户端实拍'),(b/(view+'.png'),'改后 · 同机位实拍')]
+    sheet([(frames[k],(80,80,1840,1080),mark,label) for k,mark,label in [
+        ('approach',(225,129,462,399),'从通道走近。椅垫和餐桌位置不动，改动集中在椅面下方。'),
+        ('aisle',(145,178,469,399),'从过道看两根落地支腿、脚踏横杆和下端接头。'),
+        ('inner',(138,4,361,145),'低机位看向桌底。连杆末端由吊耳承托，保留旁边的柜体。')]],'under54.jpg')
+    raise SystemExit
+if sys.argv[2:]==['rail53']:
+    a,ka,ea,_=take('rail53',z[:-3])
+    b,kb,eb,_=take('rail53',z)
+    assert ka==kb and ea==eb==read(root/z/'rail-trial1053.json')['exe']
+    sheet([([(a/(n+'.png'),'改前 · 隔离客户端实拍'),(b/(n+'.png'),'改后 · 同机位实拍')],region,box,desc)
+           for n,region,box,desc in [
+           ('rail',(80,40,1840,1040),(205,23,489,204),'从厨房通道看挂杆，原来的直线变成几处宽窄不同的轻微隆起。'),
+           ('bar',(80,40,1840,1040),(58,119,627,259),'左端随布边略微卷起，右端压回杆面。下方的竖褶延伸到了折弯处。'),
+           ('edge',(60,64,1644,964),(89,8,546,182),'沿杆斜看，包边和布身共用同一条折线，原来均匀的圆弧有了松紧变化。')]],'rail53.jpg')
+    p=root/('sway53-M02R2-'+z[:-3]+'-C02')/'haven/1080'
+    shots=read(root/z[:-3]/'sway53-edges.json')['edgesAndSixHighlights']
+    assert len(shots)==121 and shots[0]==shots[-1]
+    sheet([([(p/f'pleats-{n:03d}.png',label) for n,label in pair],(80,40,1840,1040),(207,217,486,397),desc)
+           for pair,desc in [
+           ([(0,'隔离客户端实拍 · 静止'),(38,'加速中 · 0.63 秒')],'同一帘脚机位，使用模拟航速与转向输入。束带以下向左摆开。'),
+           ([(132,'减速 · 2.20 秒'),(240,'回稳 · 4.00 秒')],'减速后向另一侧摆，随后回到初始位置。静帧只能看位置，运动请看视频。')]],'sway53.jpg')
+    raise SystemExit
 if sys.argv[2:]==['sit51b']:
     p,_,exe,_=take('sit51b',z)
     assert read(root/z/'seat-trial1051.json')['exe']==exe

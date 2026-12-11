@@ -66,6 +66,10 @@ def mount(root,zone,anchor):
         assert chair==('seatLibraries' in spec)
         if chair:assert spec['seatLibraries']==load(OUT/zone/'changes.json')['seatLibraries']
         expected=[80,592,3392,16626,1064,864,1500] if chair else [80,592,2912,3646,1064,864,716]
+        assert ('53B54A' in zone)==('underFrame' in spec)
+        if 'underFrame' in spec:
+            assert chair and spec['underFrame']==load(OUT/zone/'changes.json')['underFrame']
+            expected=[80,592,7288,16626,1064,472,3816]
         assert [restored['DiningFactory%d'%i] for i in range(7)]==expected
     record = load(OUT/zone/"cooked.json")
     name,num = PACKS[zone[0]]
@@ -146,7 +150,7 @@ def mount(root,zone,anchor):
         tune(lights,os.environ['K01_LIGHT_PROFILE'])
     key = CONTENT+"Vessels/K01/interior-"+name.lower()+".json"
     chair_data={}
-    if zone.startswith('H') and CLIENT.name=='client1051b':
+    if 'seatLibraries' in spec and CLIENT.name=='client1051b':
         from chair1051 import motion
         chair_data['chairMotion']=motion(OUT/zone)
     write(root/key, {"schema":"k01-interior-pack/1","id":zone,"anchorOrigin":anchor,**chair_data,
