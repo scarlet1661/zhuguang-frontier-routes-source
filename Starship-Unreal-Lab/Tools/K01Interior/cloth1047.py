@@ -30,7 +30,7 @@ def check(d,root):
             for k in w['arrays']:assert np.isfinite(arrays[k]).all()
     return spec
 
-def append(d,root,parts,kept,coll):
+def append(d,root,parts,kept,coll,fit=False,refine=False,allowance=.032,relax=False):
     import bpy
     spec=check(d,root)
     manifest=d/'SHA256SUMS.txt'
@@ -64,6 +64,48 @@ def append(d,root,parts,kept,coll):
         coll.objects.link(ob)
         pts=np.array([tuple(ob.matrix_world@v.co) for v in m.vertices])*[1,-1,1]
         assert np.allclose(pts.min(0),row['boundsMin'],atol=.001) and np.allclose(pts.max(0),row['boundsMax'],atol=.001)
+        if refine and 'overlocked selvedges' in ob.name:
+            # The knot is a thread. Keep the two inner anchors on the cut edge.
+            inv=ob.matrix_world.inverted()
+            assert len(m.vertices)%12==0
+            for start in range(0,len(m.vertices),6):
+                ring=[ob.matrix_world@m.vertices[start+i].co for i in range(6)]
+                centre=.5*(ring[0]+ring[5])
+                axis=ring[0]-ring[5]
+                sign=1 if centre.y>256 else -1
+                width=abs(ring[2].y-centre.y)
+                assert .23<width<.35
+                # Reduce the original mm-scale relief; give all rings consistent
+                # developed UV width so the sidewall does not sample a single texel.
+                rib=max(0,min(1,(width/.34-.72)/.28))
+                for i,(u,v) in enumerate([(0,.5),(.34,.5),(1,.22),(1,-.22),(.34,-.5),(0,-.5)]):
+                    if i in (0,5):continue
+                    pt=centre+axis*(v*(.91+.043*rib))
+                    pt.y+=sign*u*(.286+.016*rib)
+                    m.vertices[start+i].co=inv@pt
+            uv=m.uv_layers.active
+            for loop in m.loops:
+                t=uv.data[loop.index].uv
+                t.x=(0 if t.x<.5 else 1)+(1 if t.x<.5 else -1)*[.009,.006,.001,.001,.006,.009][loop.vertex_index%6]
+            row['threadReliefMm']=.16
+        if fit and row['zone']=='Rail towel':
+            # The measured hanger reaches 1.600 cm, and the binding runs between
+            # samples of the curved centreline. Move both plies and binding together.
+            inv=ob.matrix_world.inverted()
+            for v in m.vertices:
+                p=ob.matrix_world@v.co
+                t=max(0.,min(1.,(p.z-86.5)/4.5))
+                shift=allowance*t*t*(3-2*t)
+                radius=max(.001,((p.x-27.)**2+(p.z-91.)**2)**.5)
+                p.x+=shift*(p.x-27.)/radius
+                p.z+=shift*(p.z-91.)/radius
+                v.co=inv@p
+            m.update()
+            if relax:
+                from drape1048 import drape
+                row['lay']=drape(ob)
+            pts=np.array([tuple(ob.matrix_world@v.co) for v in m.vertices])*[1,-1,1]
+            row.update(boundsMin=pts.min(0).tolist(),boundsMax=pts.max(0).tolist(),sleeveOffsetCm=allowance)
         parts.append(row)
     for k in ('cushion','curtain'):
         w=spec['weights'][k]

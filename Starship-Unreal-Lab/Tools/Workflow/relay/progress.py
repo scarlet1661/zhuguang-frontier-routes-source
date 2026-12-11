@@ -7,6 +7,8 @@ import sys
 import orders
 
 def follow_up(phase, approved):
+    if phase.startswith("desktop-"):
+        return {"desktop-queued":"等待桌面会话收件","desktop-sending":"派发未确认，勿重发","desktop-sent":"已写入，等待接单确认","desktop-working":"检查桌面作者实质进度及产物"}.get(phase,"核对桌面工单")
     if phase == "complete":
         return "本批已交齐。核对验收及是否已续派；有值得做的下一批就派并确认收到"
     if phase == "needs-review":
@@ -67,6 +69,17 @@ def snapshot():
                          action=follow_up(phase, (orders.INBOX/brief.name).is_file()), reason=stamp.get("reason") or None)
         if len(live) == 2:
             break
+    if orders.desktop_only():
+        import desktop_inbox
+        pending=desktop_inbox.next_job()
+        if pending:
+            summary=dict(id=pending['ticket'],relay=pending['phase'],action=follow_up(pending['phase'],True))
+            if pending.get('pid') and not desktop_inbox.session_alive(pending['pid']) and pending['phase']=='desktop-working':
+                summary.update(relay='desktop-interrupted',action='已接单的桌面进程已退出，原聊天恢复后仅续办缺项')
+            if live.get('claude',{}).get('id') == pending['ticket']:
+                live['claude'].update(**summary,reason=None)
+            else:
+                live['desktop']=summary
     return dict(**live, deepseek=deepseek_status())
 
 

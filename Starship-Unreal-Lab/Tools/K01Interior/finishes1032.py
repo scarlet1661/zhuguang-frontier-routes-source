@@ -38,6 +38,8 @@ def bake(folder,key):
         salt=yarn*6+3.9*grain(16)+fine*4.1+seam*24-stitch*15-border*8
         col=np.array([178,163,136])+salt[:,:,None]-stripe[:,:,None]*np.array([112,77,53])
         z=.18*yarn+.051*fine+.63*seam-.31*stitch+.42*border
+        if '47C' in folder.name:
+            col+=np.array([13,15,17])*(1-.87*stripe[...,None])
         rough=206+fine*5-13*stripe
         metal=zero
     elif key=="Enamel1032":

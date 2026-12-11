@@ -195,8 +195,15 @@ def main():
     call(f"{API}/git/refs/heads/main", {"sha": new_commit["sha"], "force": False},
          method="PATCH", token_value=tok)
     check = call(f"{API}/git/ref/heads/main", token_value=tok)["object"]["sha"]
+    # The Git ref endpoint can briefly serve the old head immediately after PATCH.
+    # Only retry that stale read. Never replay a write or advance over another author.
+    for delay in (1,2,4,8):
+        if check != head:
+            break
+        time.sleep(delay)
+        check = call(f"{API}/git/ref/heads/main", token_value=tok)["object"]["sha"]
     if check != new_commit["sha"]:
-        raise SystemExit("remote main differs from the verified snapshot")
+        raise SystemExit(f"remote main {check} differs from the verified snapshot {new_commit['sha']}")
     receipt = dict(repo=REPO, main=check, previous=head, files=len(desired), changed=len(changed),
                    removed=removed, withheld=sorted(withheld))
     out = Path(__file__).resolve().parents[2] / "Automation/Evidence/SourcePublish/github-main.json"

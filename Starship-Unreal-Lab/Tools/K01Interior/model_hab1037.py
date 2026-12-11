@@ -473,9 +473,9 @@ if '22C21C' in out.name:
 if '25A' in out.name:
     from contact_uv1045 import assign
     old['contactMapping']=assign(parts)
-if '47A' in out.name:
+if any(k in out.name for k in ('47A','47B','47C')):
     from cloth1047 import append as append_cloth
-    old['clothLibrary']=append_cloth(dine.parent/'candidate-h22-cloth-load',root,parts,kept,coll)
+    old['clothLibrary']=append_cloth(dine.parent/'candidate-h22-cloth-load',root,parts,kept,coll,'47A' not in out.name,'47C' in out.name,.009 if '47CD' in out.name else .032,relax='47CD48B' in out.name)
     kept-=len(old['clothLibrary']['deleted'])
 exec(base7[base7.index("for row in parts[:kept]:\n    bpy.data.objects"):].replace("print('H07'","print('Hab18'"))
 

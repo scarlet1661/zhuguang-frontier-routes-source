@@ -122,7 +122,13 @@ def quota_rejected(provider, model, kind, reset):
     return entry
 
 
+def desktop_only():
+    return (w.OUT/'desktop'/'enabled').is_file()
+
+
 def claude_run(prompt,model,auto_review=False,review_images=()):
+    if desktop_only():
+        raise RuntimeError('静默端已停用，工单必须发到桌面主工程会话')
     cfg=w.read(w.PRIVATE_PROFILE/'.claude.json').get('oauthAccount',{})
     if cfg.get('hasExtraUsageEnabled') is not False:
         raise ValueError('Claude 订阅超额用量状态未确认关闭')
@@ -347,6 +353,8 @@ def serve():
 
 
 def service_order(order):
+    if desktop_only() and not gemini_only(order):
+        return
     try:
         tick(order)
     except Exception as exc:
@@ -360,6 +368,10 @@ def service_order(order):
 def enqueue(src):
     job=w.read(src)
     valid(job)
+    if desktop_only() and any(s['provider']=='claude' for s in job['steps']):
+        import desktop_inbox
+        print(desktop_inbox.enqueue(src))
+        return
     path=INBOX/(job['id']+'.json')
     INBOX.mkdir(parents=True,exist_ok=True)
     tmp=path.with_suffix('.'+str(os.getpid())+'.pending')
@@ -392,6 +404,10 @@ def dispatch_gemini(src):
 
 def dispatch_personal(src):
     """Use the shared queue lock even when Antigravity is closed."""
+    if desktop_only():
+        import desktop_inbox
+        print(desktop_inbox.enqueue(src))
+        return
     order,status=approved_single(src,'claude')
     with (w.OUT/'orders.lock').open('a+b') as lock:
         while True:

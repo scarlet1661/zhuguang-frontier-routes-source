@@ -24,6 +24,10 @@ DAMPED=os.getenv("K01_DAMPED")=="1"
 if DAMPED:
     assert CLIENT.name=='client1042'
     CLIENT=OUT/'client1046'
+SWAY=os.getenv('K01_SWAY')=='1'
+if SWAY:
+    assert DAMPED
+    CLIENT=OUT/'client1048'
 if __name__ == "__main__":
     source = HERE / ("runtime1030" if os.getenv("K01_ROUND") in ("1030","1031","1032") else "runtime")
     extra={}
@@ -56,6 +60,9 @@ if __name__ == "__main__":
                 if DAMPED:
                     import damping1046
                     damping1046.stage(source)
+                    if SWAY:
+                        import motion1048
+                        motion1048.stage(source,extra[key])
     result = build_perf_exe(
         LAB, source / "HelmInstallAudit.inl", Path("C:/Program Files/Epic Games/UE_5.8/Engine"),
         TEMP / "WayfarerPackaging/20261031-182805-0c5b8b53",

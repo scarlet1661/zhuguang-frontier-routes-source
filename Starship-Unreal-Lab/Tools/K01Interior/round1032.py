@@ -2,6 +2,62 @@
 from round1031 import plan as previous
 
 def plan(step,names,camera,out):
+    if step.startswith('tour20D'):
+        # Restore the 18 original tour views using the recorded player angles.
+        views={
+            'from-helm':([485, -18, 162],[110, -47, 121],88),
+            'from-hold':([-165, 14, 162],[235, 0, 133],86),
+            'hab-fwd-look-aft':([540, 0, 165],[450, 0, 160],80),
+            'hab-aft-look-fwd':([-200, 0, 165],[276, 0, 148],80),
+            'port-wall':([72, 141, 164],[65, -253, 125],87),
+            'starboard-wall':([136, -152, 164],[182, 245, 122],85),
+            'berth':([204, -52, 154],[254, -597, 64],80),
+            'pillow':([125, -118, 152],[479, -571, 38],72),
+            'dining':([125, 42, 160],[226, 255, 120],74),
+            'seated':([236, 149, 127],[220, 288, 129],88),
+            'table':([141, 178, 151],[241, 287, 111],65),
+            'galley':([26, -9, 158],[-184, -614, 53],77),
+            'entry':([365, 73, 162],[411, -282, 138],78),
+            'overhead':([342, 30, 158],[23, -20, 221],83),
+            'hab-250-port':([250, 30, 165],[194, -432, 116],80),
+            'hab-250-starboard':([250, -30, 165],[194, 432, 116],80),
+            'hab-80-starboard':([80, -30, 165],[24, 432, 116],80),
+            'hab-m100-starboard':([-100, -30, 165],[-156, 432, 116],80),
+        }
+        camera.JOINTS.update(views)
+        return list(views)
+    if step.startswith('fabric48'):
+        assert '47CD48' in step
+        fixture={}
+        for tag,shot in [('hem',([242,-104,112],[317,-176,117],50)),('whole',([195,-47,155],[317,-176,158],62))]:
+            for tick in [0,12,28,44,66,88,106,128,152,175,214,420]:
+                key=f'{tag}-{tick:03d}'
+                fixture[key]=tick
+                camera.JOINTS[key]=shot
+        if step.startswith('fabric48full'):
+            for key in fixture:
+                camera.JOINTS[key]=([219,-75,128],[316,-174,120],46) if key.startswith('hem') else ([164,-15,158],[318,-175,160],70)
+        make=camera.frames
+        def samples(keys):
+            rows=make(keys)
+            for row in rows:row.update(fabricFrame=fixture[row['name']],testLoad=True)
+            return rows
+        camera.frames=samples
+        return list(fixture)
+    if step.startswith('folds47-'):
+        views={
+            'rail':([123,-167,121],[27,-255,76],39),
+            'selvedge':([80,-219,78],[27,-256,84],46),
+            'bar':([64,-258,121],[27,-256,90],59),
+            'towel-hem':([88,-272,54],[27,-256,54],44),
+            'curtain':([223,-76,160],[314,-176,157],76),
+            'gather':([299,-121,159],[318,-175,157],47),
+            'hooks':([304,-123,197],[317,-177,231],53),
+            'skirt':([213,-97,102],[313,-177,97],73),
+            'reverse':([380,-55,160],[309,-175,164],82),
+            'room':([40,-42,157],[237,-231,123],79)}
+        camera.JOINTS.update(views)
+        return list(views)
     if step.startswith('use45-'):
         views={
             'basin':([6,-193,162],[-29,-246,100],57),

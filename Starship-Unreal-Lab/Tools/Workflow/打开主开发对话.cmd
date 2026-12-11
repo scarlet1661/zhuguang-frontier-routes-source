@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0..\.." || exit /b 1
-set "CLAUDE_CONFIG_DIR=%LOCALAPPDATA%\WayfarerRelay\ClaudeProfile"
+set "CLAUDE_CONFIG_DIR="
 set "ANTHROPIC_API_KEY="
 set "ANTHROPIC_AUTH_TOKEN="
 set "ANTHROPIC_BASE_URL="

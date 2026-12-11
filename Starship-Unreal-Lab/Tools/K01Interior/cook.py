@@ -96,6 +96,9 @@ def prepare(zone):
         row["bounds"] = [[fn(b[side][i]*sign for b in boxes for side in (0,1))
                           for i,sign in enumerate([1,-1,1])] for fn in (min,max)]
     meta={}
+    if '47CD48' in zone:
+        assert [o['object'] for o in objects if o['module']=='Sleep curtain' and any(p[0]=='Twill1036' for p in o['primitiveRanges'])]==['H22 | Sleep curtain | tied curtain']
+        meta['clothMotion']=True
     if zone.startswith(("H06","H07","H08")):
         meta["retire"]=load(folder/"changes.json")["retire"]
         old=(167,169,174,176,201,1416,1417)
@@ -136,6 +139,7 @@ def package(host, zone):
             extras.update("T_"+finish+"_"+channel for channel in ("BaseColor","ORM","Normal"))
     for lens in ("MI_Frost1037","MI_OpalPort1035","MI_OpalStar1035"):
         if spec["root"]+"/"+lens in spec["materials"].values():extras.add(lens)
+    if spec.get('clothMotion'):extras.update({'M_Fabric1048','MI_Sway1048'})
     assets={f.stem for f in files if f.suffix==".uasset"}
     if assets != expected|extras:
         raise ValueError(f"Cooked set mismatch {zone}: {assets ^ (expected|extras)}")

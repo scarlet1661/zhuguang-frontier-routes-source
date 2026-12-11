@@ -20,6 +20,10 @@ def review(ticket, prompt, images):
             raise ValueError('Use a new ticket for a revised review')
         if not prior['error']:
             return prior
+    if (w.OUT/'desktop'/'enabled').is_file():
+        from desktop_inbox import queue
+        phase=queue(ticket,'review',prompt,images=sources)
+        return dict(ticket=ticket,phase=phase,answer='待桌面 Claude 回执 · '+phase,error=True)
     entry, _ = quota_policy('claude')
     if (w.OUT / 'PAUSE').exists() or entry.get('needsResetTime') or entry.get('waitUntil', 0) > time.time():
         raise RuntimeError('Claude dispatch is paused or waiting for quota')
@@ -43,4 +47,6 @@ if __name__ == '__main__':
     parser.add_argument('prompt')
     parser.add_argument('images', nargs='+', type=Path)
     args = parser.parse_args()
-    print(review(args.ticket, args.prompt, args.images)['answer'])
+    result=review(args.ticket,args.prompt,args.images)
+    print(result['answer'])
+    if result['error']:raise SystemExit(2)

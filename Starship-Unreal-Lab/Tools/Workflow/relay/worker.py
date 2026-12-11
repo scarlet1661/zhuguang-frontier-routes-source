@@ -115,6 +115,8 @@ def limit_action(model, kind, reset):
 
 
 def claude(state):
+    if (OUT/'desktop'/'enabled').is_file():
+        raise RuntimeError('旧命令行派工已停用')
     private = (OUT/'claude-login.confirmed').exists()
     config = PRIVATE_PROFILE/'.claude.json' if private else Path.home()/'.claude.json'
     cfg = read(config).get('oauthAccount',{}) if config.is_file() else {}

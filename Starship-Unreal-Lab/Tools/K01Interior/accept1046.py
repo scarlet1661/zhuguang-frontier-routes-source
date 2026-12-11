@@ -33,5 +33,18 @@ def check(z):
                     out[direction+'Lamp']=[s['coldLamp'] for s in shots]
             result[door]=out
             print(door,*[list(np.round(out[k],1).tolist()) for k in ('out','back')])
+    # Original cold camera sat aft of the bulkhead. Independently repeat the same
+    # pulses from the liner inspection position and verify both readings and visibility.
+    from PIL import Image
+    p,keys,exe2,cold=take('appliancestrokecold',z)
+    assert exe2==exe and len(cold)==18
+    for direction in ('out','back'):
+        rows=[cold[f'cold-{direction}-{t:02d}'] for t in ticks]
+        for prop,suffix in [('coldDeg',''),('coldLamp','Lamp')]:
+            assert np.allclose([r[prop] for r in rows],result['cold'][direction+suffix],atol=.0001)
+    open_image,shut_image=[np.array(Image.open(p/f'cold-{s}-83.png').convert('RGB'),dtype='i2') for s in ('out','back')]
+    delta=float(np.abs(open_image-shut_image).mean())
+    assert delta>4,delta
+    result['coldCameraRepeat']={'view':p.parent.parent.name,'visibleDelta':delta,'frames':18}
     (root/z/'stroke1046.json').write_text(json.dumps(dict(exe=exe,ticks60Hz=ticks,angles=result,frames=90,realTime=False,installed=False),indent=2),encoding='utf8')
 if __name__=='__main__':check(sys.argv[1])

@@ -1,0 +1,57 @@
+"""Evaluate shader displacement against the editable assembly, plus retained measured cabin pieces."""
+from pathlib import Path
+import json,sys,math
+import bpy
+import numpy as np
+from mathutils.bvhtree import BVHTree
+sys.path.insert(0,str(Path(__file__).parent))
+from surface1030 import transforms,load_meshes
+folder=Path(bpy.data.filepath).parent
+meta=json.loads((folder/'changes.json').read_bytes())
+def local(name):
+    ob=bpy.data.objects[name]
+    ob.data.calc_loop_triangles()
+    return np.array([tuple(ob.matrix_world@v.co) for v in ob.data.vertices])*[1,-1,1],np.array([tuple(t.vertices) for t in ob.data.loop_triangles])
+def tree(p,f):return BVHTree.FromPolygons(p.tolist(),f.tolist(),all_triangles=True)
+name='H22 | Sleep curtain | tied curtain'
+p,faces=local(name)
+pivot=np.array([318.47,-175.405,152.3])
+arm=p-pivot
+weights=np.clip(-arm[:,2:]/63.749,0,1)**1.5
+assert np.count_nonzero(weights)==9026
+low=p.min(0)-[8,8,4]
+high=np.array([p[:,0].max()+8,p[:,1].max()+8,153.])
+def nearby(a,b):return (low<b).all() and (high>a).all()
+others={}
+for row in meta['changes']:
+    if row['object']!=name and nearby(np.array(row['boundsMin']),np.array(row['boundsMax'])):
+        others[row['object']]=tree(*local(row['object']))
+root=folder.parent
+refs=load_meshes(root.with_name('K01Interior1030'))
+for path in [root/'probe37-M02R2-H08R3DHab14F-C02/geometry.json',root/'utensil-M02R2-H07R2-C02/geometry.json']:
+    for it in json.loads(path.read_bytes())['items']:
+        if it.get('visible') and it.get('lod0Indices'):
+            refs[it['queryId']]=(transforms(it),np.array(it['lod0Indices']).reshape(-1,3))
+for k,(v,f) in refs.items():
+    if k not in meta['retire'] and nearby(v.min(0),v.max(0)):others[k]=tree(v,f)
+duvet=others['H18 | Sleep | duvet']
+hits={}
+deflected=[]
+for degrees in [0,3,6]:
+    for az in range(0,360,30 if degrees else 360):
+        a=math.radians(az)
+        axis=np.array([math.cos(a),math.sin(a),0.])
+        t=math.radians(degrees)*weights
+        shifted=p+np.cross(axis,arm)*np.sin(t)+(arm-np.outer(arm@axis,axis))*(np.cos(t)-1)
+        assert np.array_equal(shifted[weights[:,0]==0],p[weights[:,0]==0])
+        b=tree(shifted,faces)
+        issues={k:len(pairs) for k,other in others.items() if (pairs:=b.overlap(other))}
+        if any(a<bidx and not set(faces[a]).intersection(faces[bidx]) for a,bidx in b.overlap(b)):issues['self']=True
+        if issues:hits[str((degrees,az))]=issues
+        minimum=min(duvet.find_nearest(v)[3] for v in shifted[shifted[:,2]<98])
+        deflected.append(dict(tilt=degrees,axis=az,vertexToDuvetCm=minimum,travelCm=float(np.linalg.norm(shifted-p,axis=1).max())))
+result=dict(model=meta['modelSHA256'],peers=list(others),poses=deflected,hits=hits)
+(folder/'swing-check.json').write_text(json.dumps(result,indent=1))
+print('SWING',len(others),len(deflected),min(r['vertexToDuvetCm'] for r in deflected),str(hits)[:300])
+assert not hits
+
