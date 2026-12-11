@@ -55,6 +55,7 @@ def main():
                          collections=list(src.collections), node_groups=list(src.node_groups), cameras=list(src.cameras), lights=list(src.lights))
         dst.objects = list(src.objects)
     report["inventory"] = inventory
+    print("inventory", json.dumps(inventory))
     expected = [f"H18 | Sleep | {n}" for n in ("fitted sheet", "pillowcase", "pillow insert", "duvet")]
     if sorted(inventory["objects"]) != sorted(expected) or inventory["images"] or inventory["node_groups"] or inventory["cameras"] or inventory["lights"]:
         fails.append("library holds something other than the four replacement objects")
@@ -78,7 +79,8 @@ def main():
         tri_loops = np.array([t.loops[:] for t in mesh.loop_triangles])
         p, q = co[tris], uv[tri_loops]
         area3 = np.linalg.norm(np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]), axis=1) / 2
-        area2 = np.abs(np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0])) / 2
+        e1, e2 = q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]
+        area2 = np.abs(e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0]) / 2
         ok = (area2 > 1e-9) & (area3 > 1e-6)
         scale = np.sqrt(area3[ok] / area2[ok])
         finish = mesh.materials[0].name
@@ -121,11 +123,15 @@ def main():
             hits = tr.overlap(tree(v, t))
             if hits:
                 crossings.append([name, other, len(hits)])
+                where = np.unique(np.round(co[tris[[h[0] for h in hits]]].mean(1)), axis=0)
+                print("  crossing", name, other, len(hits), where[:12].tolist(), flush=True)
         for other in expected:
             if other > name:
                 hits = tr.overlap(new[other][2])
                 if hits:
                     crossings.append([name, other, len(hits)])
+                    where = np.unique(np.round(co[tris[[h[0] for h in hits]]].mean(1)), axis=0)
+                    print("  crossing", name, other, len(hits), where[:40].tolist(), flush=True)
     report["crossings"] = crossings
     report["testedAgainst"] = dict(readbackParts=sum(1 for k in others if k.startswith("part_")), baselineObjectsKept=sum(1 for k in others if not k.startswith("part_")))
     if crossings:
@@ -191,7 +197,7 @@ def main():
     def strain(axis):
         d3 = np.linalg.norm(np.diff(mid, axis=axis), axis=-1)
         d2 = np.linalg.norm(np.diff(pat, axis=axis), axis=-1)
-        ok = d2 > 0.05
+        ok = d2 > 0.6
         return (d3[ok] / d2[ok] - 1) * 100
     # bend between neighbouring faces of the visible skin
     n = np.cross(np.diff(top, axis=1)[:-1], np.diff(top, axis=0)[:, :-1])

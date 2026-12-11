@@ -31,7 +31,7 @@ ZT = 80.5                         # top plane at the edge roll
 Z_SIDE_LOW = 66.0                 # below this the side turns in again
 LOW_A, LOW_B = 3.0, 6.56
 Z_HEM = 63.6                      # sheet stops just above the bed base rim (rim top 62.62)
-SHEET_GAP = 0.06                  # inner skin above the mattress
+SHEET_GAP = 0.36                  # inner skin above the mattress
 SHEET_BODY = 0.16                 # cloth thickness
 
 
@@ -206,31 +206,33 @@ def sheet_collider(package):
     return collider("sheet", sheet.reshape(-1, 3), grid_faces(ny, nx)), sheet
 
 
-def run(obj, frames, sample=8):
+def run(obj, frames, sample=16):
+    """Steps the solver; the rest shape is the mean of the last `sample` frames (the solver never stops trembling)."""
     scene = bpy.context.scene
     scene.frame_start, scene.frame_end = 1, frames
     cloth = obj.modifiers["Cloth"]
     cloth.point_cache.frame_start, cloth.point_cache.frame_end = 1, frames
-    history = {}
+    kept = []
     for frame in range(1, frames + 1):
         scene.frame_set(frame)
-        if frame in (frames - sample, frames):
-            ev = obj.evaluated_get(bpy.context.evaluated_depsgraph_get())
-            history[frame] = np.array([tuple(v.co) for v in ev.data.vertices]) * 100.0
-        if frame % 10 == 0 or frame < 4:
+        if frame > frames - 2 * sample or frame % 20 == 0:
             ev = obj.evaluated_get(bpy.context.evaluated_depsgraph_get())
             now = np.array([tuple(v.co) for v in ev.data.vertices]) * 100.0
-            print("  frame", frame, now.min(0).round(1), now.max(0).round(1), flush=True)
-    last = history[frames]
-    drift = np.linalg.norm(last - history[frames - sample], axis=1)
-    return last, dict(frames=frames, fps=scene.render.fps, lastFramesCompared=sample,
-                      driftCmMax=round(float(drift.max()), 4), driftCmP99=round(float(np.percentile(drift, 99)), 4),
-                      driftCmMean=round(float(drift.mean()), 5))
-
+            if frame > frames - 2 * sample:
+                kept.append(now)
+            if frame % 20 == 0:
+                print("  frame", frame, now.min(0).round(1), now.max(0).round(1), flush=True)
+    kept = np.array(kept)
+    earlier, last = kept[:sample].mean(0), kept[sample:].mean(0)
+    drift = np.linalg.norm(last - earlier, axis=1)
+    tremble = np.linalg.norm(kept[sample:] - last, axis=2).max(0)
+    return last, dict(frames=frames, fps=scene.render.fps, restIsMeanOfLastFrames=sample,
+                      driftBetweenLastTwoWindowsCm=dict(max=round(float(drift.max()), 4), p99=round(float(np.percentile(drift, 99)), 4), mean=round(float(drift.mean()), 5)),
+                      trembleAroundRestCm=dict(max=round(float(tremble.max()), 4), p99=round(float(np.percentile(tremble, 99)), 4), mean=round(float(tremble.mean()), 5)))
 
 # ---- pillow ----------------------------------------------------------------------------------------------------
 PILLOW = dict(centre=(134.1, -240.4), flat=(55.0, 85.0), cell=1.1, yawDeg=-1.6, corner=3.2,
-              volume=0.042, factor=1.0, mass=0.0003, tension=22.0, compression=22.0, shear=6.0, bending=0.3,
+              volume=0.034, factor=1.0, mass=0.0008, tension=22.0, compression=22.0, shear=6.0, bending=0.3,
               airDamping=7.0, grip=0.25, gripRadius=13.0, frames=220)
 
 
@@ -293,11 +295,11 @@ def stage_pillow(package):
             grip.add([k], p["grip"], "REPLACE")
     cloth = obj.modifiers.new("Cloth", "CLOTH")
     s = cloth.settings
-    s.quality = 18
+    s.quality = 14
     s.mass = p["mass"]
     s.tension_stiffness, s.compression_stiffness, s.shear_stiffness, s.bending_stiffness = p["tension"], p["compression"], p["shear"], p["bending"]
-    s.tension_damping = s.compression_damping = s.shear_damping = 30.0
-    s.bending_damping = 2.0
+    s.tension_damping = s.compression_damping = s.shear_damping = 8.0
+    s.bending_damping = 0.5
     s.air_damping = p["airDamping"]
     s.vertex_group_mass = "grip"
     s.pin_stiffness = 1.0

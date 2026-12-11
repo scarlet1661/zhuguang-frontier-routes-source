@@ -378,6 +378,11 @@ if os.getenv('K01_HAB_TEXTILES'):
     assert ch['baseline']['modelSHA256']==old['modelSHA256']
     lib=package/'K01-HAB-H18-softgoods.blend'
     assert sha(lib)==ch['librarySHA256']==os.environ['K01_HAB_TEXTILES_SHA256']
+    report=json.loads((package/'check.json').read_bytes())
+    assert report['librarySHA256']==ch['librarySHA256']
+    assert not report['fails'] and not report['crossings'],report['fails']
+    expected={'H18 | Sleep | '+k for k in ('duvet','pillowcase','pillow insert','fitted sheet')}
+    assert set(ch['append'])==set(report['inventory']['objects'])==expected
     gone={'H14 | Sleep | '+k for k in ['duvet','piped seam','pillow','piped seam.001']}
     assert gone=={q['object'] for q in ch['delete']}
     assert gone<={r['object'] for r in parts[:kept]}
