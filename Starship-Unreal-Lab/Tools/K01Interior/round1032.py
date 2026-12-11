@@ -2,6 +2,22 @@
 from round1031 import plan as previous
 
 def plan(step,names,camera,out):
+    if step.startswith('bedfoot62-'):
+        camera.JOINTS.update({
+            'hem-low':([173,-133,103],[200,-216,85],51),
+            'pillow':([125,-118,152],[479,-571,38],72),
+            'berth':([204,-52,154],[254,-597,64],80),
+        })
+        return ['hem-low','pillow','berth']
+    if step.startswith('galley63-'):
+        import json
+        from galley1063 import AUTHOR
+        frames=json.loads((AUTHOR/'cameras.json').read_bytes())['frames']
+        views=('aisle-galley','door-front','door-graze-a','basin-a','table-a')
+        for key in views:
+            row=frames[key]
+            camera.JOINTS[key]=(row['eye'],row['aim'],row['fov'])
+        return list(views)
     if step.startswith(('spill61off-','spill61c-','spill61d-','spill61e-','spill61f-')):
         camera.JOINTS.update({
             'cargo-bulkhead':([-260,-45,160],[-160,-95,172],70),
@@ -122,7 +138,7 @@ def plan(step,names,camera,out):
             'socket':([201,135,21],[215,185,43],53)}
         camera.JOINTS.update(views)
         return list(views)
-    if step.startswith('tour20D'):
+    if step.startswith(('tour20D','bed62-')):
         # Restore the 18 original tour views using the recorded player angles.
         views={
             'from-helm':([485, -18, 162],[110, -47, 121],88),
@@ -145,6 +161,8 @@ def plan(step,names,camera,out):
             'hab-m100-starboard':([-100, -30, 165],[-156, 432, 116],80),
         }
         camera.JOINTS.update(views)
+        if step.startswith('bed62-'):
+            return ['pillow','port-wall','berth','hab-250-port']
         return list(views)
     if step.startswith('fabric48'):
         assert '47CD48' in step

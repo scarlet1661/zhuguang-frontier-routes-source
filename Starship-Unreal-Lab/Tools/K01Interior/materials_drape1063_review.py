@@ -1,0 +1,64 @@
+"""Check same-client comparisons and label the original player frames for review."""
+import sys
+import json
+from PIL import Image, ImageDraw, ImageFont
+import numpy as np
+from accept1038 import root, read, sha, take
+
+FONT = 'C:/Windows/Fonts/msyh.ttc'
+
+
+def comparison(tag, before_tag, old, new, rows):
+    before, a, client, _ = take(before_tag, old)
+    after, b, updated_client, _ = take(tag, new)
+    assert client == updated_client
+    assert all(frame in a for frame in b)
+    result = []
+    width, column, row_height = 1220, 600, 289
+    sheet = Image.new('RGB', (width, len(rows)*row_height+48), '#151c22')
+    draw = ImageDraw.Draw(sheet)
+    title = ImageFont.truetype(FONT, 21)
+    note = ImageFont.truetype(FONT, 17)
+    for j, label in enumerate(('改前 · 隔离客户端实拍', '改后 · 同机位、同光照')):
+        draw.text((10+610*j, 7), label, font=title, fill='white')
+    for i, (shot, crop, box, label) in enumerate(rows):
+        views = []
+        y = 45+i*row_height
+        for j, p in enumerate((before, after)):
+            path = p/(shot+'.png')
+            with Image.open(path) as src:
+                assert src.size == (1920,1080)
+                views.append(np.asarray(src.crop(box).convert('RGB'), dtype=np.int16))
+                preview = src.crop(crop).convert('RGB')
+            marker = tuple(x-crop[k%2] for k,x in enumerate(box))
+            ImageDraw.Draw(preview).rectangle(marker, outline='#ffbe58', width=3)
+            preview.thumbnail((column, row_height-35),Image.Resampling.LANCZOS)
+            sheet.paste(preview, (10+j*610,y))
+        diff = np.abs(views[1]-views[0])
+        result.append(dict(view=shot, crop=crop, region=box, before=sha(before/(shot+'.png')),
+                           after=sha(after/(shot+'.png')), meanAbsRGB=float(diff.mean()),
+                           percentPixelsDeltaAbove3=float(100*(diff.max(axis=2)>3).mean())))
+        draw.text((10, y+row_height-35),label,font=note,fill='white')
+    out=root/'review/H19-H22'
+    out.mkdir(exist_ok=True,parents=True)
+    sheet.save(out/(tag+'.jpg'), quality=94)
+    (out/(tag+'.json')).write_text(json.dumps(dict(client=client,before=old,after=new,regions=result),indent=2))
+    print([(v['view'],round(v['meanAbsRGB'],2),round(v['percentPixelsDeltaAbove3'],1)) for v in result])
+
+
+if __name__=='__main__':
+    tag,old,new=sys.argv[1:]
+    if tag=='bed62':
+        rows=[('pillow',(0,480,1920,1080),(480,748,1100,1060),'枕边余布由平摊改为两头落回床面的褶。看格纹在坡面转向的位置。'),
+              ('berth',(0,280,1920,1080),(280,540,1580,981),'从通道看被面和床边，检查折褶是否像一道硬棱。')]
+        comparison(tag,'tour20D61e',old,new,rows)
+    elif tag=='bedfoot62':
+        rows=[('pillow',(370,650,1370,1070),(620,758,1020,1028),'枕边 · 看格纹走过两道褶之间时是否突然转折。'),
+              ('hem-low',(445,245,1410,820),(765,415,1115,685),'低机位 · 看褶谷底和向右返回床面的坡度。')]
+        comparison(tag,tag,old,new,rows)
+    else:
+        assert tag=='galley63'
+        rows=[('door-graze-a',(0,100,1920,1000),(440,290,1230,680),'上柜门 · 斜看粉末涂层，检查高光变化。'),
+              ('basin-a',(0,120,1920,1050),(490,470,1470,866),'水槽 · 看盆壁、盆底和卷边的拉丝走向。'),
+              ('table-a',(0,0,1920,880),(95,34,545,633),'餐桌 · 看杯子的薄釉口沿、侧壁和露胎足圈。')]
+        comparison(tag,tag,old,new,rows)

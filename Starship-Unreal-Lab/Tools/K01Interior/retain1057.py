@@ -3,7 +3,7 @@ import hashlib,json,struct,sys
 import numpy as np
 from accept1038 import root,read,sha
 
-def fingerprints(p):
+def fingerprints(p, attributes=None):
     blob=(p/'K01-helm.glb').read_bytes()
     size,=struct.unpack_from('<I',blob,12)
     doc=json.loads(blob[20:20+size])
@@ -32,7 +32,7 @@ def fingerprints(p):
             corners=ids[start*3:(start+count)*3]
             assert len(corners)==3*count
             h.update(mat.encode())
-            for key in sorted(attr):
+            for key in sorted(attr if attributes is None else attributes):
                 h.update(key.encode())
                 h.update(attr[key][corners].tobytes())
         result[ob['object']]=h.hexdigest()

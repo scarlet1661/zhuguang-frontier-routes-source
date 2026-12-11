@@ -85,6 +85,9 @@ def prepare(zone):
             continue
         code = catalog[SURFACES[key]]["code"]
         materials[entry["code"]] = "/Game/K01HelmNative/Materials/MI_" + code[2:]
+    if zone.endswith('63A'):
+        from galley1063 import apply_maps
+        apply_maps(folder)
     modules = load(folder/"runtime.json")["modules"]
     objects = load(folder/"source-map.json")["objects"]
     for row in modules:

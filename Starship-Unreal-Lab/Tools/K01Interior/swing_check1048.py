@@ -9,7 +9,11 @@ from surface1030 import transforms,load_meshes
 folder=Path(bpy.data.filepath).parent
 stream='--series53' in sys.argv
 torsion='--torsion55' in sys.argv
-preserve_warp=torsion and folder.name.endswith('55B')
+recorded=folder.name
+if '--reuse-55b-motion' in sys.argv:
+    if not torsion or '54A55B' not in folder.name:raise ValueError(folder)
+    recorded=folder.name.split('54A55B',1)[0]+'54A55B'
+preserve_warp=torsion and recorded.endswith('55B')
 if torsion:
     stream=True
 meta=json.loads((folder/'changes.json').read_bytes())
@@ -49,7 +53,7 @@ def poses():
             yield degrees,az,np.array([math.cos(a),math.sin(a)])*math.radians(degrees),np.zeros(2)
     if '48B3' in folder.name:
         trial='sway53' if stream else 'fabric48full'
-        phase=root/(trial+'-M02R2-'+folder.name+'-C02/haven/1080/phase-108.json')
+        phase=root/(trial+'-M02R2-'+recorded+'-C02/haven/1080/phase-108.json')
         sampled=json.loads(phase.read_bytes())['presentationMetrics']['samples']
         for q in sampled:
             if q['view'].startswith('pleats-' if stream else 'whole-'):
@@ -57,7 +61,10 @@ def poses():
 if torsion:
     from fabric_check1055 import SectionMeasurements,curve
     sections=SectionMeasurements(p)
-    phase=root/('sway53-M02R2-'+folder.name+'-C02/haven/1080/phase-108.json')
+    phase=root/('sway53-M02R2-'+recorded+'-C02/haven/1080/phase-108.json')
+    if recorded!=folder.name:
+        import hashlib
+        assert hashlib.sha256(phase.read_bytes()).hexdigest()=='5892dc525079376310d748a49ebdb69e076979d88115f4c62fdeefdac28ff025'
     telemetry={v['view']:v for v in json.loads(phase.read_bytes())['presentationMetrics']['samples']}
 for degrees,az,angles,rate in poses():
         bend=np.broadcast_to(angles,(len(arm),2))
@@ -97,7 +104,7 @@ for degrees,az,angles,rate in poses():
                               hemSpreadCm=np.ptp(hem[:,:2],axis=0).tolist(),rate=rate.tolist()))
         if torsion:
             deflected[-1].update(sections.measure(shifted),fabricTwist=twist,fabricFan=fan)
-result=dict(model=meta['modelSHA256'],peers=list(others),poses=deflected,hits=hits)
+result=dict(model=meta['modelSHA256'],motionSource=recorded,peers=list(others),poses=deflected,hits=hits)
 if stream:assert sum(r['tilt']=='live' for r in deflected)==122
 (folder/('swing55.json' if torsion else 'swing53.json' if stream else 'swing-check.json')).write_text(json.dumps(result,indent=1))
 print('SWING',len(others),len(deflected),min(r['vertexToDuvetCm'] for r in deflected),str(hits)[:300])
