@@ -20,7 +20,10 @@ def plan(step,names,camera,out):
         table['cold']=([-180,-109,111],[-171,-230,94],64)
         batch=[('cold',0),('oven',1)] if step.startswith('appliancestroke1') else [('sink',3),('upper',4),('right',5)]
         if step.startswith('appliancestrokecold'):batch=[('cold',0)]
-        if step.startswith('appliancestrokecoat'):batch=[('upper',4)]
+        if step.startswith('appliancestrokecoat'):
+            batch=[('upper',4)]
+            if step.startswith('appliancestrokecoatrack'):
+                table['upper']=([-105,-160,182],[-106,-236,172],43)
         for view,j in batch:
             for phase,pulse in [('out',1),('back',-1)]:
                 prev=0
