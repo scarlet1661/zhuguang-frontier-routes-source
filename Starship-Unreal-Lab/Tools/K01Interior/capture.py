@@ -104,8 +104,19 @@ def mount(root,zone,anchor):
                     unit.update(cd=1.10,width=114)
             lights += [lamp([271,148,98],[.1,.98,-.79],.76,183,100),
                        lamp([-88,145,180],[-1,.36,-.24],.81,166,89)]
-            if zone=='H08R3DHab14F':
+            if zone=='H08R3DHab14F' or zone.startswith('H08R3DHab14F18'):
                 lights.append(lamp([232,195,68],[0,1,-.12],.56,153,80))
+            if zone.startswith('H08R3DHab14F18'):
+                for unit in lights:
+                    if unit['centre']==[204,281,171]:
+                        unit.update(centre=[208,283,173],direction=[0,-.54,-1],rgb=[1,.82,.62],cd=1.23,width=104)
+                    if unit['centre']==[-88,145,180]:
+                        unit.update(cd=.62,centre=[-80,159,190],width=126)
+                lights += [lamp([367,-151,207],[1,-.25,-.47],.36,156,98),
+                           lamp([320,113,185],[1,.38,-.41],.89,190,102),
+                           lamp([-102,248,207],[-.35,.79,-.61],.66,183,91),
+                           lamp([-106,171,84],[-.6,.8,-.25],.46,195,76),
+                           lamp([58,193,93],[.1,1,-.38],.71,177,127)]
     elif zone.startswith("H08R"):
         lights += [lamp([-129.9,-223,62],[.84,-.21,-.68],.14,63,7),
                    lamp([-28,-211.3,86.72],[0,-1,-.61],.59,115,26)]

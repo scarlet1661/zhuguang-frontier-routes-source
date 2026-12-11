@@ -1,0 +1,26 @@
+"""Audit crossings between different new assemblies, in original Blender space."""
+import json,sys,bpy
+import numpy as np
+from pathlib import Path
+from mathutils.bvhtree import BVHTree
+p=Path(bpy.data.filepath).parent
+meta=json.loads((p/'changes.json').read_bytes())
+rows=meta['changes'][meta['retained']:]
+lo=np.array([r['boundsMin'] for r in rows])
+hi=np.array([r['boundsMax'] for r in rows])
+def bvh(i):
+    if i not in meshes:
+        obj=bpy.data.objects[rows[i]['object']]
+        meshes[i]=BVHTree.FromPolygons([obj.matrix_world@v.co for v in obj.data.vertices],[f.vertices[:] for f in obj.data.polygons])
+    return meshes[i]
+meshes={}
+hits=[];tested=0
+for i,a in enumerate(rows):
+    for j in np.flatnonzero(((np.minimum(hi[:i],hi[i])-np.maximum(lo[:i],lo[i]))>.003).all(axis=1)):
+        if a['zone']==rows[j]['zone']:continue
+        tested+=1
+        intersections=bvh(i).overlap(bvh(j))
+        if intersections:hits.append([a['object'],rows[j]['object'],len(intersections)])
+print('INTER-ZONE',tested,hits[:5])
+(p/'inter-zone.json').write_text(json.dumps(dict(model=meta['modelSHA256'],checked=len(rows),broadPhasePairs=tested,contacts=hits),indent=1))
+

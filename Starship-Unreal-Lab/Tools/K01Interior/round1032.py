@@ -2,6 +2,25 @@
 from round1031 import plan as previous
 
 def plan(step,names,camera,out):
+    if step.startswith('probeside-'):
+        previous(step,names,camera,out)
+        camera.JOINTS.update({
+            'below':([-76,158,61],[-154,282,87],73),
+            'monitor':([-38,253,150],[-146,252,157],80),
+            'keeper':([355,55,165],[405,146,150],68),
+            'hatch':([301,-64,159],[405,-140,171],73),
+            'end':([300,133,154],[370,295,147],80),
+            'toe':([270,-54,93],[376,-197,66],80)})
+        return ['below','monitor','keeper','hatch','end','toe']
+    if step.startswith('probe37-'):
+        previous(step,names,camera,out)
+        camera.JOINTS.update({
+            'jamb':([258,-11,155],[401,-167,145],78),
+            'toward-aft':([8,62,163],[-189,148,151],75),
+            'stow':([-53,112,159],[-163,281,126],79),
+            'table-edge':([189,122,156],[255,293,136],76),
+            'doorstep':([27,161,139],[0,324,97],80)})
+        return ['jamb','toward-aft','stow','table-edge','doorstep']
     if step.startswith('reach36-'):
         views={
             'threshold':([172,4,58],[40,0,1.7],73),
@@ -10,7 +29,7 @@ def plan(step,names,camera,out):
             'foot':([228,48,87],[231,191,45],62),
             'curtain':([213,-97,102],[313,-177,97],73),
             'console':([209,154,133],[240,286,146],53)}
-        if 'Hab14E-' in step or 'Hab14F-' in step or '-H08R3D-' in step:
+        if 'Hab14F18' in step or 'Hab14E-' in step or 'Hab14F-' in step or '-H08R3D-' in step:
             views['truss']=([238,209,38],[186,291,56],70)
             views['truss-right']=([225,213,40],[274,291,55],70)
         camera.JOINTS.update(views)

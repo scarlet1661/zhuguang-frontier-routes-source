@@ -6,7 +6,7 @@ import perf_ab as runner
 import sys
 
 names=['aft-800-look-aft','aft-850-starboard','hab-aft-look-fwd','hab-250-starboard','hold-entry-look-aft','pilot-workspace-clean']
-final_pass=sys.argv[2].endswith('Hab14F') if __name__=='__main__' else False
+final_pass=sys.argv[2].startswith('H08R3DHab14F') if __name__=='__main__' else False
 if final_pass:
     names=['hab-aft-look-fwd','hab-250-starboard','hab-250-port']
 camera.JOINTS.update({k:(v['eye'],v['aim'],v['fov']) for k,v in load(SURVEY/'cameras.json')['frames'].items()})
@@ -48,7 +48,7 @@ if __name__=='__main__':
     with acceptance_session(),reserve('cook',timeout=360):
         sequence=['stable','zones'] if final_pass else ['stable','zones','zones','stable']
         for i,variant in enumerate(sequence):
-            zones=sys.argv[1:] if variant=='zones' else ['M02R2','H08R3D','C02']
+            zones=sys.argv[1:] if variant=='zones' else ['M02R2','H08R3DHab14F' if sys.argv[2].startswith('H08R3DHab14F18') else 'H08R3D','C02']
             src=stable
             probe=load(src/'build.json')
             assert probe['r22ReferenceExeSHA256']==before[runner.EXE]

@@ -31,8 +31,8 @@ if '--doors' in sys.argv:
             assert max(abs(a-b) for a,b in zip(b['origin'],(sign*travel,0,0)))<.001
             assert abs(b['leafY']-sign*(45+travel))<.001
     e,views,_=check('reach36-M02R2-'+zone+'-C02')
-    assert e==client and len(views)==(8 if zone.endswith('Hab14F') else 6)
-    if zone.endswith('Hab14F'):
+    assert e==client and len(views)==(8 if (zone.endswith('Hab14F') or zone.startswith('H08R3DHab14F18')) else 6)
+    if zone.endswith('Hab14F') or zone.startswith('H08R3DHab14F18'):
         old_e,old_views,_=check('reach36-M02R2-H08R3D-C02')
         assert old_e==e and views==old_views
     result['detail']=list(views)
