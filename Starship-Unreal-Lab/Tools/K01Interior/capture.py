@@ -162,7 +162,7 @@ def mount(root,zone,anchor,optics=None):
         optics='control' if os.getenv('K01_OPTICS_CONTROL')=='1' else os.getenv('K01_DIFFUSE_RETURN',default_return)
     if CLIENT.name=='client1060' and any(m['name']=='Downlight' for m in spec['modules']) and optics!='control':
         pack_options['recessedDownlight']=True
-        wall_return=optics in ('wall64','wall64b','entry65')
+        wall_return=optics in ('wall64','wall64b','entry65','entry69')
         bounce_profile='E' if wall_return else optics
         if bounce_profile!='beam':
             # Diffuse return from the deck below the fixture and from the pale drainboard.
@@ -190,6 +190,11 @@ def mount(root,zone,anchor,optics=None):
                 lights.append(dict(centre=[5,242,8],direction=[0,0,1],width=90,height=64,
                                    rgb=[.84,.87,.85],cd=1.15,radius=335,
                                    surfaceResponse=0,bounce=0,occlude=1))
+            elif optics=='entry69':
+                # Redirect the existing return from the illuminated upper door face into the recess.
+                lights.append(dict(centre=[0,305,181],direction=[0,-.34,.94],width=104,height=48,
+                                   rgb=[.84,.87,.85],cd=1.15,radius=186,
+                                   surfaceResponse=0,bounce=0,occlude=1))
     write(root/key, {"schema":"k01-interior-pack/1","id":zone,"anchorOrigin":anchor,**pack_options,
                      "modules":spec["modules"],"lamps":lights,**({"retire":spec["retire"]} if spec.get("retire") else {})})
     payload[key] = digest(root/key)
@@ -203,7 +208,8 @@ def worker(step):
               'lamp61d':'D','spill61d':'D','lamp61e':'E','spill61e':'E','spill61f':'F',
               'optic64base':'E','optic64shell':'E','optic64wall':'wall64','optic64wallb':'wall64b',
               'strip65':'wall64b','strip65bounce':'entry65','galley66':'wall64b',
-              'spill65base':'wall64b','spill65trial':'entry65'}.get(step.split('-',1)[0])
+              'spill65base':'wall64b','spill65trial':'entry65','alcove69':'entry65',
+              'alcove69return':'entry69'}.get(step.split('-',1)[0])
 
     if not zones or len(set(z[0] for z in zones)) != len(zones):
         raise ValueError("Choose one revision per compartment")

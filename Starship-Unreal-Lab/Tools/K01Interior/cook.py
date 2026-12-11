@@ -196,6 +196,31 @@ def worker(zones):
             if logs.exists():
                 shutil.copytree(logs, OUT/"logs"/("-".join(zones)), dirs_exist_ok=True)
 
+def release_duplicate_maps(zone):
+    # The H24 alcove studies reuse the verified 68A finish set. Only the cook
+    # reads these staging PNGs; prepare() recreates them before each UE import.
+    before, marker, _ = zone.partition('68A69A')
+    if not marker or not zone.isalnum():
+        return
+    folder, reference = OUT/zone, OUT/(before+'68A')
+    cooked = load(folder/'cooked.json')
+    if not all(digest(folder/'pack'/k)==v for k,v in cooked['files'].items()):
+        raise ValueError('Incomplete cooked package: '+zone)
+    removed = {}
+    for png in folder.glob('T_*.png'):
+        original = reference/png.name
+        if png.is_symlink() or not original.is_file() or original.is_symlink():
+            continue
+        if original.stat().st_size!=png.stat().st_size:
+            continue
+        match = digest(original)
+        if digest(png)!=match:
+            continue
+        removed[png.name] = dict(sha256=match,bytes=png.stat().st_size)
+        png.unlink()
+    if removed:
+        write(folder/'cook-map-copies.json',dict(reference=reference.name,files=removed))
+
 def cook_zones(zones):
     host = baseline.private_host()
     host.env["K01_NATIVE_OUT"] = str(OUT)
@@ -225,6 +250,7 @@ def cook_zones(zones):
                 raise RuntimeError(line.strip())
     for zone in zones:
         package(host,zone)
+        release_duplicate_maps(zone)
 
 if __name__ == "__main__":
     step = sys.argv[1]

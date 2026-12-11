@@ -10,6 +10,14 @@ from build import CLIENT
 names=['aft-800-look-aft','aft-850-starboard','hab-aft-look-fwd','hab-250-starboard','hold-entry-look-aft','pilot-workspace-clean']
 final_pass=sys.argv[2].startswith('H08R3DHab14F') if __name__=='__main__' else False
 walking=os.getenv('K01_MOVING_PERF')=='1'
+stationary=__name__=='__main__' and sys.argv[-1]=='--stationary'
+if stationary:
+    sys.argv.pop()
+    assert walking and final_pass
+compare_entry=__name__=='__main__' and sys.argv[-1]=='--compare-entry-return'
+if compare_entry:
+    sys.argv.pop()
+    assert walking and CLIENT.name=='client1060' and os.getenv('K01_DIFFUSE_RETURN')=='entry69'
 compare_optic=os.getenv('K01_OPTIC_AB')=='1'
 if final_pass:
     names=['hab-aft-look-fwd','hab-250-starboard','hab-250-port']
@@ -23,6 +31,11 @@ def shots():
 def walking_views():
     route=load(OUT.parents[3]/'交付包/Antigravity-逐光美术/K01-INTERIOR-TRAVEL-PROOF/walk-camera-views.json')
     points={v['name']:v for v in route['views']}
+    if stationary:
+        # A zero-length path keeps the same client-side camera and GPU counters as the moving test.
+        fixed=[dict(v,endEye=v['eye'],endAim=v['target']) for v in
+               (points[k] for k in ('wp01_airlock_turn','wp05_bunk_bedside','wp07_galley_aft'))]
+        return [dict(fixed[0],name='warm-up')]+fixed
     views=[]
     for start,finish in [('wp01_airlock_turn','wp03_mess_table'),('wp05_bunk_bedside','wp07_galley_aft'),
                          ('wp07_galley_aft','wp05_bunk_bedside')]:
@@ -37,7 +50,10 @@ def attach(path,value):
         locked={runner.EXE:probe['sha256'], FLIGHT:digest(R34/'shipping-flightdeck.json')}
         locked.update({runner.PAKS+k:v['sha256'] for k,v in load(R34/'cooked.json')['patch'].items()})
         for key in zones:
-            optics='E' if compare_optic and variant=='stable' else None
+            optics=None
+            if compare_optic and variant=='stable':optics='E'
+            if compare_entry and key==sys.argv[2]:
+                optics='entry65' if variant=='stable' else 'entry69'
             locked.update(mount(root,key,load(root/FLIGHT)['anchorOrigin'],optics))
         assert locked=={k:digest(root/k) for k in locked}
     write(path,value)
@@ -59,6 +75,11 @@ if __name__=='__main__':
         import hashlib
         trial=dict(zones=sys.argv[1:],client=load(CLIENT/'build.json')['sha256'],
                    bounce=os.getenv('K01_DIFFUSE_RETURN','E'))
+        if stationary:trial['camera']='stationary'
+        if compare_entry:
+            assert not compare_optic
+            trial['baseline']=sys.argv[2]
+            trial['baselineBounce']='entry65'
         if compare_optic:
             candidate = sys.argv[2].removesuffix('67B').removesuffix('66A').removesuffix('65A')
             assert candidate.endswith('64B')
@@ -85,14 +106,14 @@ if __name__=='__main__':
                 assert sys.argv[2].startswith('H08R3DHab14F18K19')
                 if variant=='zones':src=CLIENT
                 else:zones=['M02R2','H08R3DHab14F18K','C02']
-            if compare_optic and variant=='stable':
+            if (compare_optic or compare_entry) and variant=='stable':
                 zones=['M02R2',trial['baseline'],'C02']
             probe=load(src/'build.json')
             if walking:
                 src=CLIENT
                 assert src.name in ('client1056','client1060')
                 if src.name=='client1060':
-                    assert os.getenv('K01_DIFFUSE_RETURN','E') in ('C','D','E','F','wall64','wall64b','entry65')
+                    assert os.getenv('K01_DIFFUSE_RETURN','E') in ('C','D','E','F','wall64','wall64b','entry65','entry69')
                 probe=load(src/'build.json')
             assert probe['r22ReferenceExeSHA256']==before[runner.EXE]
             probe['exe']=str(src/probe['binary'])
@@ -104,7 +125,10 @@ if __name__=='__main__':
                 for view in shots()[1:]:
                     row,=rows[view['name']]
                     distance=math.dist(view['eye'],view['endEye'])
-                    assert row['eyeMoves']>=count-2 and abs(row['eyeTravelCm']-distance)<1.,row
+                    if stationary:
+                        assert row['eyeMoves']==0 and row['eyeTravelCm']<.01,row
+                    else:
+                        assert row['eyeMoves']>=count-2 and abs(row['eyeTravelCm']-distance)<1.,row
                     assert row['endpointErrorCm']<.1 and not row['pathBlocked'],row
             print(i,variant,flush=True)
     assert desktop()==before

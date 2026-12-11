@@ -2,6 +2,16 @@
 from round1031 import plan as previous
 
 def plan(step,names,camera,out):
+    if step.startswith(('alcove69-','alcove69return-')):
+        frames={
+            'entry-context':([0,164,162],[0,249,250],70),
+            'alcove-up':([0,268,165],[0,284,276],86),
+            'detector-near':([-38,262,240],[-60,283,274],26),
+            'nozzle-near':([38,262,240],[60,283,273.5],24),
+            'closure-corner':([-88,272,236],[-122,244,275.5],34),
+        }
+        camera.JOINTS.update(frames)
+        return list(frames)
     if step.startswith('flange67-'):
         camera.JOINTS.update({
             'oblique-on':([143,-69,167],[100,-140,253],26),
