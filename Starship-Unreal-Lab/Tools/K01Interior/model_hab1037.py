@@ -400,6 +400,12 @@ if os.getenv('K01_HAB_TEXTILES'):
         assert row['action']=='add' and row['finish'] in (linen,twill,ivory) and row['zone']=='Sleep'
         mat=o.data.materials[0]
         assert mat.name.split('.')[0]==row['finish'] and len(o.data.materials)==1 and o.data.uv_layers.active
+        if any(k in out.name for k in ('19B22B','19B22C')) and o.name in ('H18 | Sleep | fitted sheet','H18 | Sleep | pillow insert'):
+            assert row['finish']==ivory
+            row['finish']='Percale1041'
+            if not bpy.data.materials.get('Percale1041'):
+                percale=bpy.data.materials.new('Percale1041')
+                percale.diffuse_color=(.725,.698,.628,1)
         o.data.materials[0]=bpy.data.materials[row['finish']]
         if not mat.users:bpy.data.materials.remove(mat)
         coll.objects.link(o)
@@ -407,7 +413,57 @@ if os.getenv('K01_HAB_TEXTILES'):
         assert len(o.data.loop_triangles)==row['triangles']
         v=np.array([tuple(o.matrix_world@q.co) for q in o.data.vertices])*[1,-1,1]
         assert np.allclose(v.min(0),row['boundsMin'],atol=.001) and np.allclose(v.max(0),row['boundsMax'],atol=.001)
+        if '19B22C' in out.name:
+            sys.path.insert(0,str(Path(__file__).resolve().parent))
+            from loft1041 import settle
+            settle(o,row,unfold='21C22D' in out.name)
         parts.append(row)
     old['textileLibrary']=dict(sha256=ch['librarySHA256'],author=ch['author'],ticket=ch['ticket'],added=list(items),removed=sorted(gone))
+if '22C21' in out.name:
+    gal=Path(__file__).resolve().parents[3]/'Starship-Interior/artifacts/gameplay-art/ART-SHIP-K01-interior-detail-v1/candidate-h21-galley-fabrication'
+    design=json.loads((gal/'changes-h21.json').read_bytes())
+    cert=json.loads((gal/'check.json').read_bytes())
+    assert design['ticket']=='ZG-K01-HAB-H21-GALLEY-FABRICATION' and not design['delete'] and not cert['fails']
+    original=root/'H08R3DHab14F18K'
+    assert sha(original/design['baseline']['model'])==design['baseline']['modelSHA256']
+    assert sha(original/'changes.json')==design['baseline']['changesSHA256']
+    library=gal/'K01-HAB-H21-galley.blend'
+    assert sha(library)==design['librarySHA256']==cert['librarySHA256']=='6e1eb6251f59c0be8d2cb6ca04fc9f165a85bfa1f803abf3ff9009f3e6e20ef3'
+    entries={r['object']:r for r in design['changes']}
+    assert len(entries)==132 and not set(entries).intersection(bpy.data.objects.keys())
+    with bpy.data.libraries.load(str(library),link=False) as (galSource,galSink):
+        assert set(galSource.objects)==set(entries)==set(design['append'])
+        galSink.objects=list(entries)
+    for ob in galSink.objects:
+        row=entries[ob.name]
+        assert ob.type=='MESH' and not ob.modifiers and not ob.parent and not ob.animation_data
+        assert row['action']=='add' and not row.get('movesWith')
+        material=ob.data.materials[0]
+        assert material.name.split('.')[0]==row['finish'] and len(ob.data.materials)==1
+        ob.data.materials[0]=bpy.data.materials[row['finish']]
+        if not material.users:bpy.data.materials.remove(material)
+        coll.objects.link(ob)
+        ob.data.calc_loop_triangles()
+        assert len(ob.data.loop_triangles)==row['triangles']
+        pts=np.array([tuple(ob.matrix_world@q.co) for q in ob.data.vertices])*[1,-1,1]
+        assert np.allclose(pts.min(0),row['boundsMin'],atol=.001) and np.allclose(pts.max(0),row['boundsMax'],atol=.001)
+        if ob.name=='H21 | Induction | joint fillet' and '22C21A' not in out.name:
+            # Place seal bead outside both contact faces; 0.06 mm fitting allowance.
+            world=ob.matrix_world.copy()
+            inv=world.inverted()
+            from mathutils import Vector
+            for vert in ob.data.vertices:
+                v=world@vert.co
+                dx,dy=v.x+117.275,v.y-221.875
+                n=Vector((dx-min(28.245,max(-28.245,dx)),dy-min(26.295,max(-26.295,dy)),0)).normalized()
+                vert.co=inv@(v+.006*n+Vector((0,0,.006)))
+            ob.data.update()
+            pts=np.array([tuple(world@q.co) for q in ob.data.vertices])*[1,-1,1]
+            row.update(boundsMin=pts.min(0).tolist(),boundsMax=pts.max(0).tolist(),fitClearanceCm=.006)
+        parts.append(row)
+    old['kitchenLibrary']=dict(sha256=design['librarySHA256'],author=design['author'],ticket=design['ticket'],count=len(entries))
+if '22C21C' in out.name:
+    exec((folder/'cold1040.py').read_text(encoding='utf8'))
+    if '21C22DE' in out.name:exec((folder/'chilled1040.py').read_text(encoding='utf8'))
 exec(base7[base7.index("for row in parts[:kept]:\n    bpy.data.objects"):].replace("print('H07'","print('Hab18'"))
 

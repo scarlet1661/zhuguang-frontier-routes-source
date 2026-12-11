@@ -35,10 +35,10 @@ def digest(path):
 
 
 def flat(name, colour, rough=0.7):
-    mat = bpy.data.materials.get("author " + name)
+    mat = bpy.data.materials.get("author flat " + name)
     if mat:
         return mat
-    mat = bpy.data.materials.new("author " + name)
+    mat = bpy.data.materials.new("author flat " + name)
     mat.use_nodes = True
     shader = mat.node_tree.nodes["Principled BSDF"]
     shader.inputs["Base Color"].default_value = (*colour, 1)

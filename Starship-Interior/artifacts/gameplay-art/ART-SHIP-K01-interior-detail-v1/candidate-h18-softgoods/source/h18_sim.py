@@ -232,7 +232,7 @@ def run(obj, frames, sample=16):
 
 # ---- pillow ----------------------------------------------------------------------------------------------------
 PILLOW = dict(centre=(134.1, -240.4), flat=(55.0, 85.0), cell=1.1, yawDeg=-1.6, corner=3.2,
-              volume=0.034, factor=1.0, mass=0.0008, tension=22.0, compression=22.0, shear=6.0, bending=0.3,
+              volume=0.040, factor=1.0, mass=0.0006, tension=22.0, compression=22.0, shear=6.0, bending=0.3,
               airDamping=7.0, grip=0.25, gripRadius=13.0, frames=220)
 
 

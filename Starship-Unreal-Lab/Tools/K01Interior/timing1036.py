@@ -3,7 +3,8 @@ from pathlib import Path
 from statistics import median
 from capture import camera, SURVEY, OUT, EVIDENCE, RELEASE, R34, FLIGHT, mount, digest, load, write, reserve, acceptance_session
 import perf_ab as runner
-import sys
+import sys,os
+from build import CLIENT
 
 names=['aft-800-look-aft','aft-850-starboard','hab-aft-look-fwd','hab-250-starboard','hold-entry-look-aft','pilot-workspace-clean']
 final_pass=sys.argv[2].startswith('H08R3DHab14F') if __name__=='__main__' else False
@@ -50,6 +51,10 @@ if __name__=='__main__':
         for i,variant in enumerate(sequence):
             zones=sys.argv[1:] if variant=='zones' else ['M02R2','H08R3DHab14F' if sys.argv[2].startswith('H08R3DHab14F18') else 'H08R3D','C02']
             src=stable
+            if os.getenv('K01_LIGHTLAB')=='1':
+                assert sys.argv[2].startswith('H08R3DHab14F18K19')
+                if variant=='zones':src=CLIENT
+                else:zones=['M02R2','H08R3DHab14F18K','C02']
             probe=load(src/'build.json')
             assert probe['r22ReferenceExeSHA256']==before[runner.EXE]
             probe['exe']=str(src/probe['binary'])

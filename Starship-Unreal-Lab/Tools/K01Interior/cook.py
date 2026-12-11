@@ -35,7 +35,16 @@ def prepare(zone):
     root = f"/Game/K01{name}Native"
     catalog = load(R34/"materials-source.json")
     materials = {}
+    from finishes1038 import BASE, KEYS, SHARED, bake as industrial
+    baked=set()
     for key, entry in load(folder/"materials-source.json").items():
+        finish=SHARED.get(key,key)
+        if zone.startswith(BASE+'19') and finish in KEYS:
+            if finish not in baked:
+                industrial(folder,finish)
+                baked.add(finish)
+            materials[entry["code"]]=root+"/MI_"+finish
+            continue
         if key in ("Liner1037","Tread1037"):
             from finishes1037 import bake
             bake(folder,key)
@@ -95,6 +104,7 @@ def prepare(zone):
         if zone.startswith("H08R3DHab14"):old+=(160,161,1296,1297,1298,1307,1308,1309,1310)
         if zone.startswith("H08R3DHab14F18") or zone in ("H08R3DHab14D","H08R3DHab14E","H08R3DHab14F"):old+=tuple(range(1937,1942))
         if zone=="H08R3DHab14F" or zone.startswith("H08R3DHab14F18"):old+=(1360,1361)
+        if "22C21C" in zone:old+=(1409,)
         if sorted(meta["retire"])!=sorted("part_%05d"%x for x in old):raise ValueError("unapproved galley substitution")
     write(folder/"spec.json",dict(**meta,root=root, modules=modules, materials=materials,
          container=f"K01{name}Native_{number}_P"))
@@ -115,7 +125,7 @@ def package(host, zone):
         extras={"MI_Mess1031","T_Mess1031_BaseColor","T_Mess1031_ORM","T_Mess1031_Normal"}
     if spec["root"]+"/MI_Wood1031" in spec["materials"].values():
         extras.update({"MI_Wood1031","T_Wood1031_BaseColor","T_Wood1031_ORM","T_Wood1031_Normal"})
-    for finish in ("Liner1037","Tread1037","Deck1036","Ivory1036","Anodic1036","Twill1036","Canvas1036","Coat1035","Glaze1035","Tin1035","Satin1033","Enamel1032","Basin1032","Linen1032"):
+    for finish in ("Percale1041","Seal1038","Cast1038","Mould1038","Liner1037","Tread1037","Deck1036","Ivory1036","Anodic1036","Twill1036","Canvas1036","Coat1035","Glaze1035","Tin1035","Satin1033","Enamel1032","Basin1032","Linen1032"):
         if spec["root"]+"/MI_"+finish in spec["materials"].values():
             extras.add("MI_"+finish)
             extras.update("T_"+finish+"_"+channel for channel in ("BaseColor","ORM","Normal"))

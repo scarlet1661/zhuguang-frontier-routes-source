@@ -132,6 +132,9 @@ def mount(root,zone,anchor):
                            lamp([-860,sign*145,202],[0,sign*.8,.38],.85,110,94)]
                 if zone.startswith("M02R"):
                     lights.append(lamp([-863,sign*155,50],[0,sign*.86,-.71],.18 if sign<0 else .77,108,106))
+    if zone.startswith('H08R3DHab14F18K19') and os.getenv('K01_LIGHTLAB')=='1':
+        from lighting1039 import tune
+        tune(lights,os.environ['K01_LIGHT_PROFILE'])
     key = CONTENT+"Vessels/K01/interior-"+name.lower()+".json"
     write(root/key, {"schema":"k01-interior-pack/1","id":zone,"anchorOrigin":anchor,
                      "modules":spec["modules"],"lamps":lights,**({"retire":spec["retire"]} if spec.get("retire") else {})})

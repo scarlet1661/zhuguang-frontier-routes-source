@@ -32,10 +32,10 @@ TWILL_TILE = 25.2                          # baseline pillow: 25.12 x 25.36 cm p
 IVORY_TILE = 30.0                          # model_hab1036.py emit(): scale 30 for Ivory1036
 
 DUVET = dict(dropToSheet=0.05, clearOfSheet=0.12, bindingUpper=1.2, bindingLower=2.2, bindingThick=0.62, underTapeThick=0.50,
-             ditch=0.36, seamLoft=0.55, loft=2.35, loftSpread=0.16, panelSigma=5.0, edgeRamp=(2.4, 9.0),
-             swell=0.4, smoothPasses=2, cells=32)
-PILLOW = dict(hemRows=4, hemExtra=0.09, mouthGap=1.5, lipSetBack=0.9, wall=0.26, sleeveRows=7,
-              dent=dict(at=(0.06, -0.05), depth=1.3, radius=11.0), insert=dict(clear=0.2, inset=6))
+             ditch=0.36, seamLoft=0.8, loft=1.9, loftSpread=0.2, panelSigma=6.5, edgeRamp=(2.4, 9.0),
+             swell=0.5, smoothPasses=2, hemPasses=14, hemBand=7, cells=32)
+PILLOW = dict(smoothPasses=5, hemRows=4, hemExtra=0.09, mouthGap=1.0, lipSetBack=0.7, wall=0.26, sleeveRows=7,
+              dent=dict(at=(0.06, -0.05), depth=1.3, radius=11.0), insert=dict(clear=0.35, inset=6))
 SHEET = dict(casing=0.9, casingExtra=0.10)
 
 
@@ -116,6 +116,24 @@ def build_duvet(package, sheet_tree):
     data = np.load(package / "sim/duvet.npz")
     sim, pattern, s_lines, t_lines = data["verts"].astype(float), data["pattern"].astype(float), data["s_lines"], data["t_lines"]
     keep = data["held"] >= 1.0
+    # The free hem is relaxed along itself only (never inward, so the pattern edge keeps its place): the solver
+    # leaves a crease of 20-30 degrees per cell where the hang turns into the corner cone.
+    nt, ns = sim.shape[:2]
+    ring = [(0, i) for i in range(ns)] + [(j, ns - 1) for j in range(1, nt)] + \
+           [(nt - 1, i) for i in range(ns - 2, -1, -1)] + [(j, 0) for j in range(nt - 2, 0, -1)]
+    rj, ri = np.array(ring).T
+    free = ~keep[rj, ri]
+    jj, ii = np.meshgrid(np.arange(nt), np.arange(ns), indexing="ij")
+    depth = np.minimum(np.minimum(jj, nt - 1 - jj), np.minimum(ii, ns - 1 - ii))
+    band = (depth >= 1) & (depth <= d["hemBand"]) & ~keep
+    weight = np.where(band, 1.0 - (depth - 1) / d["hemBand"], 0.0)[..., None]      # fades out into the field
+    for _ in range(d["hemPasses"]):
+        hem = sim[rj, ri]
+        relaxed = 0.5 * hem + 0.25 * (np.roll(hem, 1, axis=0) + np.roll(hem, -1, axis=0))
+        sim[rj, ri] = np.where(free[:, None], relaxed, hem)
+        pad = np.pad(sim, ((1, 1), (1, 1), (0, 0)), mode="edge")
+        mean = (pad[:-2, 1:-1] + pad[2:, 1:-1] + pad[1:-1, :-2] + pad[1:-1, 2:]) / 4
+        sim = sim + 0.5 * weight * (mean - sim)
     keep[0, :] = keep[-1, :] = keep[:, 0] = keep[:, -1] = True      # the pattern edge keeps its length
     sim = smooth_grid(sim, d["smoothPasses"], keep=keep)
     cell = TILE / d["cells"]
@@ -207,7 +225,7 @@ def build_duvet(package, sheet_tree):
         for loop, (j, i) in zip(f.loops, cells_ji):
             if tape:
                 a = arcs[cells_ji.index((j, i))]
-                loop[uv].uv = (0.25 + (a - 8.0 * k) / TILE, 0.5 + (edge[j, i] - d["bindingUpper"] / 2) / TILE)
+                loop[uv].uv = (0.12 + (a - 8.0 * k) / TILE, 0.5 + (edge[j, i] - d["bindingUpper"] / 2) / TILE)   # 0.12..0.39: clear of the crossing lines
             else:
                 loop[uv].uv = ((pat[j, i, 0] - 247.45) / TILE, (pat[j, i, 1] + 235.74) / TILE)
 
@@ -233,15 +251,36 @@ def build_pillow(package, sheet_tree):
     verts, pattern, index = data["verts"].astype(float), data["pattern"].astype(float), data["index"]
     settings = json.loads((package / "sim/pillow.json").read_text(encoding="utf8"))["settings"]
     w, l = settings["flat"]
-    top = verts[index[0]]                      # [nb+1, na+1, 3]
-    low = verts[index[1]]
+    top = verts[index[0]].copy()               # [nb+1, na+1, 3]
+    low = verts[index[1]].copy()
     pat = pattern[index[0]]
     nb, na = top.shape[0] - 1, top.shape[1] - 1
     centre = verts.mean(0)
+    # The pressure bag settles with centimetre-scale dimples a filled pillow does not have: relax both skins and
+    # the seam they share, keeping the large form. The underside is then put back on the sheet where it sank.
+    loop = [(0, a) for a in range(na)] + [(b, na) for b in range(nb)] + [(nb, a) for a in range(na, 0, -1)] + [(b, 0) for b in range(nb, 0, -1)]
+    lb, la = np.array([q[0] for q in loop]), np.array([q[1] for q in loop])
+    seam_mask = np.zeros(top.shape[:2], dtype=bool)
+    seam_mask[lb, la] = True
+    for _ in range(p["smoothPasses"]):
+        ring = top[lb, la]
+        ring = 0.5 * ring + 0.25 * (np.roll(ring, 1, axis=0) + np.roll(ring, -1, axis=0))
+        top[lb, la] = low[lb, la] = ring
+        top = smooth_grid(top, 1, keep=seam_mask)
+        low = smooth_grid(low, 1, keep=seam_mask)
+    settled = 0
+    for b in range(nb + 1):
+        for a in range(na + 1):
+            hit = sheet_tree.ray_cast(Vector((low[b, a, 0], low[b, a, 1], low[b, a, 2] + 6.0)), Vector((0, 0, -1)), 14.0)
+            if hit[0] is not None and low[b, a, 2] < hit[0].z + 0.15:
+                rise = hit[0].z + 0.15 - low[b, a, 2]
+                low[b, a, 2] += rise
+                if seam_mask[b, a]:
+                    top[b, a, 2] += rise
+                settled += 1
     # a shallow settled hollow where a head has lain (top skin only, smooth)
     dent = p["dent"]
     rr = np.hypot(pat[..., 0] - dent["at"][0] * w, pat[..., 1] - dent["at"][1] * l)
-    top = top.copy()
     top[..., 2] += -dent["depth"] * np.exp(-(rr / dent["radius"]) ** 2 / 2) + 0.22 * np.exp(-((rr - 1.9 * dent["radius"]) / (0.6 * dent["radius"])) ** 2 / 2)
     n_top, n_low = grid_normals(top), -grid_normals(low)
     # hem: doubled cloth over the last rows before the mouth, a stitched line where it starts
@@ -341,17 +380,13 @@ def build_pillow(package, sheet_tree):
     # insert: only the end that shows in the mouth
     ins = p["insert"]
     a0, a1 = ins["inset"], na - ins["inset"]
-    stations = [(1.6, 0.14), (1.95, 0.55), (2.7, 0.86), (3.5, 1.0), (4.5, 1.0), (5.5, 1.0), (6.3, 0.9)]      # depth from the lips, height share
-    row_depth = np.array([l / 2 - pat[b, 0, 1] for b in rows])
+    stations = [(1, 0.12), (2, 0.6), (3, 0.9), (4, 1.0), (5, 1.0), (6, 0.9)]      # sleeve row behind the lips, height share
+    row_depth = np.array([l / 2 - pat[b, na // 2, 1] for b in rows])
     bm = bmesh.new()
     uv = bm.loops.layers.uv.new("Surface")
     rings = []
-    for depth, share in stations:
-        f = float(np.interp(depth, row_depth, np.arange(len(rows))))
-        k0 = min(int(f), len(rows) - 2)
-        t = f - k0
-        up = inner_top[rows[k0]] * (1 - t) + inner_top[rows[k0 + 1]] * t
-        dn = inner_low[rows[k0]] * (1 - t) + inner_low[rows[k0 + 1]] * t
+    for k_row, share in stations:
+        up, dn = inner_top[rows[k_row]], inner_low[rows[k_row]]
         mid = (up + dn) / 2
         sep = np.linalg.norm(up - dn, axis=1) / 2
         halfgap = np.maximum(sep - ins["clear"], sep * 0.4)       # always inside the sleeve
@@ -376,12 +411,10 @@ def build_pillow(package, sheet_tree):
         for loop in f.loops:
             k = place_of[loop.vert]
             u = around[k] + (around[-1] + 1.0 if wrap and k < count else 0.0)
-            loop[uv].uv = (u / IVORY_TILE, stations[station_of[loop.vert]][0] / IVORY_TILE)
-    probe = count // 2
-    print("INSERT mid column z: " + "; ".join(f"depth {dep}: case {float(np.interp(dep, row_depth, [inner_low[b][a0 + probe][2] for b in rows])):.2f}..{float(np.interp(dep, row_depth, [inner_top[b][a0 + probe][2] for b in rows])):.2f} insert {ring[2 * count - 1 - probe].co.z:.2f}..{ring[probe].co.z:.2f}" for (dep, _), ring in zip(stations, rings)))
+            loop[uv].uv = (u / IVORY_TILE, row_depth[stations[station_of[loop.vert]][0]] / IVORY_TILE)
     insert, insert_row, insert_volume = finish("pillow insert", IVORY, bm)
     insert_row["support"] = "inside the open end of H18 pillowcase; only the end that can be seen is modelled"
-    info = dict(grid=dict(na=na, nb=nb), flatPatternCm=[w, l], mouth=dict(gapCm=p["mouthGap"], rowsLiftedOffSheet=floor_hits),
+    info = dict(grid=dict(na=na, nb=nb), flatPatternCm=[w, l], mouth=dict(gapCm=p["mouthGap"], rowsLiftedOffSheet=floor_hits), undersidePointsPutBackOnSheet=settled,
                 caseVolumeCm3=round(case_volume, 1), insertVolumeCm3=round(insert_volume, 1), settings=p)
     return (case, case_row), (insert, insert_row), info
 

@@ -20,7 +20,19 @@ def plan(step,names,camera,out):
         for j in (idx if isinstance(idx,list) else [idx]):
             if active or j<3:st[j]=f
         states[k]=st
-    if step.startswith('controls8'):
+    if step.startswith('appliancefit'):
+        table.update({
+            'liner':([-180,-109,111],[-171,-230,94],64),
+            'high':([-174,-140,155],[-172,-221,120],66),
+            'corner':([-154,-126,113],[-168,-211,95],68),
+            'belt':([-56,-153,155],[-66,-214,156],59),
+            'rail':([-83,-164,174],[-103,-223,184],65),
+            'lug':([-103,-160,164],[-132,-226,174],65),
+        })
+        for item in ['liner','high','corner','belt','rail','lug']:
+            for suffix,frac in [('back',0),('half',.5),('open',1)]:
+                key(item+'-'+suffix,item,0 if item in ['liner','high','corner'] else (4 if frac==.5 else [4,5]),frac)
+    elif step.startswith('controls8'):
         for name,x,inc,result in [('mode1',-119,1,10),('mode2',-119,1,20),('null',-102,1,-1),('heat1',-84.4,1,21),('heat2',-84.4,1,22),('heat3',-84.4,-1,21),('heat0',-84.4,-1,20),('back1',-119,-1,10),('back0',-119,-1,0)]:
             table[name]=([x,-119,86],[x,-193.98,80.3],34)
             key(name,name);knobs[name]=(inc,result)
