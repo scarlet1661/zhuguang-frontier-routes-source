@@ -8,11 +8,13 @@ from accept1038 import root, read, sha, take
 FONT = 'C:/Windows/Fonts/msyh.ttc'
 
 
-def comparison(tag, before_tag, old, new, rows):
+def comparison(tag, before_tag, old, new, rows, after_tag=None):
     before, a, client, _ = take(before_tag, old)
-    after, b, updated_client, _ = take(tag, new)
+    after, b, updated_client, _ = take(after_tag or tag, new)
     assert client == updated_client
-    assert all(frame in a for frame in b)
+    for shot,*_ in rows:
+        frame,=[f for f in b if f[0]==shot]
+        assert frame in a
     result = []
     width, column, row_height = 1220, 600, 289
     sheet = Image.new('RGB', (width, len(rows)*row_height+48), '#151c22')
@@ -48,10 +50,10 @@ def comparison(tag, before_tag, old, new, rows):
 
 if __name__=='__main__':
     tag,old,new=sys.argv[1:]
-    if tag=='bed62':
+    if tag in ('bed62','bedwhole63'):
         rows=[('pillow',(0,480,1920,1080),(480,748,1100,1060),'枕边余布由平摊改为两头落回床面的褶。看格纹在坡面转向的位置。'),
               ('berth',(0,280,1920,1080),(280,540,1580,981),'从通道看被面和床边，检查折褶是否像一道硬棱。')]
-        comparison(tag,'tour20D61e',old,new,rows)
+        comparison(tag,'tour20D61e',old,new,rows,'bedfoot62' if tag=='bedwhole63' else tag)
     elif tag=='bedfoot62':
         rows=[('pillow',(370,650,1370,1070),(620,758,1020,1028),'枕边 · 看格纹走过两道褶之间时是否突然转折。'),
               ('hem-low',(445,245,1410,820),(765,415,1115,685),'低机位 · 看褶谷底和向右返回床面的坡度。')]
