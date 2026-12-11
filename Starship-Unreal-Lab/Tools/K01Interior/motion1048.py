@@ -1,5 +1,5 @@
 """Private habitat wind-down. Fixture inputs are speed/heading samples, never vertex offsets."""
-def stage(source,apply):
+def stage(source,apply,pleats=False):
     def replace(path,a,b):
         text=path.read_text(encoding='utf8')
         assert text.count(a)==1,a
@@ -74,4 +74,13 @@ bool AWayfarerCabinPresentation::InspectFabric(int32 Frame)
             SampleObj->SetNumberField(TEXT("swingY"),R.Cabin->FabricTilt.Y);
         }
         Samples.Add(V(SampleObj).Data);''')
-
+    if pleats:
+        # Travel time from tie to hem varies with fold depth. Give the shader
+        # actual angular velocity rather than a wall clock or looping sine.
+        replace(apply,'    MID->SetVectorParameterValue(TEXT("CurtainSwing")','''    MID->SetVectorParameterValue(TEXT("CurtainRate"),FLinearColor(FabricRate.X,FabricRate.Y,0,0));
+    MID->SetVectorParameterValue(TEXT("CurtainSwing")''')
+        replace(apply,'    BerthFabric->SetVectorParameterValue(TEXT("CurtainSwing")','''    BerthFabric->SetVectorParameterValue(TEXT("CurtainRate"),FLinearColor::Black);
+    BerthFabric->SetVectorParameterValue(TEXT("CurtainSwing")''')
+        replace(a,'            SampleObj->SetNumberField(TEXT("swingY"),R.Cabin->FabricTilt.Y);','''            SampleObj->SetNumberField(TEXT("swingY"),R.Cabin->FabricTilt.Y);
+            SampleObj->SetNumberField(TEXT("rateX"),R.Cabin->FabricRate.X);
+            SampleObj->SetNumberField(TEXT("rateY"),R.Cabin->FabricRate.Y);''')

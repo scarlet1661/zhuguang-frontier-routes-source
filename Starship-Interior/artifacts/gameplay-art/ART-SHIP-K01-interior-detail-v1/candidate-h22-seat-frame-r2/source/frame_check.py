@@ -17,7 +17,7 @@ import bpy
 import numpy as np
 import seat_geom as g
 
-TICKET = "ZG-K01-HAB-H22-SEAT-FRAME"
+TICKET = "ZG-K01-HAB-H22-SEAT-FRAME-R2"
 OLD = ["H23 | Table retained | mat_0233", "H23 | Table retained | mat_0002", "H14 | Dining | seat rim"]
 SEAT_OLD = ["H23 | Table retained | mat_0023", "H14 | Dining | upholstery welt"]
 LO, HI = np.array([196.0, 146.0, 38.0]), np.array([260.0, 246.0, 80.0])      # the stool's pan, links and their table end
@@ -27,8 +27,8 @@ ALLOWED = [("link bar", "part_00181 | HabitatMesh_0199", "read-only table pedest
            ("link bar", "H22 | Table retained | mat_0233", "table-end hanger plates stand 0.16 to 0.23 cm into the bars' faces, as in the baseline (table side, not rebuilt)"),
            ("link bar", "H22 | Table retained | mat_0002", "table-end pivot bosses run through the bars, as in the baseline (table side, not rebuilt)"),
            ("seat pan", "H22 | Table retained | mat_0233", "fixed joint: the two leg sockets are set 0.4 cm into the pan underside, as in the baseline; hidden inside the plate"),
-           ("seat pan", "H14 | Dining | fold hinge", "fixed joint: the hinge leaves are set up to 1.03 cm into the pan underside, as in the baseline; hidden inside the plate"),
-           ("seat pan", "H14 | Dining | locking link", "NOT a fixed joint: the eye of each locking link stands 0.61 cm into the pan underside, as in the baseline; it needs a relief slot, which this delivery does not cut")]
+           ("seat pan", "H14 | Dining | fold hinge", "fixed joint: the hinge leaves are set up to 1.03 cm into the pan underside, as in the baseline; hidden inside the plate")]
+LINKS = ["H14 | Dining | locking link", "H14 | Dining | locking link.001"]          # moving joints: must not meet the pan at all
 
 def digest(path):
     with open(path, "rb") as stream:
@@ -155,6 +155,43 @@ def main():
         off = under[~hits]
         support[name] = dict(undersideVertices=len(under), overThePan=int(hits.sum()), overTheCornerReliefs=len(off),
                              where=[np.round(off.min(0), 2).tolist(), np.round(off.max(0), 2).tolist()] if len(off) else None)
+    # The pan as a solid, and the two moving link eyes against it.
+    tri = pan["v"][pan["t"]][:, ::-1]                                           # the library stores y = -ship Y: winding back to outward
+    volume = float(np.einsum("ij,ij->i", tri[:, 0], np.cross(tri[:, 1], tri[:, 2])).sum() / 6)
+    weld = {}
+    ids = np.array([weld.setdefault(tuple(np.round(p, 4)), len(weld)) for p in pan["v"]])[pan["t"]][:, ::-1]
+    directed = [(int(f[k]), int(f[(k + 1) % 3])) for f in ids for k in range(3)]
+    oriented = len(set(directed)) == len(directed) and all((b, a) in set(directed) for a, b in directed)
+    itself = g.classify(pan, pan, same=True)
+    changes_pan = next(r for r in changes["changes"] if r["object"].endswith("| seat pan"))
+    spec = changes_pan["reliefSlots"]
+    pin, radius = np.array(spec["pin"]["yz"]), float(spec["section"].split()[3])
+    under = pan["v"][pan["v"][:, 2] < 46.2]
+    thick = []
+    for p in under:                                                             # plate above every underside and slot vertex
+        hit = pan["tree"].ray_cast(tuple(p + [0, 0, 0.01]), (0, 0, 1), 5.0)
+        thick.append(hit[3] + 0.01 if hit[0] is not None else 0.0)
+    solid = dict(closed=bool(g.closed(pan)[0]), signedVolumeCm3=round(volume, 3), consistentlyOriented=bool(oriented), flippedFaces=0 if oriented and volume > 0 else "unknown",
+                 selfCrossingTriangles=int(itself["crossing"]), thinnestPlateOverUndersideCm=round(float(min(thick)), 4),
+                 thinnestAt=np.round(under[int(np.argmin(thick))], 3).tolist())
+    if not solid["closed"] or volume <= 0 or not oriented or itself["crossing"] or min(thick) <= 0:
+        fails.append("pan is not a sound solid")
+    eyes = {}
+    for name in LINKS:
+        link = neighbours[name]
+        hit = g.classify(link, pan)
+        deep = g.depth(link, pan)
+        end = link["v"][np.linalg.norm(link["v"][:, 1:] - pin, axis=1) < 2.5]
+        sweep = float(np.linalg.norm(end[:, 1:] - pin, axis=1).max())
+        slot = next(s for s in spec["slots"] if s["x"][0] - 0.2 < end[:, 0].min() and end[:, 0].max() < s["x"][1] + 0.2)
+        eyes[name] = dict(crossingTriangles=int(hit["crossing"]), touching=int(hit["touching"]), coplanar=int(hit["coplanar"]), verticesInsideThePan=int(deep["verticesInside"]),
+                          gapAtRestCm=round(g.gap(link, pan), 3), endTopZ=round(float(end[:, 2].max()), 3), slotRoofZ=slot["roofZ"],
+                          endFarthestFromPinCm=round(sweep, 3), slotRadiusCm=radius, radialAllowanceCm=round(radius - sweep, 3),
+                          sideAllowanceCm=[round(float(end[:, 0].min() - slot["x"][0]), 3), round(float(slot["x"][1] - end[:, 0].max()), 3)],
+                          plateLeftAboveRoofCm=slot["plateLeftAboveRoofCm"])
+        if hit["crossing"] or hit["touching"] or hit["coplanar"] or radius - sweep <= 0:
+            fails.append("locking link meets the pan: " + name)
+
     clear = {}
     for a, b in (("link bar, long, aft", "seat pan"), ("link bar, short, aft", "seat pan"), ("link bar, long, aft", "link bracket, aft"),
                  ("link bar, short, aft", "link bracket, aft"), ("link bar, long, aft", "seat rim, aisle side"), ("link bar, short, aft", "seat rim, table side"),
@@ -176,7 +213,7 @@ def main():
                   after=dict(total=total(after), stillCrossing=still, unexpected=unexpected,
                              contacts={k: dict(coplanar=v["coplanar"], touching=v["touching"]) for k, v in after.items() if not v["crossing"]}),
                   loadWalk=dict(steps=len(walk), blend=seat_receipt["load"]["blend"], crossingByStep=walk, worstPairs=worst, cushionBackAtRestCm=returned),
-                  cushionSupport=support, clearancesCm=clear,
+                  cushionSupport=support, clearancesCm=clear, panSolid=solid, lockingLinkEyes=eyes,
                   foldMotion=dict(verified=False, reason="no fold axis, angle or track for this stool exists in the repository (changes.json rows carry movesWith = null); "
                                                           "pivot axes and bar lengths are unchanged, the swing itself was not run"),
                   fails=fails)
@@ -189,6 +226,9 @@ def main():
         print("UNEXPECTED", k, v["crossing"], v["cutLengthCm"], v["where"])
     print("walk max", max(r[2] for r in walk), worst, "support", support)
     print("clear", clear)
+    print("pan", solid)
+    for k, v in eyes.items():
+        print("eye", k, v)
     print("FRAME CHECK", "PASSED" if not fails else "FAILED " + " | ".join(fails))
     sys.exit(1 if fails else 0)
 

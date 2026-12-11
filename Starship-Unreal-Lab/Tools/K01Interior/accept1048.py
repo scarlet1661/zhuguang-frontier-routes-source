@@ -17,13 +17,37 @@ def check(z):
     assert all(not v['self'] and not v.get('railHits') for v in fit.values())
     assert all(.001 < v['minToBarCm'] < .03 for k,v in fit.items() if 'towel' in k)
     sw=read(p/'swing-check.json')
-    assert sw['model']==data['model'] and not sw['hits'] and len(sw['poses'])==25
+    pleats='48B3' in z
+    assert sw['model']==data['model'] and not sw['hits'] and len(sw['poses'])==(37 if pleats else 25)
     assert min(r['vertexToDuvetCm'] for r in sw['poses'])>0
     slots=[o['mesh'] for o in read(p/'cooked.json')['audit'] if 'MI_Sway1048' in o['slots']]
     assert len(slots)==1 and slots[0].startswith('SM_Sleep_curtain_')
-    exe=sha(root/'client1048/WayfarerCandidate-Win64-Shipping.exe')
+    exe=sha(root/('client1049' if pleats else 'client1048')/'WayfarerCandidate-Win64-Shipping.exe')
     sc,keys,h,f=take('fabric48full',z)
     assert exe==h and len(keys)==len(f)==24
+    if pleats:
+        assert lay[0]['maxLengthErrorCm']<.01 and read(p/'spec.json')['pleatResponse']
+        live={v['axis']:v for v in sw['poses'] if v['tilt']=='live'}
+        assert len(live)==12 and live['whole-420']['travelCm']==0
+        assert max(max(v['hemSpreadCm']) for v in live.values())>.4
+        for k,v in live.items():
+            assert v['rate']==[f[k]['rateX'],f[k]['rateY']]
+            assert v['rate']==[f[k.replace('whole','hem')]['rateX'],f[k.replace('whole','hem')]['rateY']]
+        before=base+'48B2'
+        if '48B3R' in z:assert fit['H22 | Rail towel | overlocked selvedges']['maxSeamGapCm']<.003
+        for name,n in [('folds47',10),('fabric48full',24),('tour20D48',18)]:
+            p0,a,exe0,f0=take(name,before)
+            p1,b,exe1,f1=take(name,z)
+            assert a==b and len(a)==n and exe0==sha(root/'client1048/WayfarerCandidate-Win64-Shipping.exe') and exe1==exe
+            if name=='fabric48full':
+                assert all([f0[k][s] for s in ['swingX','swingY']]==[f1[k][s] for s in ['swingX','swingY']] for k in f0)
+                changed={}
+                for k in f0:
+                    a,b=[np.array(Image.open(d/(k+'.png')).convert('RGB'),dtype=np.int16) for d in (p0,p1)]
+                    changed[k]=int((np.max(np.abs(a-b),axis=2)>25).sum())
+                assert max(changed['hem-000'],changed['hem-420'])<300
+                assert max(changed.values())>1500
+                data['pleatVsRigidPx25']=changed
     diff={}
     for view in ('whole','hem'):
         assert len({str(k[1:]) for k in keys if k[0].startswith(view+'-')})==1

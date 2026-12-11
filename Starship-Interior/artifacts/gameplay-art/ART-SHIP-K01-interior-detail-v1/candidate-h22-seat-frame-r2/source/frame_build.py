@@ -16,7 +16,7 @@ import bmesh
 import bpy
 import numpy as np
 
-TICKET, TAG, ZONE = "ZG-K01-HAB-H22-SEAT-FRAME", "H22", "Folding seat"
+TICKET, TAG, ZONE = "ZG-K01-HAB-H22-SEAT-FRAME-R2", "H22", "Folding seat"
 FRAME, PINS, RIM = "H23 | Table retained | mat_0233", "H23 | Table retained | mat_0002", "H14 | Dining | seat rim"
 CX, CY = 228.0, 173.4                                       # the pan's centre: its outline is symmetric about both
 # Shells cut out of the retained meshes: (bounds lo, bounds hi) in ship cm, matched within 0.02 cm.
@@ -35,6 +35,12 @@ CORNER = [(209.7, 194.5), (207.66, 194.18), (205.82, 193.24), (204.36, 191.78), 
 NOTCH_X, NOTCH_Y = 205.6, 189.6                             # relief for the short bar's eye, the upper pin and the bracket ear
 LEVELS = [(45.0, 1.3), (45.4, 0.45), (46.25, 0.0), (47.0, 0.0)]          # measured pan section: Z, inset from the outline
 LOWER, UPPER = (185.3, 43.1), (191.8, 45.2)                 # pivot axes (Y, Z), from the baseline bosses
+# Relief slots in the pan underside for the two locking links' eyes (baseline H14 | Dining | locking link, read only).
+# The link is a 1.65 cm rod between two cheeks (inner faces X 208.5 and 210.3) on a pin at (Y, Z) = LINK_PIN; the
+# corner of its end farthest from the pin is 1.59 cm away, so any turn about the pin stays inside radius 1.59.
+LINK_PIN, SLOT_R, SLOT_X, SLOT_CHAMFER = (178.75, 44.05), 1.8, (208.5, 210.3), 0.06
+SLOT_HALF = float(np.sqrt(SLOT_R ** 2 - (45.0 + SLOT_CHAMFER - LINK_PIN[1]) ** 2))          # half width where the arch meets the chamfer
+SLOT_Y = (LINK_PIN[0] - SLOT_HALF - SLOT_CHAMFER, LINK_PIN[0] + SLOT_HALF + SLOT_CHAMFER)   # mouth on the underside
 rows, coll = [], None
 
 
@@ -55,11 +61,14 @@ def outline(notched):
     """Pan outline, counter-clockwise seen from above, starting on the table-side edge."""
     aft_table = list(CORNER)
     if notched:
-        on_arc = (NOTCH_X, 191.78 + (NOTCH_X - 204.36))                                          # on the 45 degree chord
+        on_arc = (NOTCH_X, 191.78 + (NOTCH_X - 204.36))                                          # on the 45 degree chord, 0.31 from CORNER[2]
         on_side = (203.1 + 0.32 * (NOTCH_Y - 187.9) / 2.04, NOTCH_Y)
-        aft_table = [CORNER[0], CORNER[1], CORNER[2], on_arc, (NOTCH_X, NOTCH_Y), on_side, CORNER[5]]
-    aft_aisle = mirror_y(aft_table)[::-1]
-    half = aft_table + aft_aisle
+        # CORNER[2] is left out: the 0.31 cm edge to on_arc turned inside out under the 1.3 cm inset of the underside
+        # (first delivery: self-crossing triangles at the notches). The outline passes 0.08 cm inside CORNER[2] instead.
+        aft_table = [CORNER[0], CORNER[1], on_arc, (NOTCH_X, NOTCH_Y), on_side, CORNER[5]]
+    bridge_ends = [(203.1, SLOT_Y[1]), (203.1, SLOT_Y[0])]                    # on the straight side: ends of the two bridge lines across the underside
+    aft_aisle = mirror_y(CORNER)[::-1]                                        # aisle corners are whole (the first delivery notched them too, by mistake)
+    half = aft_table + bridge_ends + aft_aisle
     return np.array(half + mirror_x(half)[::-1])
 
 
@@ -91,6 +100,13 @@ class Shells:
                 self.faces.append((base + k * n + i, base + k * n + j, base + (k + 1) * n + j, base + (k + 1) * n + i))
         self.faces.append(tuple(base + i for i in range(n))[::-1])
         self.faces.append(tuple(base + (len(rings) - 1) * n + i for i in range(n)))
+
+    def loft_open_bottom(self, rings):
+        """As loft, without the cap on the first ring; returns that ring's vertex indices."""
+        base, n = len(self.verts), len(rings[0])
+        self.loft(rings)
+        del self.faces[-2]
+        return list(range(base, base + n))
 
     def box(self, lo, hi):
         ring = lambda z: [(lo[0], lo[1], z), (hi[0], lo[1], z), (hi[0], hi[1], z), (lo[0], hi[1], z)]
@@ -235,6 +251,57 @@ def rim_piece(path, ends):
     return shells
 
 
+def slotted_pan():
+    """Pan lofted through LEVELS; its underside is written out as bands and bridges round the two relief slots.
+
+    Underside (Z 45.0): an aisle band (Y below the slots), a table band (Y beyond them) and, between the two bridge
+    lines Y = SLOT_Y[0] and SLOT_Y[1], three bridge faces: side to aft slot, slot to slot, forward slot to side.
+    Each slot: a 0.06 chamfer at both Y ends of the mouth, an arch about the link pin, two flat side walls that carry
+    on the cheeks' inner faces (the cheeks cover those two mouth edges, so they have no chamfer).
+    """
+    pan, ring_xy = Shells(), outline(True)
+    bottom = pan.loft_open_bottom([[(x, y, z) for x, y in inset(ring_xy, d)] for z, d in LEVELS])
+    z0 = LEVELS[0][0]
+    at = lambda x, y: next(i for i in bottom if abs(pan.verts[i][0] - x) < 1e-6 and abs(pan.verts[i][1] - y) < 1e-6)
+    xs = [SLOT_X[0], SLOT_X[1], 2 * CX - SLOT_X[1], 2 * CX - SLOT_X[0]]
+    side = min(pan.verts[i][0] for i in bottom)                                # X of the underside's aft straight edge
+    corner = {}
+    for y in SLOT_Y:
+        corner[(side, y)], corner[(2 * CX - side, y)] = at(side, y), at(2 * CX - side, y)
+        for x in xs:
+            corner[(x, y)] = len(pan.verts)
+            pan.verts.append((x, y, z0))
+    line = lambda y: [corner[(x, y)] for x in [side] + xs + [2 * CX - side]]    # aft to forward along a bridge line
+    a0, f0, a1, f1 = bottom.index(corner[(side, SLOT_Y[0])]), bottom.index(corner[(2 * CX - side, SLOT_Y[0])]), \
+        bottom.index(corner[(side, SLOT_Y[1])]), bottom.index(corner[(2 * CX - side, SLOT_Y[1])])
+    assert a1 < a0 < f0 < f1, (a1, a0, f0, f1)                                 # the ring runs counter-clockwise from the table edge
+    aisle = bottom[a0:f0 + 1] + line(SLOT_Y[0])[::-1][1:-1]                    # ring from the aft end to the forward end, back along the line
+    table = bottom[f1:] + bottom[:a1 + 1] + line(SLOT_Y[1])[1:-1]
+    pan.faces.append(tuple(aisle[::-1]))                                       # facing down
+    pan.faces.append(tuple(table[::-1]))
+    lo, hi = line(SLOT_Y[0]), line(SLOT_Y[1])
+    for k in (0, 2, 4):                                                        # the three bridges
+        pan.faces.append((lo[k], hi[k], hi[k + 1], lo[k + 1]))
+    half_angle = np.arcsin((z0 + SLOT_CHAMFER - LINK_PIN[1]) / SLOT_R)
+    arch = [(LINK_PIN[0] + SLOT_R * np.cos(t), LINK_PIN[1] + SLOT_R * np.sin(t)) for t in np.linspace(np.pi - half_angle, half_angle, 11)]
+    slots = []
+    for xa, xb in ((xs[0], xs[1]), (xs[2], xs[3])):
+        wall = {}
+        for x in (xa, xb):
+            inner = []
+            for y, z in arch:
+                inner.append(len(pan.verts))
+                pan.verts.append((x, float(y), float(z)))
+            wall[x] = [corner[(x, SLOT_Y[0])]] + inner + [corner[(x, SLOT_Y[1])]]
+        for i in range(len(wall[xa]) - 1):                                     # chamfers and arch, facing into the slot
+            pan.faces.append((wall[xa][i], wall[xa][i + 1], wall[xb][i + 1], wall[xb][i]))
+        pan.faces.append(tuple(wall[xa]))                                      # side walls
+        pan.faces.append(tuple(wall[xb][::-1]))
+        slots.append(dict(x=[xa, xb], mouthY=[round(v, 4) for v in SLOT_Y], roofZ=round(LINK_PIN[1] + SLOT_R, 4),
+                          plateLeftAboveRoofCm=round(LEVELS[-1][0] - LINK_PIN[1] - SLOT_R, 4)))
+    return pan, slots
+
+
 def bracket():
     """Aft link bracket: foot under the pan, cheek between the two bars, two rivet heads."""
     s = Shells()
@@ -311,10 +378,14 @@ def main():
     frame_finish, frame_zone, layer = originals[FRAME]["finish"], originals[FRAME]["zone"], originals[FRAME]["uvLayers"][0]
     seat = dict(zone=frame_zone, support="folding stool frame", moves=False)
 
-    pan = Shells()
-    notched = outline(True)
-    pan.loft([[(x, y, z) for x, y in inset(notched, d)] for z, d in LEVELS])
-    emit("seat pan", frame_finish, layer, pan, dict(seat, replaces=FRAME + " [pan plate]",
+    pan, slots = slotted_pan()
+    emit("seat pan", frame_finish, layer, pan, dict(seat, replaces=FRAME + " [pan plate]", reliefSlots=dict(
+         forWhat="H14 | Dining | locking link and .001 (moving joints, read only): the end of each link stood 0.61 cm into the plate",
+         pin=dict(yz=list(LINK_PIN), note="axis along X, from the baseline pin heads H23 | Dining | link pin head"),
+         section="arch of radius %.2f about the pin; the link end sweeps radius 1.59 about it, leaving 0.21 all round" % SLOT_R,
+         sideWalls="X %.2f and %.2f (mirrored forward): the inner faces of the two link seat cheeks, 0.075 from the 1.65 cm rod each side" % SLOT_X,
+         mouthChamferCm=SLOT_CHAMFER, chamferNote="on the two Y ends of the mouth; the two X edges lie under the cheeks", slots=slots,
+         built="written into the underside as bands, bridges, arch and walls (slotted_pan); no boolean, no cover plate"),
          purpose="pan with the measured section and outline; both table-side corners relieved (X within 2.5 cm of the side, Y beyond 189.6) "
                  "so the short link bar's eye, the upper pin and the bracket ear no longer stand inside the plate",
          contact="top face Z 47.00 carries the H22 cushion and edge strip, as before"))
@@ -378,7 +449,11 @@ def main():
         assembly=dict(pivotAxes=dict(lower=list(LOWER), upper=list(UPPER), frame="Y, Z; both along X; unchanged"),
                       barSlotsX=dict(aft=dict(long=[202.27, 203.03], short=[204.44, 205.2]), forward=dict(long=[252.97, 253.73], short=[250.8, 251.56]),
                                      baselineForward=dict(long=[250.87, 251.63], short=[253.04, 253.8])),
-                      panRelief=dict(x=NOTCH_X, y=NOTCH_Y, note="aft corner; the forward one is its mirror about X 228")),
+                      panRelief=dict(x=NOTCH_X, y=NOTCH_Y, note="aft corner; the forward one is its mirror about X 228"),
+                      lockingLinkSlots=dict(pinYZ=list(LINK_PIN), radius=SLOT_R, x=[list(SLOT_X), [2 * CX - SLOT_X[1], 2 * CX - SLOT_X[0]]], mouthY=[round(v, 4) for v in SLOT_Y]),
+                      fixedJoints=["leg sockets (retained mat_0233) set 0.4 cm into the pan underside", "fold hinge leaves (H14) set up to 1.03 cm into the pan underside",
+                                   "link bracket feet riveted under the pan (two rivet heads each)", "link seat cheeks, stiffener and seat rivets (H23, not edited) on the underside Z 45.00"]),
+        supersedes=dict(ticket="ZG-K01-HAB-H22-SEAT-FRAME", note="complete replacement of that library; same object names, materials, UV layers and replace protocol"),
         materialMap={r["object"]: dict(finish=r["finish"], uvLayer=r["uvLayer"], zone=r["zone"]) for r in rows},
         uvNote="new parts carry a box projection at 1 unit = 32 cm in the layer the replaced mesh used; the two retained meshes keep their own UVs",
         changes=rows, triangles=dict(added=sum(r["triangles"] for r in rows), deleted=sum(d["triangles"] for d in delete)))

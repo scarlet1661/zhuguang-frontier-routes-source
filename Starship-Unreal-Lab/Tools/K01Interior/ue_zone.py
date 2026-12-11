@@ -20,7 +20,7 @@ params.is_automated = True
 params.replace_existing = True
 params.override_pipelines = [ue.SoftObjectPath(pipeline.get_path_name())]
 manager = ue.InterchangeManager.get_interchange_manager_scripted()
-def sway_finish(root):
+def sway_finish(root,pleats):
     edit=ue.MaterialEditingLibrary
     mat=library.duplicate_asset('/Game/K01HelmNative/Materials/M_Cabin_CoatBON',root+'/M_Fabric1048')
     assert mat and not edit.get_material_property_input_node(mat,ue.MaterialProperty.MP_WORLD_POSITION_OFFSET)
@@ -31,20 +31,33 @@ def sway_finish(root):
     rest=node(ue.MaterialExpressionPreSkinnedPosition,-1250,1300)
     angle=node(ue.MaterialExpressionVectorParameter,-1250,1550,parameter_name='CurtainSwing',default_value=ue.LinearColor(0,0,0,0))
     pins=[]
-    for name in ('RestCM','Angles'):
+    if pleats:
+        rate=node(ue.MaterialExpressionVectorParameter,-1260,1760,parameter_name='CurtainRate',default_value=ue.LinearColor(0,0,0,0))
+    for name in (['RestCM','Angles','Rate'] if pleats else ['RestCM','Angles']):
         p=ue.CustomInput()
         p.set_editor_property('input_name',name)
         pins.append(p)
     # In local ship centimetres. No displacement at or above the tie.
+    bend="""
+        float2 bend=Angles.xy;
+    """ if not pleats else """
+        float valley = clamp(arm.y/5.0,-1.,1.);
+        float edge = clamp(arm.x/23.,-1.,1.);
+        float lag = w * (.050 - .026*valley + .015*edge);
+        float2 bend = Angles.xy * (1.0-.042*valley*w) - Rate.xy * lag;
+        bend *= min(1.,.10471975/max(length(bend),1e-8));
+    """
     rotate=node(ue.MaterialExpressionCustom,-850,1350,inputs=pins,output_type=ue.CustomMaterialOutputType.CMOT_FLOAT3,code="""
         float3 arm = RestCM.xyz - float3(318.47,-175.405,152.3);
-        float theta = length(Angles.xy);
         float w = saturate(-arm.z / 63.749);
-        float3 axis = float3(Angles.xy / max(theta,1e-8),0);
+    """+bend+"""
+        float theta = length(bend);
+        float3 axis = float3(bend / max(theta,1e-8),0);
         float sn,cs;
         sincos(theta * w * sqrt(w),sn,cs);
         return cross(axis,arm)*sn + (arm-axis*dot(axis,arm))*(cs-1);
     """)
+    if pleats:assert edit.connect_material_expressions(rate,'',rotate,'Rate')
     world=node(ue.MaterialExpressionTransform,-490,1350,
                transform_source_type=ue.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_LOCAL,
                transform_type=ue.MaterialVectorCoordTransform.TRANSFORM_WORLD)
@@ -107,7 +120,7 @@ for zone in json.loads((out/"zones.json").read_bytes()):
     if not manager.import_asset(spec["root"], source, params):
         raise RuntimeError(zone)
     tiny = json.loads((folder/"degenerate-source.json").read_bytes())
-    sway=sway_finish(spec['root']) if spec.get('clothMotion') else None
+    sway=sway_finish(spec['root'],spec.get('pleatResponse',False)) if spec.get('clothMotion') else None
     audit = []
     for row in spec["modules"]:
         mesh = library.load_asset(row["asset"])

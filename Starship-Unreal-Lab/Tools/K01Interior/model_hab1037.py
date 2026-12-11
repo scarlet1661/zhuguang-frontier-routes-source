@@ -475,7 +475,18 @@ if '25A' in out.name:
     old['contactMapping']=assign(parts)
 if any(k in out.name for k in ('47A','47B','47C')):
     from cloth1047 import append as append_cloth
-    old['clothLibrary']=append_cloth(dine.parent/'candidate-h22-cloth-load',root,parts,kept,coll,'47A' not in out.name,'47C' in out.name,.009 if '47CD' in out.name else .032,relax='47CD48B' in out.name)
+    old['clothLibrary']=append_cloth(dine.parent/'candidate-h22-cloth-load',root,parts,kept,coll,'47A' not in out.name,'47C' in out.name,.009 if '47CD' in out.name else .032,relax='47CD48B' in out.name and '47CD48B3' not in out.name)
     kept-=len(old['clothLibrary']['deleted'])
+    if '47CD48B3' in out.name:
+        from drape1049 import warp
+        towels={r['object'].split(' | ')[-1]:r for r in parts if r['zone']=='Rail towel'}
+        pattern=towels['folded towel']['grid'].copy()
+        for i,key in enumerate(('folded towel','overlocked selvedges')):
+            row=towels[key]
+            ob=bpy.data.objects[row['object']]
+            lay=warp(ob,pattern,i)
+            if not i:assert lay['maxLengthErrorCm']<.01
+            pts=np.array([tuple(ob.matrix_world@v.co) for v in ob.data.vertices])*[1,-1,1]
+            row.update(lay=lay,boundsMin=pts.min(0).tolist(),boundsMax=pts.max(0).tolist())
 exec(base7[base7.index("for row in parts[:kept]:\n    bpy.data.objects"):].replace("print('H07'","print('Hab18'"))
 

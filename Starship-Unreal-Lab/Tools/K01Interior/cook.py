@@ -99,6 +99,7 @@ def prepare(zone):
     if '47CD48' in zone:
         assert [o['object'] for o in objects if o['module']=='Sleep curtain' and any(p[0]=='Twill1036' for p in o['primitiveRanges'])]==['H22 | Sleep curtain | tied curtain']
         meta['clothMotion']=True
+        if '47CD48B3' in zone:meta['pleatResponse']=True
     if zone.startswith(("H06","H07","H08")):
         meta["retire"]=load(folder/"changes.json")["retire"]
         old=(167,169,174,176,201,1416,1417)
@@ -110,7 +111,15 @@ def prepare(zone):
         if "22C21C" in zone:old+=(1409,)
         if "22DEF23" in zone:
             factory={r["name"]:r['triangles'] for r in modules if r['name'].startswith('DiningFactory')}
-            assert [factory['DiningFactory%d'%i] for i in range(7)]==[80,592,2912,3646,1064,864,716]
+            chair='48B3R50A' in zone
+            if chair:
+                meta['seatLibraries']=load(folder/"changes.json")['seatLibraries']
+                assert {key:val['manifest'] for key,val in meta['seatLibraries'].items()}=={
+                    'load':'ebc78e90af46eb85565848e038858dd22eae3eb9b2fa8bef038bd0c4b2d8bf0f',
+                    'frame-r2':'5e2fbaf575a4df4008870534810c3f7ef9e1af4a160f4156c69f54b60d454fe4'}
+                assert [o['object'] for o in objects if o['module']=='DiningFactory3']==['H22 | Folding seat | seat cushion']
+            expected=[80,592,3392,16626,1064,864,1500] if chair else [80,592,2912,3646,1064,864,716]
+            assert [factory['DiningFactory%d'%i] for i in range(7)]==expected
             assert 'DiningFactory9' in factory and 'DiningFactory8' in factory
             old+=(180,)
         if sorted(meta["retire"])!=sorted("part_%05d"%x for x in old):raise ValueError("unapproved galley substitution")

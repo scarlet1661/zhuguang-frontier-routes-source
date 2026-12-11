@@ -37,19 +37,37 @@ for k,(v,f) in refs.items():
 duvet=others['H18 | Sleep | duvet']
 hits={}
 deflected=[]
-for degrees in [0,3,6]:
-    for az in range(0,360,30 if degrees else 360):
-        a=math.radians(az)
-        axis=np.array([math.cos(a),math.sin(a),0.])
-        t=math.radians(degrees)*weights
-        shifted=p+np.cross(axis,arm)*np.sin(t)+(arm-np.outer(arm@axis,axis))*(np.cos(t)-1)
+def poses():
+    for degrees in [0,3,6]:
+        for az in range(0,360,30 if degrees else 360):
+            a=math.radians(az)
+            yield degrees,az,np.array([math.cos(a),math.sin(a)])*math.radians(degrees),np.zeros(2)
+    if '48B3' in folder.name:
+        phase=root/('fabric48full-M02R2-'+folder.name+'-C02/haven/1080/phase-108.json')
+        sampled=json.loads(phase.read_bytes())['presentationMetrics']['samples']
+        for q in sampled:
+            if q['view'].startswith('whole-'):
+                yield 'live',q['view'],np.array([q['swingX'],q['swingY']]),np.array([q['rateX'],q['rateY']])
+for degrees,az,angles,rate in poses():
+        bend=np.broadcast_to(angles,(len(arm),2))
+        if '48B3' in folder.name:
+            valley=np.clip(arm[:,1:2]/5.,-1.,1.)
+            edge=np.clip(arm[:,:1]/23.,-1.,1.)
+            w=np.clip(-arm[:,2:]/63.749,0,1)
+            bend=angles*(1.-.042*valley*w)-rate*w*(.050-.026*valley+.015*edge)
+        theta=np.linalg.norm(bend,axis=1,keepdims=True)
+        axis=np.column_stack((bend/np.maximum(theta,1.e-8),np.zeros(len(arm))))
+        t=np.minimum(theta,math.radians(6))*weights
+        shifted=p+np.cross(axis,arm)*np.sin(t)+(arm-axis*(arm*axis).sum(1,keepdims=True))*(np.cos(t)-1)
         assert np.array_equal(shifted[weights[:,0]==0],p[weights[:,0]==0])
         b=tree(shifted,faces)
         issues={k:len(pairs) for k,other in others.items() if (pairs:=b.overlap(other))}
         if any(a<bidx and not set(faces[a]).intersection(faces[bidx]) for a,bidx in b.overlap(b)):issues['self']=True
         if issues:hits[str((degrees,az))]=issues
         minimum=min(duvet.find_nearest(v)[3] for v in shifted[shifted[:,2]<98])
-        deflected.append(dict(tilt=degrees,axis=az,vertexToDuvetCm=minimum,travelCm=float(np.linalg.norm(shifted-p,axis=1).max())))
+        hem=shifted[p[:,2]<91]-p[p[:,2]<91]
+        deflected.append(dict(tilt=degrees,axis=az,vertexToDuvetCm=minimum,travelCm=float(np.linalg.norm(shifted-p,axis=1).max()),
+                              hemSpreadCm=np.ptp(hem[:,:2],axis=0).tolist(),rate=rate.tolist()))
 result=dict(model=meta['modelSHA256'],peers=list(others),poses=deflected,hits=hits)
 (folder/'swing-check.json').write_text(json.dumps(result,indent=1))
 print('SWING',len(others),len(deflected),min(r['vertexToDuvetCm'] for r in deflected),str(hits)[:300])

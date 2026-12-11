@@ -20,9 +20,16 @@ def mesh(name):
     return verts,faces,tree
 trial='--test-drape' in sys.argv
 if trial:
-    from drape1048 import drape
-    for ob in bpy.data.objects:
-        if ob.name.startswith('H22 | Rail towel |'):print(ob.name,drape(ob))
+    if '--warp' in sys.argv:
+        from drape1049 import warp
+        grid={'rows':214,'columns':41}
+        for i,n in enumerate(('folded towel','overlocked selvedges')):
+            ob=bpy.data.objects['H22 | Rail towel | '+n]
+            print(n,warp(ob,grid,i))
+    else:
+        from drape1048 import drape
+        for ob in bpy.data.objects:
+            if ob.name.startswith('H22 | Rail towel |'):print(ob.name,drape(ob))
 out={}
 for k in ('H22 | Rail towel | folded towel','H22 | Rail towel | overlocked selvedges','H22 | Sleep curtain | tied curtain'):
     pos,tri,t=mesh(k)
@@ -34,6 +41,11 @@ for k in ('H22 | Rail towel | folded towel','H22 | Rail towel | overlocked selve
         out[k]['crossingExtent']=[f(vertices.reshape(-1,3),0).tolist() for f in (np.min,np.max)]
     if 'towel' in k:
         out[k].update(railHits=len(t.overlap(bar)),minToBarCm=min(bar.find_nearest(v)[-1] for v in pos if v[2]>90))
+        if 'folded towel' in k:body=t
+        else:
+            errors=[body.find_nearest(q)[3] for i,q in enumerate(pos) if i%6 in (0,5)]
+            out[k].update(maxSeamGapCm=max(errors),seamAnchors=len(errors))
+            if '--warp' in sys.argv or '48B3R' in here.name:assert max(errors)<.003,max(errors)
     else:
         for nm in ('waist tab','belt back','tab return','tab return.001'):
             points,f,q=mesh('H14 | Sleep | '+nm)

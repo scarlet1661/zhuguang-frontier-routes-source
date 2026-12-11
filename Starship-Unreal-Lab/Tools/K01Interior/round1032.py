@@ -2,6 +2,17 @@
 from round1031 import plan as previous
 
 def plan(step,names,camera,out):
+    if step.startswith('chair50-'):
+        views={
+            'approach':([122,65,160],[232,185,67],70),
+            'standing':([218,95,157],[228,175,52],61),
+            'binding':([170,113,85],[222,162,50],43),
+            'aisle':([177,71,54],[234,186,41],55),
+            'eye':([155,158,23],[209,190,39],55),
+            'inner':([310,143,25],[245,209,45],63),
+            'socket':([201,135,21],[215,185,43],53)}
+        camera.JOINTS.update(views)
+        return list(views)
     if step.startswith('tour20D'):
         # Restore the 18 original tour views using the recorded player angles.
         views={
