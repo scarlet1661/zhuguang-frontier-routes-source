@@ -10,6 +10,21 @@ void ShowLocalOffers(){
     Switch298(EBench::Dock);
     DockPage(TEXT("orders"));
 }
+// Returning cargo is listed before the greenhouse can supply it. Keep the
+// row inspectable, with its actual status in the space used by an offer.
+FString PortOfferAmount(const Map& Economy,const Map& Offer,bool Away)const{
+    if(Away)return S(Offer,"pickupLabel");
+    if(S(Offer,"id")==TEXT("meadow_return") && !B(Offer,"acceptable")){
+        const auto Site=WFRegion::Customer(Economy);
+        const FString Status=S(Site,"chain");
+        if(Status==TEXT("supply"))return TEXT("待送泵件");
+        if(Status==TEXT("repair"))return TEXT("装泵中");
+        if(Status==TEXT("completed"))return TEXT("已送达");
+        if(Status==TEXT("return_active"))return TEXT("已预留");
+        if(Status==TEXT("return_available")&&I(Site,"foodStock")<I(Offer,"units"))return TEXT("库存不足");
+    }
+    return FString::Printf(TEXT("%d U     %d"),I(Offer,"units"),I(M(Offer,"invoice"),"net"));
+}
 // Only put regional copy on a matching offer. The short status under the
 // list belongs to the station, never to the next contract selected by default.
 bool PortStory(TSharedRef<SVerticalBox> Box,const FString& Selected,bool AtLift=false){
@@ -17,7 +32,7 @@ bool PortStory(TSharedRef<SVerticalBox> Box,const FString& Selected,bool AtLift=
     const auto D=G.Session.Data(),E=M(D,"economy");
     const bool AtBoard=Selected.IsEmpty(),Pump=Selected==TEXT("greenhouse"),Harvest=Selected==TEXT("meadow_return");
     FString Caption;
-    if(Selected==TEXT("relief")&&!AtLift)Caption=TEXT("净水、营养食品和常温医疗包，随船一起交付。");
+    if(Selected==TEXT("relief")&&!AtLift)Caption=TEXT("净水、营养食品和常温医疗包。");
     if((Pump||Harvest||AtBoard)&&Has(E,"frontier")){
         const auto Site=WFRegion::Customer(E);
         const auto Phase=S(Site,"phase"),Chain=S(Site,"chain");
@@ -25,7 +40,7 @@ bool PortStory(TSharedRef<SVerticalBox> Box,const FString& Selected,bool AtLift=
         if(AtBoard&&(!Here||Phase==TEXT("shortage")))return false;
         if(Phase==TEXT("shortage")&&I(Site,"remaining")>0){
             if(!B(Site,"bookedSupply")||(Pump&&S(D,"order_key")==Selected))
-                Caption=FString::Printf(TEXT("麦穗农业合作社的温室还缺 %d U 泵件。"),I(Site,"remaining"));
+                Caption=FString::Printf(TEXT("麦穗农业合作社的三号温室还缺 %d U 泵件。"),I(Site,"remaining"));
             else Caption=TEXT("泵件已有人承运，合作社还在等货。");
         }else if(Phase==TEXT("restoring")){
             if(G.Cargo.Busy()&&G.Cargo.TransferOutbound()&&Pump&&AtLift){
@@ -37,12 +52,12 @@ bool PortStory(TSharedRef<SVerticalBox> Box,const FString& Selected,bool AtLift=
                 },20)];
                 return true;
             }
-            if(!AtBoard||I(Site,"playerUnits")>0)Caption=TEXT("麦穗站正在装泵。停靠另一座港口后，再看温室的收成。");
+            if(!AtBoard||I(Site,"playerUnits")>0)Caption=TEXT("三号温室正在装泵。到了下一座港口，就能查到首批收成的消息。");
         }else if(Phase==TEXT("recovered")&&Chain==TEXT("return_available")){
             if(const auto* Job=WFCatalog::FindContract(TEXT("meadow_return"))){
                 const int Have=I(Site,"foodStock"),Need=Job->Units();
                 if(Have<Need)Caption=FString::Printf(TEXT("温室已复产。回运需 %d U 食品，库存 %d U，等下次补货。"),Need,Have);
-                else Caption=FString::Printf(TEXT("麦穗站温室已复产。合作社首批收成共 %d U，要运往启明港。"),Need);
+                else Caption=FString::Printf(TEXT("三号温室已复产。合作社有 %d U 首批收成要送回启明港。"),Need);
             }
         }else if(Harvest&&Chain==TEXT("return_active"))Caption=TEXT("合作社已从食品库存中留出这批货。");
         else if(Harvest&&Chain==TEXT("completed")&&(!AtLift||!G.Cargo.PendingUnits()))Caption=TEXT("首批收成已送达启明港。");

@@ -58,6 +58,24 @@ static void cradle(Metal& M){
     M.pad(Edge,3408,-819,2137,112,315,376,29,16);
     M.pad(Seal,3380,-550,1683,90,137,167,30,10);
     for(int i=0;i<7;i++)M.pad(Lamp,2780+209*i,-545,155,36,165,178,9,6);
+    // Transfer from the right shoe under the full slab to the freight core.
+    // The continuous web is set behind the existing knuckles. Its long flanges
+    // reach the shank at y 34 m and pick up both sill feet.
+    M.place({3505,0,0},V3::YAxisVector,V3::UpVector,V3::XAxisVector);
+    M.pad(HardSteel,762,-643,6572,670,-1503,662,182,42);
+    M.pad(Primer,763,-654,6430,576,651,709,167,31);
+    M.pad(Seal,739,-672,6225,348,703,724,101,12);
+    for(double h:{-925.,-774.}){
+        M.pad(Edge,694,h,6170,75,709,809,21,14);
+        M.pad(Primer,733,h-11,5873,35,802,819,13,5);
+    }
+    for(int l=0;l<8;l++){
+        const double y=-2084.+l*766;
+        M.pad(Edge,y,-635,122,506,685,847,37,16);
+        M.pad(HardSteel,y,-716,80,294,818,873,28,12);
+        M.pad(Frost,y,-862,73,33,869,882,5,3);
+        M.pad(Primer,y+392,-648,705,92,719,781,21,19,l%2?.228:-.228);
+    }
     // Socket between the two offset faces, making the connection visible at grazing angles.
     M.place({4870,0,0},V3::YAxisVector,V3::UpVector,V3::XAxisVector);
     M.pad(HardSteel,2721,-305,621,992,-1532,21,110,28);

@@ -21,8 +21,10 @@ def service(read,write,unit,patch):
             Preview=!AwayOrders && Matches(Current)?Current:S(Offers[0],"id");
         }''')
     s=patch(s,'Row298(Detail,TEXT("货量"),FString::Printf(TEXT("%d U"),I(Q,"units")));','''Row298(Detail,TEXT("货量"),FString::Printf(TEXT("%d U"),I(Q,"units")));
-    if(!AwayOrders && !B(Q,"settled") && !I(Q,"shortfall"))
+    if(!AwayOrders && !B(Q,"settled") && !I(Q,"shortfall") && (B(Q,"active") || B(Q,"acceptable")))
         Row298(Detail,B(Q,"active")?TEXT("预留后余舱"):TEXT("接单后余舱"),FString::Printf(TEXT("%d U"),I(Q,"freeAfter")));''')
+    s=patch(s,'AwayOrders?S(Offer,"pickupLabel"):FString::Printf(TEXT("%d U     %d"),I(Offer,"units"),I(M(Offer,"invoice"),"net"))','PortOfferAmount(E,Offer,AwayOrders)')
+    s=patch(s,'Ready?TEXT("启航   C"):TEXT("待启航   C")','Ready?(OffersAvailable&&UI.Units==0?TEXT("空船启航   C"):TEXT("启航   C")):TEXT("待启航   C")')
     s=patch(s,'if(AwayOrders)return;', '''const bool Context=PortStory(Detail,Preview);
     if(Browsing && !AwayOrders && Preview!=TEXT("meadow_return") && Preview!=TEXT("greenhouse"))
         PortStory(Mid,FString());
@@ -165,7 +167,7 @@ def heading(read,write,unit,patch):
 def portwork(read,write,unit,patch):
     file='WayfarerHangarSigns.cpp'
     s=read(file)
-    s=patch(s,'namespace {',unit('berth_skin.inl').replace('// IntegrateFreightDeck',unit('freight_apron.inl'))+'\nnamespace {')
+    s=patch(s,'namespace {',unit('berth_skin.inl').replace('// IntegrateFarm',unit('station_skin.inl')).replace('// IntegrateFreightDeck',unit('freight_apron.inl')).replace('// IntegrateRange',unit('range_fins.inl')).replace('// IntegrateLead',unit('lead_in.inl'))+'\nnamespace {')
     s=patch(s,'return true;\n}\n\nWFData::Map', 'return WFBerth::outfit(*this,HangarFont,Actors);\n}\n\nWFData::Map')
     write(file,s)
 def rail_hardware(read,write,unit,patch):
@@ -175,6 +177,9 @@ def rail_hardware(read,write,unit,patch):
     s=patch(read(file),'bool Loading=false;','''bool Loading=false;
     bool PilotDrivesStation=false;
     FString NoseInTarget;
+    UPROPERTY() TObjectPtr<UWidgetComponent> FarmNotice;
+    UPROPERTY() TObjectPtr<class UMaterialInstanceDynamic> FarmGlass;
+    void ReportFarm(const FString& Phase);
     TSet<FName> InnerGateNodes;
     float FrontGate(const FString& Id)const{return Apertures.FindRef(Id);}
     float BackGate(const FString& Id)const{return InnerOpen.FindRef(Id);}
@@ -272,7 +277,7 @@ def view_and_capture(read,write,unit,patch):
         };
         SpaceDirection=FRotator(Chase(Here.Pitch,There.Pitch),Chase(Here.Yaw,There.Yaw),0.).Vector();
     }else SpaceDirection=Ease(SpaceDirection,Target,Dt);''')
-    s=patch(s,'Target=S.ToSpace(Inspect);','Target=S.ToSpace(CargoView?FVector(.83,.51,.265).GetSafeNormal():Inspect);')
+    s=patch(s,'Target=S.ToSpace(Inspect);','Target=S.ToSpace(CargoView?FVector(-.59,.79,.203).GetSafeNormal():Inspect);')
     write(file,s)
     file='WayfarerCharacter.cpp'
     s=patch(read(file),'bool NearStationBerth(const FWayfarerFlight& F)','''bool LeavingBerth(const FWayfarerFlight& F){
@@ -285,11 +290,14 @@ def view_and_capture(read,write,unit,patch):
         auto& G=*Runtime->Game;
         const bool AtLift=G.Cargo.Busy()&&!G.Cargo.UsesCustomRig()&&!G.Flight.State.Dock.IsEmpty();
         if(AtLift || FlightOrbit.CargoView)
-            FlightOrbit.Reset(AtLift?FVector(.83,.51,.265).GetSafeNormal():FVector(.73,-.589,.352).GetSafeNormal());
+            FlightOrbit.Reset(AtLift?FVector(-.59,.79,.203).GetSafeNormal():FVector(.73,-.589,.352).GetSafeNormal());
         FlightOrbit.CargoView=AtLift;
     }''')
     assert s.count('NearStationBerth(Runtime->Game->Flight)')==2
     s=s.replace('NearStationBerth(Runtime->Game->Flight)','(NearStationBerth(Runtime->Game->Flight)||LeavingBerth(Runtime->Game->Flight))')
+    s=patch(s,'if(HasVesselSeat())Center=VesselSeatRoot->', '''if(FlightCameraCandidate&&FlightOrbit.CargoView&&!FlightOrbit.Manual&&Runtime&&Runtime->Game&&!Runtime->Game->Flight.State.Dock.IsEmpty())
+        Center+=FVector(-115.,196.,-124.);
+    if(HasVesselSeat())Center=VesselSeatRoot->''')
     write(file,s)
     file='WayfarerFlight.cpp'
     s=patch(read(file),'const float EaseStep=AngleDelta(State.Yaw,0)*FMath::Min(1.f,Delta*1.6f);','''const float Correction=AngleDelta(State.Yaw,0);
@@ -414,3 +422,56 @@ def apply(read,write,unit,patch,version):
     if version not in ('deck1','sound1','geo1'):heading(read,write,unit,patch)
     import alignment
     alignment.approach(read,write,unit,patch)
+    alignment.power(read,write,unit,patch)
+    alignment.continuity(read,write,unit,patch)
+    alignment.collimation(read,write,unit,patch)
+    alignment.ranges(read,write,patch)
+
+    cradle(read,write,patch)
+    carrier(read,write,patch)
+    import receiving
+    receiving.install(read,write,unit,patch)
+
+def cradle(read,write,patch):
+    # Author delivery ZG-K01-FIRSTHAUL-CRADLE-01. Adapt the berth-only choice
+    # to a call argument so two loaded presentations cannot share build state.
+    from pathlib import Path
+    from hashlib import sha256
+    p=(Path(__file__).resolve().parents[3]/"Starship-Interior/artifacts/gameplay-art/ART-SHIP-K01-interior-detail-v1"/
+       "candidate-firsthaul-cradle-01/WayfarerCargoPresentation.nofloat.cpp")
+    if sha256(p.read_bytes()).hexdigest()!="51ba39e662c02f597a46287abdc9e886a21b21fce084fd9a525c37d1f28335df":
+        raise ValueError('Cradle delivery changed')
+    cpp="WayfarerCargoPresentation.cpp";h=cpp[:-3]+"h"
+    s=p.read_text('utf-8-sig')
+    decl='Visual(const FWayfarerBay& Bay,bool Secured)'
+    write(h,patch(read(h),decl,decl[:-1]+',bool ShipStrapAtOuterEdge=false)'))
+    s=patch(s,decl,decl[:-1]+',bool ShipStrapAtOuterEdge)')
+    s=section(s,'// True only while Apply builds','bool ShipStrapAtOuterEdge=false;', '')
+    s=patch(s,'bool ShipStrapAtOuterEdge=false;', '')
+    s=patch(s,'K01Cradle::ShipStrapAtOuterEdge=!Model.Visible[J].Upper;','')
+    s=patch(s,'K01Cradle::ShipStrapAtOuterEdge=false;','')
+    s=patch(s,'Visual(Model.Visible[J],Secured)','Visual(Model.Visible[J],Secured,!Model.Visible[J].Upper)')
+    # The side web folds into the top web, rather than ending 2mm below.
+    s=s.replace(',Row.Top));',',Row.Top+BandTopGap+BandThick*.5));')
+    write(cpp,s)
+
+def carrier(read,write,patch):
+    # Delivered CARRIAGE-02, based on our CRADLE-01 adaptations.
+    # Receipt and artist status are checked separately from this build input.
+    from pathlib import Path
+    from hashlib import sha256
+    file='WayfarerCargoPresentation.cpp'
+    if sha256(read(file).encode()).hexdigest()!='ba1aef1a7a3eadadf9859916d2468b006b3c9b303a42454ee527cfbf50e4dd4d':
+        raise ValueError("unexpected carriage baseline")
+    p=Path(__file__).resolve().parents[3]/'Starship-Interior/artifacts/gameplay-art/ART-SHIP-K01-interior-detail-v1/candidate-firsthaul-carriage-02'/file
+    if sha256(p.read_bytes()).hexdigest()!='7af250f048dcfdbd14b3967936f4e2d097ad9415d10e5baf122f2f0ded8f1b5e':
+        raise ValueError("CARRIAGE-02 changed, inspect the author delta before rebasing")
+    s=p.read_text('utf-8-sig')
+    # End both the folded strap and the buckle on the new sill. The outside
+    # strap lane in the low berth belongs to the fixed C02 hardware.
+    for i in ('00515','00516','00510','00512'):
+        k='Fit(TEXT("cpart_'+i+'"),'
+        j=s.index(k)
+        old=s[j:s.index(';',j)]
+        s=patch(s,old,old.replace(',DeckTop),',',DeckTop+RailHigh),'))
+    write(file,s)

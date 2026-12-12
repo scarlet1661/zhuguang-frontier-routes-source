@@ -84,6 +84,14 @@ def harvest(c,fresh=False):
     c.key('Escape');t.pause(1.25)
     continued=t.mark('resume-cruise')
     assert continued['qEdge']==freeze['qEdge'] and not continued['paused']
+    take_back(t,c)
+def take_back(t,c):
+    t.wait(lambda a:a.get("qPhase")=="orbital_arrive","return approach",80)
+    for seconds in (11.,14.,15.,16.,17.,18.,19.25):
+        t.wait(lambda a:a.get("qClock",0.)>=seconds and a.get("qPhase")=="orbital_arrive","second approach",24)
+        t.photo("back-%04d"%round(seconds*100))
+    t.wait(lambda a:a["docking"],"turning in",36)
+    t.photo("return-entry")
     t.wait(lambda a:a['dock']=="meadow" and not a['docking'],"return visit",127)
     t.pause(2.1)
     cycle(t.mark('revisit'),3,'meadow',18)
@@ -118,4 +126,10 @@ def harvest(c,fresh=False):
 if __name__=='__main__':
     v,n,p=sys.argv[1:4]
     with Cockpit(v,n,p,int(sys.argv[4]) if len(sys.argv)>4 else 720,6) as c:
-        harvest(c,'--fresh' in sys.argv)
+        if '--revisit' in sys.argv:
+            t=Trip(c,'greenhouse')
+            s=open_save(t)
+            if not s['move']: c.key("C")
+            take_back(t,c)
+        else:
+            harvest(c,'--fresh' in sys.argv)

@@ -106,7 +106,8 @@ void ObserveHaul(float FrameDelta) {
         {"time",Now},{"id",O::PressSeen},{"ack",FirstHaulAck},{"frame",O::FrameSeq},{"words",Words},{"menu",Menu},
         {"cover",WFEntry::IsCovering()},{"title",TitleSurface.IsValid()},{"paused",G.Paused},{"started",G.Started},
         {"screen",G.Panel},{"service",G.StationService},{"sit",G.Seated},{"outside",G.External},
-        {"at",Vector3(Pawn->GetActorLocation())},{"yaw",Look.Yaw},{"pitch",Look.Pitch},{"aim",Runtime->InteractionTarget()},
+        {"rackAngle",Cargo.ReceiveYaw},{"tool",Vector3(Cargo.ToolTarget)},{"fork",Cargo.Retract},
+        {"payload",Vector3(Cargo.CarrierPosition)},{"at",Vector3(Pawn->GetActorLocation())},{"yaw",Look.Yaw},{"pitch",Look.Pitch},{"aim",Runtime->InteractionTarget()},
         {"message",G.Message},{"stage",G.Session.Stage()},{"job",G.Session.ContractId()},{"dock",G.Session.Dock()},
         {"flightPort",F.State.Dock},{"to",F.Destination},{"move",F.Cruise},{"docking",F.Docking},{"leg",F.Leg},
         {"xyz",Vector3(F.State.Position)},{"speed",double(F.Speed)},{"heading",UI.Heading},{"roll",double(F.State.Roll)},{"nav",F.Notice},{"navFail",F.SaveFailed},
@@ -159,6 +160,22 @@ void ObserveHaul(float FrameDelta) {
         if(!GateId.IsEmpty())if(auto* Berth=Runtime->Stations->Resolve(TEXT("world/")+GateId+TEXT("/FreightHangar")))
             Eye->SetArrayField(TEXT("inBay"),Vector3(Berth->GetComponentTransform().InverseTransformPosition(FVector::ZeroVector)));
         if(auto* Area=Runtime->Stations->NearStationsCandidate())Eye->SetObjectField(TEXT("district"),Area->Audit());
+        Eye->SetStringField(TEXT("basis"),Scene.FrameId);
+        if(Scene.Valid)if(const auto* S0=WFStellar::Find(Scene.FrameId)){
+            const auto Pose=G.NavigationRotation();
+            Eye->SetArrayField(TEXT("attitude"),Vector3(Pose.GetAxisX()));
+            const auto Sol=WFWorldLayers::Sun(WFWorldReference::StarCenter(S0->System),Scene.ShipSystemMetres,S0->Frame,Pose);
+            if(Sol.Valid)Eye->SetArrayField(TEXT("incident"),Vector3(Sol.LightForwardShip));
+        }
+        WFData::List Suns;
+        for(TActorIterator<ADirectionalLight> It(PC->GetWorld());It;++It){
+            auto* L=It->FindComponentByClass<UDirectionalLightComponent>();
+            if(!IsValid(L))continue;
+            Suns.Add(WFData::V(Make({{"name",It->GetName()},{"axis",Vector3(L->GetForwardVector())},
+                {"intensity",double(L->Intensity)},{"shadow",bool(L->CastShadows)},{"cascade",double(L->DynamicShadowDistanceMovableLight)},
+                {"dynamic",L->Mobility==EComponentMobility::Movable},{"seen",L->IsVisible()},{"sky",bool(L->bAtmosphereSunLight)}})).Data);
+        }
+        Eye->SetArrayField(TEXT("suns"),Suns);
         Packet->SetObjectField(TEXT("scene"),Eye);
         if(Op==TEXT("state") && Arg==TEXT("hangar")){
             TSharedPtr<FJsonObject> Bindings;

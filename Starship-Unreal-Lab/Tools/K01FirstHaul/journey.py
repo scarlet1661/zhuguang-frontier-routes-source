@@ -35,7 +35,7 @@ class Trip:
         facts={k:s[k] for k in ('id','time','frame','at','yaw','pitch','dock','job','stage','slot','pending','credits','busy','returning','stock','message')}
         facts.update({k:e.get(k) for k in ('market','frontier')},meadow=e.get('stocks',{}).get('meadow'))
         self.record[name]=facts
-        store(self.c.target/'order.json',self.record)
+        self.c.deferred['order.json']=self.record
         print(name,round(s['time'],2),s['dock'],s['stage'],s['credits'],s['slot'],s['message'][:47],flush=True)
         if photo:self.photo(name)
         return s

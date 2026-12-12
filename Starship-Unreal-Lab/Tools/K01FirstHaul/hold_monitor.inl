@@ -5,12 +5,14 @@ TStrongObjectPtr<UTextureRenderTarget2D> BayPixels;
 FSlateBrush BayPhoto;
 TWeakPtr<SImage> LivePane;
 double LastBayImage=-1.;
-bool SideFeed=false,ImageReady=false;
+bool SideFeed=false,ReceivingFeed=false,ImageReady=false;
 
 void BayView298(TSharedRef<SVerticalBox> Middle){
     if(Runtime->Game->Cargo.UsesCustomRig() || !IsValid(Runtime->Cargo.Get()))return;
     TSharedPtr<SImage> ImageWidget;
-    auto Legend=Dynamic([this](){return SideFeed?FString(TEXT("右舷货梯")):FString(TEXT("舱内货位"));},17);
+    auto Legend=Dynamic([this](){if(!SideFeed)return FString(TEXT("舱内货位"));
+        if(ReceivingFeed)return FString(TEXT("仓库交接区"));
+        return FString(Runtime->Game->Cargo.RoverPosition.X>10?TEXT("转运通道"):TEXT("右舷货梯"));},17);
     Legend->SetAutoWrapText(false);
     const auto Contents=SNew(SOverlay)
         +SOverlay::Slot()[SAssignNew(ImageWidget,SImage).Image(&BayPhoto)]
@@ -53,7 +55,8 @@ void RefreshBayImage(double Now){
     const auto& Model=Runtime->Game->Cargo;
     if(Model.UsesCustomRig())return;
     const bool Side=Model.Busy() && (Model.RoverPosition.X>(SideFeed?4.6f:5.2f));
-    const bool Cut=!ImageReady || SideFeed!=Side;
+    const bool Receiving=Side && Model.RoverPosition.X>(ReceivingFeed?19.8f:20.8f);
+    const bool Cut=!ImageReady || SideFeed!=Side || Receiving!=ReceivingFeed;
     if(!Cut && Now-LastBayImage < (Model.Busy()&&!Model.Waiting?.065:.52))return;
     if(!BayPixels){
         BayPixels.Reset(NewObject<UTextureRenderTarget2D>());
@@ -90,12 +93,12 @@ void RefreshBayImage(double Now){
         Feed->RegisterComponent();
         BayEye=Feed;
     }
-    SideFeed=Side;
+    SideFeed=Side;ReceivingFeed=Receiving;
     // The dock camera is fixed over the maintenance lane. Pan to follow the
     // transfer, keeping the warehouse threshold or the lift in the frame.
-    const FVector Arm(-744,1475,278);
-    const FVector CartSpot(0,FMath::Clamp(Model.RoverPosition.X*100.,638.,2530.),-84.+Model.LiftHeight*18.);
-    Feed->FOVAngle=Side?63.f:106.f;
+    const FVector Arm=Receiving?FVector(0,1504,188):FVector(-736,1332,260);
+    const FVector CartSpot=Receiving?FVector(0,2505,-18.):FVector(0,FMath::Clamp(Model.RoverPosition.X*100.,514.,2070.),56.+Model.LiftHeight*95.);
+    Feed->FOVAngle=Receiving?65.f:(Side?60.f:106.f);
     Feed->SetRelativeLocationAndRotation(Side?Arm:FVector(-667,0,211),
         Side?(CartSpot-Arm).Rotation():FRotator(-25,0,0));
     Feed->CaptureScene();

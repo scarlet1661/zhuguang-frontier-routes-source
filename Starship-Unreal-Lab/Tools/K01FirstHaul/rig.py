@@ -88,6 +88,7 @@ class Cockpit:
         self.observed=0
         self.lastFrame=(0.,0,0,0,0,b'')
         self.pcmFrames=0
+        self.deferred={}
         self.pcmBlocks=0
         self.vskip=0
         self.ask=0
@@ -169,7 +170,7 @@ class Cockpit:
             if self.ask in self.statePackets:
                 s=self.statePackets.pop(self.ask)
                 self.timeline.append(dict(time=s['time'],op=op,value=value,ack=s['ack'],**more))
-                if op=='state':store(self.target/('state-%03d.json'%self.ask),s)
+                if op=='state':self.deferred['state-%03d.json'%self.ask]=s
                 if s['ack']!=op:raise ValueError((op,value,s['ack']))
                 return s
             self.check()
@@ -260,6 +261,7 @@ class Cockpit:
                 self.guardian.join(5)
                 if self.listener:self.listener.join(10)
                 self.owned.close()
+                for file,record in self.deferred.items():store(self.target/file,record)
                 store(self.target/'events.json',self.timeline)
                 store(self.target/'samples.json',self.metrics)
                 if self.stamps:np.save(self.target/'frameclock.npy',np.array(self.stamps))

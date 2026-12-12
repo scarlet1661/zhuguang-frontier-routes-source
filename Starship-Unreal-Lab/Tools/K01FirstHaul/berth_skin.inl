@@ -2,6 +2,7 @@
 // All moving bindings follow the existing leaf, never a second copy of its clock.
 #include "ProceduralMeshComponent.h"
 #include "Components/SpotLightComponent.h"
+#include "Components/BoxComponent.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "WayfarerEconomy.h"
 namespace WFBerth {
@@ -73,7 +74,7 @@ struct Metal{
         }else Connect(A,B,EdgeMat);
         Sections[Mat].cap(B,N,U);
     }
-    void mount(AWayfarerWorld& Owner,USceneComponent* Parent,USceneComponent* Datum,UMaterialInterface** Palette,const TCHAR* TagName){
+    UProceduralMeshComponent* mount(AActor& Owner,USceneComponent* Parent,USceneComponent* Datum,UMaterialInterface** Palette,const TCHAR* TagName){
         auto Hull=NewObject<UProceduralMeshComponent>(&Owner);
         Owner.AddInstanceComponent(Hull);Hull->SetupAttachment(Parent);
         Hull->SetMobility(EComponentMobility::Movable);
@@ -87,10 +88,10 @@ struct Metal{
             Hull->SetMaterial(Index,Palette[i]);
             Hull->CreateMeshSection(Index++,S0.Vertex,S0.Face,S0.Normal,S0.UV,TArray<FColor>(),S0.Tangent,false);
         }
-        Hull->ComponentTags.Add(TagName);Hull->RegisterComponent();
+        Hull->ComponentTags.Add(TagName);Hull->RegisterComponent();return Hull;
     }
 };
-static void plate(AWayfarerWorld& Owner,USceneComponent* Parent,USceneComponent* Root,UFont* Font,
+static UWidgetComponent* plate(AWayfarerWorld& Owner,USceneComponent* Parent,USceneComponent* Root,UFont* Font,
                   const FString& Caption,V3 At,V3 Out,double W,double H,FLinearColor Ink){
     auto Screen=NewObject<UWidgetComponent>(&Owner);Owner.AddInstanceComponent(Screen);
     Screen->SetupAttachment(Parent);Screen->SetMobility(EComponentMobility::Movable);
@@ -109,7 +110,7 @@ static void plate(AWayfarerWorld& Owner,USceneComponent* Parent,USceneComponent*
         .BorderBackgroundColor(FLinearColor(.0072,.0152,.0186,1)).Padding(FMargin(35,20))
         [SNew(SScaleBox).Stretch(EStretch::ScaleToFit)
         [SNew(STextBlock).Font(Typeface).Text(FText::FromString(Caption)).ColorAndOpacity(Ink).Justification(ETextJustify::Center)]]);
-    Screen->RequestRedraw();
+    Screen->RequestRedraw();return Screen;
 }
 // Cross-section from the measured moving leaf towards the fixed guide. Leading face
 // 4765; existing stamped trays 4761, edge marker 4755. The first fixed trim is 4730.
@@ -188,7 +189,7 @@ static void frame(Metal& M,int Axis,int Side,bool Outer){
     M.pad(Edge,1514,638,83,1548,65,93,12,7);
     for(int j=0;j<6;j++){
         M.pad(HardSteel,1510,-30+262*j,98,211,92,108,14,10);
-        M.pad(j==0||j==5?Lamp:Mark,1510,-30+262*j,39,138,107,112,6,3);
+        M.pad(j==0||j==5||(Axis==1&&!Outer&&j==2)?Lamp:Mark,1510,-30+262*j,39,138,107,112,6,3);
     }
     M.pad(Porcelain,2320,638,102,1455,54,86,22,13);
     for(int j=0;j<4;++j){
@@ -260,6 +261,9 @@ static void aft(Metal& M,double Side){
     if(Side<0)for(int i=0;i<3;i++)
         M.pad(Mark,490+i*195,630,104,190,33,36,9,3,-.4);
 }
+// IntegrateFarm
+// IntegrateRange
+// IntegrateLead
 // IntegrateFreightDeck
 static bool outfit(AWayfarerWorld& Owner,UFont* Font,const TMap<FString,AActor*>& Actors){
     if(!FSlateApplication::IsInitialized()||IsRunningCommandlet())return true;
@@ -291,6 +295,59 @@ static bool outfit(AWayfarerWorld& Owner,UFont* Font,const TMap<FString,AActor*>
         Finish[Primer]=Opaque(Port.Paint,.59,.2);Finish[Mark]=Opaque(Port.Stripe,.50,.18);
         Metal Fixed;
         highBayMetal(Fixed);
+        // h. 4.80 m, 5.14 m clear corridor, 2.57 m either side of centre.
+        // Recessed transfer guides stay outside the service shutter and its track.
+        Fixed.place({0,2400,0},V3::XAxisVector,V3::UpVector,-V3::YAxisVector);
+        for(double SideSign:{-1.,1.}){
+            const auto W=[&](int m,double x,double h,double w,double d,double a,double b,double c){
+                Fixed.pad(m,x*SideSign,h,w,d,a,b,c,FMath::Min(2.,.39*(b-a)));
+            };
+            W(HardSteel,324,79,64,484,-10,34,9);
+            W(Primer,321,97,54,390,33,49,7);
+            W(Edge,308,80,32,476,48,55,3);
+            W(Seal,306,37,18,354,54,56,3);
+            W(Frost,306,89,8,237,55,58,2);
+            W(Seal,317,-98,67,130,33,60,9);
+            W(Mark,317,-95,53,72,59,64,6);
+            W(Edge,317,-33,63,17,59,67,2);
+            W(Primer,427,61,149,228,-3,5,12);
+            W(HardSteel,427,99,150,66,4,10,6);
+            if(SideSign>0)
+                plate(Owner,Room,Room,Font,TEXT("仓库"),{427,2389,99},{0,-1,0},133,56,{.89f,.922f,.875f,1});
+            else for(int k=0;k<3;k++)
+                Fixed.pad(Mark,-466+k*39.,99,23,40,10.,13.,3.,1.,-.35);
+            W(HardSteel,427,20,129,48,4,13,6);
+            for(int k=0;k<5;k++)W(Seal,427,k*7.+6.,117,4,12,15,1);
+            W(Mark,427,-24,129,8,4,8,2);
+            Fixed.place({0,3049,0},V3::XAxisVector,V3::UpVector,-V3::YAxisVector);
+            W(HardSteel,199,131,186,210,0,9,15);
+            W(Primer,199,131,172,187,8,13,10);
+            W(Mark,199,77,166,14,12,17,3);
+            W(Seal,199,202,162,32,12,18,4);
+            W(Frost,199,202,146,13,17,21,3);
+            Fixed.place({0,2400,0},V3::XAxisVector,V3::UpVector,-V3::YAxisVector);
+        }
+        Fixed.pad(Edge,0,321,701,23,18,61,6,4);
+        Fixed.pad(Seal,0,325,529,22,60,64,5,1);
+        for(double Beam:{-163.,0.,163.})Fixed.pad(Lamp,Beam,325,131,11,63,66,2,1);
+        // Receiving lamps on the lower return of the cargo-door lintel.
+        for(double X:{-141.,141.}){
+            Fixed.pad(HardSteel,X,313,147,29,57,83,5,3);
+            Fixed.pad(Frost,X,301,127,9,67,87,3,1);
+            auto* BayLamp=NewObject<USpotLightComponent>(&Owner);
+            Owner.AddInstanceComponent(BayLamp);BayLamp->SetMobility(EComponentMobility::Movable);
+            BayLamp->SetupAttachment(Room);
+            const V3 Source(X,2313.,293.);
+            BayLamp->SetRelativeLocationAndRotation(Source,(V3(X*.26,2676,-97.)-Source).Rotation());
+            BayLamp->SetIntensityUnits(ELightUnits::Candelas);
+            BayLamp->SetIntensity(X>0?88.f:47.f);
+            BayLamp->SetLightColor(FLinearColor(1.f,.96f,.86f));
+            BayLamp->SetAttenuationRadius(776);BayLamp->SetSourceRadius(16);
+            BayLamp->SetInnerConeAngle(14);BayLamp->SetOuterConeAngle(49);
+            BayLamp->SetCastShadows(false);
+            BayLamp->RegisterComponent();
+        }
+        if(Port.Id==TEXT("meadow")&&!localProduction(Owner,Room,Finish,Actors))return false;
         track(Fixed,1);track(Fixed,-1);
         for(int Side:{-1,1}){
             auto* Sheet=CastPart(Port.Moving+(Side>0?16:0));
@@ -300,7 +357,12 @@ static bool outfit(AWayfarerWorld& Owner,UFont* Font,const TMap<FString,AActor*>
             if(!Pivot.Equals(V3(4800,Side*700,630),1.))return false;
             Metal Carriage;
             Carriage.place({4765,0,0},V3(0,Side,0),V3::UpVector,-V3::XAxisVector);
-            leaf(Carriage,Side);
+            const bool FarmBay=Port.Id==TEXT("meadow")&&Side==1;
+            leaf(Carriage,FarmBay?-1:Side);
+            if(FarmBay){
+                Carriage.pad(Seal,698,640,1018,279,19.8,25.,26.,2.);
+                Owner.FarmNotice=plate(Owner,Valve,Room,Font,TEXT("三号温室"),{4738,698,640},{-1,0,0},978,230,{1.f,.83f,.42f,1});
+            }
             // Exterior face is backed by the same moving rail.
             Carriage.place({4835,0,0},V3(0,Side,0),V3::UpVector,V3::XAxisVector);
             Carriage.pad(HardSteel,700,630,1320,617,-1,7,39,5);
@@ -334,6 +396,7 @@ static bool outfit(AWayfarerWorld& Owner,UFont* Font,const TMap<FString,AActor*>
             if(Side==-1)
                 plate(Owner,Valve,Room,Font,WFEconomy::PortName(Port.Id),{4742,-688,640},{-1,0,0},670,205,{.84f,.901f,.851f,1});
             frame(Fixed,1,Side,true);frame(Fixed,1,Side,false);
+            leadIn(Owner,Room,Fixed,Side);
             // Guides across the floor run either side of the swept hull. Kept clear of the
             // service crossing at midship and nearly flush with the existing deck.
             Fixed.place(V3(0,0,-163),V3::XAxisVector,V3(0,Side,0),V3::UpVector);
@@ -372,7 +435,26 @@ static bool outfit(AWayfarerWorld& Owner,UFont* Font,const TMap<FString,AActor*>
                 for(int i=-2;i<=2;++i)
                     Fixed.pad(Lamp,x+274*i,1351,245,32,113,120,13,5);
             }
-            // Matched pairs of practical ceiling strips attached to the frame.
+            // Inward-facing traffic lights on the two jambs. These live in the
+        // port frame. The hull, canopy moulding and door leaves cast the
+        // moving penumbra; never modulate this light by speed or the camera.
+        {
+            auto* Threshold=NewObject<USpotLightComponent>(&Owner);
+            Owner.AddInstanceComponent(Threshold);Threshold->SetMobility(EComponentMobility::Movable);
+            Threshold->SetupAttachment(Room);
+            const V3 At(4614,Side*1510.,494);
+            const V3 Aim(Side==1?2820.:3640.,0.,160.);
+            Threshold->SetRelativeLocationAndRotation(At,(Aim-At).Rotation());
+            Threshold->SetUseInverseSquaredFalloff(true);Threshold->SetIntensityUnits(ELightUnits::Candelas);
+            Threshold->SetLightColor(Side==1?FLinearColor(1.f,.867f,.638f):FLinearColor(.62f,.84f,1.f));
+            Threshold->SetIntensity(Side==1?3170.f:1410.f);
+            Threshold->SetSourceRadius(19);Threshold->SetSourceLength(93);
+            Threshold->SetInnerConeAngle(8);Threshold->SetOuterConeAngle(24);
+            Threshold->SetAttenuationRadius(3800);Threshold->SetCastShadows(true);
+            Threshold->ComponentTags.Add(TEXT("FirstHaulThreshold"));
+            Threshold->RegisterComponent();
+        }
+        // Matched pairs of practical ceiling strips attached to the frame.
             for(int SideX:{-1,1}){
             auto* Wash=NewObject<USpotLightComponent>(&Owner);
             Owner.AddInstanceComponent(Wash);Wash->SetMobility(EComponentMobility::Movable);
@@ -419,4 +501,24 @@ static bool outfit(AWayfarerWorld& Owner,UFont* Font,const TMap<FString,AActor*>
     }
     return true;
 }
+}
+
+void AWayfarerWorld::ReportFarm(const FString& Phase){
+    const bool Running=Phase==TEXT("recovered"), Connect=Phase==TEXT("restoring");
+    const FLinearColor StateColor=Running?FLinearColor(.60f,1.f,.60f):
+        Connect?FLinearColor(.96f,.85f,.53f):FLinearColor(1.f,.66f,.28f);
+    if(FarmGlass){
+        FarmGlass->SetVectorParameterValue(TEXT("Emission"),Running?FLinearColor(.357f,.672f,.269f):
+            Connect?FLinearColor(.306f,.148f,.037f):FLinearColor(.016f,.021f,.018f));
+    }
+    if(FarmNotice){
+        const auto Message=Running?TEXT("三号温室  已复产"):Connect?TEXT("三号温室  安装中"):
+            Phase==TEXT("shortage")?TEXT("三号温室  等待泵件"):TEXT("三号温室");
+        FSlateFontInfo Typeface(HangarFont,150);Typeface.TypefaceFontName=TEXT("Medium");
+        FarmNotice->SetSlateWidget(SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush"))
+            .BorderBackgroundColor(FLinearColor(.0072,.0152,.0186,1)).Padding(FMargin(35,20))
+            [SNew(SScaleBox).Stretch(EStretch::ScaleToFit)
+            [SNew(STextBlock).Font(Typeface).Text(FText::FromString(Message)).ColorAndOpacity(StateColor).Justification(ETextJustify::Center)]]);
+        FarmNotice->RequestRedraw();
+    }
 }
