@@ -10,7 +10,8 @@ src,m,rows=load()
 zones=tuple(k for k in ('door79','berth78') if k in m)
 doors=set(m.get('door79',{}).get('made',[]))
 berth=set(m.get('berth78',{}).get('new',[]))
-check=doors|berth
+cove=set(m.get('cove85',{}).get('made',[]))
+check=doors|berth|cove
 assert check
 def lid(n):
     return rows[n].get('movesWith','') if n in rows else str(bpy.data.objects[n].get("ship_pose_leaf","")) if n in bpy.data.objects else ""
@@ -29,6 +30,23 @@ def tree(q):
     return BVHTree.FromPolygons(q[0],q[1],all_triangles=True,epsilon=0.)
 from native1079 import digest,readback
 native=readback()
+if cove:
+    import numpy as np
+    from surface1030 import transforms
+    from hab1072 import read,sha
+    base=src.parent.parent
+    for fn,ids,expected in [
+        (base.with_name('K01Interior1030')/'mesh-M02R2-H02R1/geometry.json',[199,1301],
+         '4296eea0cc974d63bd18200bb33efa0c0df396e7601b4c5878386b21300356bb'),
+        (base/'probe37-M02R2-H08R3DHab14F-C02/geometry.json',[1003,1009,1025,1031,1041],
+         '0016be7ba785137469c3f1acb9ad5e8d54e5702e8acb72b6b37929b741f45858')]:
+        assert sha(fn)==expected
+        need={'part_%05d'%i for i in ids}
+        for item in read(fn)['items']:
+            if item['queryId'] in need and item.get('visible') and item.get('lod0Indices'):
+                native[item['queryId']]=(transforms(item)*[1,-1,1],np.asarray(item['lod0Indices']).reshape(-1,3))
+                need.remove(item['queryId'])
+        assert not need
 names={}
 bounds0={}
 for ob in bpy.context.scene.objects:

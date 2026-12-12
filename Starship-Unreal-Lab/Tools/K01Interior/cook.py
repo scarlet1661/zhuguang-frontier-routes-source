@@ -100,6 +100,8 @@ def prepare(zone):
         if row["name"].startswith("bay") and row["name"][3:5] in ("0_","1_","3_"):
             row["cargoMount"]={"slot":int(row["name"][3]),"rule":row["name"][5:]}
         if row["name"] in ("n01115","n01127"): row["movesWith"]=row["name"]
+        if row["name"] in ("PortSkinAft84","PortSkinFwd84"):
+            row["movesWith"]={"PortSkinAft84":"n01115","PortSkinFwd84":"n01127"}[row["name"]]
         row["asset"] = root + "/" + row["asset"].split("/")[-1]
         boxes = [o["nativeBounds"] for o in objects if o["module"] == row["name"]]
         row["bounds"] = [[fn(b[side][i]*sign for b in boxes for side in (0,1))
@@ -139,6 +141,9 @@ def prepare(zone):
             old+=(180,)
         if "73D74B79" in zone or "74B78A79" in zone:
             old+=(1090,1093,1102,1117,1121,1126,1127,1128,1148,2239,2436,2439)
+        if '81A83A84' in zone:
+            assert {k["name"] for k in modules if k["name"].startswith("PortSkin")}=={"PortSkinAft84","PortSkinFwd84"}
+            old+=(1097,1108)
         if sorted(meta["retire"])!=sorted("part_%05d"%x for x in old):raise ValueError("unapproved galley substitution")
     write(folder/"spec.json",dict(**meta,root=root, modules=modules, materials=materials,
          container=f"K01{name}Native_{number}_P"))

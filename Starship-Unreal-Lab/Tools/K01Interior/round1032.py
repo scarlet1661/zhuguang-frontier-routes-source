@@ -2,6 +2,13 @@
 from round1031 import plan as previous
 
 def plan(step,names,camera,out):
+    if step.startswith('joint83'):
+        from pathlib import Path
+        import json
+        area=Path(__file__).resolve().parents[3]/'Starship-Interior/artifacts/gameplay-art/ART-SHIP-K01-interior-detail-v1/candidate-h24-loaded-metal-seats'
+        angles=json.loads((area/'cameras.json').read_bytes())['frames']
+        camera.JOINTS.update({k:(v['eye'],v['aim'],v['fov']) for k,v in angles.items()})
+        return list(angles)
     if step.startswith('field82'):
         from bounce1082 import shots
         return shots(camera)
@@ -45,6 +52,13 @@ def plan(step,names,camera,out):
     if step.startswith(('voyage76','walk76','turn76')):
         import route1076
         return route1076.plan(step,camera)
+    if step.startswith('travel86'):
+        # Off-axis verification of real button travel; avoid changing the physical switch to suit the lens.
+        import keyshots1074
+        keyshots1074.plan(camera)
+        targets=['cap-up','cap-down','cap-back','cap-off']
+        for k in targets:camera.JOINTS[k]=([180,245,112],[217.45,281.964,103.9665],23)
+        return targets
     if step.startswith('keys74'):
         import keyshots1074
         return keyshots1074.plan(camera)
@@ -393,7 +407,11 @@ def plan(step,names,camera,out):
         return round1030.plan(step,names,camera,out)
     if step.startswith(('appliance','doors8','controls8')):
         from round1034 import plan as galley
-        return galley(step,names,camera,out)
+        keys=galley(step,names,camera,out)
+        if step.startswith('controls886'):
+            # The fitted extinguisher stands in the old cold-side camera.
+            camera.JOINTS['cold-side']=([-121,-105,128],[-172,-222,97],63)
+        return keys
     if step.startswith('cookmap'):
         previous(step,names,camera,out)
         camera.JOINTS['galley-body']=([-65,-56,82],[-82,-206,74],85)

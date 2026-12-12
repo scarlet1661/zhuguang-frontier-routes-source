@@ -19,7 +19,7 @@ return_pair={'--compare-entry-return':('entry65','entry69'),'--compare-deck-reac
 compare_entry=__name__=='__main__' and return_pair is not None
 if compare_entry:
     sys.argv.pop()
-    assert walking and CLIENT.name in ('client1060','client1074','client1076','client1077') and os.getenv('K01_DIFFUSE_RETURN')==return_pair[1]
+    assert walking and CLIENT.name in ('client1060','client1074','client1076','client1077','client1081','client1084','client1086') and os.getenv('K01_DIFFUSE_RETURN')==return_pair[1]
 compare_optic=os.getenv('K01_OPTIC_AB')=='1'
 if final_pass:
     names=['hab-aft-look-fwd','hab-250-starboard','hab-250-port']
@@ -71,7 +71,7 @@ if __name__=='__main__':
     runner.NORMAL=RELEASE
     runner.views,runner.write,runner.load=shots,attach,validated
     runner.OUT=OUT/(('walk56-' if walking else 'perf-')+'-'.join(sys.argv[1:]))
-    if walking and CLIENT.name in ('client1060','client1074','client1076','client1077'):
+    if walking and CLIENT.name in ('client1060','client1074','client1076','client1077','client1081','client1084','client1086'):
         # The Shipping EXE sits several levels under this stem; CreateProcessW still
         # rejects long application paths on this machine. Preserve full IDs in the manifest.
         import hashlib
@@ -113,9 +113,9 @@ if __name__=='__main__':
             probe=load(src/'build.json')
             if walking:
                 src=CLIENT
-                assert src.name in ('client1056','client1060','client1074','client1076','client1077')
-                if src.name in ('client1060','client1074','client1076','client1077'):
-                    assert os.getenv('K01_DIFFUSE_RETURN','E') in ('C','D','E','F','wall64','wall64b','entry65','entry69','deck70','cove75','cove75b','cove75c','cove75d')
+                assert src.name in ('client1056','client1060','client1074','client1076','client1077','client1081','client1084','client1086')
+                if src.name in ('client1060','client1074','client1076','client1077','client1081','client1084','client1086'):
+                    assert os.getenv('K01_DIFFUSE_RETURN','E') in ('C','D','E','F','wall64','wall64b','entry65','entry69','deck70','cove75','cove75b','cove75c','cove75d','cove82a','cove82b','cove82c','cove82d','cove82e','cove82f','cove82g')
                 probe=load(src/'build.json')
             assert probe['r22ReferenceExeSHA256']==before[runner.EXE]
             probe['exe']=str(src/probe['binary'])

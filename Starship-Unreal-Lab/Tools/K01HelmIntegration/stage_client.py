@@ -210,7 +210,9 @@ def observe(exe,height,views,port):
     sys.path.insert(0,str(LAB/"Tools/Workflow"))
     from resource_budget import acceptance_session
     with acceptance_session():
-        proc=subprocess.run(cmd,cwd=CLIENT,timeout=300,creationflags=subprocess.CREATE_NO_WINDOW)
+        # Continuous tours write one lossless frame per sample; allow the same budget per frame.
+        limit=max(300,60+3*len(views)) if any(q.get("continuous") for q in views) else 300
+        proc=subprocess.run(cmd,cwd=CLIENT,timeout=limit,creationflags=subprocess.CREATE_NO_WINDOW)
     receipt=fixture/"phase-108.json"
     if not receipt.exists():raise RuntimeError(f"No runtime receipt, exit {proc.returncode}: {fixture}")
     report=read(receipt)

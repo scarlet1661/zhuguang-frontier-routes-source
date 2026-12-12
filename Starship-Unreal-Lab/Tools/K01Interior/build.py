@@ -64,6 +64,14 @@ POCKET=os.getenv("K01_LEAF_INSET")=="1"
 if POCKET:
     assert CLIENT.name=='client1077'
     CLIENT=OUT/'client1081'
+PORTLIGHT=os.getenv("K01_PORTLIGHT")=="1"
+if PORTLIGHT:
+    assert CLIENT.name=='client1081'
+    CLIENT=OUT/'client1084'
+KEYWELL=os.getenv('K01_KEYWELL')=='1'
+if KEYWELL:
+    assert CLIENT.name=='client1084'
+    CLIENT=OUT/'client1086'
 if __name__ == "__main__":
     source = HERE / ("runtime1030" if os.getenv("K01_ROUND") in ("1030","1031","1032") else "runtime")
     extra={}
@@ -119,10 +127,23 @@ if __name__ == "__main__":
         stage1074.stage(HERE,source,extra[key])
     if ROUTE:
         import stage1076
-        stage1076.stage(HERE,source,extra[key],CLIENT.name in ('client1077','client1081'))
+        stage1076.stage(HERE,source,extra[key],CLIENT.name in ('client1077','client1081','client1084','client1086'))
     if POCKET:
         import stage1081
         stage1081.stage(HERE,source,extra[key])
+    if PORTLIGHT:
+        import stage1084
+        stage1084.stage(source,extra[key])
+        if KEYWELL:
+            old=extra[key].read_text('utf8')
+            a=old.index('const FLinearColor Day=J==1?')
+            b=old.index('Inlay->SetVectorParameterValue',a)
+            # Use the same daylight white in all three idle light pipes; colour tracks closure.
+            extra[key].write_text(old[:a]+'''const FLinearColor Idle=J<3?FLinearColor(.68f,.809f,.747f):FLinearColor(1.f,.657f,.33f);
+        const FLinearColor Day=J==1?FMath::Lerp(Idle,FLinearColor(1.f,.187f,.009f),Press):Idle;
+        const float Floor=J<3?.065f:.016f;
+        LegendDrive[J]=Floor+(J==1?.905f:J<3?.88f:1.24f)*Press;
+        '''+old[b:],'utf8')
     result = build_perf_exe(
         LAB, source / "HelmInstallAudit.inl", Path("C:/Program Files/Epic Games/UE_5.8/Engine"),
         TEMP / "WayfarerPackaging/20261031-182805-0c5b8b53",

@@ -23,7 +23,7 @@ if os.getenv("K01_ROUND") in ("1030","1031","1032"):
         if r["movesWith"] in ("n01115","n01127"):
             rows.append(r)
             excluded.remove(r)
-            follow[r["object"]]=r["movesWith"]
+            follow[r["object"]]=r.get("outerShell",r["movesWith"])
 if changes["ticket"]=="ZG-K01-HOLD-C01-FULL-DENSITY" and os.getenv("K01_ROUND") in ("1030","1031","1032"):
     from mathutils import Matrix,Vector
     def basis(m):
