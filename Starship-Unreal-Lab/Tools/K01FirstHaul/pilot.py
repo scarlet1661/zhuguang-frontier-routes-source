@@ -1,0 +1,163 @@
+"""Player-view acceptance. No coordinate overrides, game clock manipulation or save editing."""
+from journey import *
+from harvest import open_save,enabled
+import math
+class Pilot(Trip):
+    def face(self,yaw,pitch=-6.,sec=None):
+        s=self.c.action("state")
+        x=(yaw-s['yaw']+180)%360-180
+        y=pitch-s['pitch']
+        self.turn(x/2.2,y/2.2,sec or min(1.53,.28+abs(x)*.0072))
+    def walk(self,x,y,tilt=-6):
+        before=self.c.action("state")
+        a,b,h=before['at']
+        dist=math.hypot(x-a,y-b)
+        self.face(math.degrees(math.atan2(y-b,x-a)),tilt)
+        self.go('W',dist/400)
+        self.pause(.19)
+        s=self.c.action("state")
+        err=math.hypot(s['at'][0]-x,s['at'][1]-y)
+        if err>32:
+            self.mark('short-'+str(self.c.ask))
+            raise RuntimeError((x,y,s['at']))
+    def sit(self):
+        c=self.c;s=c.action('state')
+        self.face(math.degrees(math.atan2(-s['at'][1],676-s['at'][0])),-26,.46)
+        self.pause(.43)
+        self.wait(lambda a:a['aim']=='seat','aim')
+        self.mark('chair-'+str(c.ask))
+        c.key('E')
+        self.wait(lambda a:a['sit'],'sit')
+        self.pause(1.18)
+        self.mark('seat' if 'seat' not in self.record else 'reseat-'+str(len(self.record)))
+    def tour(self):
+        self.face(-72,-9,.77);self.pause(.42);self.mark('galley')
+        self.walk(-220,6,-9)
+        self.face(-179,-21,.39)
+        self.pause(.45);self.mark("inbound-lift")
+        self.walk(-411,5,-20)
+        self.face(-246,-17,.76)
+        self.pause(.48);self.mark('empty-bay')
+        self.face(0,-7,.91);self.pause(.4)
+        self.mark('empty-hold')
+        self.walk(137,3)
+        self.pause(.42)
+        self.mark('fore')
+        self.walk(574,-54)
+        self.sit()
+    def to_lift(self,block):
+        self.press('航行',.44)
+        c=self.c;c.key('E')
+        self.wait(lambda s:not s['sit'],'stand');self.pause(.2)
+        self.walk(-375 if block else -613,32 if block else 15,-6)
+    def observe(self,block=False):
+        c=self.c;self.to_lift(block)
+        if block:
+            self.wait(lambda s:s['waiting'],'stop before pedestrian',41)
+            self.pause(.65)
+            s=self.mark('blocked')
+            self.pause(1.14)
+            p=self.mark('blocked-again')
+            assert p['waiting'] and p['pending']==s['pending'] and s['cart']==p['cart']
+            self.walk(-615,17,-14)
+            self.wait(lambda s:not s['waiting'],'cleared',9)
+        self.face(0,-18,1.12)
+        self.pause(.32)
+        self.mark('by-the-lift')
+        if not block:
+            self.wait(lambda s:0<s['pending']<12,'first cradle',24)
+            self.pause(.45)
+            self.face(-41,-23,.58)
+            self.pause(.6)
+            self.mark('bay-one')
+            self.face(0,-16,.57)
+        self.wait(lambda s:s['pending']==4 and s['cartVisible'] and s['carrying'] if not block else s['pending']<=4,'inboard arrival',42)
+        self.mark('load-two')
+        self.wait(lambda a:a['pending']==0,'two on board',32)
+        self.pause(.38)
+        self.face(32,-20,.39)
+        self.mark('bay-two')
+        self.pause(.55)
+        self.face(0,-13,.45)
+        self.mark('through-hold')
+        self.walk(-241,30)
+        self.walk(575,-52)
+        self.sit()
+        self.wait(lambda a:not a['busy'],'cradle locked',21)
+        self.press('作业')
+        s=self.mark("loaded-hold")
+        assert s['slot']==self.volume
+    def regular(self):
+        c=self.c
+        self.fresh()
+        self.tour()
+        self.press("本港委托")
+        self.pause(.75)
+        a=self.mark("jobs")
+        assert a['data']['order_key']=='relief'
+        self.pause(2.45)
+        self.press("接取委托")
+        a=self.mark("accepted")
+        assert a['stage']=='loading' and a['data']['order_key']=='relief'
+        self.pause(1.55)
+        self.press("一键装货")
+        s=self.mark('load-start')
+        assert s['pending']==12 and s['credits']==0
+        self.pause(.98)
+        self.observe()
+        self.pause(1.45)
+        self.press('启航')
+        self.fly('relay',underway=True)
+        self.pause(1.77)
+        self.press('交付并卸货')
+        self.pause(.4)
+        paid=self.mark("paid")
+        assert paid['slot']==self.volume and paid['pending']==12
+        self.bill(paid)
+        self.pause(2.8)
+        self.press('航行')
+        self.c.key("V");self.pause(1.36)
+        self.mark('outer-return')
+        self.wait(lambda s:s['phase']==3 and s['pending']>sum(s['slot']),'first outbound',21)
+        self.pause(3.6)
+        self.mark('out-truck')
+        c.key('V')
+        self.pause(.82)
+        self.press("作业")
+        self.wait(lambda s:s['pending']==4,'first in warehouse',23)
+        self.pause(.84)
+        self.mark('in-warehouse')
+        self.pause(1.44)
+        self.press('航行')
+        c.key('E')
+        self.wait(lambda s:not s['sit'],'leave chair')
+        self.pause(.4)
+        self.walk(-611,23,-6)
+        self.face(0,-17,1.29)
+        self.mark('outgoing-hold')
+        self.wait(lambda s:s['pending']==4 and sum(s['slot'])==0,'last box in transfer',27)
+        self.pause(1.34)
+        self.mark('empty-return')
+        self.walk(-216,20)
+        self.walk(572,-54)
+        self.sit()
+        self.press('作业')
+        self.mark('unload-progress')
+        self.wait(lambda a:not a['busy'],'empty cart',28)
+        self.pause(.8)
+        s=self.mark("finished")
+        self.bill(s)
+        assert s['stock']==self.volume and not sum(s['slot']) and s['credits']==1130
+        self.pause(2.5)
+        a=self.refresh()
+        assert any('接取委托' in w['text'] and w['on'] for w in a['menu'])
+        self.pause(3.5)
+if __name__=='__main__':
+    v,n=sys.argv[1:3]
+    perf='--perf' in sys.argv;live='--live' in sys.argv
+    assert not (live and perf)
+    c=Cockpit(v,n,n,1080,0 if perf else 24 if live else 5,live=live,perf=perf)
+    if live:
+        from native_movie import NativeMovie
+        c.encoder=NativeMovie(c.target,c.fps)
+    with c:Pilot(c).regular()

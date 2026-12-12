@@ -1,0 +1,56 @@
+"""Attach the authored near-station parts with registered positions and cooked collisions."""
+from isolate import OUT, load, digest
+
+REFERENCE=OUT.with_name('Stations271-20261031')/'runtime-20261031-193351-8210f86a/runtime-manifest.json'
+SIGNATURE='715dcf563ef69e44b956dfd0877f7ea9814436510c70d1a5d75eae3e5e45c7e9'
+
+def containers():
+    result={}
+    for part,n in [('contact',990),('district',991)]:
+        src=OUT/part
+        data=load(src/'receipt.json')
+        if part=='contact':assert data['placement']==SIGNATURE
+        assert set(data['files'])=={f'pakchunk{n}-Windows.'+ext for ext in ['pak','utoc','ucas']}
+        for k,h in data['files'].items():
+            result['WayfarerCandidate/Content/Paks/'+k]=(src/k,h)
+    return result
+
+def additions(tag):
+    check=load(OUT/(tag+'-fixture')/'inputs.json')
+    if not check.get('district'):return {}
+    files=containers()
+    assert check['district']=={k:h for k,(src,h) in files.items()}
+    return files
+
+def install(read,write,unit,patch):
+    assert digest(REFERENCE)==SIGNATURE
+    manifest=REFERENCE.read_text(encoding='utf-8-sig')
+    assert len(load(REFERENCE)['pieces'])==270 and manifest.isascii()
+    # Compiled, read-only binding table. Split the literals under MSVC's limit.
+    rows=['FString W02; W02.Reserve('+str(len(manifest)+1)+');']
+    for i in range(0,len(manifest),6144):
+        rows.append('W02+=TEXT(R"WFP1('+manifest[i:i+6144]+')WFP1");')
+    rows.append('Ready=true;return EnableNearStationsCandidate(WFData::Parse(W02));')
+    w='WayfarerWorld.cpp'
+    write(w,patch(read(w),'Ready=true;return true;', '\n'.join(rows)))
+    # The current installed header already has a sign, positioned on the carriages.
+    w='WayfarerNearStations.cpp'
+    text=read(w)
+    start=text.index('auto W=NewObject<UWidgetComponent>(GetOwner());')
+    text=text[:start]+text[text.index('G.Ready=true;',start):]
+    # The original 6 km test was sized for a manual approach; the express
+    # exits farther out. Request on context change, retaining existing warm-up
+    # gating and local collision policy.
+    text=patch(text,'G.Distance<=18000','G.Distance<=52000')
+    text=patch(text,'G.Distance>=8000','G.Distance>=51000')
+    text=patch(text,'G.Distance<=6000','G.Distance<=50000')
+    text=patch(text,'G.Distance>20000','G.Distance>54000')
+    write(w,text)
+
+def softstop(read,write,unit,patch):
+    f='WayfarerFlight.cpp'
+    text=patch(read(f),'float DockTravel(float Distance',unit('berth_creep.inl')+'\nfloat DockTravel(float Distance')
+    write(f,patch(text,'const float Travel=DockTravel(Length,Delta,PropulsionLimit,NextSpeed);','''const bool FinalDock=!AlignOutside && Length<=91.f &&
+    (Destination==TEXT("haven")||Destination==TEXT("meadow")||Destination==TEXT("relay"));
+    const float Travel=FinalDock?FreightTravel(Length,Delta,PropulsionLimit,NextSpeed)
+                                :DockTravel(Length,Delta,PropulsionLimit,NextSpeed);'''))
