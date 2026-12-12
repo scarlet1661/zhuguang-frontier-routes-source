@@ -178,6 +178,11 @@ def collimation(read,write,unit,patch):
     write(f,s)
 
 def ranges(read,write,patch):
+    # Retain W01's catalogue, its inertial orientation and atmospheric extinction.
+    # Use the compact, subpixel W01 direction lookup instead of the painted pinpoints.
+    f='WayfarerWorldReference.cpp'
+    write(f,patch(read(f),'/Game/World279/Materials/M_InertialStars.M_InertialStars',
+                           '/Game/FirstHaulSky/M_W01_Angular.M_W01_Angular'))
     f='WayfarerFlightSpace.cpp'
     s=patch(read(f),'constexpr double HalfDiagonal=212.13203435596426;', '''const bool Haul=Port->Id==TEXT("haven")||Port->Id==TEXT("relay")||Port->Id==TEXT("meadow");
                 constexpr double HalfDiagonal=212.13203435596426;''')

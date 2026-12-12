@@ -5,6 +5,8 @@ def apply(read,write,patch):
     float PrepSeconds() const {return LoadingHere()?3.70f:0.f;}
     const FWayfarerBay* PackedTray(int Slot) const;
     bool FinalReturn() const''')
+    # Separate hulls can have different tie-down arrangements.
+    s=patch(s,'int32 Index,bool Upper);','int32 Index,bool Upper,bool SpreadFour=false);')
     write(f,s)
     f='WayfarerCargo.cpp'
     s=patch(read(f),'bool FWayfarerCargo::HasReceivingDock() const {','''bool FWayfarerCargo::LoadingHere() const {
@@ -33,6 +35,14 @@ bool FWayfarerCargo::HasReceivingDock() const {''')
     s=patch(s,'const float Row=LoadingHere()?', 'const float Row=Approaching?ReturnHead.X:LoadingHere()?')
     s=patch(s,'auto& Job=Jobs[0];Outbound=Job.Outbound;', '''const bool Reuse=Returning && HasReceivingDock() && Outbound && OnContractMove && Jobs[0].Outbound;
     auto& Job=Jobs[0];Outbound=Job.Outbound;''')
+    # The four small cases of a half-load can occupy the four pads equally.
+    # Calculate this once, so fork, restraints, carry and receipt share the pose.
+    s=patch(s,'ProfileFor(Cells,Index,Index==2||Index==4);','ProfileFor(Cells,Index,Index==2||Index==4,true);')
+    s=patch(s,'FWayfarerCargo::ProfileFor(const TArray<Map>& Cells,int32 Index,bool Upper)', 'FWayfarerCargo::ProfileFor(const TArray<Map>& Cells,int32 Index,bool Upper,bool SpreadFour)')
+    s=patch(s,'ProfileFor(Bins[J],J,Ship.Bays[J].Upper)', 'ProfileFor(Bins[J],J,Ship.Bays[J].Upper,Ship.Id==WFVessel::Kestrel().Id)')
+    s=patch(s,'ProfileFor(Changed,J,New[J].Upper)', 'ProfileFor(Changed,J,New[J].Upper,!CustomRig)')
+    s=patch(s,'int32 N=Large?4:1,Col=J%2,Level=Bay.Upper?0:(J/2)%2,Row=Bay.Upper?J/2:J/4;', '''const bool SingleLayer=Bay.Upper||(SpreadFour&&!Large&&Packed.Num()==4);
+        int32 N=Large?4:1,Col=J%2,Level=SingleLayer?0:(J/2)%2,Row=SingleLayer?J/2:J/4;''')
     s=patch(s,'RoverPosition=ParkPosition();BoardingOpen=true;','if(!Reuse)RoverPosition=ParkPosition();BoardingOpen=true;')
     s=patch(s,'Returning=false;if(Busy())StartJob();else{RoverVisible=false;', 'if(Busy())StartJob();else{Returning=false;RoverVisible=false;')
     s=patch(s,'Homes[Jobs[0].Slot].Z):ParkPosition();','''Homes[Jobs[0].Slot].Z):

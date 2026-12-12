@@ -4,12 +4,17 @@ from isolate import OUT, load, digest
 REFERENCE=OUT.with_name('Stations271-20261031')/'runtime-20261031-193351-8210f86a/runtime-manifest.json'
 SIGNATURE='715dcf563ef69e44b956dfd0877f7ea9814436510c70d1a5d75eae3e5e45c7e9'
 
-def containers():
+def containers(sky=True):
     result={}
-    for part,n in [('contact',990),('district',991)]:
+    packages=[('contact',990),('district',991)]
+    if sky:packages.append(('sky',992))
+    for part,n in packages:
         src=OUT/part
         data=load(src/'receipt.json')
         if part=='contact':assert data['placement']==SIGNATURE
+        if part=='sky':
+            from catalogue import DIGEST
+            assert data['catalog']==DIGEST and data['stars']==9600
         assert set(data['files'])=={f'pakchunk{n}-Windows.'+ext for ext in ['pak','utoc','ucas']}
         for k,h in data['files'].items():
             result['WayfarerCandidate/Content/Paks/'+k]=(src/k,h)
@@ -18,7 +23,7 @@ def containers():
 def additions(tag):
     check=load(OUT/(tag+'-fixture')/'inputs.json')
     if not check.get('district'):return {}
-    files=containers()
+    files=containers(any('pakchunk992-' in k for k in check['district']))
     assert check['district']=={k:h for k,(src,h) in files.items()}
     return files
 

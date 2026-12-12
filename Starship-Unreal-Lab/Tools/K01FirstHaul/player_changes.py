@@ -394,6 +394,17 @@ def hold_monitor(read,write,unit,patch):
 #include "Components/SceneCaptureComponent2D.h"
 #include "Engine/TextureRenderTarget2D.h"
 #include "UObject/StrongObjectPtr.h"''')
+    # The receipt is already visible on the live cargo page. Keep it in
+    # history and in other views, without a second payment notice above it.
+    s=patch(s,'if(UI.AlertId==TEXT("cold_overtemp")&&!UI.Alert.IsEmpty()', '''if(!DisplayToast.IsEmpty() && G.Cargo.Busy() && G.Panel.IsEmpty() && !G.Paused &&
+            Bench==EBench::Work && !RepairSection && BenchAvailable() && !ExtraServices){
+            const bool Received=G.InterfaceNoticeId==TEXT("notice.settled") && G.InterfaceNoticeOriginal==G.Message &&
+                G.Cargo.TransferOutbound() && G.Session.Stage()==TEXT("settled") &&
+                S(M(G.Session.Data(),"receipt"),"id")==G.Session.ContractId();
+            if((Received || DisplayToast==WFUI225::Copy(TEXT("notice.loading"))) &&
+                DisplayToast==WFUI226::ShortText(WFUI225::Toast(G)))return {};
+        }
+        if(UI.AlertId==TEXT("cold_overtemp")&&!UI.Alert.IsEmpty()''')
     s=patch(s,'#include "WayfarerWorkbench298.inl"',unit('hold_monitor.inl')+'\n#include "WayfarerWorkbench298.inl"')
     s=patch(s,'SCompoundWidget::Tick(Geometry,Time,Delta);AdvanceDeparture();',
         'SCompoundWidget::Tick(Geometry,Time,Delta);AdvanceDeparture();RefreshBayImage(Time);')

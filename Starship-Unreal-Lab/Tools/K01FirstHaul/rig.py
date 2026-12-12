@@ -49,20 +49,26 @@ def video_pixels(data,w,h,fmt):
         return dst
     raise ValueError(fmt)
 @contextlib.contextmanager
-def instance(v):
+def instance(v,look=''):
     _,binary=paths(v)
     ref=load(OUT/'H86-private.json')
     # Explicit read-only content selection. Scratch tree contains no old executable, save or log.
     with TemporaryDirectory(prefix='run-',dir=OUT) as folder:
         root=Path(folder)
+        from return_light import relight,KEY
+        changed={}
         for key,h in ref['hashes'].items():
             if key==EXE or key.endswith('.pdb') or not key.startswith(('Engine/','WayfarerCandidate/')):continue
             (root/key).parent.mkdir(exist_ok=True,parents=True)
-            if not key.startswith(('Engine/','WayfarerCandidate/Content/')):shutil.copyfile(ROOT/key,root/key)
+            if key==KEY and look:
+                assert digest(ROOT/key)==h
+                with (root/key).open('xb') as out:out.write(relight(ROOT,look))
+                changed[key]=digest(root/key)
+            elif not key.startswith(('Engine/','WayfarerCandidate/Content/')):shutil.copyfile(ROOT/key,root/key)
             else:os.link(ROOT/key,root/key)
         (root/EXE).parent.mkdir(exist_ok=True,parents=True)
         shutil.copyfile(binary,root/EXE)
-        hashes={**ref['mounted'],EXE:digest(binary)}
+        hashes={**ref['mounted'],**changed,EXE:digest(binary)}
         import district
         for key,(src,h) in district.additions(v).items():
             assert key not in ref['hashes']
@@ -72,7 +78,8 @@ def instance(v):
         try:yield root,hashes
         finally:verify(root,hashes)
 class Cockpit:
-    def __init__(self,v,run,profile,height=720,hz=2,live=False,perf=False,timeout=2100):
+    def __init__(self,v,run,profile,height=720,hz=2,live=False,perf=False,timeout=2100,look=None):
+        self.look=look if look!=None else load(paths(v)[0]/'inputs.json').get('returnLight','')
         self.target,self.user=new(run,profile)
         self.version=v
         self.height=height
@@ -130,7 +137,7 @@ class Cockpit:
         if not __debug__ or BLOCK.exists() or not guard.normal_token(guard.kernel.GetCurrentProcess()):raise RuntimeError('Need ordinary background token')
         self.cont.enter_context(acceptance_session())
         self.cont.enter_context(reserve('cook'))
-        root,hashes=self.cont.enter_context(instance(self.version))
+        root,hashes=self.cont.enter_context(instance(self.version,self.look))
         self.startedWith=hashes
         args=[str(root/EXE),'-NoEpicPortal','-UserDir='+str(self.user),'-WayfarerDesktopProfile',
             '-RenderOffScreen','-windowed','-ForceRes','-ResX='+str(self.height*16//9),'-ResY='+str(self.height),

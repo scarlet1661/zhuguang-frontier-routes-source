@@ -73,8 +73,8 @@ static void receivingBridge(Metal& M){
         M.pad(Seal,0,4500+s*162,4552,33,176,189,8,5);
     }
     for(int bay=-4;bay<4;++bay){
-        M.pad(Primer,bay*600+300,4500,591,72,138,179,9,4,(bay<0?.461:-.461));
-        M.pad(Edge,bay*600+300,4500,243,32,178,182,6,2,(bay<0?.461:-.461));
+        M.pad(Primer,bay*600+300,4500,591,72,138,179,9,4,FMath::Atan2(3.,6.));
+        M.pad(Edge,bay*600+300,4500,243,32,178,182,6,2,FMath::Atan2(3.,6.));
     }
     // Three receivers with separate azimuth drives and tripod feeds.
     // Diameter, focal axis and face taper follow the authored paraboloids.

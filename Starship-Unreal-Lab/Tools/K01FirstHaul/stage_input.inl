@@ -96,11 +96,17 @@ void ObserveHaul(float FrameDelta) {
     const auto Look=PC->GetControlRotation();
     const auto St=G.Session.Data();
     const auto LegNow=G.TransitPresentation();
-    WFData::List Units,Next,Stock;
+    WFData::List Units,Next,Stock,Supports;
     for(int32 Slot=0;Slot<Cargo.Homes.Num();++Slot){
         Units.Add(MakeShared<FJsonValueNumber>(Cargo.BayUnitsOnBoard(Slot)));
         Next.Add(MakeShared<FJsonValueNumber>(Cargo.PendingOutboundAt(Slot)));
         Stock.Add(MakeShared<FJsonValueNumber>(Cargo.ReceivedThisBatch(Slot)));
+        if(Cargo.BayUnitsOnBoard(Slot)>0 && Cargo.Visible.IsValidIndex(Slot)){
+            for(const auto& Item:Cargo.Visible[Slot].Cases){
+                const auto& P=Item.Position;
+                Supports.Add(MakeShared<FJsonValueArray>(WFData::Array({double(Slot),double(Item.Units),double(P.Z),double(P.X),double(P.Y)})));
+            }
+        }
     }
     Map Packet=Make({
         {"time",Now},{"id",O::PressSeen},{"ack",FirstHaulAck},{"frame",O::FrameSeq},{"words",Words},{"menu",Menu},
@@ -113,7 +119,7 @@ void ObserveHaul(float FrameDelta) {
         {"xyz",Vector3(F.State.Position)},{"speed",double(F.Speed)},{"heading",UI.Heading},{"roll",double(F.State.Roll)},{"nav",F.Notice},{"navFail",F.SaveFailed},
         {"save",G.SaveStatusCode},{"pending",Cargo.PendingUnits()},{"returning",Cargo.FinalReturn()},
         {"busy",Cargo.Busy()},{"sending",Cargo.TransferOutbound()},{"phase",int(Cargo.UnloadPhase())},
-        {"waiting",Cargo.Waiting},{"transfers",Cargo.RemainingTransfers()},{"slot",Units},{"moving",Next},{"stock",Stock},
+        {"waiting",Cargo.Waiting},{"transfers",Cargo.RemainingTransfers()},{"slot",Units},{"cases",Supports},{"moving",Next},{"stock",Stock},
         {"mode",UI.ModeId},{"modeName",UI.Mode},{"range",UI.Distance},{"status",F.Status()},
         {"qPhase",LegNow.Phase},{"qClock",LegNow.PhaseSeconds},{"qDuration",LegNow.PhaseDurationSeconds},
         {"qEdge",int32(LegNow.Sequence)},{"qEvent",int32(LegNow.Cue)},{"qMotion",LegNow.Animate},
@@ -161,6 +167,9 @@ void ObserveHaul(float FrameDelta) {
             Eye->SetArrayField(TEXT("inBay"),Vector3(Berth->GetComponentTransform().InverseTransformPosition(FVector::ZeroVector)));
         if(auto* Area=Runtime->Stations->NearStationsCandidate())Eye->SetObjectField(TEXT("district"),Area->Audit());
         Eye->SetStringField(TEXT("basis"),Scene.FrameId);
+        bool inertial=false;
+        GConfig->GetBool(TEXT("WayfarerFlightExperience"),TEXT("InertialStars"),inertial,GGameIni);
+        Eye->SetBoolField(TEXT("inertialStars"),inertial);
         if(Scene.Valid)if(const auto* S0=WFStellar::Find(Scene.FrameId)){
             const auto Pose=G.NavigationRotation();
             Eye->SetArrayField(TEXT("attitude"),Vector3(Pose.GetAxisX()));
