@@ -167,7 +167,7 @@ def heading(read,write,unit,patch):
 def portwork(read,write,unit,patch):
     file='WayfarerHangarSigns.cpp'
     s=read(file)
-    s=patch(s,'namespace {',unit('berth_skin.inl').replace('// IntegrateFarm',unit('station_skin.inl')).replace('// IntegrateFreightDeck',unit('freight_apron.inl')).replace('// IntegrateRange',unit('range_fins.inl')).replace('// IntegrateLead',unit('lead_in.inl'))+'\nnamespace {')
+    s=patch(s,'namespace {',unit('berth_skin.inl').replace('// IntegrateFarm',unit('station_skin.inl')+'\n'+unit('relay_skin.inl')).replace('// IntegrateFreightDeck',unit('freight_apron.inl')).replace('// IntegrateRange',unit('range_fins.inl')).replace('// IntegrateLead',unit('lead_in.inl'))+'\nnamespace {')
     s=patch(s,'return true;\n}\n\nWFData::Map', 'return WFBerth::outfit(*this,HangarFont,Actors);\n}\n\nWFData::Map')
     write(file,s)
 def rail_hardware(read,write,unit,patch):
@@ -431,6 +431,8 @@ def apply(read,write,unit,patch,version):
     carrier(read,write,patch)
     import receiving
     receiving.install(read,write,unit,patch)
+    import marshalling
+    marshalling.apply(read,write,patch)
 
 def cradle(read,write,patch):
     # Author delivery ZG-K01-FIRSTHAUL-CRADLE-01. Adapt the berth-only choice

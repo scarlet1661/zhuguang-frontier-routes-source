@@ -32,7 +32,11 @@ bool PortStory(TSharedRef<SVerticalBox> Box,const FString& Selected,bool AtLift=
     const auto D=G.Session.Data(),E=M(D,"economy");
     const bool AtBoard=Selected.IsEmpty(),Pump=Selected==TEXT("greenhouse"),Harvest=Selected==TEXT("meadow_return");
     FString Caption;
-    if(Selected==TEXT("relief")&&!AtLift)Caption=TEXT("净水、营养食品和常温医疗包。");
+    if(Selected==TEXT("relief")&&!AtLift){
+        Caption=TEXT("净水、营养食品和常温医疗包。");
+        if(S(G.Session.OrderOffer(Selected),"destination")==TEXT("relay"))
+            Caption=TEXT("给远望站中继阵列的值班人员送净水、营养食品和常温医疗包。");
+    }
     if((Pump||Harvest||AtBoard)&&Has(E,"frontier")){
         const auto Site=WFRegion::Customer(E);
         const auto Phase=S(Site,"phase"),Chain=S(Site,"chain");
@@ -80,12 +84,14 @@ static FString TruckStatus(const FWayfarerCargo& C){
     switch(C.UnloadPhase()){
         case Trip::Fetch:return TEXT("空车取货");
         case Trip::Grip:return TEXT("正在固定货物");
-        case Trip::LoadedTrip:return C.RoverPosition.X<5.f?TEXT("运出货舱"):C.RoverPosition.X<6.6f&&C.LiftHeight> -1.62f?TEXT("货梯下降中"):TEXT("转运到仓库");
+        case Trip::LoadedTrip:
+            if(FMath::Abs(C.ReceiveYaw)>87.f && C.RoverPosition.X>21.f)return TEXT("放入库位");
+            return C.RoverPosition.X<5.f?TEXT("运出货舱"):C.RoverPosition.X<6.6f&&C.LiftHeight> -1.62f?TEXT("货梯下降中"):TEXT("转运到仓库");
         case Trip::Return:return TEXT("空车返回");
         default:break;
     }
     if(!C.HasCarrier())return TEXT("返回取货");
-    if(!C.CarrierVisible)return TEXT("等待装车");
+    if(!C.CarrierVisible)return C.LoadingHere() ? TEXT("在库房取货") : TEXT("等待装车");
     if(C.RoverPosition.X>6.5f)return TEXT("从仓库接货");
     if(C.RoverPosition.X>5.f && C.LiftHeight<-.04f)return TEXT("货梯上升中");
     return TEXT("载货入舱");

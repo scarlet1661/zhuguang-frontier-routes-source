@@ -35,7 +35,8 @@ def target():
             continue
         if (row.get('sessionId') == SESSION and row.get('entrypoint') == 'claude-desktop'
                 and row.get('hostSessionId') == 'local_'+SESSION and Path(row['cwd']).resolve() == w.LAB
-                and row.get('messagingSocketPath') and row.get('peerProtocol') == 1):
+                and row.get('messagingSocketPath') and row.get('peerProtocol') == 1
+                and row.get('pid') and p.stem==str(row['pid']) and session_alive(row['pid'],row)):
             found.append(row)
     if len(found)!=1: raise ValueError('未发现唯一的桌面主工程会话')
     return found[0],meta['model']
@@ -132,14 +133,31 @@ def next_job():
                key=lambda j:j.get('dnsRetry',{}).get('ack',j['at']),default=None)
 
 
-def session_alive(pid):
+def session_alive(pid,registration=None):
+    """A live PID can be an unrelated application after reboot.
+
+    Ignore an older registration only with positive evidence that its
+    process has terminated. Never remove or rewrite Claude's registry.
+    """
     import ctypes
     k=ctypes.WinDLL("kernel32",use_last_error=True)
     k.OpenProcess.restype=ctypes.c_void_p
-    handle=k.OpenProcess(0x100000,False,pid)
+    handle=k.OpenProcess(0x100000|0x1000,False,pid)
     if not handle:
         return ctypes.get_last_error()!=87  # only ERROR_INVALID_PARAMETER is known missing
-    try:return k.WaitForSingleObject(ctypes.c_void_p(handle),0)!=0
+    try:
+        ref=ctypes.c_void_p(handle)
+        if k.WaitForSingleObject(ref,0)==0:return False
+        if registration is None:
+            try:registration=w.read(REGISTRY/(str(pid)+'.json'))
+            except (OSError,ValueError):return True
+        if registration.get('sessionId')!=SESSION:return True
+        stamp=registration.get('startedAt')
+        if not isinstance(stamp,(int,float)) or stamp<1e12:return True
+        times=[ctypes.c_ulonglong() for _ in range(4)]
+        if not k.GetProcessTimes(ref,*(ctypes.byref(t) for t in times)):return True
+        created_ms=times[0].value//10000-11644473600000
+        return created_ms<=stamp+1000
     finally:k.CloseHandle(ctypes.c_void_p(handle))
 
 

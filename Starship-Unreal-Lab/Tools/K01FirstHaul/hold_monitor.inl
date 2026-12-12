@@ -96,9 +96,9 @@ void RefreshBayImage(double Now){
     SideFeed=Side;ReceivingFeed=Receiving;
     // The dock camera is fixed over the maintenance lane. Pan to follow the
     // transfer, keeping the warehouse threshold or the lift in the frame.
-    const FVector Arm=Receiving?FVector(0,1504,188):FVector(-736,1332,260);
-    const FVector CartSpot=Receiving?FVector(0,2505,-18.):FVector(0,FMath::Clamp(Model.RoverPosition.X*100.,514.,2070.),56.+Model.LiftHeight*95.);
-    Feed->FOVAngle=Receiving?65.f:(Side?60.f:106.f);
+    const FVector Arm=Receiving?FVector(0,1684,224):FVector(-736,1332,260);
+    const FVector CartSpot=Receiving?FVector(0,2600,-72.):FVector(0,FMath::Clamp(Model.RoverPosition.X*100.,514.,2070.),56.+Model.LiftHeight*95.);
+    Feed->FOVAngle=Receiving?52.f:(Side?60.f:106.f);
     Feed->SetRelativeLocationAndRotation(Side?Arm:FVector(-667,0,211),
         Side?(CartSpot-Arm).Rotation():FRotator(-25,0,0));
     Feed->CaptureScene();

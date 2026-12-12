@@ -60,13 +60,21 @@ def power(read,write,unit,patch):
         TArray<TWeakObjectPtr<class UPrimitiveComponent>> Insulation;'''))
     f='WayfarerNearStations.cpp'
     s=patch(read(f),'using namespace WFData;','''using namespace WFData;
-namespace WFBerth { UPrimitiveComponent* plant(AWayfarerWorld&,USceneComponent*,int); }''')
+namespace WFBerth {
+    UPrimitiveComponent* plant(AWayfarerWorld&,USceneComponent*,int);
+    UPrimitiveComponent* relayEquipment(AWayfarerWorld&,USceneComponent*);
+}''')
     s=patch(s,'G.Ready=true;','''if(G.Id==TEXT("meadow")){
         for(int i=0;i<2;i++){
             auto Panel=WFBerth::plant(*CastChecked<AWayfarerWorld>(GetOwner()),ParentFrame,i);
             if(!Panel){G.Failure=TEXT("collector_setup");return;}
             G.Insulation.Add(Panel);
         }
+    }
+    if(G.Id==TEXT("relay")){
+        auto Panel=WFBerth::relayEquipment(*CastChecked<AWayfarerWorld>(GetOwner()),ParentFrame);
+        if(!Panel){G.Failure=TEXT("relay_setup");return;}
+        G.Insulation.Add(Panel);
     }
     G.Ready=true;''')
     s=patch(s,'if(auto W=G.Sign.Get()){W->SetVisibility', '''for(auto P:G.Insulation)if(auto C=P.Get()){C->SetVisibility(On&&G.Near);C->SetHiddenInGame(!On||!G.Near);}

@@ -151,7 +151,8 @@ struct Listener {
     TSharedPtr<Field,ESPMode::ThreadSafe> Mixer;
     TWeakObjectPtr<UAudioComponent> Channel;
     WFTransitPresentation::FCursor Edge;
-    FVector3f Truck=FVector3f::ZeroVector,Foot=FVector3f::ZeroVector;
+    FVector3f Truck=FVector3f::ZeroVector,Foot=FVector3f::ZeroVector,LastFork=FVector3f::ZeroVector;
+    float Turn=0,Yaw=0;
     float Deck=0,Door=0,Slide=0,Stride=0,Speed=0,WheelRPM=0,Press=0,BrakeHold=0,BoostHold=0;
     bool Armed=false,Home=false,Moving=false,Carrying=false,Cart=false,Sit=false,Outer=false;
     int Units=0;
@@ -215,8 +216,14 @@ struct Listener {
         if(Active&&Cart&&Busy&&C.RoverVisible&&!C.Waiting){
             const float shift=(Truck-C.RoverPosition).Size();
             V=shift<2.f?FMath::Clamp(shift/(dt*4.4f),0.f,1.f):0.f;
+            const float TurnSpeed=FMath::Abs(C.ReceiveYaw-Turn)/dt;
+            if(TurnSpeed<210.f)V=FMath::Max(V,FMath::Min(TurnSpeed*.0037f,.61f));
             Hyd=FMath::Clamp((FMath::Abs(Slide-C.Retract)*.5f+FMath::Abs(Door-C.GateHeight)*.38f+
                 FMath::Abs(Deck-C.LiftHeight)*.75f)/dt,0.f,1.f);
+            if(Bearing&&Carrying){
+                const float stroke=(C.ToolTarget-C.RoverPosition-LastFork).Size();
+                if(stroke<.50f) Hyd=FMath::Max(Hyd,FMath::Clamp(stroke/(2.6f*dt),0.f,.825f));
+            }
         }
         WheelRPM=FMath::FInterpTo(WheelRPM,V,dt,12);
         Press=FMath::FInterpTo(Press,Hyd,dt,14);
@@ -241,7 +248,10 @@ struct Listener {
             X.Ramp=Charge?(.24f+.76f*Motion.PhaseProgress):Excited?.36f:Exit?.47f*(1.-Motion.PhaseProgress):0.f;
             X.Turbine=(.12f+.30f*LocalSpeed/180.f+.53f*Throttle+.31f*BrakeHold+.18f*F.ManeuverOrder.Size())*(G.External?1.16f:.87f);
             if(Excited)X.Turbine*=.37f;
-            if(F.Docking)X.Dock=.15f+.52f*FMath::Min(1.f,LocalSpeed/28.f);
+            if(F.Docking){
+                const float Spin=Active?FMath::Abs(FMath::FindDeltaAngleRadians(Yaw,float(F.State.Yaw)))/dt:0.f;
+                X.Dock=.14f+.52f*FMath::Min(1.f,LocalSpeed/28.f)+.30f*FMath::Min(1.f,Spin/.65f);
+            }
             X.Glint=BrakeHold*.94f;
         }else{BoostHold=BrakeHold=0;}
         if(Rig.Stations){
@@ -262,6 +272,7 @@ struct Listener {
         Armed=Run;Session=Motion.Epoch;Truck=C.RoverPosition;Deck=C.LiftHeight;Door=C.GateHeight;Slide=C.Retract;
         Units=Pending;Foot=G.Feet;Cart=Busy;Carrying=Bearing;Home=Moored;Speed=SpeedNow;Sit=G.Seated;Outer=G.External;
         Moving=F.Docking||F.Cruise;
+        Yaw=F.State.Yaw;LastFork=C.ToolTarget-C.RoverPosition;Turn=C.ReceiveYaw;
     }
 };
 static TMap<AWayfarerGameRuntime*,Listener> Cabins;

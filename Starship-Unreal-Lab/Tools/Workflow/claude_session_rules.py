@@ -66,7 +66,7 @@ def run(event, mode):
         return load_rules(GLOBAL)
     if event.get("session_id") != MAIN_CLAUDE:
         return load_rules(PROJECT) + "\n\n" + checkpoint() if start else ""
-    if start and os.environ.get("CLAUDE_CODE_MESSAGING_SOCKET"):
+    if os.environ.get("CLAUDE_CODE_MESSAGING_SOCKET"):
         sys.path.insert(0,str(HERE/"relay"))
         import desktop_inbox as inbox
         if inbox.orders.desktop_only():

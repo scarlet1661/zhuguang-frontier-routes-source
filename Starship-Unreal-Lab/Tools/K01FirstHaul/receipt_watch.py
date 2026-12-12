@@ -5,11 +5,17 @@ class Watch(Trip):
     def mark(self,name,photo=True):
         s=super().mark(name,photo)
         if name=='try-c-load':
+            for k in range(9):
+                self.photo('fork%02d'%k);self.pause(.28)
             self.press('航行');self.c.key('V')
             for k in range(10):
                 self.pause(.47)
                 self.photo('work-orbit%02d'%k)
             self.c.key('V');self.pause(.35);self.press('作业')
+        if name=='mid-load':
+            self.wait(lambda a:not a['returning'],'return to stock',20)
+            for k in range(15):
+                self.photo('prep%02d'%k);self.pause(.28)
         if name=='reject1':
             start=self.wait(lambda a:a['cart'][0]>21 and a['pending']==12,'warehouse',20)['time']
             for k in range(49):

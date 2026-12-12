@@ -144,6 +144,18 @@ class Inbox(unittest.TestCase):
         self.assertEqual(self.send.call_count,2)
         self.assertEqual(d.next_job()['interrupted']['pid'],123)
 
+    @unittest.skipUnless(os.name=='nt','Windows process registration')
+    def test_reused_pid_is_not_the_earlier_desktop(self):
+        import time
+        pid=os.getpid()
+        old=dict(sessionId=d.SESSION,pid=pid,startedAt=1600000000000)
+        self.assertFalse(d.session_alive(pid,old))
+        self.assertTrue(d.session_alive(pid,dict(old,startedAt=time.time()*1000)))
+        with patch.object(d,'REGISTRY',w.OUT):
+            w.write(w.OUT/(str(pid)+'.json'),old)
+            self.assertTrue(d.can_resume(dict(phase='desktop-working',pid=pid),self.peer))
+            self.assertFalse(d.can_resume(dict(phase='desktop-sent',pid=pid),self.peer))
+
     def test_failed_write_never_retried(self):
         d.enqueue(self.src)
         self.send.side_effect=OSError('test')
