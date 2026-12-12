@@ -2,6 +2,83 @@
 from round1031 import plan as previous
 
 def plan(step,names,camera,out):
+    if step.startswith('field82'):
+        from bounce1082 import shots
+        return shots(camera)
+    if step.startswith('passage81'):
+        samples={}
+        for camera_id,origin,target,fov in [
+            ('outer',[-29,616,151],[0,333,142],73),
+            ('outside-jamb',[88,479,168],[-83,335,145],55),
+            ('seal',[-181,119,161],[-48,337,141],54),
+            ('centre',[5,104,159],[0,412,125],82)]:
+            for label,t in [('shut',0.),('half',.5),('shoulder',.84),('open',1.)]:
+                tag=camera_id+'-'+label
+                camera.JOINTS[tag]=(origin,target,fov)
+                samples[tag]=t
+        frames=camera.frames
+        camera.frames=lambda keys:[dict(v,leafOpen=samples[v['name']]) for v in frames(keys)]
+        return list(samples)
+    if step.startswith('probe79-'):
+        previous(step,names,camera,out)
+        return ['airlock-in']
+    if step.startswith(('berth78','iris79')):
+        if step.startswith('berth78'):
+            from pathlib import Path
+            import json
+            lib=Path(__file__).resolve().parents[3]/'Starship-Interior/artifacts/gameplay-art/ART-SHIP-K01-interior-detail-v1/candidate-h22-tailored-berth'
+            angles=json.loads((lib/'cameras.json').read_bytes())['frames']
+            views={n:(v['eye'],v['aim'],v['fov']) for n,v in angles.items()}
+            views.update({'normal-berth':([220,-91,166.15],[180,-294,119],82),
+                          'textile-profile':([138,-188,172],[190,-305,173],55)})
+        else:
+            views={'aisle':([17,66,166.15],[0,327,142],82),
+                   'close':([53,246,166.15],[45,327,157],38),
+                   'grazing':([-45,235,172],[43,327,156],37),
+                   'pull':([58,238,128],[0,327,112],41),
+                   'pair':([0,155,166.15],[0,327,149],68),
+                   'tangent':([109,264,164],[45,327,160],37),
+                   'flat-plate':([35,242,135],[86,327,131],45),
+                   'doorway':([-148,30,166.15],[14,302,135],76)}
+        camera.JOINTS.update(views)
+        return list(views)
+    if step.startswith(('voyage76','walk76','turn76')):
+        import route1076
+        return route1076.plan(step,camera)
+    if step.startswith('keys74'):
+        import keyshots1074
+        return keyshots1074.plan(camera)
+    if step.startswith('return75'):
+        from bounce1075 import shots
+        return shots(step,camera,out)
+    if step.startswith('entry72-'):
+        views={
+            'return-aisle':([12,143,162],[0,295,238],80),
+            'entry-context':([0,164,162],[0,249,250],70),
+            'alcove-up':([0,268,165],[0,284,276],86),
+            'detector-near':([-38,262,240],[-60,283,274],26),
+            'nozzle-near':([38,262,240],[60,283,273.5],24),
+        }
+        for side,sign in (('port',-1),('starboard',1)):
+            views['pocket-'+side]=([90*sign,270,224],[118*sign,308,274.5],30)
+            views['standing-'+side]=([55*sign,240,172],[117*sign,309,272],36)
+        camera.JOINTS.update(views)
+        return list(views)
+    if step.startswith('lock70rear-'):
+        # Both forks open toward the table. The broad side of each lug hides the rod eye from the aisle.
+        views={'aft-throat':([214,176,34],[209.4,158.15,26.3],40),
+               'forward-throat':([241.5,176,34],[246.6,158.15,26.3],40)}
+        camera.JOINTS.update(views)
+        return list(views)
+    if step.startswith('chair70-'):
+        views={
+            'approach':([122,65,160],[232,185,67],70),
+            'socket':([201,135,21],[215,185,43],53),
+            'aft-lock':([193,160,31],[209.4,158.4,26.5],32),
+            'forward-lock':([261,163,31],[246.6,158.4,26.5],32),
+        }
+        camera.JOINTS.update(views)
+        return list(views)
     if step.startswith(('alcove69-','alcove69return-')):
         frames={
             'entry-context':([0,164,162],[0,249,250],70),
@@ -48,7 +125,7 @@ def plan(step,names,camera,out):
             row=frames[key]
             camera.JOINTS[key]=(row['eye'],row['aim'],row['fov'])
         return list(views)
-    if step.startswith(('spill61off-','spill61c-','spill61d-','spill61e-','spill61f-','spill65base-','spill65trial-')):
+    if step.startswith(('spill61off-','spill61c-','spill61d-','spill61e-','spill61f-','spill65base-','spill65trial-','spill70base-','spill70trial-')):
         camera.JOINTS.update({
             'cargo-bulkhead':([-260,-45,160],[-160,-95,172],70),
             'helm-bulkhead':([504,-80,158],[424,-135,178],70),
@@ -57,7 +134,11 @@ def plan(step,names,camera,out):
             'behind-table':([199,94,132],[232,262,98],70),
             'bunk-pillow':([245,-51,148],[296,-245,112],60),
         })
-        return ['cargo-bulkhead','helm-bulkhead','airlock','counter-under','behind-table','bunk-pillow']
+        views=['cargo-bulkhead','helm-bulkhead','airlock','counter-under','behind-table','bunk-pillow']
+        if step.startswith('spill70'):
+            camera.JOINTS.update({'work':([45,-63,165],[-72,-248,130],66),'wide':([342,30,158],[-40,-30,233],83)})
+            views.extend(['work','wide'])
+        return views
     if step.startswith(('lamp59-','lamp60control-','lamp60-','lamp61a-','lamp61b-','lamp61c-','lamp61d-','lamp61e-','optic64')):
         cameras={'wide':([342,30,158],[-40,-30,233],83),
                  'down':([100,-95,168],[100,-140,254],20),

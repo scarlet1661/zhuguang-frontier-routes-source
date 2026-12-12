@@ -41,6 +41,32 @@ def bake(folder,key):
         if '47C' in folder.name:
             col+=np.array([13,15,17])*(1-.87*stripe[...,None])
         rough=206+fine*5-13*stripe
+        if (folder/'changes.json').exists():
+            import json
+            if json.loads((folder/'changes.json').read_bytes()).get('napMap'):
+                # The outer towel end is V=0 in the author UV. The return
+                # has a second wear band; the fold grips the actual rail at
+                # V=.56. V is inverted in the native export. All units cm.
+                drift=.56*noise(64)+.30*noise(18)+.075*noise(6)
+                flow=u+.078*(v-62)+drift
+                palm=exp(-((flow-20)/7.3)**2-((v-64.1)/10.5)**2)
+                stroke=exp(-((flow-13.2)/3.1)**2-((v-57.4)/8.6)**2)
+                face=np.clip(.84*palm+.61*stroke,0,1)
+                back=.39*exp(-((u+drift-19)/8)**2-((v-12.6)/7.5)**2)
+                bar=.81*exp(-((v-35.41+.32*sin(.67*u)) / 1.39)**2)
+                rub=np.clip(face+back+bar,0,1)*(1-np.minimum(1,stitch+stripe+.92*border))
+                pile=.47*noise(3)+.39*noise(6)+.14*fine
+                strands=sin(8.7*flow+.39*sin(.86*v)+.3*pile)
+                shoulder=exp(-((flow-23.9)/4.)**2-((v-57.3)/9.2)**2)
+                lay=np.clip(rub*(1+.17*strands+.1*drift),0,1)
+                z=z*(1-.50*lay)+.17*pile*(1-.42*lay)+.024*strands*lay
+                rough+=6.3*pile-49*lay+9*shoulder
+                col+=(4.5*pile-9.5*lay+6*shoulder+2.5*drift*lay)[...,None]
+                proof={k:float(np.mean(rough[mask])) for k,mask in {
+                    'frequent':(lay>.57)&(v>47),'back':(v>10)&(v<20)&(edge>5),
+                    'protected':(edge>1.5)&(edge<4.5)&(v>51)&(v<70),'rail':bar>.62}.items()}
+                assert 16<proof['protected']-proof['frequent']<62
+                (folder/'towel-contact.json').write_text(json.dumps(proof,indent=1))
         metal=zero
     elif key=="Enamel1032":
         X=x*156-143;Z=(1-y)*195+17

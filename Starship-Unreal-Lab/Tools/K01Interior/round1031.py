@@ -34,6 +34,9 @@ def plan(step,names,camera,out):
         if take=='probeside':
             query['partIds']=['part_%05d'%i for i in [*range(2590,2614),*range(2651,2654)]]
             query['cabinComponents']=['C02ScreenDrawer','C02DrawerRails','C02FlexLower','C02FlexTurn','C02FlexUpper']
+        if take=='probe79':
+            query['partIds']=['part_%05d'%i for i in (151,152,153,154,155,156,157,
+                *range(1090,1152),2239,2291,2295,2436,2439,2474,2484,2488,2638)]
         if take=='probe37':
             query['partIds']=['part_%05d'%i for i in [*range(1003,1045),*range(2300,2304),*range(2321,2325),*range(2332,2351),*range(2428,2442),*range(2582,2587),*range(2644,2664),1117,1121,2253]]
         if take=='utensil':

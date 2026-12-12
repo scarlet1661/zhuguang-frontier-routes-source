@@ -58,11 +58,17 @@ def mount(root,zone,anchor,optics=None):
             if not dst.exists():os.link(source/rel,dst)
             if digest(dst)!=digest(source/rel):raise ValueError("Unexpected base "+zone+"/"+rel)
     spec = load(OUT/zone/"spec.json")
+    push_keys={'RouteMinus','RoutePage','RoutePlus','BerthMinus','BerthPlus'}
+    uses=push_keys.intersection(m['name'] for m in spec['modules'])
+    if uses and ('73D74B' in zone)!=(CLIENT.name in ('client1077','client1081')):
+        raise ValueError('Cabin switch direction must match the client')
+    if uses and (uses!=push_keys or CLIENT.name not in ('client1074','client1076','client1077','client1081')):
+        raise ValueError('Five active panel keys require the matching switch controller')
     if 'part_00180' in spec.get('retire',[]):
-        if CLIENT.name not in ('client1042','client1043','client1046','client1048','client1049','client1051b','client1055','client1055b','client1056','client1059','client1060'):raise ValueError("Retained table requires the slot-aware private client")
-        if spec.get('pleatResponse') and CLIENT.name not in ('client1049','client1051b','client1055','client1055b','client1056','client1059','client1060'):raise ValueError('Pleats require rate telemetry')
-        if spec.get('hemTorsion') and CLIENT.name not in ('client1055','client1055b','client1056','client1059','client1060'):raise ValueError('Torsion requires an angular response for the free hem')
-        if spec.get('warpConstraint') and CLIENT.name not in ('client1055b','client1056','client1059','client1060'):raise ValueError('Warp-constrained hem requires the corrected initial state')
+        if CLIENT.name not in ('client1042','client1043','client1046','client1048','client1049','client1051b','client1055','client1055b','client1056','client1059','client1060','client1074','client1076','client1077','client1081'):raise ValueError("Retained table requires the slot-aware private client")
+        if spec.get('pleatResponse') and CLIENT.name not in ('client1049','client1051b','client1055','client1055b','client1056','client1059','client1060','client1074','client1076','client1077','client1081'):raise ValueError('Pleats require rate telemetry')
+        if spec.get('hemTorsion') and CLIENT.name not in ('client1055','client1055b','client1056','client1059','client1060','client1074','client1076','client1077','client1081'):raise ValueError('Torsion requires an angular response for the free hem')
+        if spec.get('warpConstraint') and CLIENT.name not in ('client1055b','client1056','client1059','client1060','client1074','client1076','client1077','client1081'):raise ValueError('Warp-constrained hem requires the corrected initial state')
         restored={r['name']:r['triangles'] for r in spec['modules'] if r['name'].startswith('DiningFactory')}
         chair='48B3R50A' in zone
         assert chair==('seatLibraries' in spec)
@@ -152,7 +158,10 @@ def mount(root,zone,anchor,optics=None):
         tune(lights,os.environ['K01_LIGHT_PROFILE'])
     key = CONTENT+"Vessels/K01/interior-"+name.lower()+".json"
     pack_options={}
-    if 'seatLibraries' in spec and CLIENT.name in ('client1051b','client1055','client1055b','client1056','client1059','client1060'):
+    if any(row['name']=='BoardingFrame81' for row in spec['modules']):
+        assert CLIENT.name=='client1081'
+        pack_options['insetLeaves81']=True
+    if 'seatLibraries' in spec and CLIENT.name in ('client1051b','client1055','client1055b','client1056','client1059','client1060','client1074','client1076','client1077','client1081'):
         from chair1051 import motion
         pack_options['chairMotion']=motion(OUT/zone)
     if optics is None:
@@ -160,9 +169,9 @@ def mount(root,zone,anchor,optics=None):
         if spec['root']+'/MI_Reeded1065' in spec['materials'].values():
             default_return='entry65'
         optics='control' if os.getenv('K01_OPTICS_CONTROL')=='1' else os.getenv('K01_DIFFUSE_RETURN',default_return)
-    if CLIENT.name=='client1060' and any(m['name']=='Downlight' for m in spec['modules']) and optics!='control':
+    if CLIENT.name in ('client1060','client1074','client1076','client1077','client1081') and any(m['name']=='Downlight' for m in spec['modules']) and optics!='control':
         pack_options['recessedDownlight']=True
-        wall_return=optics in ('wall64','wall64b','entry65','entry69')
+        wall_return=optics in ('wall64','wall64b','entry65','entry69','deck70','cove75','cove75b','cove75c','cove75d','cove82a','cove82b','cove82c')
         bounce_profile='E' if wall_return else optics
         if bounce_profile!='beam':
             # Diffuse return from the deck below the fixture and from the pale drainboard.
@@ -173,8 +182,9 @@ def mount(root,zone,anchor,optics=None):
                 ([-53,-247,109.2],114,68,counter_cd,[.91,.87,.77]),
             ]:
                 shadow = bounce_profile in ('A','B','C') or (bounce_profile=='E' and centre[2]==7) or (bounce_profile=='F' and centre[2]!=7)
+                radius=300 if optics=='deck70' and centre[2]==7 else 480
                 lights.append(dict(centre=centre,direction=[0,0,1],width=width,height=height,
-                                   rgb=rgb,cd=cd,radius=480,surfaceResponse=0,bounce=0,occlude=int(shadow)))
+                                   rgb=rgb,cd=cd,radius=radius,surfaceResponse=0,bounce=0,occlude=int(shadow)))
             if bounce_profile in ('C','D','E','F'):
                 # The inner diffuser scatters a small fraction sideways into the optic cup.
                 lights.append(dict(centre=[100,-140,253.95],direction=[0,0,-1],width=5.2,height=5.2,
@@ -190,11 +200,17 @@ def mount(root,zone,anchor,optics=None):
                 lights.append(dict(centre=[5,242,8],direction=[0,0,1],width=90,height=64,
                                    rgb=[.84,.87,.85],cd=1.15,radius=335,
                                    surfaceResponse=0,bounce=0,occlude=1))
-            elif optics=='entry69':
+            elif optics in ('entry69','deck70','cove75','cove75b','cove75c','cove75d','cove82a','cove82b','cove82c'):
                 # Redirect the existing return from the illuminated upper door face into the recess.
                 lights.append(dict(centre=[0,305,181],direction=[0,-.34,.94],width=104,height=48,
                                    rgb=[.84,.87,.85],cd=1.15,radius=186,
                                    surfaceResponse=0,bounce=0,occlude=1))
+                if optics.startswith('cove75'):
+                    from bounce1075 import shape
+                    shape(lights,optics)
+                elif optics.startswith('cove82'):
+                    from bounce1082 import tune
+                    tune(lights,optics)
     write(root/key, {"schema":"k01-interior-pack/1","id":zone,"anchorOrigin":anchor,**pack_options,
                      "modules":spec["modules"],"lamps":lights,**({"retire":spec["retire"]} if spec.get("retire") else {})})
     payload[key] = digest(root/key)
@@ -203,13 +219,13 @@ def mount(root,zone,anchor,optics=None):
 def worker(step):
     zones = step.split("-")[1:]
     # Archived diagnostic tags select the same lighting even when launched without overrides.
-    optics={'tour20D61':'C','tour20D61e':'E','lamp60control':'control','lamp60':'beam','spill61off':'beam',
+    optics={'field82base':'cove75c','field82c':'cove82c','field82b':'cove82b','field82a':'cove82a','return75base':'entry69','return75a':'cove75','return75b':'cove75b','return75c':'cove75c','return75d':'cove75d','tour20D61':'C','tour20D61e':'E','lamp60control':'control','lamp60':'beam','spill61off':'beam',
             'lamp61a':'A','lamp61b':'B','lamp61c':'C','spill61c':'C',
               'lamp61d':'D','spill61d':'D','lamp61e':'E','spill61e':'E','spill61f':'F',
               'optic64base':'E','optic64shell':'E','optic64wall':'wall64','optic64wallb':'wall64b',
               'strip65':'wall64b','strip65bounce':'entry65','galley66':'wall64b',
               'spill65base':'wall64b','spill65trial':'entry65','alcove69':'entry65',
-              'alcove69return':'entry69'}.get(step.split('-',1)[0])
+              'alcove69return':'entry69','spill70base':'entry69','spill70trial':'deck70'}.get(step.split('-',1)[0])
 
     if not zones or len(set(z[0] for z in zones)) != len(zones):
         raise ValueError("Choose one revision per compartment")

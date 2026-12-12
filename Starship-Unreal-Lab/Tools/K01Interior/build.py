@@ -52,6 +52,18 @@ RECESSED=os.getenv('K01_RECESSED_FIXTURE')=='1'
 if RECESSED:
     assert LAMP_PROBE
     CLIENT=OUT/'client1060'
+KEYS=os.getenv('K01_LOCAL_KEYS')=='1'
+if KEYS:
+    assert CLIENT.name=='client1060'
+    CLIENT=OUT/'client1074'
+ROUTE=os.getenv('K01_TOUR_PROBE')=='1'
+if ROUTE:
+    assert KEYS
+    CLIENT=OUT/('client1077' if os.getenv('K01_HUMAN_REACH')=='1' else 'client1076')
+POCKET=os.getenv("K01_LEAF_INSET")=="1"
+if POCKET:
+    assert CLIENT.name=='client1077'
+    CLIENT=OUT/'client1081'
 if __name__ == "__main__":
     source = HERE / ("runtime1030" if os.getenv("K01_ROUND") in ("1030","1031","1032") else "runtime")
     extra={}
@@ -102,6 +114,15 @@ if __name__ == "__main__":
     if RECESSED:
         import downlight1060
         downlight1060.stage(source)
+    if KEYS:
+        import stage1074
+        stage1074.stage(HERE,source,extra[key])
+    if ROUTE:
+        import stage1076
+        stage1076.stage(HERE,source,extra[key],CLIENT.name in ('client1077','client1081'))
+    if POCKET:
+        import stage1081
+        stage1081.stage(HERE,source,extra[key])
     result = build_perf_exe(
         LAB, source / "HelmInstallAudit.inl", Path("C:/Program Files/Epic Games/UE_5.8/Engine"),
         TEMP / "WayfarerPackaging/20261031-182805-0c5b8b53",

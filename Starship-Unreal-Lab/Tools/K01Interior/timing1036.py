@@ -14,10 +14,12 @@ stationary=__name__=='__main__' and sys.argv[-1]=='--stationary'
 if stationary:
     sys.argv.pop()
     assert walking and final_pass
-compare_entry=__name__=='__main__' and sys.argv[-1]=='--compare-entry-return'
+return_pair={'--compare-entry-return':('entry65','entry69'),'--compare-deck-reach':('entry69','deck70'),
+             '--compare-cove':('entry69','cove75c'),'--compare-wall':('entry69','cove75d')}.get(sys.argv[-1])
+compare_entry=__name__=='__main__' and return_pair is not None
 if compare_entry:
     sys.argv.pop()
-    assert walking and CLIENT.name=='client1060' and os.getenv('K01_DIFFUSE_RETURN')=='entry69'
+    assert walking and CLIENT.name in ('client1060','client1074','client1076','client1077') and os.getenv('K01_DIFFUSE_RETURN')==return_pair[1]
 compare_optic=os.getenv('K01_OPTIC_AB')=='1'
 if final_pass:
     names=['hab-aft-look-fwd','hab-250-starboard','hab-250-port']
@@ -53,7 +55,7 @@ def attach(path,value):
             optics=None
             if compare_optic and variant=='stable':optics='E'
             if compare_entry and key==sys.argv[2]:
-                optics='entry65' if variant=='stable' else 'entry69'
+                optics=return_pair[0] if variant=='stable' else return_pair[1]
             locked.update(mount(root,key,load(root/FLIGHT)['anchorOrigin'],optics))
         assert locked=={k:digest(root/k) for k in locked}
     write(path,value)
@@ -69,7 +71,7 @@ if __name__=='__main__':
     runner.NORMAL=RELEASE
     runner.views,runner.write,runner.load=shots,attach,validated
     runner.OUT=OUT/(('walk56-' if walking else 'perf-')+'-'.join(sys.argv[1:]))
-    if walking and CLIENT.name=='client1060':
+    if walking and CLIENT.name in ('client1060','client1074','client1076','client1077'):
         # The Shipping EXE sits several levels under this stem; CreateProcessW still
         # rejects long application paths on this machine. Preserve full IDs in the manifest.
         import hashlib
@@ -79,7 +81,7 @@ if __name__=='__main__':
         if compare_entry:
             assert not compare_optic
             trial['baseline']=sys.argv[2]
-            trial['baselineBounce']='entry65'
+            trial['baselineBounce']=return_pair[0]
         if compare_optic:
             candidate = sys.argv[2].removesuffix('67B').removesuffix('66A').removesuffix('65A')
             assert candidate.endswith('64B')
@@ -111,9 +113,9 @@ if __name__=='__main__':
             probe=load(src/'build.json')
             if walking:
                 src=CLIENT
-                assert src.name in ('client1056','client1060')
-                if src.name=='client1060':
-                    assert os.getenv('K01_DIFFUSE_RETURN','E') in ('C','D','E','F','wall64','wall64b','entry65','entry69')
+                assert src.name in ('client1056','client1060','client1074','client1076','client1077')
+                if src.name in ('client1060','client1074','client1076','client1077'):
+                    assert os.getenv('K01_DIFFUSE_RETURN','E') in ('C','D','E','F','wall64','wall64b','entry65','entry69','deck70','cove75','cove75b','cove75c','cove75d')
                 probe=load(src/'build.json')
             assert probe['r22ReferenceExeSHA256']==before[runner.EXE]
             probe['exe']=str(src/probe['binary'])

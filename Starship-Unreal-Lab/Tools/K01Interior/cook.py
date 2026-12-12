@@ -39,7 +39,7 @@ def prepare(zone):
     baked=set()
     for key, entry in load(folder/"materials-source.json").items():
         finish=SHARED.get(key,key)
-        if key in ('Prism1064','Reeded1065'):
+        if key in ('Prism1064','Reeded1065','Laminate1079'):
             materials[entry["code"]]=root+'/MI_'+key
             continue
         if zone.startswith(BASE+'19') and finish in KEYS:
@@ -137,6 +137,8 @@ def prepare(zone):
             assert [factory['DiningFactory%d'%i] for i in range(7)]==expected
             assert 'DiningFactory9' in factory and 'DiningFactory8' in factory
             old+=(180,)
+        if "73D74B79" in zone or "74B78A79" in zone:
+            old+=(1090,1093,1102,1117,1121,1126,1127,1128,1148,2239,2436,2439)
         if sorted(meta["retire"])!=sorted("part_%05d"%x for x in old):raise ValueError("unapproved galley substitution")
     write(folder/"spec.json",dict(**meta,root=root, modules=modules, materials=materials,
          container=f"K01{name}Native_{number}_P"))
@@ -164,7 +166,7 @@ def package(host, zone):
     for lens in ("MI_Frost1037","MI_OpalPort1035","MI_OpalStar1035"):
         if spec["root"]+"/"+lens in spec["materials"].values():extras.add(lens)
     if spec.get('clothMotion'):extras.update({'M_Fabric1048','MI_Sway1048'})
-    for finish in ('Prism1064','Reeded1065'):
+    for finish in ('Prism1064','Reeded1065','Laminate1079'):
         if spec['root']+'/MI_'+finish in spec['materials'].values():extras.update({'M_'+finish,'MI_'+finish})
     assets={f.stem for f in files if f.suffix==".uasset"}
     if assets != expected|extras:

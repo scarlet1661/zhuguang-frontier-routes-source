@@ -3,7 +3,7 @@ import unreal as ue
 
 
 def create(root,finish):
-    assert finish in ('Prism1064','Reeded1065')
+    assert finish in ('Prism1064','Reeded1065','Laminate1079')
     assets=ue.AssetToolsHelpers.get_asset_tools()
     library=ue.EditorAssetLibrary
     edit=ue.MaterialEditingLibrary
@@ -16,19 +16,25 @@ def create(root,finish):
         n=node(ue.MaterialExpressionConstant,-300,y)
         n.set_editor_property('r',value)
         edit.connect_material_property(n,'',prop)
+    smoked=finish=='Laminate1079'
     tint=node(ue.MaterialExpressionConstant3Vector,-300,-250)
-    tint.set_editor_property('constant',ue.LinearColor(.28,.26,.22,1))
+    tint.set_editor_property('constant',ue.LinearColor(.049,.106,.114,1) if smoked else ue.LinearColor(.28,.26,.22,1))
     edit.connect_material_property(tint,'',ue.MaterialProperty.MP_BASE_COLOR)
-    scalar(.31,ue.MaterialProperty.MP_ROUGHNESS,-60)
-    scalar(.45,ue.MaterialProperty.MP_SPECULAR,60)
+    scalar(.096 if smoked else .31,ue.MaterialProperty.MP_ROUGHNESS,-60)
+    scalar(.5 if smoked else .45,ue.MaterialProperty.MP_SPECULAR,60)
     uv=node(ue.MaterialExpressionTextureCoordinate,-700,220)
     mask=node(ue.MaterialExpressionCustom,-400,190)
     entry=ue.CustomInput()
     entry.set_editor_property('input_name','LensUV')
     mask.set_editor_property('inputs',[entry])
     mask.set_editor_property('output_type',ue.CustomMaterialOutputType.CMOT_FLOAT1)
-    mask.set_editor_property('description','Opal backing seen through the moulded rim')
-    if finish=='Prism1064':
+    mask.set_editor_property('description','Laminated cover, edge absorption' if smoked else 'Opal backing seen through the moulded rim')
+    if smoked:
+        profile='''float r=2.*length(LensUV-.5);
+float rim=smoothstep(.86,1.,r);
+float dust=smoothstep(.76,.98,r)*(1.-smoothstep(.10,.50,LensUV.y));
+return .245+.58*rim*rim+.034*dust;'''
+    elif finish=='Prism1064':
         profile="""float r=saturate(2.*length(LensUV-.5));
 float shoulder=smoothstep(.24,1.,r);
 return .13+.58*shoulder*shoulder+.13*smoothstep(.90,1.,r);"""
