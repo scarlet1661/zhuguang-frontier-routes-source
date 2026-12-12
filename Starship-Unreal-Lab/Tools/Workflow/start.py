@@ -27,14 +27,16 @@ def render():
     li,lh=first(LOG);bi,bh=first(BOARD);v=load(OUT/'versions.json')['entries'];art=catalog()
     copy_rules=LAB/'Docs/文案评审/玩家界面文案必读.md'
     policy=LAB/'Docs/开发与验收精简方案.md'
-    anchors=[LOG,BOARD,OUT/'versions.json',LAB/'Docs/总体策划.md',LAB/'Docs/游戏设定.md',copy_rules,policy]
+    handoff=LAB/'Docs/开发交接/当前.md'
+    anchors=[LOG,BOARD,OUT/'versions.json',LAB/'Docs/总体策划.md',LAB/'Docs/游戏设定.md',copy_rules,policy,handoff]
     src={rel(x):digest(x) for x in anchors}
     recent='、'.join(f"{r['role']} {r['version']}" for r in v[:4])
     lines=['# 逐光开发入口','','**先看什么**','',
+        '- '+link('Codex 与 Claude 当前交接',handoff)+'。优先读顶部共享段。正在进行的任务和暂停状态以实时回执及玩家最新决定为准。',
         '- '+link('玩家界面文案必读',copy_rules)+'。界面出样、接入和验收前阅读，按 720p / 1080p 无标注玩家图检查。',
         '- '+link('开发与验收精简方案 · MAIN394',policy)+'。按风险选择检查与代表图，完整同版证据复用；充分通过即交付。',
         '- '+link('共享日志',LOG)+f' 第 {li} 行：{lh}。查具体结论、占用和未完成项只展开相关条目。',
-        '- '+link('Claude 当前任务',BOARD)+f' 第 {bi} 行：{bh}。小返修后回主要交付；工程验收以带 SHA 的回执为准。',
+        '- '+link('历史美术任务',BOARD)+f' 第 {bi} 行：{bh}。当前工单在 Automation/WorkRelay/desktop/jobs，按回执确认交付。',
         '- '+link('总体策划',anchors[3])+' · '+link('游戏设定',anchors[4])+' · '+link('实际游戏入口与实拍',LAB/'Docs/当前版本.md')+'。'+recent+'。',
         '- '+link('Claude 冻结包登记',LAB/'Automation/ArtHandoffs')+' · '+link('长渲染关键帧',OUT/'render-handoff.json')+'。飞行动感交接：'+art['flight02']['status']+'，发现目录不等于验收。',
         '', '**常用入口**','','- 开工/交接运行 `python Tools/Workflow/start.py refresh`；只看索引是否过期用 `status`。长日志保留原位。',

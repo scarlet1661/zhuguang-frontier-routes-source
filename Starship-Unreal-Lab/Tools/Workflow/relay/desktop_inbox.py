@@ -94,6 +94,7 @@ def message(row):
     lines=['【Codex 派工 · '+ticket+'】'+('实拍互审' if row['kind']=='review' else '美术制作'),
            '在当前聊天先向玩家简报接单和接下来要做的事。重要节点写进度，遇阻写明原因。保持自动审查，禁止安装桌面、读取玩家存档、代替其他会话或另派工。']
     lines.append('在 Unreal 主工程目录确认本单收件，执行 '+CALL+' ack '+ticket)
+    lines.append('先读 Docs/开发交接/当前.md 的共享交接段，按最新暂停范围和接续点执行。')
     if row.get('previous'):
         lines.append('上次因退出命令行登录中断。先核对原交付和检查结果，复用有效文件，只补缺项，禁止从头重做。')
     if row['kind']=='art':
@@ -307,6 +308,13 @@ if __name__=='__main__':
     elif cmd in ('finish','blocked','ack'):
         print(acknowledge(*args) if cmd=='ack' else finish(*args,blocked=cmd=='blocked'))
         if orders.desktop_only(): print(start())
+        if cmd=='ack':
+            sys.path.insert(0,str(HERE.parent.parent))
+            from claude_session_rules import changes
+            if update := changes(False):
+                print(update)
+            if (BOX/'PAUSE').exists() or (w.OUT/'PAUSE').exists():
+                print('新派工已暂停，按玩家最新指示处理。')
     elif cmd=='resume':print(enqueue(Path(args[0]),True))
     elif cmd=='status':
         row=next_job()

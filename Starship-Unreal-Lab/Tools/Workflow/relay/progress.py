@@ -80,6 +80,10 @@ def snapshot():
                 live['claude'].update(**summary,reason=None)
             else:
                 live['desktop']=summary
+        if (desktop_inbox.BOX/"PAUSE").exists() or (orders.w.OUT/"PAUSE").exists():
+            for key in ("claude", "desktop"):
+                if key in live:
+                    live[key].update(paused=True, action="暂停新派工，保留现场和待审顺序")
     return dict(**live, deepseek=deepseek_status())
 
 
@@ -99,4 +103,7 @@ if __name__ == "__main__":
         with NamedTemporaryFile(mode="w",encoding="utf-8",dir=cache, delete=False) as f:
             json.dump(info,f,ensure_ascii=False)
         os.replace(f.name,cache/"status.json")
+    sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+    from project_handoff import current
+    result["handoff"] = current("claude", brief=True)
     print(json.dumps(result, ensure_ascii=False))

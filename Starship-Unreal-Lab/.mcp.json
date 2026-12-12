@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "zhuguang-history": {
+      "type": "stdio",
+      "command": "C:/Users/A/AppData/Local/Programs/Python/Python313/python.exe",
+      "args": ["-B", "-X", "utf8", "Tools/Workflow/opencode/recall.py", "--mcp"]
+    }
+  }
+}

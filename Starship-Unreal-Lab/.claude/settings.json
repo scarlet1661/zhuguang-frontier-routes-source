@@ -1,0 +1,31 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "powershell",
+            "command": "& C:/Users/A/AppData/Local/Programs/Python/Python313/python.exe -I -B -X utf8 \"C:/Users/A/Documents/ChatGPT/游戏/Starship-Unreal-Lab/Tools/Workflow/claude_session_rules.py\" --changes"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "powershell",
+            "command": "& C:/Users/A/AppData/Local/Programs/Python/Python313/python.exe -I -B -X utf8 \"C:/Users/A/Documents/ChatGPT/游戏/Starship-Unreal-Lab/Tools/Workflow/claude_session_rules.py\" --global"
+          },
+          {
+            "type": "command",
+            "shell": "powershell",
+            "command": "& C:/Users/A/AppData/Local/Programs/Python/Python313/python.exe -I -B -X utf8 \"C:/Users/A/Documents/ChatGPT/游戏/Starship-Unreal-Lab/Tools/Workflow/claude_session_rules.py\""
+          }
+        ]
+      }
+    ]
+  }
+}

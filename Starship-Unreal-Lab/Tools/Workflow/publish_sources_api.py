@@ -21,6 +21,10 @@ R = Path(__file__).resolve().parents[3]
 REPO = "scarlet1661/zhuguang-frontier-routes-source"
 API = "https://api.github.com/repos/" + REPO
 
+# Track only the project-level entry points. Per-user overrides and conversation
+# caches stay on this computer.
+entry_points = ("AGENTS.md", "Starship-Unreal-Lab/.claude/settings.json", "Starship-Unreal-Lab/.mcp.json")
+
 bases = {
     "Starship-Unreal-Lab": ["Plugins/WayfarerRuntime/Source", "Plugins/WayfarerRuntime/Config",
                             "Config", "Server", "Tools", "Docs", "SourceData"],
@@ -44,6 +48,8 @@ secret = re.compile(rb"-----BEGIN (?:OPENSSH |RSA |EC )?PRIVATE KEY-----|"
 
 
 def allowed(path):
+    if path in entry_points:
+        return True
     a = path.split("/")
     name = a[-1]
     ext = name.rpartition(".")[2].lower()
@@ -68,6 +74,10 @@ def allowed(path):
 
 def local_tree():
     current = {}
+    for rel in entry_points:
+        source = R / rel
+        if source.is_file() and not source.is_symlink():
+            current[rel] = source
     for base, subs in bases.items():
         root = R / base
         if root.is_dir():
@@ -134,15 +144,34 @@ def call(url, body=None, method=None, token_value=None, tries=4):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--push", action="store_true")
+    parser.add_argument("--paths", nargs="+", help="Update only the listed repository paths; never remove other entries")
     parser.add_argument("--message", default="逐光：当前源码工作树快照（含 R26 细节件与工具）")
     args = parser.parse_args()
     tok = token()
 
-    files = local_tree()
+    if args.paths:
+        files = {}
+        for rel in args.paths:
+            path = R / rel
+            if (not allowed(rel) or not path.is_file() or not path.resolve().is_relative_to(R)
+                    or path.resolve().relative_to(R).as_posix() != rel):
+                raise SystemExit("Path outside project source selection: " + rel)
+            files[rel] = path
+    else:
+        files = local_tree()
     payload = {}
     withheld = []
     for rel, path in files.items():
         data = path.read_bytes()
+        if rel in entry_points and rel.endswith(".json"):
+            config = json.loads(data)
+            if rel.endswith(".mcp.json"):
+                servers = config.get("mcpServers", {})
+                if (set(config) != {"mcpServers"} or set(servers) != {"zhuguang-history"}
+                        or set(servers["zhuguang-history"]) != {"type","command","args"}):
+                    raise SystemExit("Review changed project MCP configuration before publishing")
+            elif set(config) != {"hooks"}:
+                raise SystemExit("Review changed project hook configuration before publishing")
         if len(data) >= 16 * 1024 ** 2 or b"\0" in data[:2048] or secret.search(data):
             withheld.append(rel)
             continue
@@ -160,14 +189,19 @@ def main():
     desired = {rel: blob_sha(data) for rel, data in payload.items()}
     changed = {rel: sha for rel, sha in desired.items()
                if rel not in remote or remote[rel]["sha"] != sha}
-    removed = sorted(p for p in remote if p not in desired)
+    removed = [] if args.paths else sorted(p for p in remote if p not in desired)
     print(json.dumps(dict(files=len(desired), changed=len(changed), removed=len(removed),
                           withheld=len(withheld), head=head,
                           budgetBytes=sum(len(payload[p]) for p in changed)), indent=1))
     if removed:
         print("REMOVED", removed[:40])
+    if args.paths and withheld:
+        raise SystemExit("A selected file did not pass the source filter")
     if args.push is False:
         print("dry run; pass --push to upload")
+        return
+    if not changed and not removed:
+        print("Already up to date", head)
         return
 
     def upload(rel):
@@ -204,8 +238,10 @@ def main():
         check = call(f"{API}/git/ref/heads/main", token_value=tok)["object"]["sha"]
     if check != new_commit["sha"]:
         raise SystemExit(f"remote main {check} differs from the verified snapshot {new_commit['sha']}")
-    receipt = dict(repo=REPO, main=check, previous=head, files=len(desired), changed=len(changed),
+    receipt = dict(repo=REPO, main=check, previous=head, files=len(remote)+len(desired.keys()-remote.keys())-len(removed), changed=len(changed),
                    removed=removed, withheld=sorted(withheld))
+    if args.paths:
+        receipt["selected"] = sorted(files)
     out = Path(__file__).resolve().parents[2] / "Automation/Evidence/SourcePublish/github-main.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_bytes(json.dumps(receipt, ensure_ascii=False, indent=1).encode())

@@ -1,5 +1,9 @@
 # 逐光 Unreal 游戏工程
 
+检索对方历史后，使用 `read_project_turn(source,time,role,offset)` 分页读取玩家原话或对方公开答复，避免把截断的摘要误作完整约定。
+
+Codex 与个人 Claude 桌面 Code 共用 `Docs/开发交接/当前.md` 顶部有标记的共享交接段。每次换手先读该段并核对工作树；交还时原位写回负责者、关键选择及原因、已验结果和证据路径、待决或失败事项及下一步。对方会用这些事实继续工作，详细原话再查对应的项目对话。
+
 跨端查主开发对话：用 `recall_project_history` 指定来源 `claude`，或在工程根目录运行 `py -3.13 -B -X utf8 Tools/Workflow/opencode/recall.py claude "关键词"`。只检索桌面绑定的「逐光 · 主工程开发」，不含其他聊天。Claude Code 已有原生只读子代理 `project-review`，用于工程验收；美术互审仍走独立作者。
 
 本项目的 Claude 仅指个人账号。当前工作、桌面基线、待验问题和证据入口共用 Docs/开发交接/当前.md；交班时更新同一页。每条项目消息按 ../AGENTS.md 取一次协作者增量；OpenCode 用 get_project_contributor_status。遇到变动再取细项。旧聊天按关键词用 recall_project_history，日志先定位故障行。已有文件片段足以判断时直接使用本轮上下文。
