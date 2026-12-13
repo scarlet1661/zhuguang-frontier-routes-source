@@ -67,7 +67,14 @@ def assemble(v):
             os.link(src,stage/k)
             listing[k]=h
         import player_changes
-        assert len(client['district'])==(12 if player_changes.uses_lcd(v) else 9)
+        from crossing import iteration
+        if iteration(v)>=96:
+            assert set(client['district'])=={'WayfarerCandidate/Content/Paks/pakchunk%d-Windows.%s'%(n,kind)
+                                             for n in range(980 if iteration(v)>=105 else 981 if iteration(v)>=104 else 983 if iteration(v)>=103 else
+                                                            984 if iteration(v)>=99 else 985 if iteration(v)>=97 else 986,996) for kind in ['pak','utoc','ucas']}
+            assert all(listing[k]==h for k,h in client['district'].items())
+        else:
+            assert len(client['district'])==(12 if player_changes.uses_lcd(v) else 9)
         mounts={k:listing[k] for k in (*ref['mounted'],*client['district'])}
         verify(stage,listing)
         src=HERE/'Departure.cs'

@@ -3,7 +3,17 @@ cold build; the client independently recomputes the tile stamp on admission."""
 import hashlib,re
 from isolate import load,OUT
 import flux
+def current_stations(version):
+    return version.startswith("crossing") and int(version[8:])>=93
+
 def field(version):
+    if current_stations(version):
+        if int(version[8:])>=107:return "crossing107"
+        if int(version[8:])>=105:return "crossing105"
+        if int(version[8:])>=101:return "crossing101"
+        if int(version[8:])>=100:return "crossing100"
+        if int(version[8:])>=98:return "crossing98"
+        return 'crossing95' if int(version[8:])>=95 else 'crossing93'
     if version.startswith('crossing') and int(version[8:])>=92:
         return 'crossing92'
     if version.startswith("crossing") and int(version[8:])>=79:
@@ -15,7 +25,12 @@ def coat(s,unit,patch,version):
     meta=load(OUT/('illumination-'+base)/'map.json')
     assert hashlib.sha256(flux.body(s).encode()).hexdigest()==meta['solid'],'new emission requires a new chart'
     assert 'Tilt=FRotator('+','.join(meta['euler'])+')' in s
-    s=patch(s,'struct Batch{',unit('yard_tiles.h')+'\nstruct Batch{')
+    import quay_bank
+    sheet=unit('yard_tiles.h')
+    if quay_bank.full(base):
+        assert meta['code']['quay_bank.py']==hashlib.sha256(unit('quay_bank.py').encode()).hexdigest()
+        sheet=quay_bank.bank(sheet)
+    s=patch(s,'struct Batch{',sheet+'\nstruct Batch{')
     s=patch(s,'void rolled(int32 First){','TArray<int32> Marks;\n    void rolled(int32 First){Marks.Add(First);')
     init="""// A chart must be checked in its entirety before using the first address.
         // If the host and integrator disagree, refuse this chart. Preserve
@@ -59,9 +74,13 @@ def coat(s,unit,patch,version):
     tail=patch(tail,'Returns,TArray<FColor>(),S0.Tangent,false);','Returns,Registers[i],S0.Tangent,false);')
     return head+tail
 
-def install(read,write,unit,patch,version):
+def finish(read,write,unit,patch,version):
     name='WayfarerHangarSigns.cpp'
     write(name,coat(read(name),unit,patch,version))
+
+def install(read,write,unit,patch,version):
+    if not current_stations(version):
+        finish(read,write,unit,patch,version)
     name='WayfarerNearStations.cpp'
     slot='Visible+=V;Contacts+=C;'
     s=patch(read(name),slot,'''int Matched=0,Stale=0;

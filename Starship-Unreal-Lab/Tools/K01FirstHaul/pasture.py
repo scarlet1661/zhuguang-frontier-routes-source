@@ -3,7 +3,7 @@ from pilot import Pilot, Cockpit, sys, now
 
 def visit(t):
     c=t.c
-    t.fresh();t.seat()
+    t.fresh();t.walk(574,-54);t.sit()
     t.press('本港委托')
     print('offers',[b['text'] for b in t.buttons()][:25],flush=True)
     t.press('青禾地表补给')

@@ -15,6 +15,13 @@ def head():
     return src
 
 def body(src):
+    if 'struct Keel : OrbitPier' in src:
+        frame=src[src.index('struct OrbitPier{'):src.index('// Farwatch. A transfer arc')]
+        rail=src[src.index('struct ShipmentArm : OrbitPier'):src.index('// ZG-K01-FIRSTHAUL-LIGHTER-08')]
+        terminals=src[src.index('struct Keel : OrbitPier'):src.index('UPrimitiveComponent* dawn(')]
+        if 'void outboardReceiver(' in src:
+            frame+=src[src.index('struct WFCultivationArc : OrbitPier'):src.index('struct Keel : OrbitPier')]
+        return '#define FIRSTHAUL_SKY\n'+frame+rail+terminals
     return src[src.index('static void radiator(Metal& M)'):src.index('UPrimitiveComponent* relayEquipment(')]
 
 def build(version,dry=True,source=None):
@@ -23,8 +30,17 @@ def build(version,dry=True,source=None):
     rot=re.search(r'Tilt=FRotator\\?\(([-.0-9]+),([-.0-9]+),([-.0-9]+)\)',s)
     assert rot
     main='\nstatic constexpr double QuayEuler[]={'+','.join(rot.groups())+'};\n'
-    text=head()+builder+main+(HERE/'yard_tiles.h').read_text('utf8')+(HERE/'flux_core.inl').read_text('utf8')
-    text=text.replace('#include "ao_bvh.h"',(HERE/'ao_bvh.h').read_text('utf8'))
+    import quay_bank
+    large=quay_bank.full(version)
+    sheet=(HERE/'yard_tiles.h').read_text('utf8')
+    text=head()+builder+main+(quay_bank.bank(sheet) if large else sheet)+(HERE/'flux_core.inl').read_text('utf8')
+    if 'void caissonFrame(' in builder:
+        text=text.replace('1550,57,"RelayEquipment"','1670,57,"RelayEquipment"').replace('1550,2260,297,"Mooring"','1670,2420,297,"Mooring"').replace('2260,3528,49','2420,3528,49')
+    bvh=(HERE/'ao_bvh.h').read_text('utf8')
+    text=quay_bank.modify(text,version).replace('#include "ao_bvh.h"',quay_bank.insolation(bvh) if large else bvh)
+    if 'void outboardReceiver(' in builder:
+        from opposite import survey
+        text=survey(text)
     output=OUT/('illumination-'+version)
     with tempfile.TemporaryDirectory(prefix='ZGFlux-',dir=OUT) as t:
         tmp=Path(t)
@@ -48,10 +64,10 @@ def build(version,dry=True,source=None):
         assert records and all(e['stamp'] for e in records)
         output.mkdir(exist_ok=True)
         png=output/'T_Shade.png'
-        raw=np.fromfile(tmp/'flux.rgb',dtype=np.uint8).reshape(4096,4096,3)
+        raw=np.fromfile(tmp/'flux.rgb',dtype=np.uint8).reshape(8192 if large else 4096,4096,4 if large else 3)
         print('atlas means',raw.mean((0,1)))
-        Image.fromarray(raw,'RGB').save(png,compress_level=2)
+        Image.fromarray(raw).save(png,compress_level=2)
         store(output/'map.json',dict(charts=records,solid=hashlib.sha256(builder.encode()).hexdigest(),euler=rot.groups(),
-             sha256=digest(png),code={k:digest(HERE/k) for k in ('yard_tiles.h','flux_core.inl','flux.py','ao_bvh.h')}))
+             sha256=digest(png),code={k:digest(HERE/k) for k in ('yard_tiles.h','flux_core.inl','flux.py','ao_bvh.h','quay_bank.py')}))
 if __name__=='__main__':
     build(sys.argv[1],('--light' not in sys.argv))

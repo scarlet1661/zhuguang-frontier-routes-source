@@ -184,7 +184,7 @@ class Trip:
         if not underway:c.key('C')
         self.wait(lambda a:not a['dock'] and a['move'],'depart',14)
         start=c.latest['time']
-        for t in (.12,.51,.93,1.2,1.5,1.83,2,3,3.5,4,4.5,5,10,15,20,24,29,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,56,58,61,63,65,68):
+        for t in (.12,.51,.93,1.2,1.5,1.83,2,3,3.5,4,4.5,5,6,7,8,9,10,11,12,13,14,15,16,18,20,24,29,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,56,58,61,63,65,68):
             s=self.wait(lambda a:a['time']-start>=t or a['docking'] or a['dock']==dest,'track outbound',20)
             if s['docking'] or s['dock']==dest:break
             self.photo(prefix+('launch' if t<.18 else 'launch'+str(t).replace('.','-')))

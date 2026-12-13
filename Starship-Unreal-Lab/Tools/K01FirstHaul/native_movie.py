@@ -9,7 +9,9 @@ class NativeMovie:
         self.mix=(path/'render.f32').open('xb')
         self.raw=path/'frames.mp4'
         self.encoded=path/'continuous.mp4'
-        self.blocks=queue.Queue(22)
+        # A long engine-load frame may require many identical samples in
+        # the final stream. Keep draining the readback while NVENC catches up.
+        self.blocks=queue.Queue(72)
         self.task=threading.Thread(target=self.worker,daemon=True);self.task.start()
     def put_frame(self,f):
         if self.issue:raise RuntimeError(self.issue)

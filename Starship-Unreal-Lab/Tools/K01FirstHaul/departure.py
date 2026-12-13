@@ -34,6 +34,11 @@ def sail(build,tag,src,args):
         assert a['sit'] and a['slot']==witness['slots'] and a['dock']=='haven'
         if 'outside' in args:c.key('V');t.pause(1.04)
         t.mark('ready')
+        if 'drydock' in args:
+            for key in ('wideLock','shuttle','track','ground','walk','shelf','crosswalk','portico','doorpost','corridor'):
+                assert c.action('overview',key)['ack']=='overview'
+                t.pause(.63);t.mark(key.lower())
+            c.action('overview','pilot');t.pause(.6)
         if 'service' in args:
             for key in ('west','plaza','harbour','loft','east','under'):
                 assert c.action('overview',key)['ack']=='overview'
@@ -42,7 +47,7 @@ def sail(build,tag,src,args):
         c.key('C')
         s=t.wait(lambda x:x['move'] and not x['dock'],'leave',16)
         start=s['time']
-        for delta in (.68,1.3,2,3,4,5,5.5,6,6.5,7,7.5,8,8.5,9,9.5,10,10.5,11,11.5,12,12.3,12.6,13,13.2,13.45,14,15,16):
+        for delta in (.68,1.3,2,3,4,5,5.5,6,6.5,7,7.5,8,8.5,9,9.5,10,10.5,11,11.5,12,12.3,12.6,13,13.2,13.45,14,14.5,15,15.5,16,16.6,17,18):
             t.wait(lambda x:x['time']>=start+delta,'flight',8)
             t.mark('d'+str(delta).replace('.','-'))
         end=t.mark('cruising',False)

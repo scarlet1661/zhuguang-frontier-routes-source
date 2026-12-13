@@ -29,6 +29,7 @@ class Pilot(Trip):
         c.key('E')
         self.wait(lambda a:a['sit'],'sit')
         self.pause(1.18)
+        self.seat_pitch=self.c.action("state")["pitch"]
         self.mark('seat' if 'seat' not in self.record else 'reseat-'+str(len(self.record)))
     def tour(self):
         self.face(48,-23,.78);self.pause(.86);self.mark('table')
@@ -110,6 +111,11 @@ class Pilot(Trip):
         c=self.c
         self.fresh()
         self.tour()
+        self.face(-31,-2,.78)
+        self.pause(.65)
+        self.mark("window-side")
+        self.face(0,self.seat_pitch,.85)
+        self.pause(.58)
         self.press("本港委托")
         self.pause(.75)
         a=self.mark("jobs")
@@ -133,7 +139,15 @@ class Pilot(Trip):
         paid=self.mark("paid")
         assert paid['slot']==self.volume and paid['pending']==12
         self.bill(paid)
-        self.pause(2.8)
+        if any(w['on'] and w['text']=='预览下一趟' for w in paid['menu']):
+            self.pause(1.27)
+            self.press('预览下一趟',.36)
+            review=self.mark('return-board')
+            assert review['busy'] and review['credits']==paid['credits'] and review['data']['serial']==paid['data']['serial']
+            assert not any(w['on'] and w['text'].startswith(('接取委托','一键装货','查看新订单')) for w in review['menu'])
+            self.bill(review)
+            self.pause(3.23)
+        else:self.pause(2.8)
         self.press('航行')
         self.c.key("V");self.pause(1.36)
         self.mark('outer-return')
@@ -179,8 +193,9 @@ class FlightJournal(Pilot):
     """Look between the two instruments during cruise only. Keep the entire approach in view."""
     def photo(self,name):
         super().photo(name)
-        looks={'launch15':(-32,-18,.90),'launch20':(0,-21,.88),
-               'launch24':(28,-17,.88),'launch29':(0,0,.95)}
+        if not name.startswith('launch'):return
+        looks={'launch18':(-32,-18,.90),'launch20':(0,-21,.88),
+               'launch24':(28,-17,.88),'launch29':(0,self.seat_pitch,.95)}
         if name in looks:
             assert self.c.latest['qPhase']=='cruise'
             self.face(*looks[name])

@@ -15,7 +15,10 @@ PCM=65536
 START=1<<20
 VID=START+AFR*PCM
 PIX=1920*1080*4
-SIZE=VID+VFR*(PIX+64)
+def capture_layout(build):
+    count=build.get('videoSlots',VFR)
+    if not build['observer'] or count not in (9,48):raise ValueError('unexpected capture layout')
+    return count,VID+count*(PIX+64)
 S=struct.Struct('<IIII d')
 def ident(v):
     if not re.fullmatch('[a-z0-9-]{1,48}',v):raise ValueError(v)
@@ -88,7 +91,8 @@ class Cockpit:
         self.start=now()
         self.perf=perf
         self.live=live
-        self.vm=mmap.mmap(-1,SIZE,tagname=(u:='{'+str(uuid.uuid4()).upper()+'}'))
+        self.vcap,cap_bytes=capture_layout(load(paths(v)[0]/'inputs.json'))
+        self.vm=mmap.mmap(-1,cap_bytes,tagname=(u:='{'+str(uuid.uuid4()).upper()+'}'))
         self.uid=u
         put(self.vm,0,0x4B303146);put(self.vm,36,hz);put(self.vm,76,int(perf))
         self.cont=contextlib.ExitStack()
@@ -239,9 +243,9 @@ class Cockpit:
                     self.on_pcm(d,channels,rate,stamp)
                     aFrames=j
                 count=read_u(b,4)
-                if count-vFrames>=VFR:self.vskip+=count-vFrames-VFR+1;vFrames=count-VFR+1
+                if count-vFrames>=self.vcap:self.vskip+=count-vFrames-self.vcap+1;vFrames=count-self.vcap+1
                 for j in range(vFrames+1,count+1):
-                    at=VID+(j%VFR)*(PIX+64)
+                    at=VID+(j%self.vcap)*(PIX+64)
                     tag,w,h,fmt,stamp=S.unpack_from(b,at)
                     if tag!=j:raise RuntimeError('video overrun')
                     state,stored,x,flags,when=struct.unpack_from('<IifId',b,at+24)
@@ -286,7 +290,7 @@ class Cockpit:
                 store(self.target/'samples.json',self.metrics)
                 if self.stamps:np.save(self.target/'frameclock.npy',np.array(self.stamps))
                 diagnostics=dict(pid=self.pid,normalWindowChecks=self.guardCount,exit=self.p.returncode,
-                    origin=struct.unpack_from('<d',self.vm,24)[0],videoFrames=read_u(self.vm,4),skipped=self.vskip,
+                    origin=struct.unpack_from('<d',self.vm,24)[0],videoFrames=read_u(self.vm,4),skipped=self.vskip,videoSlots=self.vcap,
                     lastLayout=[read_u(self.vm,i) for i in range(40,64,4)],mixerFrames=self.pcmFrames,
                     rate=self.rate,channels=self.channels,peak=self.audioPeak,exception=self.exception)
                 store(self.target/'end.json',diagnostics);print(diagnostics,flush=True)

@@ -7,6 +7,7 @@ from dock_finish import printwork
 def inputs(base):
     folder=OUT/('illumination-'+base)
     paths=('flux_cook.py','yard_tiles.h','absorption.inl','quay_windows.inl','plating_editor.py','quay_cook.py','kiln.py','dock_finish.py')
+    if base.startswith('crossing') and int(base[8:])>=107:paths+=('collector.inl',)
     material={k:digest(HERE/k) for k in paths}
     data=load(folder/'map.json')
     assert data['sha256']==digest(folder/'T_Shade.png')
@@ -56,6 +57,8 @@ used=params''')
     emission=glass.read_text('utf8').replace('return glow+addition;',"""
 float3 spot=Pool.g*Pool.g*float3(3.75,1.97,.73)+Pool.b*Pool.b*float3(.87,1.86,2.44);
 return glow+addition*lerp(.35,1.,Pool.r)+Finish.rgb*spot;""")
+    if base.startswith('crossing') and int(base[8:])>=107:
+        emission=(HERE/'collector.inl').read_text('utf8')+'\n'+emission
     glass.write_text(emission,'utf8')
     setup.write_text(text,'utf8')
     return setup

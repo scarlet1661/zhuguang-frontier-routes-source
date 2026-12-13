@@ -6,7 +6,6 @@ after every blob is uploaded.
 """
 import argparse
 import base64
-import concurrent.futures as futures
 import hashlib
 import json
 import os
@@ -60,6 +59,9 @@ def allowed(path):
                 and any(name == fn and re.fullmatch("candidate-firsthaul-" + stem + r"-[0-9]{2}", a[4])
                         for stem, fn in (("yard", "yard.inl"), ("uplink", "relay_work.inl"),
                                          ("lighter", "lighter.inl"), ("aquifer", "glasshouse.inl"))))
+        # Source of the oblique dry dock, read by the station generator.
+        unit = unit or a[3:] == ["ART-SHIP-K01-interior-detail-v1",
+                                 "candidate-firsthaul-dawn-11", "dawn.inl"]
         return ((unit or ext in ("py", "gd", "ps1", "js", "cs", "cpp", "h", "sh"))
                 and not any(x.lower() in skip for x in a[2:]) and not unsafe.search(name))
     if len(a) < 2 or a[0] not in bases or any(x.lower() in skip for x in a) or unsafe.search(name):
@@ -140,11 +142,42 @@ def call(url, body=None, method=None, token_value=None, tries=4):
                 return json.loads(r.read() or b"null")
         except urllib.error.HTTPError as e:
             detail = e.read().decode("utf8", "replace")[:400]
-            if e.code in (403, 429, 500, 502, 503) and attempt + 1 < tries:
+            if e.code == 429 or (e.code == 403 and (
+                    'rate limit' in detail.lower() or e.headers.get("Retry-After")
+                    or e.headers.get("X-RateLimit-Remaining") == "0")):
+                retry = int(e.headers.get("Retry-After") or 60)
+                if e.headers.get("X-RateLimit-Remaining") == "0":
+                    retry = max(retry, int(e.headers.get("X-RateLimit-Reset") or 0) - int(time.time()) + 1)
+                if attempt + 1 == tries:
+                    raise SystemExit(f"GitHub rate limit, wait at least {retry} seconds")
+                time.sleep(max(retry, 60 * 2 ** attempt))
+                continue
+            if e.code in (500, 502, 503) and attempt + 1 < tries:
                 time.sleep(2 + 3 * attempt)
                 continue
             raise SystemExit(f"HTTP {e.code} {url} {detail}")
     raise SystemExit("gave up on " + url)
+
+
+def build_entries(changed, payload, upload):
+    # Keep a normal source checkpoint in one Git tree request. Decoding UTF-8
+    # without newline conversion preserves CRLF and BOM in the resulting blobs.
+    paths = sorted(changed)
+    total = sum(len(payload[p]) for p in paths)
+    if total <= 4 * 1024**2 and len(paths) <= 2000:
+        try:
+            rows = [{"path": p, "mode": "100644", "type": "blob",
+                     "content": payload[p].decode("utf8")} for p in paths]
+            if len(json.dumps(rows)) <= 6 * 1024**2:
+                return rows
+        except UnicodeDecodeError:
+            pass  # Non-UTF8 source requires a byte-preserving Git blob.
+    for done, rel in enumerate(paths, 1):
+        upload(rel)
+        if done % 25 == 0:
+            print("uploaded", done, "/", len(paths), flush=True)
+    return [{"path": p, "mode": "100644", "type": "blob", "sha": changed[p]}
+            for p in paths]
 
 
 def main():
@@ -217,18 +250,16 @@ def main():
             raise SystemExit("blob mismatch " + rel)
         return rel
 
-    done = 0
-    with futures.ThreadPoolExecutor(max_workers=8) as pool:
-        for rel in pool.map(upload, sorted(changed)):
-            done += 1
-            if done % 25 == 0:
-                print("uploaded", done, "/", len(changed), flush=True)
-
-    entries = [{"path": rel, "mode": "100644", "type": "blob", "sha": desired[rel]}
-               for rel in sorted(changed)]
+    entries = build_entries(changed, payload, upload)
     entries += [{"path": p, "mode": "100644", "type": "blob", "sha": None} for p in removed]
     new_tree = call(f"{API}/git/trees", {"base_tree": commit["commit"]["tree"]["sha"],
                                          "tree": entries}, method="POST", token_value=tok)
+    check_tree = call(f"{API}/git/trees/{new_tree['sha']}?recursive=1", token_value=tok)
+    observed = {e['path']: e['sha'] for e in check_tree['tree'] if e['type'] == 'blob'}
+    expected = {p: e['sha'] for p, e in remote.items() if p not in removed}
+    expected.update(changed)
+    if check_tree.get('truncated') or observed != expected:
+        raise SystemExit("New tree did not match source hashes; main unchanged")
     new_commit = call(f"{API}/git/commits",
                       {"message": args.message, "tree": new_tree["sha"], "parents": [head]},
                       method="POST", token_value=tok)

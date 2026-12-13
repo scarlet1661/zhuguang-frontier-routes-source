@@ -26,7 +26,8 @@ STRESSTEST=('weight56','weight61')
 TIMINGS=('pulse50','silent58','gate59','scope60')
 def assemble(version,twin,check):
     if not re.fullmatch('[a-z0-9-]+',version):raise ValueError(version)
-    if version in ('orbit66','orbit67','survey68') and not twin:raise ValueError('study build only')
+    study={'meter119':'crossing119','meter121':'crossing121','meter122':'crossing122','meter123':'crossing123'}
+    if (version in ('orbit66','orbit67','survey68') or version in study) and not twin:raise ValueError('study build only')
     target=OUT/(version+('-fixture' if twin else '-play'))
     archive=target/'selection'
     archive.mkdir(exist_ok=True,parents=True)
@@ -45,7 +46,13 @@ def assemble(version,twin,check):
     def unit(n):return (HERE/n).read_text('utf-8-sig')
     if version!='original':
         import player_changes
-        player_changes.apply(read,write,unit,patch,version)
+        player_changes.apply(read,write,unit,patch,study.get(version,version))
+        if version in study:
+            # Capture-only comparison. Restore the former fixed 76-degree field
+            # through the same eye. The person in the chair can still look around.
+            k='WayfarerCharacter.cpp'
+            s=patch(read(k),'Seated&&!HasVesselSeat()?96.f:76.f','76.f')
+            write(k,patch(s,'float(76.+20.*Sit)','float(76.+0.*Sit)'))
         if version=='survey68':
             h=read('WayfarerHangarSigns.cpp')
             at='        if(!Room)return false;'
@@ -76,6 +83,10 @@ def assemble(version,twin,check):
     from crossing import iteration
     packed={k:h for k,(p,h) in district.containers(version=version,veil=iteration(version)>=75,readout=player_changes.uses_lcd(version),slip=player_changes.ink_stage(version),gate=player_changes.gate_stage(version),sill=player_changes.enameled(version),plating=player_changes.plated(version)).items()} if version!='original' else {}
     playing={k:digest(p) for k,p in src.items()}
+    if version in study:
+        base=load(OUT/(study[version]+'-fixture/inputs.json'))
+        assert base['district']==packed and set(base['playerInputs'])==set(playing)
+        assert [Path(k).name for k in playing if playing[k]!=base['playerInputs'][k]]==['WayfarerCharacter.cpp']
     if twin:
         runtime=read('WayfarerRuntime.cpp')
         runtime=patch(runtime,'namespace WFEntry\n{','namespace FirstHaulObserver {void Early();}\nnamespace WFEntry\n{')
@@ -87,7 +98,10 @@ def assemble(version,twin,check):
             sound=patch(sound,'Mixer->push(X,One);','Mixer->push(X,One);if(X.Power>0)for(int32 b=0;b<13;b++)if(One&(1u<<b))FirstHaulObserver::Events[b]++;')
             write('WayfarerGameRuntime.cpp',sound)
         hud=read('WayfarerClientHUD.cpp')
-        hud=patch(hud,'using namespace WFData;\nnamespace\n{',unit('stage_recorder.inl')+'\nusing namespace WFData;\nnamespace\n{')
+        recorder=unit('stage_recorder.inl')
+        video_slots=48 if iteration(version)>=122 else 9
+        if video_slots!=9:recorder=patch(recorder,'int32 VFrames=9,',f'int32 VFrames={video_slots},')
+        hud=patch(hud,'using namespace WFData;\nnamespace\n{',recorder+'\nusing namespace WFData;\nnamespace\n{')
         hud=patch(hud,'    virtual void Tick(const FGeometry& Geometry,double Time,float Delta) override{'.strip(),
                   unit('stage_input.inl')+'\n    virtual void Tick(const FGeometry& Geometry,double Time,float Delta) override{')
         hud=patch(hud,'SCompoundWidget::Tick(Geometry,Time,Delta);AdvanceDeparture();','SCompoundWidget::Tick(Geometry,Time,Delta);AdvanceDeparture();ObserveHaul(Delta);')
@@ -127,7 +141,11 @@ def assemble(version,twin,check):
         if version in TIMINGS:
             import first_cost
             hud=first_cost.tick(read,write,hud,patch)
-        if version in ('thread38','sample43')+TIMINGS:
+        if version in ('crossing116','crossing117','meter122','meter123'):
+            import switch_cost
+            hud=switch_cost.monitor(read,write,hud,patch)
+            if version in ('meter122','meter123'):hud=switch_cost.admission(read,write,hud,patch)
+        if version in ('thread38','sample43','crossing116','crossing117','meter122','meter123')+TIMINGS:
             hud=patch(hud,'    Map Packet=Make({','''    Map Packet=Make({
         {"gameMs",double(FPlatformTime::ToMilliseconds(GGameThreadTime))},
         {"waitMs",double(FPlatformTime::ToMilliseconds(GGameThreadWaitTime))},
@@ -149,7 +167,7 @@ def assemble(version,twin,check):
             print('verified cached',target.name,result['sha256']);return
     result=build_perf_exe(LAB,extra.pop('WayfarerRuntime/Private/HelmInstallAudit.inl'),ENGINE,
         TEMP/'WayfarerPackaging/20261031-182805-0c5b8b53',TEMP/'ZGHelmPerfProbe',target,dry_run=check,extra=extra)
-    if not check:store(control,dict(version=version,observer=twin,returnLight=('vent' if version!='original' else ''),zones=ZONES,district=packed,gameSourceHash=fingerprint,inputs=selected,playerInputs=playing,exe=result['sha256']))
+    if not check:store(control,dict(version=version,observer=twin,videoSlots=video_slots if twin else 0,returnLight=('vent' if version!='original' else ''),zones=ZONES,district=packed,gameSourceHash=fingerprint,inputs=selected,playerInputs=playing,exe=result['sha256']))
     print(version,'lab' if twin else 'player',len(selected),fingerprint,result.get('sha256','dry-run'))
 if __name__=='__main__':
     assert __debug__

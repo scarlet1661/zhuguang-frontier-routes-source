@@ -1,5 +1,6 @@
 """One continuous player's route. Build on the last verified source set."""
 def iteration(version):
+    if version in ('meter119','meter121','meter122','meter123'):return int(version[5:])  # registered observer-only comparison, with the old lens
     return int(version[8:]) if version.startswith('crossing') and version[8:].isdecimal() else 0
 
 def install(read,write,unit,patch,version):
@@ -105,3 +106,133 @@ def install(read,write,unit,patch,version):
     if iteration(version)>=92:
         import home_scene
         home_scene.install(read,write,unit,patch,version)
+    if iteration(version)>=93:
+        import horizon
+        horizon.install(read,write,unit,patch,version)
+    if iteration(version)>=94:
+        import concourse
+        concourse.install(read,write,unit,patch,version)
+    if iteration(version)>=96:
+        import dispatch
+        dispatch.install(read,write,unit,patch,version)
+    if iteration(version)>=96:
+        import port_dispatch
+        port_dispatch.install(read,write,unit,patch,version)
+    if iteration(version)>=97:
+        import sliphouse
+        sliphouse.install(read,write,unit,patch,version)
+    if iteration(version)>=97:
+        import billbook
+        billbook.install(read,write,unit,patch,version)
+    if iteration(version)>=98:
+        import gantry_view
+        gantry_view.install(read,write,unit,patch,version)
+    if iteration(version)>=99:
+        import carrier
+        carrier.install(read,write,unit,patch,version)
+    if iteration(version)>=99:
+        import apron_service
+        apron_service.install(read,write,unit,patch,version)
+    if iteration(version)>=100:
+        import footrail
+        footrail.install(read,write,unit,patch,version)
+    if iteration(version)>=101:
+        import outer_gate
+        outer_gate.install(read,write,unit,patch,version)
+    if iteration(version)>=101:
+        import eye_box
+        eye_box.install(read,write,unit,patch,version)
+    if iteration(version)>=102:
+        import compass
+        compass.install(read,write,unit,patch,version)
+    if iteration(version)>=103:
+        import case_upgrade
+        case_upgrade.install(read,write,unit,patch,version)
+    if iteration(version)>=104:
+        import wardrobe
+        wardrobe.install(read,write,unit,patch,version)
+    if iteration(version)>=105:
+        import foredeck
+        foredeck.install(read,write,unit,patch,version)
+    if iteration(version)>=106:
+        import enroute
+        enroute.install(read,write,unit,patch,version)
+    if iteration(version)>=106:
+        import soundmark
+        soundmark.install(read,write,unit,patch,version)
+    if iteration(version)>=108:
+        import tide
+        tide.install(read,write,unit,patch,version)
+    if iteration(version)>=109:
+        import ferryman
+        ferryman.install(read,write,unit,patch,version)
+    if iteration(version)>=110:
+        import work_sheds
+        work_sheds.install(read,write,unit,patch,version)
+    if iteration(version)>=111:
+        import pierworks
+        pierworks.install(read,write,unit,patch,version)
+    if iteration(version)>=112:
+        import shore_leave
+        shore_leave.install(read,write,unit,patch,version)
+    if iteration(version)>=113:
+        import billboard
+        billboard.install(read,write,unit,patch,version)
+    if iteration(version)>=114:
+        import flared_port
+        flared_port.install(read,write,unit,patch,version)
+    if iteration(version)>=114:
+        import port_sheets
+        port_sheets.install(read,write,unit,patch,version)
+    if iteration(version)>=115:
+        import parcel
+        parcel.install(read,write,unit,patch,version)
+    if iteration(version)>=117:
+        import manifest_link
+        manifest_link.install(read,write,unit,patch,version)
+    if iteration(version)>=117:
+        import wing_watch
+        wing_watch.install(read,write,unit,patch,version)
+    if iteration(version)>=118:
+        import counter_offer
+        counter_offer.install(read,write,unit,patch,version)
+    if iteration(version)>=118:
+        import approach_read
+        approach_read.install(read,write,unit,patch,version)
+    if iteration(version)>=119:
+        import split_ticket
+        split_ticket.install(read,write,unit,patch,version)
+    if iteration(version)>=120:
+        import arrival_mix
+        arrival_mix.install(read,write,unit,patch,version)
+    if iteration(version)>=121:
+        import range_line
+        range_line.install(read,write,unit,patch,version)
+    if iteration(version)>=122:
+        # The last second has no orbital forecast. Continue into the harbour.
+        name='WayfarerInstrument225.h'
+        hot='if(Staged && Near && S.ModeId==TEXT("cruise"))Mode=TEXT("进港");'
+        write(name,patch(read(name),hot,hot+'''
+        if(Staged && S.ModeId==TEXT("orbital_approach") && S.ApproachLeadSpeed<0. &&
+           S.Eta>=0. && S.Eta<=1. && S.Phase==TEXT("orbital_arrive"))
+            Mode=TEXT("进港");'''))
+
+    if iteration(version)>=123:
+        bind_bins(read,write,unit,patch)
+
+def bind_bins(read,write,unit,patch):
+    f='WayfarerHangarSigns.cpp'
+    start='        FProcMeshSection Original=MoveTemp(Whole);'
+    write(f,patch(read(f),start,unit('district_cells.inl')+'\n'+start))
+
+# Snapshot copy shared by the main glass, outboard instruments and readback.
+    f='WayfarerInterface225.cpp'
+    marker='if(R.ModeId==TEXT("interstellar_exit"))R.Mode=TEXT("跃迁退出");'
+    write(f,patch(read(f),marker,marker+'''
+    if (R.FreightStrip && R.Auto && R.DynamicVisible && !R.Docked) {
+        if (R.ModeId==TEXT("orbital_approach") && R.Phase==TEXT("orbital_arrive") && R.Eta>=0.) {
+            if (R.ApproachLeadSpeed>=0.) R.Mode=TEXT("减速进近");
+            else if (R.Eta<=1.) R.Mode=TEXT("进港");
+        } else if (R.ModeId==TEXT("cruise") && R.Segment==TEXT("approach") &&
+                   R.Guide.Valid && R.Guide.Kind==TEXT("berth") && R.Eta<0.) R.Mode=TEXT("进港");
+    }'''))

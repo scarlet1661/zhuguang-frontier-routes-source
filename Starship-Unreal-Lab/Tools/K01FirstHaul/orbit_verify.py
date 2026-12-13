@@ -30,7 +30,7 @@ def cpp():
     h+=a[a.index('using V2=FVector2D;'):a.index('    UProceduralMeshComponent* mount(')]+'};\n'
     return h
 
-def compile_dump(body):
+def compile_dump(body,optimize=False,*,seconds=45):
     with tempfile.TemporaryDirectory(prefix='ZG-Aperture-') as tmp:
         tmp=Path(tmp).resolve()
         env=dict(os.environ)
@@ -39,9 +39,9 @@ def compile_dump(body):
         cl=VS/'bin/Hostx64/x64/cl.exe'
         env['PATH']=str(cl.parent)+';'+env['PATH']
         (tmp/'check.cpp').write_text(cpp()+body,'utf8')
-        for cmd in ([cl,'/nologo','/std:c++20','/Od','/EHsc','/utf-8','check.cpp','/Fe:measure.exe'],
+        for cmd in ([cl,'/nologo','/std:c++20','/O2' if optimize else '/Od','/EHsc','/utf-8','check.cpp','/Fe:measure.exe'],
                    [tmp/'measure.exe']):
-            p=subprocess.run(cmd,cwd=tmp,creationflags=subprocess.CREATE_NO_WINDOW,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=45)
+            p=subprocess.run(cmd,cwd=tmp,creationflags=subprocess.CREATE_NO_WINDOW,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=seconds)
             if p.returncode:raise RuntimeError(p.stdout.decode('utf8','replace')[-2700:])
         return (tmp/'scan.bin').read_bytes()
 

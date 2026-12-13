@@ -1,0 +1,47 @@
+float3 p=Loc.xyz+Pivot;
+float3 a=ddx(p), b=ddy(p);
+float3 orient=abs(cross(a,b));
+float3 view=orient/max(.00000001,max(orient.x,max(orient.y,orient.z)));
+float3 w=smoothstep(.37,1.,view);
+w*=w;
+float3 total=0;
+float3 delta=0;
+float valid=0;
+float specular=0;
+float grain=0;
+float3 zx=p.z>81.?float3(0.,0.,13./12.):float3(2560.,0.,.625);
+float3 xy=p.y>0.?float3(0.,2496.,5./3.):float3(0.,1536.,5./3.);
+float3 yz=p.x>0.?float3(0.,3456.,10./9.):float3(2048.,3456.,10./9.);
+[unroll]for(int i=0;i<3;i++)
+{
+    float3 u=(i==0)?float3(0,1,0):float3(1,0,0);
+    float3 v=(i==2)?float3(0,-1,0):float3(0,0,-1);
+    float2 offset=(i==0)?float2(704,416):((i==1)?float2(1224,416):float2(1224,704));
+    float3 map=(i==0)?yz:((i==1)?xy:zx);
+    float2 x=float2(dot(p,u),dot(p,v));
+    float2 cmx=float2(dot(a,u),dot(a,v)), cmy=float2(dot(b,u),dot(b,v));
+    float2 dx=cmx*(map.z/4096.),dy=cmy*(map.z/4096.);
+    float2 uv=((x+offset)*map.z+map.xy)/4096.;
+    float4 stamp=Texture2DSampleGrad(Die,DieSampler,uv,dx,dy);
+    float4 paint=Texture2DSampleGrad(Pigment,PigmentSampler,uv,dx,dy);
+    float3 micro=Texture2DSampleGrad(Peel,PeelSampler,x*.01162,cmx*.01162,cmy*.01162).rgb-.5;
+    float surface=(i==0)?abs(p.x):((i==1)?abs(p.y):(p.z>81.?p.z:-p.z));
+    float difference=abs(stamp.z*(255./.192)-64.-surface);
+    float weight=stamp.a*(1.-smoothstep(14.,54.,difference))*w[i];
+    valid+=weight;
+    total+=weight*paint.rgb;
+    specular+=weight*paint.a;
+    float2 emboss=(stamp.rg-.502)*.74+micro.yz*.129;
+    delta+=weight*(u*emboss.x+v*emboss.y);
+    grain+=weight*micro.x;
+}
+float fade=max(dot(w,float3(1,1,1)),.0001);
+float blank=max(0.,fade-valid);
+float3 albedo=(total+blank*Base)/fade;
+float brush=(specular+blank*Sheen)/fade;
+float scratch=grain/fade;
+float metal=1.-smoothstep(.19,.314,brush);
+Substrate=lerp(.095,.83,metal);
+Gloss=clamp(brush+.181*metal+scratch*.13,.226,.86);
+Mill=delta/fade;
+return pow(max(.016,albedo),2.24)*(.89+.056*scratch);

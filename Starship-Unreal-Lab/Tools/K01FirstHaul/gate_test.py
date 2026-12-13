@@ -40,6 +40,12 @@ int main(){
     Metal M;track(M,1);emit(M);
     return fclose(outFile);
 }"""
+    from crossing import iteration
+    if iteration(v)>=94:
+        inputs.append(HERE/'portlight.inl')
+        k=code.index('            M.place({4765,0,0}')
+        code=code[:k]+'            TerminalLight screen(M);screen.build(side,true);\n'+code[code.index('            emit(M);',k):]
+        code=code.replace('int main(){',inputs[-1].read_text('utf8')+'\nint main(){')
     buf=io.BytesIO(compile_dump(code))
     panels={}
     for name in ('p','s'):
@@ -63,6 +69,13 @@ int main(){
     checks['outboard_cm']=float(100.*(ext[:,:,0].min()-48.65)) if ext[:,:,0].min()>48.65 else None
     checks['portToStarboard_cm']=float((panels['s-moving'][:,:,1].min()-panels['p-moving'][:,:,1].max())*100.)
     passed=all(t['singular']==0 for t in results.values()) and all(q['count']==0 for q in checks.values() if type(q)==dict) and min(checks['portToStarboard_cm'],checks['inboard_cm'])>0.
+    if iteration(v)>=94:
+        for side in ('p','s'):
+            lo=panels[side+'-moving'].min((0,1));hi=panels[side+'-moving'].max((0,1))
+            # Continuous translation preserves X and Z. Both leaves part
+            # outwards before stowing completely outside the 28 m clear lane.
+            passed=passed and bool(lo[0]>47.38 and hi[0]<48.65 and lo[2]>-1.63 and hi[2]<14.30
+                 and np.max(np.abs(panels[side+'-moving'][:,:,1]))+14.20<28.21)
     return dict(source={p.name:digest(p) for p in inputs},items=results,checks=checks,passed=passed)
 if __name__=='__main__':
     r=audit(sys.argv[1])

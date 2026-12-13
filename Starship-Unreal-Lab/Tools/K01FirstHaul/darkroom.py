@@ -21,14 +21,14 @@ def source_set(version):
         raise LightReady
     # This is an editor-only light bake. Any real build must validate the result
     # against a fresh unaltered source set before allowing a package to be cooked.
-    original=irradiance.install
+    original=irradiance.finish
     try:
-        irradiance.install=capture
+        irradiance.finish=capture
         player_changes.apply(read,write,unit,assemble.patch,version)
     except LightReady:
         return cache['WayfarerHangarSigns.cpp']
     finally:
-        irradiance.install=original
+        irradiance.finish=original
     raise ValueError('no station geometry selected')
 if __name__=='__main__':
     v=sys.argv[1]

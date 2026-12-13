@@ -9,7 +9,8 @@ class Room(Trip):
                 self.pause(.226);self.photo('to-rack-%d'%k)
         if name=='returning':
             for k in range(6):
-                self.pause(.37);self.photo('to-park-%d'%k)
+                self.pause(.37)
+                self.photo(('crop-' if self.route=='meadow_return' else '')+'to-park-%d'%k)
         return s
 if __name__=='__main__':
     version,tag=sys.argv[1:]

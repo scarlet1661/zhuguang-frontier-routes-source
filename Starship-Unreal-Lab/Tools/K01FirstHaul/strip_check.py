@@ -7,6 +7,16 @@ from edition import clean_name
 
 KEYS=['launch'+str(t) for t in (*range(44,55),56,58,61)]+['berth3','berth7']
 
+def strip_layout(manifest):
+    # The compass assembly moved the guide into the tray above the E2
+    # readout. Identify it by the actual mounted plate, never by a match
+    # search in the footage. Both read paths use the same origin margin.
+    if manifest['mounts'].get('WayfarerCandidate/Content/Paks/pakchunk993-Windows.ucas') in (
+            'c3b0cbf2d5232d3f71de6cadcefdf7be2ceb4e3a9fb9ddab4eb775bae2b459b9',
+            'aee4a89cd7d0281d4b8e558bdcd9bf3d1a32d24b73011a200b7b1b9ad94db20c'):
+        return 504,732,646,12
+    return 300,1000,940,16
+
 def read_strip(name):
     folder=OUT/'tests'/clean_name(name)
     begin=load(folder/'start.json')
@@ -14,6 +24,7 @@ def read_strip(name):
     assert load(folder/'end.json')['exit']==0
     shots={v['photo']:v for v in load(folder/'events.json') if v.get('photo') in KEYS}
     if set(shots)!=set(KEYS):raise ValueError((name,'missing',set(KEYS)-set(shots)))
+    x0,y0,width,height=strip_layout(begin)
     answer={}
     for key in KEYS:
         shot=folder/(key+'.png')
@@ -22,13 +33,13 @@ def read_strip(name):
             assert image.size==(1920,1080)
             # The lit band is cyan. Count it on its own row, excluding the
             # bearing ticks and the text. Sampling a band tolerates subpixel jitter.
-            v=np.asarray(image.convert('RGB').crop((300,1002,1240,1015)),dtype=np.int16)
+            v=np.asarray(image.convert('RGB').crop((x0,y0+2,x0+width,y0+height-1)),dtype=np.int16)
             mask=(v[:,:,2]-v[:,:,0]>42)&(v[:,:,1]>108)
             row=int(mask.sum(axis=1).argmax())
             indices=np.flatnonzero(mask[row])
             if not len(indices) or not 20<=indices[0]<42:raise ValueError((key,'strip not visible'))
-            answer[key]=dict(width=int(len(indices)),start=int(indices[0])+300,
-                             y=row+1002,sha256=shots[key]['hash'])
+            answer[key]=dict(width=int(len(indices)),start=int(indices[0])+x0,
+                             y=row+y0+2,sha256=shots[key]['hash'])
     return answer
 
 def film(tag):
@@ -41,10 +52,11 @@ def film(tag):
     first=next(a['time'] for a in samples if a['move'] and not a['dock'])
     gate=next(a['time'] for a in samples if a['time']>first and a['qPhase']=='inactive' and a['time']>first+47 and a['move'])
     at=gate-capture['clockStart']-3.
+    x0,y0,width,height=strip_layout(load(r/'start.json'))
     raw=subprocess.check_output(['ffmpeg','-v','error','-nostdin','-ss',f'{at:.6f}','-i',str(clip),
-        '-vf','crop=940:16:300:1000','-frames:v','180','-pix_fmt','rgb24','-f','rawvideo','pipe:1'],
+        '-vf',f'crop={width}:{height}:{x0}:{y0}','-frames:v','180','-pix_fmt','rgb24','-f','rawvideo','pipe:1'],
         creationflags=subprocess.CREATE_NO_WINDOW,timeout=60)
-    data=np.frombuffer(raw,np.uint8).reshape(180,16,940,3).astype('int16')
+    data=np.frombuffer(raw,np.uint8).reshape(180,height,width,3).astype('int16')
     active=((data[:,:,:,2]-data[:,:,:,0]>32)&(data[:,:,:,1]>101))
     # Two lit rows suppress compression noise. Bridge graduation cutouts
     # within the bar, but don't attach a one-column tick to its leading edge.

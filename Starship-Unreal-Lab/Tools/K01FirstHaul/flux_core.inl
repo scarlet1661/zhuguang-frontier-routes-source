@@ -38,6 +38,9 @@ static std::vector<Face> faces,lights;
 static long long pixels=0;
 static void insert(const Metal& mesh,int group,int first,int end,int density,const char* name){
     Frame f(group==1);
+    // The two terminals never share a light field; keep the gap larger
+    // than both structures and the finite trace radius combined.
+    if(group>=2)f.offset=f.offset+V3(5500.,0.,0.);
     QuayTiles book(first,end,density);
     long long started=pixels;
     for(int k=0;k<Count;k++){
@@ -69,11 +72,25 @@ static bool trace();
 int main(int argc,char** argv){
     using namespace Rake;
     {
+#ifdef FIRSTHAUL_SKY
+        Metal M;ObserverCity city(M);city.build();
+        insert(M,0,0,1550,57,"RelayEquipment");
+    }{
+        Metal M;ShipmentArm arm(M);arm.build();
+        insert(M,1,1550,2260,297,"Mooring");
+    }{
+        Metal M;Crown wing(M);wing.customs();wing.station();wing.commonDecks();
+        insert(M,2,2260,3528,49,"HavenDistrict");
+    }{
+        Metal M;Crown piers(M);piers.berthHouse();piers.headstock(false);
+        insert(M,3,3528,4096,99,"HavenPiers");
+#else
         Metal M;radiator(M);receivingBridge(M);relayCabin(M);TransferArc arc(M);arc.crest();
         insert(M,0,0,2500,126,"RelayEquipment");
     }{
         Metal M;ShipmentArm arm(M);arm.build();
         insert(M,1,2500,3460,297,"Mooring");
+#endif
     }
     printf("triangles %zu  faces %zu  samples %lld\n",tris.size(),faces.size(),pixels);
     if(argc>1&&argv[1][0]=='c')return 0;

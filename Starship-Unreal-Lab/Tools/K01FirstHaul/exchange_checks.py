@@ -8,7 +8,19 @@ def handover(run):
     # Measure the two silhouettes independently of the code positioning the symbols.
     root=OUT/'tests'/run
     assert root.resolve().parent==OUT/'tests'
-    frames={e['photo']:e for e in load(root/'events.json') if 'photo' in e}
+    photos=[e for e in load(root/'events.json') if 'photo' in e]
+    frames={e['photo']:e for e in photos}
+    # A four-leg run used to overwrite the return inserts with the other
+    # port's photos. Do not splice those frames onto the first unloading.
+    from collections import Counter
+    repeated={key for key,count in Counter(e['photo'] for e in photos).items() if count>1}
+    legacy={f'to-park-{i}' for i in range(6)}
+    if repeated:
+        assert repeated==legacy and 'crop-returning' in frames
+        for key in repeated:
+            pair=[e for e in photos if e['photo']==key]
+            assert len(pair)==2 and frames['returning']['time']<pair[0]['time']<frames['finished']['time']
+            assert frames['crop-returning']['time']<pair[1]['time']<frames['crop-finished']['time']
     states=load(root/'samples.json')
     assert load(root/'end.json')['exit']==0
     points={}
@@ -38,7 +50,7 @@ def handover(run):
         assert len(y)>60 and abs(np.median(x)-23)<6
         assert s['carrying']==(len(mark)>85),name
         show=round(float(np.median(mark))+966,1) if len(mark)>85 else None
-        points[name]=dict(bodyY=round(float(np.median(y))+565,1),loadX=show,
+        points[name]=dict(widestRow=int(np.bincount(y).max()),bodyY=round(float(np.median(y))+565,1),loadX=show,
                           cart=round(s['cart'][0],3),atRest=not s['busy'],stock=s['stock'][0],sha256=v['hash'],
                           sampleBeforeMs=round(1000*(v['time']-s['time']),2),frame=s['frame'])
         return points[name]
@@ -49,12 +61,37 @@ def handover(run):
     assert len(keep)>=3 and keep[0]-keep[-1]>=18
     assert all(l>=r-1 for l,r in zip(keep,keep[1:]))
     assert all(p['stock']==(8 if p['loadX'] is None else 0) for p in put)
-    trip=[at('returning')]+[at('to-park-%d'%n) for n in range(6)]+[at('finished')]
-    assert all(x['stock']==8 and x['loadX'] is None for x in trip)
-    assert trip[0]['cart']==25.5 and not trip[0]['atRest'] and trip[-1]['cart']==28 and trip[-1]['atRest']
-    assert all(l['cart']<=r['cart'] and l['bodyY']<=r['bodyY']+1 for l,r in zip(trip,trip[1:]))
-    middle=[p for p in trip if not p['atRest'] and 25.66<p['cart']<27.94]
-    assert middle and all(trip[0]['bodyY']<p['bodyY']<trip[-1]['bodyY'] for p in middle)
+    def run_back(prefix,insert):
+        trip=[at(prefix+'returning')]+[at(insert+'to-park-%d'%n) for n in range(6)]+[at(prefix+'finished')]
+        assert all(x['stock']==8 and x['loadX'] is None for x in trip)
+        assert trip[0]['cart']==25.5 and not trip[0]['atRest'] and trip[-1]['cart']==28 and trip[-1]['atRest']
+        assert all(l['frame']<r['frame'] and l['cart']<=r['cart'] for l,r in zip(trip,trip[1:]))
+        # The redesigned indicator is a 27 px trolley in motion and a
+        # 12 px check when parked. Measuring a check as if it were a
+        # moving chassis falsely reports that the trolley rolled back.
+        if trip[-1]['widestRow']<18:
+            stopped=False
+            for v in trip:
+                if v['atRest']:
+                    assert v['cart']==28. and 8<=v['widestRow']<=15 and abs(v['bodyY']-840.)<=1
+                    stopped=True
+                else:
+                    assert not stopped and 25<=v['widestRow']<=29
+                    expect=774.+28.*(v['cart']-25.5)
+                    assert abs(v['bodyY']-expect)<=1.5, (v,expect)
+            same=[v for v in trip if not v['atRest']]
+        else:same=trip
+        assert all(l['bodyY']<=r['bodyY']+1 for l,r in zip(same,same[1:]))
+        middle=[p for p in trip if not p['atRest'] and 25.66<p['cart']<27.94]
+        assert middle and all(trip[0]['bodyY']<p['bodyY']<trip[-1]['bodyY'] for p in middle)
+        return trip
+    if repeated:
+        print('legacy four legs: both endpoints, continuous inserts only for the second port')
+        assert at('returning')['stock']==8 and at('finished')['atRest']
+        trip=run_back('crop-','')
+    else:
+        trip=run_back('','')
+        if 'crop-returning' in frames:run_back('crop-','crop-')
     store(root/'cart-return.json',dict(run=run,samples=points))
     print('fork',keep,'return',[(p['cart'],p['bodyY']) for p in trip])
 

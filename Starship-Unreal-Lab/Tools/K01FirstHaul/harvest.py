@@ -21,9 +21,9 @@ def cycle(s,number,port,food):
     assert [x['cycle'] for x in e['ledger'] if x['kind']=='market_tick']==list(range(1,number+1))
 def enabled(s,tag):
     return any(w['on'] and w['text'].startswith(tag) for w in s['menu'])
-def harvest(c,fresh=False):
+def harvest(c,fresh=False,observer=None):
     from room_check import Room
-    t=Room(c,'greenhouse') if fresh else Trip(c,'greenhouse')
+    t=(observer or Room)(c,'greenhouse') if fresh else Trip(c,'greenhouse')
     if fresh:
         t.first(True)
         s=c.action("state")
