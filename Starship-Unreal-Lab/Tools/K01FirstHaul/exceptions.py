@@ -53,6 +53,29 @@ def controls(t):
     assert tests['6']['delivered']==tests['6']['externalUnits']==8 and tests['6']['phase']=='restoring'
     assert tests['7']['phase']=='recovered' and tests['7']['playerUnits']==0
     assert s['data']['economy']==c.action('state')['data']['economy']
+def flight_lock(t):
+    """Block only the synthetic campaign gate while a steady-flight write is due."""
+    c=t.c
+    t.wait(lambda a:a['qPhase']=='cruise' and 2<a['qClock']<8 and not a['pilotBuffer'],'cruise in progress',12)
+    file=saved(c)
+    assert file.resolve().is_relative_to(c.user.resolve()) and not c.settings['existing']
+    with file.with_suffix('.json.lock').open('a+b'):
+        previous=digest(file); prior=payload(c)
+        a=t.wait(lambda s:s['navFail'],'blocked mid-cruise checkpoint',7)
+        x=t.mark('stopped-at-checkpoint')
+        assert a['qPhase']=='cruise' and x['navFail'] and x['speed']==0 and x['pilotBuffer']==0
+        assert digest(file)==previous and not list(file.parent.glob('*.pending-*'))
+        for k in ['flight','economy','paid','loaded','credits','serial']:
+            assert prior[k]==x['data'][k],k
+    c.key('C')
+    t.wait(lambda s:not s['navFail'] and s['qPhase']=='cruise' and s['speed']>0,'resume after failed checkpoint',8)
+    t.pause(1.7)
+    y=t.mark('cruise-resumed')
+    assert y['qPhase']=='cruise' and y['credits']==0 and y['slot']==t.volume and y['sound'][5]==1
+    assert digest(file)!=previous and payload(c)['economy']==prior['economy']
+    assert y['qClock']>x['qClock'] and not y['navFail']
+    store(c.target/'locked-in-flight.json',dict(refused=previous,resumed=digest(file),
+          phaseSeconds=[x['qClock'],y['qClock']],resumeEvents=y['sound'][5],pending=0))
 def inject(t):
     c=t.c;t.fresh();t.seat()
     controls(t)
@@ -68,7 +91,8 @@ def inject(t):
     t.observe(True)
     c.key('C')
     t.wait(lambda s:s['qPhase']=='cruise','quantum',37)
-    t.pause(3.)
+    if 'pilotBuffer' in c.latest:flight_lock(t)
+    else:t.pause(3.)
     c.key('V');t.pause(.36);c.key('V');t.pause(.4)
     t.turn(10,1);t.turn(-10,-1)
     q=t.mark('leg')

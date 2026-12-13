@@ -24,6 +24,12 @@ def service(read,write,unit,patch):
     if(!AwayOrders && !B(Q,"settled") && !I(Q,"shortfall") && (B(Q,"active") || B(Q,"acceptable")))
         Row298(Detail,B(Q,"active")?TEXT("预留后余舱"):TEXT("接单后余舱"),FString::Printf(TEXT("%d U"),I(Q,"freeAfter")));''')
     s=patch(s,'AwayOrders?S(Offer,"pickupLabel"):FString::Printf(TEXT("%d U     %d"),I(Offer,"units"),I(M(Offer,"invoice"),"net"))','PortOfferAmount(E,Offer,AwayOrders)')
+    # The number face has no Chinese glyphs. A row can switch from status
+    # to price after an actual market cycle, even without changing its id.
+    s=patch(s,'const bool Selected=Id==Preview;', '''const bool Selected=Id==Preview;
+            const FString Amount=PortOfferAmount(E,Offer,AwayOrders);
+            const bool NumericAmount=!AwayOrders&&!Amount.IsEmpty()&&FChar::IsDigit(Amount[0]);''')
+    s=patch(s,'PortOfferAmount(E,Offer,AwayOrders),WFBenchColor::Text,!AwayOrders)', 'Amount,WFBenchColor::Text,NumericAmount)')
     s=patch(s,'Ready?TEXT("启航   C"):TEXT("待启航   C")','Ready?(OffersAvailable&&UI.Units==0?TEXT("空船启航   C"):TEXT("启航   C")):TEXT("待启航   C")')
     s=patch(s,'if(AwayOrders)return;', '''const bool Context=PortStory(Detail,Preview);
     if(Browsing && !AwayOrders && Preview!=TEXT("meadow_return") && Preview!=TEXT("greenhouse"))
@@ -418,7 +424,95 @@ def hold_monitor(read,write,unit,patch):
             CargoCompletionMessage=Cargo.TransferOutbound()?TEXT("交付完成 · 搬运车已归位"):TEXT("货物已装载并固定。");
         }'''))
 
+def bridge_instruments(read,write,unit,patch):
+    # The existing anti-ghosting widget is behind the R34 mesh. Its material
+    # never reaches the physical display, which actually draws the Slate image.
+    f='WayfarerKestrelHelm.cpp'
+    s=patch(read(f),'    const TMap<FString,FString> LCDKeys=', '''    auto* ReadoutSurface=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/FirstHaulGlass/M_BridgeDigits.M_BridgeDigits"));
+    if(!ReadoutSurface){
+        UE_LOG(LogTemp,Error,TEXT("K01 flight display material unavailable"));
+        return false;
+    }
+    const TMap<FString,FString> LCDKeys=''')
+    s=patch(s,'''            auto* Material=C->CreateDynamicMaterialInstance(0);
+            if(Material)HelmLCDs.FindOrAdd(*Key).Face=Material;''','''            auto* Material=*Key==TEXT("instrument0") ?
+                C->CreateDynamicMaterialInstance(0,ReadoutSurface) : C->CreateDynamicMaterialInstance(0);
+            if(!Material)return false;
+            HelmLCDs.FindOrAdd(*Key).Face=Material;''')
+    write(f,s)
+    # The gate is the same one used by the station autopilot. Keep the display
+    # projection transient; do not write it into flight state or save data.
+    f='WayfarerInterface225.h'
+    write(f,patch(read(f),'    double Heading=0;', '    double Heading=0;\n    bool FreightStrip=false;'))
+    f='WayfarerInterface225.cpp'
+    s=patch(read(f),'    R.Heading=FRotator::ClampAxis(','''    R.FreightStrip=!R.Docked && !F.State.InterstellarTransfer &&
+        In(F.OriginPort,{"haven","meadow","relay"}) && In(F.Destination,{"haven","meadow","relay"});
+    R.Heading=FRotator::ClampAxis(''')
+    write(f,s)
+    f='WayfarerInstrument225.h'
+    s=patch(read(f),'    FString Mode=S.Mode;', '''    // A single strip has two ranges on a station run. The left span tracks
+    // travel to the gate; the right span resolves the last 300 m to the berth.
+    // The index mark stays still while the local guidance takes ownership.
+    const bool Staged=S.FreightStrip && S.Auto && (Near||Running);
+    constexpr double Split=.70;
+    constexpr double Gate=300.;
+    const auto Progress=[&](double Fraction,bool Closing){
+        const double P=FMath::Clamp(Fraction,0.,1.);
+        double Fill=P;
+        if(Staged)Fill=Closing ? Split+(1.-Split)*P : Split*P;
+        Line(25,54,25+971*Fill,54,ResultColor,4);
+        if(Staged){
+            const double At=25+971*Split;
+            Line(At,48,At,57,Sub,2);
+        }
+    };
+    FString Mode=S.Mode;
+    if(Staged && Near && S.ModeId==TEXT("cruise"))Mode=TEXT("进港");''')
+    s=patch(s,'Line(25,54,25+971*(1.-FMath::Clamp(S.Guide.Distance/400.,0.,1.)),54,ResultColor,4);',
+             'Progress(1.-S.Guide.Distance/(Staged?Gate:400.),true);')
+    s=patch(s,'Line(27,54,27+970*FMath::Clamp(S.Progress,0.,1.),54,Teal,3);',
+             'if(Staged)Progress(S.Progress,false);else Line(27,54,27+970*FMath::Clamp(S.Progress,0.,1.),54,Teal,3);')
+    write(f,s)
+
+def plated(version):
+    return version in ('foundry66','orbit67','meridian68','survey68','arcade69','crest70')
+
+def enameled(version):
+    return plated(version) or version in ('pavilion64','latch65','orbit66')
+def receiving_warm(version):
+    return enameled(version) or version in ('scope60','weight61','survey62','quayside62')
+
+def gate_stage(version):
+    return version in ('silent58','gate59') or receiving_warm(version)
+def ink_stage(version):
+    return version=='carbon57' or gate_stage(version)
+
+def revised_yard(version):
+    return version in ('morrow55','weight56') or ink_stage(version)
+
+def live_stage(version):
+    return version=='riser54' or revised_yard(version)
+
+def walk_stage(version):
+    return version=='stride53' or live_stage(version)
+
+def rail_stage(version):
+    return version=='apron52' or walk_stage(version)
+
+def yard_stage(version):
+    return version=='scaffold51' or rail_stage(version)
+
+def dispatch_track(version):
+    return version in ('lantern45','beacon46','sling47','witness48','tray49','pulse50') or yard_stage(version)
+
+def staged_route(version):
+    return version=='wake44' or dispatch_track(version)
+
+def uses_lcd(version):
+    return version in ('bridge42','sample43') or staged_route(version)
+
 def apply(read,write,unit,patch,version):
+    if version=='survey68':version='orbit67'
     import district
     handling_checkpoint(read,write,unit,patch)
     view_and_capture(read,write,unit,patch)
@@ -444,6 +538,125 @@ def apply(read,write,unit,patch,version):
     receiving.install(read,write,unit,patch)
     import marshalling
     marshalling.apply(read,write,patch)
+    if uses_lcd(version):bridge_instruments(read,write,unit,patch)
+    if dispatch_track(version):
+        import dock_signals
+        dock_signals.integrate(read,write,unit,patch)
+        if version!='lantern45':dock_signals.fittings(read,write,unit,patch)
+    if staged_route(version):
+        import route_staging
+        route_staging.install(read,write,unit,patch)
+    if version in ('harbour40','skymap41') or uses_lcd(version):
+        port_view(read,write,patch)
+    if version=='skymap41' or uses_lcd(version):
+        # A slow first scene draw must not eat the reveal time. Advance by
+        # actual presented steps up to 1/30 s. Leave all simulation clocks alone.
+        name='WayfarerRuntime.cpp'
+        write(name,patch(read(name),
+            'Travel=ReducedMotion?1.f:FMath::Clamp(float((Now-Fade)/1.0),0.f,1.f);',
+            '''const float Step=float(FMath::Clamp(Now-Fade,0.,1./30.));
+        Fade=Now;
+        Travel=ReducedMotion?1.f:FMath::Min(1.f,Travel+Step);'''))
+
+    file='WayfarerCargoPresentation.h'
+    write(file,patch(read(file),'    TMap<FString,UStaticMesh*> ByAsset;', '''    TMap<FString,UStaticMesh*> ByAsset;
+    TMap<FString,TWeakObjectPtr<UMaterialInstanceDynamic>> PrintedLabels;'''))
+    file='WayfarerCargoPresentation.cpp'
+    write(file,patch(read(file),'WFCargoLabelPresentation::Add(Case,Parent);',
+                                'WFCargoLabelPresentation::Add(Case,Parent,PrintedLabels);'))
+    file='WayfarerCargoLabelPresentation.inl'
+    ink=patch(read(file),'#include "Components/WidgetComponent.h"',
+              '#include "Slate/WidgetRenderer.h"\n#include "Engine/TextureRenderTarget2D.h"')
+    ink=patch(ink,'USceneComponent* Parent)','USceneComponent* Parent,TMap<FString,TWeakObjectPtr<UMaterialInstanceDynamic>>& Printed)')
+    first=ink.index('        auto* W=NewObject<UWidgetComponent>')
+    last=ink.index('        W->RequestRedraw();',first)+len('        W->RequestRedraw();')
+    write(file,ink[:first]+unit('waybill.inl').rstrip()+ink[last:])
+    import sheath_light
+    sheath_light.install(read,write,unit,patch)
+    if version in ('sling47','witness48','tray49','pulse50') or yard_stage(version):dock_signals.carriage(read,write,patch)
+    if version in ('witness48','tray49','pulse50') or yard_stage(version):
+        import work_witness
+        work_witness.install(read,write,patch,unit)
+    if version in ('tray49','pulse50') or yard_stage(version):
+        import single_tray
+        single_tray.install(read,write,patch)
+    if yard_stage(version):
+        import yard_stage as yard
+        yard.install(read,write,patch,version)
+    if rail_stage(version):
+        import apron_face
+        apron_face.install(read,write,patch,unit)
+    if walk_stage(version):
+        import crew_motion
+        crew_motion.install(read,write,patch,unit)
+    if live_stage(version):
+        import heel_hud
+        heel_hud.install(read,write,patch,revised_yard(version))
+    if revised_yard(version):
+        import lamp_cradle
+        lamp_cradle.install(read,write,patch)
+    if ink_stage(version):
+        import deck_card
+        deck_card.install(read,write,patch)
+        deck_card.release(read,write,patch)
+    if gate_stage(version):
+        import threshold
+        threshold.fit(read,write,unit,patch,version,receiving_warm(version))
+    if version=='quayside62' or enameled(version):
+        import quayside
+        quayside.install(read,write,patch,unit,enameled(version))
+    if version in ('orbit66','orbit67'):
+        import option_study
+        option_study.enable(read,write,unit,patch,version)
+    if plated(version):
+        import foundry
+        foundry.install(read,write,patch,unit,version)
+    file='WayfarerFreightTheme.h'
+    write(file,patch(read(file),'TArray<UTexture2D*> Textures;', 'TArray<TObjectPtr<UTexture2D>> Textures;'))
+    file='WayfarerClientHUD.cpp'
+    write(file,patch(read(file),'if(CompactFlight() && !G.Paused && G.Panel.IsEmpty() && DisplayToast==WFUI225::Copy(TEXT("notice.departing")))', '''if(!G.Flight.State.StellarTransfer&&!G.Flight.State.InterstellarTransfer &&
+            (G.Flight.Speed<.05f||G.Flight.Cruise) && DisplayToast==WFUI225::Copy(TEXT("notice.braking")))return {};
+        if(CompactFlight() && !G.Paused && G.Panel.IsEmpty() && DisplayToast==WFUI225::Copy(TEXT("notice.departing")))'''))
+
+
+def port_view(read,write,patch):
+    # The first view into the port bunk could stall a normal turn for 100 ms.
+    # Use the real viewport during an opaque map, before the actual view is
+    # presented. Never rotate the pawn, its controller or a returning player's POV.
+    name='WayfarerRuntime.cpp'
+    t=patch(read(name),'    static bool Used=false, ViewReadyOnTick=false, PresentedView=false;', '''    static bool Used=false, ViewReadyOnTick=false, PresentedView=false;
+    static int32 PortDraws=0;
+    static bool DrawingPort=false,RestoreEye=false;''')
+    t=patch(t,'    bool IsCovering(){return Screen.IsValid();}', '''    bool IsCovering(){return Screen.IsValid();}
+    bool FirstPortView(bool& Cut){
+        Cut=RestoreEye;
+        RestoreEye=false;
+        if(!Screen.IsValid() || !ViewReadyOnTick || Fade>=0. || PortDraws>=2)return false;
+        DrawingPort=true;
+        PresentedView=false;
+        return true;
+    }''')
+    t=patch(t,'SceneDraw=Viewport->OnEndDraw().AddLambda([](){if(ViewReadyOnTick)PresentedView=true;});','''SceneDraw=Viewport->OnEndDraw().AddLambda([](){
+            if(DrawingPort){
+                DrawingPort=false;
+                RestoreEye=++PortDraws>=2;
+            }else if(ViewReadyOnTick)PresentedView=true;
+        });''')
+    write(name,t)
+    name='WayfarerCharacter.cpp'
+    t=patch(read(name),'#include "Camera/CameraComponent.h"','#include "Camera/CameraComponent.h"\n#include "Camera/PlayerCameraManager.h"\nnamespace WFEntry {bool FirstPortView(bool& Cut);}')
+    t=patch(t,'    Super::CalcCamera(DeltaTime,OutResult);','''    Super::CalcCamera(DeltaTime,OutResult);
+    if(!Seated && !External && Runtime && Runtime->Game && !Runtime->Game->Started &&
+       Runtime->Save && Runtime->Save->LoadKind==TEXT("new")){
+        bool Cut=false;
+        if(WFEntry::FirstPortView(Cut)){
+            OutResult.Rotation=FRotator(-9.,-68.,0.);
+        }else if(Cut){
+            auto* PC=Cast<APlayerController>(GetController());
+            if(PC && PC->PlayerCameraManager)PC->PlayerCameraManager->SetGameCameraCutThisFrame();
+        }
+    }''')
+    write(name,t)
 
 def cradle(read,write,patch):
     # Author delivery ZG-K01-FIRSTHAUL-CRADLE-01. Adapt the berth-only choice

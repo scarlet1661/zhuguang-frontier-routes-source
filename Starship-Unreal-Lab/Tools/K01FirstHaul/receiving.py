@@ -52,7 +52,10 @@ def install(read,write,unit,patch):
     # Raise each liner by its own gap only while carrying, not on withdrawal.
     s=patch(s,'*(Model.Loaded?Reach:Model.Retract)),.095f,-N(D,"z")',
         '''*(Model.Loaded?Reach:Model.Retract)),.095f+((Ship&&!Model.UsesCustomRig())?(.01f+.002f*N(D,"stage"))*(Model.Loaded?Reach:Model.Retract):0.f),-N(D,"z")''')
+    s=patch(s,'using namespace WFData;','''namespace WFBerth {void FitServiceCar(AActor&,USceneComponent*);}
+using namespace WFData;''')
+    s=patch(s,'RoverNodes.Add(FString(TrimKey),Trim);','RoverNodes.Add(FString(TrimKey),Trim);WFBerth::FitServiceCar(*this,Trim);')
     write(f,s)
     f='WayfarerHangarSigns.cpp'
-    s=patch(read(f),'static bool outfit(',unit('rack_beds.inl')+'\nstatic bool outfit(')
-    write(f,patch(s,'highBayMetal(Fixed);','highBayMetal(Fixed);receivingBeds(Owner,Room,Fixed);'))
+    s=patch(read(f),'static bool outfit(',unit('transfer_lining.inl')+'\n'+unit('rack_beds.inl')+'\nstatic bool outfit(')
+    write(f,patch(s,'highBayMetal(Fixed);','highBayMetal(Fixed);receivingBeds(Owner,Room,Fixed);serviceWalls(Fixed);'))

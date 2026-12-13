@@ -37,7 +37,10 @@ class Trip:
         self.record[name]=facts
         self.c.deferred['order.json']=self.record
         print(name,round(s['time'],2),s['dock'],s['stage'],s['credits'],s['slot'],s['message'][:47],flush=True)
-        if photo:self.photo(name)
+        if photo:
+            # Keep both invoices, both sets of cargo and the two contexts.
+            image_key='crop-'+name if self.route=='meadow_return' and ('first-'+name) in self.record else name
+            self.photo(image_key)
         return s
     def wait(self,test,reason,seconds=8):return self.c.wait(test,seconds,reason)
     def fresh(self,entry='开始游戏'):
@@ -126,6 +129,14 @@ class Trip:
             self.pause(1.3)
             c.key('C');self.pause(.3)
             self.mark('reject1')
+        if self.wheat and c.fps and not c.live and not c.perf and self.route=='greenhouse':
+            if out:
+                self.wait(lambda a:a['cart'][0]>25 and abs(a['rackAngle'])>87,'to storage',28)
+                self.mark('placing')
+            else:
+                for spot,m in [('pickup',28),('aisle',17),('lift',6.53),('berth',1.14)]:
+                    self.wait(lambda a:a['carrying'] and a['cart'][0]<=m,spot,15)
+                    self.mark('rover-'+spot)
         self.wait(lambda a:a['pending']<sum(self.volume),'first consignment complete',60)
         if not self.wheat:
             self.pause(1.)
@@ -146,6 +157,28 @@ class Trip:
         rows=[e for e in d['economy']['ledger'] if e['kind']=='contract' and e['id']==s['job']]
         assert len(rows)==1 and rows[0]['order']==self.route and rows[0]['delta']==bill['net']==self.fee and bill['gross']-bill['service']==self.fee and bill['quality']==100
         return bill
+    def station_match(self,label):
+        # Both passes approach on the same controller and camera. Increase only
+        # the recorder sampling rate around this sightline. Never stop the ship.
+        c=self.c
+        if not c.fps or c.live or c.perf:return
+        put(c.vm,36,50)
+        try:
+            self.wait(lambda s:0<s.get('scene',{}).get('inBay',[1.e8])[0]<=26600,'upper houses',5)
+            limit=now()+2.
+            while True:
+                s=c.action('state')
+                if s['scene']['inBay'][0]<=25500:break
+                if now()>limit:raise TimeoutError('inbound at 255 metres')
+                time.sleep(.006)
+            assert s['scene']['local']=='meadow' and s['stage'] in ('rendezvous','available','loading','settled')
+            c.image(label+'-near',s['time'])
+        finally:
+            put(c.vm,36,c.fps)
+    def terminal_view(self,label):
+        q=self.wait(lambda a:0<a.get("scene",{}).get("inBay",[1.e9])[0]<=29700,'terminal datum',6)
+        assert q['scene']['local']=='meadow' and 29400<q['scene']['inBay'][0]
+        self.mark(label)
     def fly(self,dest,prefix='',outside=False,*,underway=False):
         c=self.c
         if not underway:c.key('C')
@@ -155,6 +188,10 @@ class Trip:
             s=self.wait(lambda a:a['time']-start>=t or a['docking'] or a['dock']==dest,'track outbound',20)
             if s['docking'] or s['dock']==dest:break
             self.photo(prefix+('launch' if t<.18 else 'launch'+str(t).replace('.','-')))
+            if dest=='meadow' and t==50 and not c.perf:
+                self.terminal_view(prefix+'before-works')
+            if dest=='meadow' and t==51 and not c.perf:
+                self.station_match(prefix+'before-works')
             if outside and t in (2,15,32,43,48):c.key('V')
         self.wait(lambda a:a['docking'] or a['dock']==dest,'approach',200)
         self.photo(prefix+'entry')
@@ -180,6 +217,7 @@ class Trip:
         self.pause(1.)
         self.fly(self.port,outside=outside)
         self.pause(1.)
+        if self.wheat:self.mark("waiting-glass")
         self.transfer(True)
         self.pause(1.4)
         self.refresh()

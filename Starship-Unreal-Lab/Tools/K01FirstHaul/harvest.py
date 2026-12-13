@@ -22,7 +22,8 @@ def cycle(s,number,port,food):
 def enabled(s,tag):
     return any(w['on'] and w['text'].startswith(tag) for w in s['menu'])
 def harvest(c,fresh=False):
-    t=Trip(c,'greenhouse')
+    from room_check import Room
+    t=Room(c,'greenhouse') if fresh else Trip(c,'greenhouse')
     if fresh:
         t.first(True)
         s=c.action("state")
@@ -90,6 +91,8 @@ def take_back(t,c):
     for seconds in (11.,14.,15.,16.,17.,18.,19.25):
         t.wait(lambda a:a.get("qClock",0.)>=seconds and a.get("qPhase")=="orbital_arrive","second approach",24)
         t.photo("back-%04d"%round(seconds*100))
+    t.terminal_view('after-works')
+    t.station_match('after-works')
     t.wait(lambda a:a["docking"],"turning in",36)
     t.photo("return-entry")
     t.wait(lambda a:a['dock']=="meadow" and not a['docking'],"return visit",127)

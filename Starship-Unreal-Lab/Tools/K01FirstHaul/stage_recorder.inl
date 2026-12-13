@@ -87,7 +87,15 @@ static void AttachAudio(){
         }
     }
 }
+// Tick of the HUD slate work panel which is drawn into this very backbuffer.
+// A 10 Hz poll just before presentation can miss a transfer edge.
+struct ManifestTick{
+    uint32 Frame=0; int32 Stored=0; float Along=0; uint32 Flags=0; double Time=0.;
+};
+static ManifestTick CurrentLabels;
+static_assert(sizeof(ManifestTick)<=40);
 struct Slot {
+    ManifestTick Labels;
     TUniquePtr<FRHIGPUTextureReadback> Read;
     int32 W=0,H=0,Layout=0;
     double Time=0;
@@ -114,6 +122,7 @@ static void Presented(SWindow&,ISlateViewportProvider& Provider) {
             const uint32 Offset=BaseVideo+(Seq%VFrames)*(Pix+64);
             Publish(Offset,0);FPlatformMisc::MemoryBarrier();
             I32(Offset+4)=R.W;I32(Offset+8)=R.H;I32(Offset+12)=R.Layout;ClockAt(Offset+16)=R.Time;
+            FMemory::Memcpy(Buffer+Offset+24,&R.Labels,sizeof(R.Labels));
             if(R.W==Stride)FMemory::Memcpy(Buffer+Offset+64,Src,4*R.H*R.W);
             else for(int32 J=0;J<R.H;J++)FMemory::Memcpy(Buffer+Offset+64+J*R.W*4,Src+J*Stride*4,R.W*4);
             Publish(Offset,Seq);Publish(4,Seq);
@@ -129,6 +138,7 @@ static void Presented(SWindow&,ISlateViewportProvider& Provider) {
     if(!R.Read)R.Read=MakeUnique<FRHIGPUTextureReadback>(FName(TEXT("K01Frame")));
     auto& Cmd=FRHICommandListExecutor::GetImmediateCommandList();
     R.Read->EnqueueCopy(Cmd,Surface);
+    R.Labels=CurrentLabels;
     R.Time=Now;R.W=W;R.H=H;R.Layout=Layout;++Count;
 }
 static bool Active(){return Buffer!=nullptr;}

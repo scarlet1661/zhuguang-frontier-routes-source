@@ -114,7 +114,7 @@ class Pilot(Trip):
         self.pause(.75)
         a=self.mark("jobs")
         assert a['data']['order_key']=='relief'
-        self.pause(2.45)
+        self.pause(4.1)
         self.press("接取委托")
         a=self.mark("accepted")
         assert a['stage']=='loading' and a['data']['order_key']=='relief'
@@ -140,6 +140,10 @@ class Pilot(Trip):
         self.wait(lambda s:s['phase']==3 and s['pending']>sum(s['slot']),'first outbound',21)
         self.pause(3.6)
         self.mark('out-truck')
+        # Keep the whole side in view until the loaded carrier clears the deck.
+        self.wait(lambda s:s['carrying'] and s['cart'][0]>8.2 and s['lift']<-1.56,
+                  'wheels off platform',8)
+        self.mark('clear-ramp')
         c.key('V')
         self.pause(.82)
         self.press("作业")
@@ -171,12 +175,22 @@ class Pilot(Trip):
         a=self.refresh()
         assert any('接取委托' in w['text'] and w['on'] for w in a['menu'])
         self.pause(3.5)
+class FlightJournal(Pilot):
+    """Look between the two instruments during cruise only. Keep the entire approach in view."""
+    def photo(self,name):
+        super().photo(name)
+        looks={'launch15':(-32,-18,.90),'launch20':(0,-21,.88),
+               'launch24':(28,-17,.88),'launch29':(0,0,.95)}
+        if name in looks:
+            assert self.c.latest['qPhase']=='cruise'
+            self.face(*looks[name])
+
 if __name__=='__main__':
     v,n=sys.argv[1:3]
     perf='--perf' in sys.argv;live='--live' in sys.argv
     assert not (live and perf)
-    c=Cockpit(v,n,n,1080,0 if perf else 24 if live else 5,live=live,perf=perf)
+    c=Cockpit(v,n,n,1080,0 if perf else 48 if live else 5,live=live,perf=perf)
     if live:
         from native_movie import NativeMovie
-        c.encoder=NativeMovie(c.target,c.fps)
-    with c:Pilot(c).regular()
+        c.encoder=NativeMovie(c.target,30)
+    with c:FlightJournal(c).regular()

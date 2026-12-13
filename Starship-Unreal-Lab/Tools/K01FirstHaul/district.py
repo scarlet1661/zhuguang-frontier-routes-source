@@ -4,14 +4,40 @@ from isolate import OUT, load, digest
 REFERENCE=OUT.with_name('Stations271-20261031')/'runtime-20261031-193351-8210f86a/runtime-manifest.json'
 SIGNATURE='715dcf563ef69e44b956dfd0877f7ea9814436510c70d1a5d75eae3e5e45c7e9'
 
-def containers(sky=True):
+def containers(sky=True,readout=False,slip=False,gate=False,sill=False,plating=False):
     result={}
     packages=[('contact',990),('district',991)]
     if sky:packages.append(('sky',992))
+    if readout:packages.append(('readout',993))
+    if slip:packages.append(('jobslip',994))
+    if gate:packages.append(('gate',995))
+    if sill:
+        assert gate
+        packages.append(('sill',989))
+    if plating:
+        assert sill
+        packages.append(('plating',988))
     for part,n in packages:
         src=OUT/part
         data=load(src/'receipt.json')
         if part=='contact':assert data['placement']==SIGNATURE
+        if part=='readout':
+            assert data['asset']=='/Game/FirstHaulGlass/M_BridgeDigits' and data['temporalMask']=='topStrip'
+            from glass_cook import inputs
+            assert data['inputs']==inputs()
+        if part=='jobslip':
+            from slip_cook import inputs,CAPTION
+            assert data['inputs']==inputs() and data['caption']==CAPTION and data['asset']=='/Game/FirstHaulSlip/T_DeckClear'
+        if part=='gate':
+            from threshold_cook import inputs
+            assert data['inputs']==inputs() and data['asset']=='/Game/FirstHaulGate/M_GateEnamel'
+        if part=='sill':
+            from sill_cook import inputs
+            assert data['inputs']==inputs() and data['asset']=='/Game/FirstHaulSill/SM_SillOuter.SM_SillOuter'
+            assert data['source']==digest(src/'SM_SillOuter.fbx')
+        if part=='plating':
+            from plating_cook import inputs
+            assert data['inputs']==inputs() and data['asset']=='/Game/FirstHaulPlating/M_Structural'
         if part=='sky':
             from catalogue import DIGEST
             assert data['catalog']==DIGEST and data['stars']==9600
@@ -23,7 +49,12 @@ def containers(sky=True):
 def additions(tag):
     check=load(OUT/(tag+'-fixture')/'inputs.json')
     if not check.get('district'):return {}
-    files=containers(any('pakchunk992-' in k for k in check['district']))
+    files=containers(any('pakchunk992-' in k for k in check['district']),
+                     any('pakchunk993-' in k for k in check['district']),
+                     any('pakchunk994-' in k for k in check['district']),
+                     any('pakchunk995-' in k for k in check['district']),
+                     any('pakchunk989-' in k for k in check['district']),
+                     any('pakchunk988-' in k for k in check['district']))
     assert check['district']=={k:h for k,(src,h) in files.items()}
     return files
 

@@ -16,6 +16,16 @@ def relight(base,look):
     elif look=='linen':
         rect.update(centre=[272,211,192],direction=[1,.22,-.12],
                     width=138,height=85,cd=1.38,radius=258,rgb=[1,.892,.782],surfaceResponse=.18)
+    elif look in ('vent','lip'):
+        rect.update(centre=[292,180,165],direction=[.87,.66,-.13],
+                    width=124,height=103,cd=.94,radius=258,rgb=[1,.90,.788],surfaceResponse=.12)
+        # Narrow register of light reflected off the pale headliner near
+        # the return-air slot. No additional specular image on the table.
+        high=(look=='vent')
+        j['lamps'].append(dict(centre=[345,255 if high else 290,246 if high else 228],
+            direction=[1.,0. if high else -.63,-.23 if high else -.05],rgb=[.98,.976,.929],
+            width=95 if high else 49,height=14 if high else 43,
+            cd=.255 if high else .29,radius=112 if high else 135,occlude=0,bounce=0,surfaceResponse=.52))
     else:raise ValueError(look)
     return json.dumps(j,ensure_ascii=False,separators=(',',':')).encode('utf8')
 

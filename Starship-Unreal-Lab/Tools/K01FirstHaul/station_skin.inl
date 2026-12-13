@@ -192,6 +192,76 @@ UPrimitiveComponent* plant(AWayfarerWorld& Owner,USceneComponent* Base,int First
     return C;
 }
 
+// The 13 m wide outer face of HabitatArc (mesh_1248) is visible long
+// before the end wall. Re-use its 30.8/39.2 m section and existing hoops at
+// -12, 4, ... 100 degrees. The two pressure drums have independent lighting.
+static void habitatWalk(Metal& M,bool transmitsLight){
+    const V3 Centre(2400.,8700.,600.);
+    const V3 I(-.3428978,.9393727,0.),J(.851357,.310765,.4226183),K(.397001,.144916,-.9063078);
+    auto radial=[&](double deg){const double t=deg*(UE_PI/180.);return I*FMath::Cos(t)+J*FMath::Sin(t);};
+    auto at=[&](double angle,double R,double z){return Centre+radial(angle)*R+K*z;};
+    auto ribbon=[&](int finish,double l,double r,double z0,double z1,double R0,double R1){
+        const int pieces=FMath::Max(1,FMath::CeilToInt((r-l)/2.));
+        for(int h=0;h<pieces;++h){
+            const double a=FMath::Lerp(l,r,double(h)/pieces),b=FMath::Lerp(l,r,(h+1.)/pieces);
+            V3 normal=radial((a+b)*.5)*(z1-z0)-K*(R1-R0);
+            M.Sections[finish].quad(at(a,R0,z0),at(b,R0,z0),at(b,R1,z1),at(a,R1,z1),normal);
+        }
+    };
+    // Fold the jambs into the barrel at either end. Existing narrow hoop
+    // heads break up the wall on the inner side of the arc.
+    constexpr double Stop[]={-18.,-12.,4.,20.,36.,52.,68.,84.,100.,112.};
+    for(int i=0;i<9;++i){
+        const double a=Stop[i],b=Stop[i+1];
+        const double l=a+.38,r=b-.38;
+        ribbon(HardSteel,a,b,-652,652,3935,3935);
+        ribbon(Edge,a,b,-663,-622,3904,3964);
+        ribbon(Primer,a,b,-622,-449,3964,3964);
+        ribbon(Edge,a,b,-449,-406,3964,3941);
+        ribbon(Edge,a,b,544,625,3935,3972);
+        ribbon(Primer,a,b,625,668,3972,3911);
+        ribbon(Primer,l,r,184,544,3952,3952);
+        ribbon(Edge,l,r,136,184,3937,3952);
+        ribbon(Seal,l,r,-399,136,3938,3938);
+        const int count=i==0?1:(i==8?2:3);
+        for(int j=0;j<count;++j){
+            const double step=(r-l)/count,u=l+j*step+.19,v=l+(j+1)*step-.19;
+            ribbon(Edge,u,v,-343,82,3945,3945);
+            ribbon(Seal,u+.22,v-.22,-318,56,3949,3949);
+            ribbon(transmitsLight?HardSteel:Glass,u+.37,v-.37,-284,19,3955,3955);
+            const int strip=(i+j)%4?(transmitsLight?Mark:Frost):Edge;
+            ribbon(strip,u+.42,v-.42,-247,-204,3959,3959);
+            if(transmitsLight)ribbon(Glass,u+.34,v-.34,-291,26,3964,3964);
+        }
+        ribbon(Edge,l+.42,r-.42,278,339,3956,3956);
+        ribbon(HardSteel,l+.47,r-.47,294,326,3959,3959);
+        const double theta=b*(UE_PI/180.);
+        V3 along=J*FMath::Cos(theta)-I*FMath::Sin(theta);
+        M.place(at(b,3921,0),along,K,radial(b));
+        M.pad(Edge,0,0,51,1327,-16,67,12,9);
+        M.pad(Primer,0,-154,68,690,54,72,17,6);
+    }
+}
+
+// A continuous trough silhouette seen through the existing glazing.
+// Unlit during downtime as well. Only the real lamp and backing change colour.
+static void cropRun(Metal& M,double u,double z,double span,double depth,int seed){
+    const int n=FMath::Max(3,FMath::RoundToInt(span/105.));
+    auto profile=[&](int j,double h){
+        const double t=double(j)/(n*4);
+        const double offset=(j&&j<n*4)?4.5*FMath::Sin(seed+.78*j):0.;
+        return M.pt(V2(u+span*(t-.5)+offset,z+h),depth);
+    };
+    auto top=[&](int j){
+        const double h=FMath::Sin(1.152*seed+.632*j)+FMath::Cos(.71*seed+1.76*j);
+        constexpr double height[4]={27.,44.,50.,40.};
+        return profile(j,height[j%4]+13.*h);
+    };
+    for(int j=0;j<n*4;++j){
+        M.Sections[HardSteel].quad(profile(j,-4.),profile(j+1,-4.),top(j+1),top(j),M.N);
+    }
+}
+
 // Three small production houses, atop the original freight core. The affected
 // one is the inboard house (2281..84), not either pressure drum.
 static bool localProduction(AWayfarerWorld& Owner,USceneComponent* Room,UMaterialInterface** Shared,
@@ -211,6 +281,7 @@ static bool localProduction(AWayfarerWorld& Owner,USceneComponent* Room,UMateria
     UMaterialInterface* Exterior[Count]={Shared[Seal],Shared[HardSteel],Shared[Primer],Shared[Porcelain],
         Shared[Edge],Working,Glaze,Glow,Third};
     Metal M;
+    habitatWalk(M,true);
     // Shorter arc across the inboard wall: split the existing 36m barrel into
     // 3 service lengths without altering its outer profile. Keep terminal caps.
     for(int i=0;i<3;i++){
@@ -229,6 +300,40 @@ static bool localProduction(AWayfarerWorld& Owner,USceneComponent* Room,UMateria
             };
             roof(A,B);roof(B,C);
         }
+        // The wall shares the roof's nine bays. The crop shadow sits between
+        // the real backsheet and the glazing, never on the outside of a mullion.
+        const int source=i==2?Frost:Mark;
+        M.place(V3(center+400.,5700.,0.),V3::YAxisVector,V3::UpVector,V3::XAxisVector);
+        M.pad(HardSteel,1500,2340,3580,426,-16,14,46,7);
+        M.pad(Seal,1500,2386,3049,325,6,24,22,6);
+        M.pad(source,1500,2389,2985,274,18,33,18,4);
+        M.pad(Edge,1500,2535,3040,44,11,71,9,9);
+        M.pad(Primer,1500,2220,3546,96,7,69,21,12);
+        M.pad(Edge,1500,2254,3454,29,66,79,7,5);
+        for(int k=0;k<9;++k){
+            const double u=(k+.5)*(3000./9.);
+            M.pad(Glass,u,2387,323,253,48,58,18,3);
+            M.pad(HardSteel,u,2478,327,24,33,64,4,3);
+            M.pad(Seal,u,2292,327,35,28,45,4,4);
+            cropRun(M,u,2308,300,37,7*k+11*i);
+        }
+        for(int k=0;k<=9;++k){
+            M.pad(k%3?HardSteel:Edge,k*(3000./9.),2386,k%3?17:43,339,12,68,4,5);
+        }
+        // Turn the eaves around the end cap. Keep the old chamfers and
+        // leave the service door opaque, as the glass is over the beds only.
+        M.place(V3(center,5400.,0.),V3::XAxisVector,V3::UpVector,-V3::YAxisVector);
+        M.pad(Edge,0,2234,793,64,-15,39,14,9);
+        M.pad(HardSteel,0,2400,718,308,-9,37,47,4);
+        for(double x:{-184.,184.}){
+            M.pad(Seal,x,2415,318,222,32,48,37,6);
+            M.pad(source,x,2415,268,167,43,53,22,2);
+            M.pad(Glass,x,2415,286,179,57,68,26,3);
+        }
+        M.pad(Primer,0,2546,768,67,0,61,16,12);
+        M.pad(Edge,0,2430,59,326,39,77,10,7);
+        M.pad(HardSteel,0,2664,451,147,-8,37,28,8);
+        for(int j=-1;j<=1;++j)M.pad(Edge,0,2662+j*40,409,13,30,58,3,2);
     }
     // Three independent distribution bays set between the upper windows and
     // the continuous coaming. Weather seals, recessed trays and a supply plenum.
@@ -249,6 +354,7 @@ static bool localProduction(AWayfarerWorld& Owner,USceneComponent* Room,UMateria
             const double z=1294+j*199.;
             M.pad(HardSteel,y,z-77,Step-163.,69,178.,213.,11.,9.);
             M.pad(Edge,y,z-60,Step-199.,29,201.,225.,8.,5.);
+            cropRun(M,y,z-49,Step-232.,190.,3*k+j);
             M.pad(k==0?Frost:Lamp,y,z+53,Step-221.,34,182.,196.,6.,3.);
         }
         M.pad(Glass,y,1493,Step-174.,662,201,226,29,4);

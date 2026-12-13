@@ -50,12 +50,16 @@ void BayView298(TSharedRef<SVerticalBox> Middle){
 }
 
 void RefreshBayImage(double Now){
-    if(!LivePane.IsValid() || !Runtime.IsValid() || !Runtime->Game ||
-       !IsValid(Runtime->Cargo.Get()) || Runtime->Game->Paused)return;
+    // Let the first offscreen target and its rendering pipeline initialise with
+    // the ship while the entry cover is up, never on the first transfer click.
+    const bool Prime=!BayPixels && TitleSurface.IsValid() && WFEntry::IsCovering();
+    auto Pane=LivePane.Pin();
+    if((!Pane&&!Prime) || !Runtime.IsValid() || !Runtime->Game ||
+       !IsValid(Runtime->Cargo.Get()) || (Runtime->Game->Paused&&!Prime))return;
     const auto& Model=Runtime->Game->Cargo;
     if(Model.UsesCustomRig())return;
-    const bool Side=Model.Busy() && (Model.RoverPosition.X>(SideFeed?4.6f:5.2f));
-    const bool Receiving=Side && Model.RoverPosition.X>(ReceivingFeed?19.8f:20.8f);
+    const bool Side=Prime || (Model.Busy() && Model.RoverPosition.X>(SideFeed?4.6f:5.2f));
+    const bool Receiving=Prime || (Side && Model.RoverPosition.X>(ReceivingFeed?19.8f:20.8f));
     const bool Cut=!ImageReady || SideFeed!=Side || Receiving!=ReceivingFeed;
     if(!Cut && Now-LastBayImage < (Model.Busy()&&!Model.Waiting?.065:.52))return;
     if(!BayPixels){
@@ -101,8 +105,10 @@ void RefreshBayImage(double Now){
     Feed->FOVAngle=Receiving?52.f:(Side?60.f:106.f);
     Feed->SetRelativeLocationAndRotation(Side?Arm:FVector(-667,0,211),
         Side?(CartSpot-Arm).Rotation():FRotator(-25,0,0));
-    Feed->CaptureScene();
-    ImageReady=true;
+    // Batch component updates with the main view. Don't flush the entire new
+    // pallet and the cart twice during the single frame where the job starts.
+    Feed->CaptureSceneDeferred();
+    ImageReady=Pane.IsValid();
     LastBayImage=Now;
-    LivePane.Pin()->Invalidate(EInvalidateWidgetReason::Paint);
+    if(Pane)Pane->Invalidate(EInvalidateWidgetReason::Paint);
 }

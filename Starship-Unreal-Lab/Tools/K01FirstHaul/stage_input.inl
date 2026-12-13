@@ -9,6 +9,13 @@ void ObserveHaul(float FrameDelta) {
     const double Now=FPlatformTime::Seconds();
     O::Frame(Now,FrameDelta);
     auto& G=*Runtime->Game;
+    if(O::ShowFrames){
+        const auto& C=G.Cargo;
+        const uint32 Flags=(C.Busy()?1U:0U)|(C.CarrierVisible?2U:0U)|(C.Loaded?4U:0U);
+        const O::ManifestTick Mark{uint32(O::FrameSeq),C.Homes.Num()>0?int32(C.ReceivedThisBatch(0)):0,
+                                   float(C.RoverPosition.X),Flags,Now};
+        ENQUEUE_RENDER_COMMAND(StampWorkPanel)([Mark](FRHICommandListImmediate&){FirstHaulObserver::CurrentLabels=Mark;});
+    }
     auto* Pawn=Runtime->Player.Get();
     auto* PC=Cast<APlayerController>(Pawn->GetController());
     if(!PC)return;
@@ -19,6 +26,9 @@ void ObserveHaul(float FrameDelta) {
     for(const auto& K:HaulRelease)KeyEvent(K,IE_Released);
     HaulRelease.Reset();
     const Map In=O::Input();
+    // Only this observer's command channel. Keep sparse command replies until
+    // the reader has copied them. The engine, audio and frametime rings run on.
+    if(!In && O::I32(80)<uint32(O::PressSeen))return;
     const auto Op=S(In,"op"),Arg=S(In,"value");
     if(!In && Now<HaulNext)return;
     const auto& F=G.Flight;const auto& Cargo=G.Cargo;
@@ -110,7 +120,7 @@ void ObserveHaul(float FrameDelta) {
     }
     Map Packet=Make({
         {"time",Now},{"id",O::PressSeen},{"ack",FirstHaulAck},{"frame",O::FrameSeq},{"words",Words},{"menu",Menu},
-        {"cover",WFEntry::IsCovering()},{"title",TitleSurface.IsValid()},{"paused",G.Paused},{"started",G.Started},
+        {"monitor",ImageReady},{"feedAt",LastBayImage},{"receivingFeed",ReceivingFeed},{"cover",WFEntry::IsCovering()},{"title",TitleSurface.IsValid()},{"paused",G.Paused},{"started",G.Started},
         {"screen",G.Panel},{"service",G.StationService},{"sit",G.Seated},{"outside",G.External},
         {"rackAngle",Cargo.ReceiveYaw},{"tool",Vector3(Cargo.ToolTarget)},{"fork",Cargo.Retract},
         {"payload",Vector3(Cargo.CarrierPosition)},{"at",Vector3(Pawn->GetActorLocation())},{"yaw",Look.Yaw},{"pitch",Look.Pitch},{"aim",Runtime->InteractionTarget()},

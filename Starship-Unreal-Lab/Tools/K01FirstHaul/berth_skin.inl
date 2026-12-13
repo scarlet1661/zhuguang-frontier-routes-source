@@ -495,6 +495,9 @@ static bool outfit(AWayfarerWorld& Owner,UFont* Font,const TMap<FString,AActor*>
             Fixed.pad(Seal,j*930,1778,127,206,180,184,12,4);
             Fixed.pad(Frost,j*930,1778,57,126,183,187,11,3);
         }
+        // Same HabitatArc, station-specific cabin finish. At Meadow this
+        // is already part of the glazed, separately lit production batch.
+        if(Port.Id!=TEXT("meadow"))habitatWalk(Fixed,false);
         Fixed.mount(Owner,Room,Room,Finish,TEXT("FreightThreshold"));
         plate(Owner,Room,Room,Font,WFEconomy::PortName(Port.Id)+TEXT("   货运机库"),
               {5049,0,1778},{1,0,0},1521,353,{.88f,.915f,.897f,1});

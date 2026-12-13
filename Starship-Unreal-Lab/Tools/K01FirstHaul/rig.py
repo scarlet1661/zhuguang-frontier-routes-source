@@ -79,7 +79,7 @@ def instance(v,look=''):
         finally:verify(root,hashes)
 class Cockpit:
     def __init__(self,v,run,profile,height=720,hz=2,live=False,perf=False,timeout=2100,look=None):
-        self.look=look if look!=None else load(paths(v)[0]/'inputs.json').get('returnLight','')
+        self.look=look if look is not None else load(paths(v)[0]/'inputs.json').get('returnLight','')
         self.target,self.user=new(run,profile)
         self.version=v
         self.height=height
@@ -102,6 +102,7 @@ class Cockpit:
         self.lastStatus=0
         self.latest={}
         self.timeline=[]
+        self.liveLabel={}
         self.metrics=[]
         self.statePackets={}
         self.ever={}
@@ -142,6 +143,9 @@ class Cockpit:
         args=[str(root/EXE),'-NoEpicPortal','-UserDir='+str(self.user),'-WayfarerDesktopProfile',
             '-RenderOffScreen','-windowed','-ForceRes','-ResX='+str(self.height*16//9),'-ResY='+str(self.height),
             '-unattended','-nosplash','-NoCrashDialog','-notraceserver','-FirstHaulTest='+self.uid]
+        if self.version in ('orbit66','orbit67'):
+            if self.dock_profile not in (0,1,2,3):raise ValueError('dock study profile')
+            args.append('-DockStudy='+str(self.dock_profile))
         d=load(paths(self.version)[0]/'inputs.json')
         self.settings=dict(host=root.name,exe=hashes[EXE],programme=d['gameSourceHash'],mounts=hashes,
             args=[s for s in args[1:] if not s.startswith('-FirstHaulTest')],user=str(self.user),
@@ -191,10 +195,14 @@ class Cockpit:
     def image(self,name,after=0.):
         if not self.fps:raise ValueError('no recording')
         self.wait(lambda _:self.lastFrame[0]>after,30,'waiting for a frame')
-        t,seq,w,h,f,data=self.lastFrame
+        return self.save_frame(name,self.lastFrame)
+    def save_frame(self,name,frame):
+        t,seq,w,h,f,data=frame
         path=self.target/(ident(name)+'.png')
         Image.fromarray(video_pixels(data,w,h,f)[:,:,2::-1]).save(path,compress_level=2)
-        self.timeline.append(dict(photo=name,time=t,seq=seq,hash=digest(path)))
+        evt=dict(photo=name,time=t,seq=seq,hash=digest(path))
+        if seq in self.liveLabel:evt['manifestTick']=self.liveLabel[seq]
+        self.timeline.append(evt)
         return path
     def monitor(self):
         b=self.vm
@@ -210,6 +218,7 @@ class Cockpit:
                     if st['id']>self.observed:
                         self.observed=st['id']
                         self.statePackets[st['id']]=st
+                        put(b,80,st['id'])
                     self.latest=st
                     self.lastStatus=seq
                     self.metrics.append({k:v for k,v in st.items() if k not in ('data','menu','words')})
@@ -235,8 +244,12 @@ class Cockpit:
                     at=VID+(j%VFR)*(PIX+64)
                     tag,w,h,fmt,stamp=S.unpack_from(b,at)
                     if tag!=j:raise RuntimeError('video overrun')
+                    state,stored,x,flags,when=struct.unpack_from('<IifId',b,at+24)
                     frame=b[at+64:at+64+4*w*h]
                     if read_u(b,at)!=j:raise RuntimeError('torn frame')
+                    if state and 0<when<=stamp:
+                        self.liveLabel[j]=dict(frame=state,stock=stored,along=x,busy=bool(flags&1),
+                                               freight=bool(flags&2),engaged=bool(flags&4),time=when)
                     self.lastFrame=(stamp,j,w,h,fmt,frame)
                     if self.live:self.encoder.put_frame(self.lastFrame)
                     vFrames=j
