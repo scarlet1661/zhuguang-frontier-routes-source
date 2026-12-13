@@ -87,8 +87,17 @@ def snapshot():
     return dict(**live, deepseek=deepseek_status())
 
 
+# K01-FIRST-HAUL-20261213 BEGIN
+def stage_rules(lab):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from first_haul_context import summary
+    return summary(lab)
+# K01-FIRST-HAUL-20261213 END
+
+
 if __name__ == "__main__":
     result = snapshot()
+    result["phaseRules"] = stage_rules(orders.w.LAB)
     cache = orders.w.ROOT / ".cache/zhuguang-context"
     if cache.is_dir():
         import os

@@ -60,12 +60,27 @@ def changes(starting):
     return "\n\n".join(parts)
 
 
+def project_start(update):
+    # Keep the mandatory block whole even when the global project page or
+    # handoff grows past the normal excerpt threshold.
+    from first_haul_context import read_stage
+    stage = read_stage(LAB)
+    prefix = f"{PROJECT} 当前阶段原文。另读该文件常驻约定、主工程 AGENTS.md 和交接页顶部。\n{stage}\n\n"
+    if len(prefix) > 9600:
+        raise ValueError("当前阶段原文超出会话入口预算")
+    if len(prefix) + len(update) > 9600:
+        room = 9600 - len(prefix)
+        notice = "\n交接有后续，请续读 Docs/开发交接/当前.md。"
+        update = update[:room-len(notice)] + notice if room >= len(notice) else ""
+    return prefix + update
+
+
 def run(event, mode):
     start = mode != "--changes"
     if mode == "--global":
         return load_rules(GLOBAL)
     if event.get("session_id") != MAIN_CLAUDE:
-        return load_rules(PROJECT) + "\n\n" + checkpoint() if start else ""
+        return project_start(checkpoint()) if start else ""
     if os.environ.get("CLAUDE_CODE_MESSAGING_SOCKET"):
         sys.path.insert(0,str(HERE/"relay"))
         import desktop_inbox as inbox
@@ -75,7 +90,7 @@ def run(event, mode):
             except (ValueError,OSError,KeyError) as exc:
                 inbox.w.write(inbox.BOX/"startup.json",dict(at=inbox.w.stamp(),error=type(exc).__name__))
     update = changes(start)
-    return load_rules(PROJECT) + "\n\n" + update if start else update
+    return project_start(update) if start else update
 
 
 if __name__ == "__main__":

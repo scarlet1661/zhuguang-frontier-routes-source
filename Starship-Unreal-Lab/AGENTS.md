@@ -1,5 +1,9 @@
 # 逐光 Unreal 游戏工程
 
+<!-- K01-FIRST-HAUL-20261213 BEGIN -->
+**当前阶段强制执行**　开始、换手或压缩恢复时完整读取 [工作区 AGENTS.md 的首趟货运临时要求](../AGENTS.md)。必须包括第 8–14 条与七节复盘。启动、压缩恢复或换手如未看到原文，先在主工程执行 `C:/Users/A/AppData/Local/Programs/Python/Python313/python.exe -I -S -B -X utf8 Tools/Workflow/first_haul_context.py --read`，再核对当前交接和实拍。长期货运、清晰多泊区、弱化门字、红隼内外同档、货物锁固、量子航行逐项保留。整组体验优先，撤掉失败设计，禁止为局部细节反复构建或迁就协作者交付。达成原目标后和上级临时段一起移除本段。
+<!-- K01-FIRST-HAUL-20261213 END -->
+
 检索对方历史后，使用 `read_project_turn(source,time,role,offset)` 分页读取玩家原话或对方公开答复，避免把截断的摘要误作完整约定。
 
 Codex 与个人 Claude 桌面 Code 共用 `Docs/开发交接/当前.md` 顶部有标记的共享交接段。每次换手先读该段并核对工作树；交还时原位写回负责者、关键选择及原因、已验结果和证据路径、待决或失败事项及下一步。对方会用这些事实继续工作，详细原话再查对应的项目对话。
