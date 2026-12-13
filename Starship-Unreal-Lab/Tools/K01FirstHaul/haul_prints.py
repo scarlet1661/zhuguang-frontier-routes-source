@@ -45,6 +45,36 @@ def matched(before,after,card,eye=0.1,changeCourse=False,gap=0.2,angular=1.5):
 
 def plates(out,title,context,rows,name):
     return pair(title,context,rows,name+'.jpg',out,numbered=True)
+def instrumented_reference(cal,release):
+    # The 76-degree lab records timings. Replay that *exact* transformation
+    # on the normal FOV observer before comparing all 488 paths, byte for byte.
+    from assemble import frame_measurements,patch
+    import switch_cost,hashlib
+    names=['WayfarerCharacter.cpp','WayfarerClientHUD.cpp','WayfarerGameRuntime.cpp']
+    paths=release['inputs']
+    assert len(paths)==488 and paths.keys()==cal['inputs'].keys()
+    assert cal['playerInputs'].keys()==release['playerInputs'].keys()
+    assert [Path(k).name for k,h in release['playerInputs'].items() if cal['playerInputs'][k]!=h]==names[:1]
+    codes={}
+    byname={}
+    for name in names:
+        k,=[k for k in paths if k.endswith('/'+name)]
+        byname[name]=k
+        for spec in [cal,release]:
+            base=OUT/(spec['version']+'-fixture')/'selection'/name
+            assert digest(base)==spec['inputs'][k]
+        codes[name]=base.read_text('utf-8-sig')
+    get,put=codes.__getitem__,codes.__setitem__
+    hud=switch_cost.monitor(get,put,get(names[1]),patch)
+    hud=switch_cost.admission(get,put,hud,patch)
+    put(names[1],frame_measurements(hud))
+    reference=dict(paths)
+    for name in names[1:]:
+        k=byname[name]
+        reference[k]=hashlib.sha256(codes[name].encode('utf8')).hexdigest()
+        assert reference[k]==cal['inputs'][k],name
+    return reference
+
 def optics(out,number="122"):
     assert number in ("122","123")
     # Capture binary only, at 76 degrees. Do not pass these as the default 96-degree lens.
@@ -54,7 +84,8 @@ def optics(out,number="122"):
     release=load(OUT/('crossing'+number+'-fixture')/'inputs.json')
     assert cal['gameSourceHash']==read(rhs)[0]['programme']
     assert cal['district']==release['district']
-    changes=[Path(k).name for k,h in release['inputs'].items() if cal['inputs'][k]!=h]
+    reference=instrumented_reference(cal,release) if number=='123' else release['inputs']
+    changes=[Path(k).name for k,h in reference.items() if cal['inputs'][k]!=h]
     assert changes==['WayfarerCharacter.cpp'],changes
     assert read(base)[0]['args'][2:]==read(rhs)[0]['args'][2:]
     card=[]

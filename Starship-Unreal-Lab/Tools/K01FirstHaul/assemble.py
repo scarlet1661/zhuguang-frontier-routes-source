@@ -22,6 +22,17 @@ def select():
 def patch(text,find,repl):
     if text.count(find)!=1:raise ValueError(f'unexpected source multiplicity {text.count(find)}: {find[:50]}')
     return text.replace(find,repl)
+def frame_measurements(hud):
+    hud=patch(hud,'    Map Packet=Make({','''    Map Packet=Make({
+        {"gameMs",double(FPlatformTime::ToMilliseconds(GGameThreadTime))},
+        {"waitMs",double(FPlatformTime::ToMilliseconds(GGameThreadWaitTime))},
+        {"renderMs",double(FPlatformTime::ToMilliseconds(GRenderThreadTime))},
+        {"renderWait",double(FPlatformTime::ToMilliseconds(GRenderThreadWaitTime))},
+        {"rhiMs",double(FPlatformTime::ToMilliseconds(GRHIThreadTime))},
+        {"presentMs",double(FPlatformTime::ToMilliseconds(GSwapBufferTime))},''')
+    hud=patch(hud,'#include "RHIGPUReadback.h"', '#include "RHIGPUReadback.h"\n#include "RenderTimer.h"')
+    return hud
+
 STRESSTEST=('weight56','weight61')
 TIMINGS=('pulse50','silent58','gate59','scope60')
 def assemble(version,twin,check):
@@ -146,14 +157,7 @@ def assemble(version,twin,check):
             hud=switch_cost.monitor(read,write,hud,patch)
             if version in ('meter122','meter123'):hud=switch_cost.admission(read,write,hud,patch)
         if version in ('thread38','sample43','crossing116','crossing117','meter122','meter123')+TIMINGS:
-            hud=patch(hud,'    Map Packet=Make({','''    Map Packet=Make({
-        {"gameMs",double(FPlatformTime::ToMilliseconds(GGameThreadTime))},
-        {"waitMs",double(FPlatformTime::ToMilliseconds(GGameThreadWaitTime))},
-        {"renderMs",double(FPlatformTime::ToMilliseconds(GRenderThreadTime))},
-        {"renderWait",double(FPlatformTime::ToMilliseconds(GRenderThreadWaitTime))},
-        {"rhiMs",double(FPlatformTime::ToMilliseconds(GRHIThreadTime))},
-        {"presentMs",double(FPlatformTime::ToMilliseconds(GSwapBufferTime))},''')
-            hud=patch(hud,'#include "RHIGPUReadback.h"', '#include "RHIGPUReadback.h"\n#include "RenderTimer.h"')
+            hud=frame_measurements(hud)
         write('WayfarerClientHUD.cpp',hud)
     selected={k:digest(p) for k,p in src.items()}
     assert {k.rsplit('/',1)[1] for k in selected if selected[k]!=playing[k]}==({'WayfarerClientHUD.cpp','WayfarerRuntime.cpp'}|({'WayfarerGameRuntime.cpp'} if version!='original' else set()) if twin else set())

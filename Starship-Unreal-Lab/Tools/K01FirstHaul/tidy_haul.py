@@ -14,7 +14,7 @@ SUFFIX='-fixture'
 FOLDER=OUT/'tests'
 HISTORY=OUT/(CURRENT+'-play')
 BINARY=Path(EXE).name
-keep=set('tour1 through9 path5 cochain4 original pasture16 passage36 passage41 passage42 passage64 market47 market64 pilot114 silent114 full116b full117 full118 full119 passage120'.split())
+keep=set('tour1 through9 path5 cochain4 original pasture16 level123 passage36 passage41 passage42 passage64 market47 market64 pilot114 silent114 full116b full117 full118 full119 passage120'.split())
 
 def pinned():
     texts=[p.read_text('utf-8') for p in HERE.glob('*.py')]
@@ -44,6 +44,12 @@ def own(p):
 def eligible_media():
     private_root(FOLDER)
     pinned()
+    # Individual frames compared by the desktop artist travel with the review
+    # ticket. Do not retire them when another movie supersedes their session.
+    reviewed = set()
+    for job in (LAB/'Automation/WorkRelay/desktop/jobs').glob('*FIRSTHAUL*REVIEW*.json'):
+        for name in load(job).get('images', {}):
+            reviewed.add(LAB.parent / name)
     for d in FOLDER.iterdir():
         if not d.is_dir() or d.name in keep or not re.fullmatch(r'[a-z0-9_-]+',d.name):continue
         private_root(d)
@@ -61,7 +67,7 @@ def eligible_media():
             k=e.get('photo')
             if k and re.fullmatch(r'[a-zA-Z0-9_-]+',k) and e.get('hash'):
                 path=d/(k+'.png')
-                if path.exists():yield 'image',path,e['hash']
+                if path.exists() and path not in reviewed:yield 'image',path,e['hash']
         path=d/'continuous.mp4'
         if path.exists() and (d/'capture.json').is_file():
             cap=load(d/'capture.json')
