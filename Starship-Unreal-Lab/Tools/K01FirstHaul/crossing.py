@@ -96,3 +96,12 @@ def install(read,write,unit,patch,version):
     if iteration(version)>=89:
         import third_range
         third_range.install(read,write,unit,patch,version)
+    if iteration(version)>=90:
+        import first_light
+        first_light.install(read,write,unit,patch,version)
+    if iteration(version)>=91:
+        import quay
+        quay.install(read,write,unit,patch,version)
+    if iteration(version)>=92:
+        import home_scene
+        home_scene.install(read,write,unit,patch,version)

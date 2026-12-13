@@ -4,6 +4,8 @@ import hashlib,re
 from isolate import load,OUT
 import flux
 def field(version):
+    if version.startswith('crossing') and int(version[8:])>=92:
+        return 'crossing92'
     if version.startswith("crossing") and int(version[8:])>=79:
         return "crossing78"
     return None

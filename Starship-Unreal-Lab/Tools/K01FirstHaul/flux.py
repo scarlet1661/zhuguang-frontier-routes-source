@@ -17,8 +17,8 @@ def head():
 def body(src):
     return src[src.index('static void radiator(Metal& M)'):src.index('UPrimitiveComponent* relayEquipment(')]
 
-def build(version,dry=True):
-    s=(OUT/(version+'-fixture/selection/WayfarerHangarSigns.cpp')).read_text('utf8')
+def build(version,dry=True,source=None):
+    s=source if source is not None else (OUT/(version+'-fixture/selection/WayfarerHangarSigns.cpp')).read_text('utf8')
     builder=body(s)
     rot=re.search(r'Tilt=FRotator\\?\(([-.0-9]+),([-.0-9]+),([-.0-9]+)\)',s)
     assert rot

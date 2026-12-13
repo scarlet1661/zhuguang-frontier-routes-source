@@ -38,7 +38,6 @@ def examine(build,run,src):
         eye('need','shortage')
         t.transfer(True)
         t.pause(1.2)
-        eye('fit','restoring')
         t.refresh()
         t.pause(1.5)
         cycle(t.mark('repair'),1,'meadow',2)
@@ -46,6 +45,8 @@ def examine(build,run,src):
         assert not enabled(t.mark('still-installing'),'接取委托')
         t.press('航行');t.pause(.84)
         assert c.latest['to']=='haven'
+        eye('fit','restoring')
+        if '--fit' in sys.argv[4:]:return
         c.key('C')
         t.wait(lambda a:a['move'],'leave',9)
         t.wait(lambda a:a['dock']=='haven' and not a['docking'],'return home',154)
@@ -60,4 +61,4 @@ def examine(build,run,src):
         assert enabled(t.mark('eligible'),'接取委托')
     assert digest(path)==record['source'] and load(c.target/'end.json')['exit']==0
     print('Three phases observed on one record. No artificial cargo or progress calls.')
-if __name__=='__main__':examine(*sys.argv[1:])
+if __name__=='__main__':examine(*sys.argv[1:4])

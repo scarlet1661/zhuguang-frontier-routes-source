@@ -39,15 +39,19 @@ def install(read,write,patch,unit,version):
         from crossing import iteration
         renew=iteration(version)>=74
         src=YARD.parents[1]/('candidate-firsthaul-uplink-07' if renew else 'candidate-firsthaul-uplink-06')/'relay_work.inl'
+        if iteration(version)>=92:
+            src=YARD.parents[1]/'candidate-firsthaul-uplink-10'/'relay_work.inl'
         blob=src.read_bytes()
         pinned=('03370e39e11dc7e5e07e098b027e02b185fcc0e81b0e38a25937cf2a643744d0' if renew else '7eca64ae6c93805727615041e5099eac8a4b0055f56ea20bce505e888faeebcd')
+        if iteration(version)>=92:
+            pinned='d9cdeb1e1f3ee249565a48f2ad63acfc8e4c0d7256642bf405674a50a0962fad'
         if sha256(blob).hexdigest()!=pinned:
             raise ValueError('Changed uplink after joint intake')
         plate=blob.decode('utf-8-sig')
         focus='        const V3 focus=Centre+D*248.;'
-        plate=patch(plate,focus,unit('receiver_rims.inl')+'\n'+focus)
+        if iteration(version)<92:plate=patch(plate,focus,unit('receiver_rims.inl')+'\n'+focus)
         between('static void radiator(Metal& M){' if renew else 'static void receivingBridge(Metal& M){',hook,plate)
-        assert s.count(focus)==1 and s.count('static void relayCabin(')==1
+        assert s.count(focus)==(0 if iteration(version)>=92 else 1) and s.count('static void relayCabin(')==1
     pier=unit('orbital_pier.inl')
     pier=pier[:pier.index('    // Structure A.')] + pier[pier.index('    void arc()'):pier.index('    // C. The three vaults')] + '};\n'
     migrated=version not in ('meridian68','arcade69')
