@@ -36,14 +36,17 @@ def install(read,write,patch,unit,version):
     if version!='meridian68':
         from hashlib import sha256
         from yard_stage import YARD
-        src=YARD.parents[1]/'candidate-firsthaul-uplink-06'/'relay_work.inl'
+        from crossing import iteration
+        renew=iteration(version)>=74
+        src=YARD.parents[1]/('candidate-firsthaul-uplink-07' if renew else 'candidate-firsthaul-uplink-06')/'relay_work.inl'
         blob=src.read_bytes()
-        if sha256(blob).hexdigest()!='7eca64ae6c93805727615041e5099eac8a4b0055f56ea20bce505e888faeebcd':
+        pinned=('03370e39e11dc7e5e07e098b027e02b185fcc0e81b0e38a25937cf2a643744d0' if renew else '7eca64ae6c93805727615041e5099eac8a4b0055f56ea20bce505e888faeebcd')
+        if sha256(blob).hexdigest()!=pinned:
             raise ValueError('Changed uplink after joint intake')
         plate=blob.decode('utf-8-sig')
         focus='        const V3 focus=Centre+D*248.;'
         plate=patch(plate,focus,unit('receiver_rims.inl')+'\n'+focus)
-        between('static void receivingBridge(Metal& M){',hook,plate)
+        between('static void radiator(Metal& M){' if renew else 'static void receivingBridge(Metal& M){',hook,plate)
         assert s.count(focus)==1 and s.count('static void relayCabin(')==1
     pier=unit('orbital_pier.inl')
     pier=pier[:pier.index('    // Structure A.')] + pier[pier.index('    void arc()'):pier.index('    // C. The three vaults')] + '};\n'
@@ -51,6 +54,9 @@ def install(read,write,patch,unit,version):
     if migrated:
         pier=pier[:pier.index('// This room is a protected volume')]+'};\n'+unit('transfer_arc.inl')
         between('static void cradle(Metal& M){','static void serviceDeck(',unit('quay_keel.inl'))
+    if migrated and version not in ('crest70','slipway71'):
+        pier+='\n'+unit('dock_jacket.inl')
+        between('static void serviceDeck(', '// On the existing 6 m', unit('loading_walk.inl'))
     replace(hook,pier+'\n'+hook)
     first=s.index('    UMaterialInterface* Paint[Count]',s.index(hook))
     replace(s[first:s.index('    for(auto I:Paint)',first)],unit('orbit_finish.inl'))
@@ -61,9 +67,14 @@ def install(read,write,patch,unit,version):
     between('                Carriage.pad(Seal,698,640','                Owner.FarmNotice=', '                Carriage.pad(Seal,698,640,1018,257,18.,24.9,4.,1.);')
     between('            Carriage.pad(HardSteel,700,630,1320','            auto* TailSheet=', '            pressureWeb(Carriage,Side,true);')
     between('            // Each roller shoe','            Carriage.mount(', '            // Directly attached to the legacy driven leaf.')
-    between('static void frame(', 'static void aft(', unit('gate_cast.inl'))
+    gate=patch(unit('gate_cast.inl'),'    // INSERT_QUAY_OUTFIT',unit('quay_face.inl'))
+    between('static void frame(', 'static void aft(', gate)
     between('            // Side returns wrap the front of the existing outer box.', '            Fixed.place({0,Side*2385.,0}', '            // Portal skirt integrated into the casting.')
     between('        Fixed.place({4870,0,0}', '        // Same HabitatArc,', '        // Destination on the continuous lintel.')
     replace('{5049,0,1778},{1,0,0},1521,353', '{5089,0,1831},{1,0,0},1514,299')
     between('static void aft(Metal& M,double Side){','// traffic. Drums',unit('back_leaf.inl'))
+    from crossing import iteration
+    if iteration(version)>=75:
+        replace('            Hull->CreateMeshSection(Index++,S0.Vertex,',unit('yard_bounce.inl')+'\n            Hull->CreateMeshSection(Index++,S0.Vertex,')
+        replace('S0.SpanCm,TArray<V2>(),TArray<FColor>()','S0.SpanCm,Returns,TArray<FColor>()')
     write(file,s)

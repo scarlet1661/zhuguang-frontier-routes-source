@@ -8,19 +8,22 @@ assert os.environ['FIRST_HAUL_SKY']==str(host)
 lib=U.EditorAssetLibrary
 me=U.MaterialEditingLibrary
 folder='/Game/FirstHaulSky'
-task=U.AssetImportTask()
-task.filename=str(host/'T_W01_Angular.png')
-task.destination_path=folder
-task.automated=True
-U.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
-assert len(task.imported_object_paths)==1
-tex=lib.load_asset(folder+'/T_W01_Angular')
-for k,v in dict(srgb=False,compression_no_alpha=False,never_stream=True,
-                compression_settings=U.TextureCompressionSettings.TC_VECTOR_DISPLACEMENTMAP,
-                filter=U.TextureFilter.TF_BILINEAR,mip_gen_settings=U.TextureMipGenSettings.TMGS_NO_MIPMAPS,
-                address_x=U.TextureAddress.TA_WRAP,address_y=U.TextureAddress.TA_CLAMP).items():
-    tex.set_editor_property(k,v)
-assert lib.save_loaded_asset(tex,False)
+def texture(name):
+    task=U.AssetImportTask()
+    task.filename=str(host/(name+'.png'))
+    task.destination_path=folder
+    task.automated=True
+    U.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
+    assert len(task.imported_object_paths)==1
+    tex=lib.load_asset(folder+'/'+name)
+    for k,v in dict(srgb=False,compression_no_alpha=False,never_stream=True,
+                    compression_settings=U.TextureCompressionSettings.TC_VECTOR_DISPLACEMENTMAP,
+                    filter=U.TextureFilter.TF_BILINEAR,mip_gen_settings=U.TextureMipGenSettings.TMGS_NO_MIPMAPS,
+                    address_x=U.TextureAddress.TA_WRAP,address_y=U.TextureAddress.TA_CLAMP).items():
+        tex.set_editor_property(k,v)
+    assert lib.save_loaded_asset(tex,False)
+    return tex
+tex=texture('T_W01_Angular')
 mat=U.AssetToolsHelpers.get_asset_tools().create_asset('M_W01_Angular',folder,U.Material,U.MaterialFactoryNew())
 for k,v in dict(blend_mode=U.BlendMode.BLEND_ADDITIVE,shading_model=U.MaterialShadingModel.MSM_UNLIT,
                 two_sided=True,disable_depth_test=False).items():mat.set_editor_property(k,v)
@@ -34,6 +37,9 @@ args=dict(Atlas=node(U.MaterialExpressionTextureObject,texture=tex,sampler_type=
 for i,name in enumerate(('SystemX','SystemY','SystemZ')):
     args[name]=node(U.MaterialExpressionVectorParameter,parameter_name=name,
                     default_value=U.LinearColor(*(float(i==j) for j in range(3)),1.))
+if (host/'T_W01_Veil.png').exists():
+    args['Veil']=node(U.MaterialExpressionTextureObject,texture=texture('T_W01_Veil'),
+                      sampler_type=U.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)
 pins=[]
 for name in args:
     pin=U.CustomInput()

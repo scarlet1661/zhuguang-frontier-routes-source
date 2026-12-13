@@ -3,7 +3,7 @@ The last four cameras deliberately never count toward the cockpit acceptance."""
 from pilot import Cockpit,Pilot
 import sys
 
-def compare(v,n,idx):
+def compare(v,n,idx,extended=False):
     c=Cockpit(v,n,n,1080,20)
     c.dock_profile=idx
     with c:
@@ -20,11 +20,11 @@ def compare(v,n,idx):
         t.wait(lambda a:a['dock']=='relay' and not a['docking'] and not a['move'],'latch',49)
         t.pause(.63)
         t.mark('latch')
-        for k in (('below','side','back','close')+(() if v in ('orbit66','orbit67') else ('eye','aside','pier'))+('pilot',)):
+        for k in (('below','side','back','close')+(() if v in ('orbit66','orbit67') else ('eye','aside','pier'))+(("watch","craneway","after","roof","support","observer","skyline") if extended else ())+('pilot',)):
             c.action('overview',k)
             t.pause(.82 if k!='pilot' else .54)
             a=t.mark(k);print(k,a['scene']['eye'])
         assert c.latest['credits']==0
 if __name__=='__main__':
     for layout in sys.argv[3]:
-        compare(sys.argv[1],sys.argv[2]+layout,int(layout))
+        compare(sys.argv[1],sys.argv[2]+layout,int(layout),'--geometry' in sys.argv[4:])

@@ -54,11 +54,12 @@ def allowed(path):
     name = a[-1]
     ext = name.rpartition(".")[2].lower()
     if a[:2] == ["Starship-Interior", "artifacts"] and len(a) > 3 and a[2] == "gameplay-art":
-        # These two include units are compiled directly into FirstHaul.
+        # These include units are compiled directly into FirstHaul.
         # Restrict them to the top of the matching artwork candidate.
         unit = (len(a) == 6 and a[3] == "ART-SHIP-K01-interior-detail-v1"
                 and any(name == fn and re.fullmatch("candidate-firsthaul-" + stem + r"-[0-9]{2}", a[4])
-                        for stem, fn in (("yard", "yard.inl"), ("uplink", "relay_work.inl"))))
+                        for stem, fn in (("yard", "yard.inl"), ("uplink", "relay_work.inl"),
+                                         ("lighter", "lighter.inl"), ("aquifer", "glasshouse.inl"))))
         return ((unit or ext in ("py", "gd", "ps1", "js", "cs", "cpp", "h", "sh"))
                 and not any(x.lower() in skip for x in a[2:]) and not unsafe.search(name))
     if len(a) < 2 or a[0] not in bases or any(x.lower() in skip for x in a) or unsafe.search(name):

@@ -33,7 +33,8 @@ struct GateCasting{
             V3 u=a.point(i),v=a.point(i+1),w=b.point(i+1),q=b.point(i);
             const V3 rad=M.U*(u.Y-v.Y)+M.V*(v.X-u.X);
             V3 n=rad.GetSafeNormal()*(a.depth-b.depth)+M.N*((b.half-a.half)+(b.top-a.top));
-            patch(i==1&&slope>=0?slope:m,u,v,w,q,n);
+            if(Outside&&a.half==1500.&&i<3)plating(u,v,w,q,n,Primer,i==1?2:i==0?6:8,3.91);
+            else patch(i==1&&slope>=0?slope:m,u,v,w,q,n);
         }
     }
     void throat(){
@@ -107,6 +108,7 @@ struct GateCasting{
             M.pad(HardSteel,x+width*t0,y,6.3,height-4.,d,z-4.,.64,.46);
         }
     }
+    // INSERT_QUAY_OUTFIT
     void cheek(){
         const double r=Outside?1.:.435;
         const double d=217.*r;
@@ -116,10 +118,17 @@ struct GateCasting{
         // No exposed edge frame here. Only the cutout interrupts the folded cheek.
         for(int j:{0,1,3,4}){
             if(!Outside&&j>=3)continue;
-            patch(j==1||j==3?Primer:HardSteel,land.point(j),land.point(j+1),hem.point(j+1),hem.point(j),M.N);
+            int m=j==1?Primer:HardSteel;
+            if(Outside&&j!=0)plating(land.point(j),land.point(j+1),hem.point(j+1),hem.point(j),M.N,m,j==4?6:j==3?1:3,4.5);
+            else patch(m,land.point(j),land.point(j+1),hem.point(j+1),hem.point(j),M.N);
         }
         constexpr double u=1600.,v=2298.;
         const double low=bottom+60.;
+        if(Outside&&!SidePort()){
+            sheet(HardSteel,u,v,low,1351.,d);
+            patch(HardSteel,{u,1351.,d},{v,1351.,d},hem.point(2),{u,1351.,d},M.N);
+            return apron(hem);
+        }
         const double width=SidePort()?322.:374.,h=484.;
         const double x=1817.,z=862.,a=x-.5*width,b=x+.5*width,l=z-h*.5,t=z+h*.5;
         patch(Primer,land.point(3),hem.point(3),{v,l,d},{u,l,d},M.N);
@@ -182,19 +191,7 @@ struct GateCasting{
             course(out,root,Seal,false);
             return;
         }
-        const Course fold{2159.,2323.,1434.,-310.,-98.,506.,211.};
-        const Course bend{2205.,2358.,1444.,-346.,-99.,527.,178.};
-        const Course bevel{2372.,2660.,1644.,-462.,-72.,636.,147.};
-        const Course chine{2530.,3070.,1713.,-689.,-32.,801.,91.};
-        const Course root{2631.,3320.,1761.,-766.,22.,899.,16.};
-        course(hem,fold,Primer);course(fold,bend,Primer);
-        course(bend,bevel,Primer);course(bevel,chine,Primer);
-        course(chine,root,Edge);
-        const Course aft{2654.,3370.,1758.,-844.,32.,935.,-598.};
-        course(root,aft,HardSteel);
-        // Transfer to the existing exterior walls, behind the plane of the sheets.
-        const Course mount{2306.,2441.,1830.,-281.,-144.,600.,-1102.};
-        course(aft,mount,HardSteel);
+        apron(hem);
     }
     bool SidePort()const{return M.U.Y<0.;}
     void head(){
@@ -218,12 +215,8 @@ struct GateCasting{
             M.pad(Primer,(start+1494.)*.5,H,1493.-start,14.,d-.32,d+(k>0?65.:24.),1.,.7);
             M.pad(Edge,(start+1491.)*.5,H+6.*k,1490.-start,3.81,d+2.,d+(k>0?65.14:24.17),.83,.6);
         }
-        // Wind screen above the opening and truss shoes spanning the diagonal.
-        for(double k:{0.,1.}){
-            double u=1475.+297.*k;
-            F.spine(HardSteel,{u,1920.,0.},{u+277.,1585.,0.},47.,d-.09,d+31.);
-            F.spine(Edge,{u,1920.,0.},{u+277.,1585.,0.},7.5,d+30.8,d+34.);
-        }
+        // The header drains to a concealed receiver. Free the shoulder so that
+        // the folded skin continues unbroken from the glazing to the duct.
         M.pad(HardSteel,816.,2027.,1632.,32.,d-.21,d+69.,2.,1.);
         M.pad(Edge,818.,2046.,1636.,11.,d-.12,d+74.,2.,1.);
         M.pad(Seal,812.,2003.,1622.,16.,d+.1,d+7.53,2.,.51);

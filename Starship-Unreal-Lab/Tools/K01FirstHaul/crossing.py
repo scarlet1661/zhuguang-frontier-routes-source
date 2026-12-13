@@ -1,0 +1,71 @@
+"""One continuous player's route. Build on the last verified source set."""
+def iteration(version):
+    return int(version[8:]) if version.startswith('crossing') and version[8:].isdecimal() else 0
+
+def install(read,write,unit,patch,version):
+    # Version 6 only applies to a newly signed departure between local orbital
+    # ports. Never reinterpret state from older flights as the new arc.
+    name='WayfarerFlightPath.h'
+    slot='WAYFARERRUNTIME_API FSample Sample('
+    write(name,patch(read(name),slot,'WAYFARERRUNTIME_API bool CanUseHarbourLane(const FPath& Path);\n'+slot))
+    name='WayfarerFlightPath.cpp'
+    s=read(name)
+    def r(a,b):
+        nonlocal s
+        s=patch(s,a,b)
+    slot='FSample Sample(const FPath& P,double T){'
+    r(slot,unit('approach_lane.inl')+'\n'+slot)
+    r('if(P.RecordRules==5){','if(P.RecordRules>=5){')
+    r('if(P.RecordRules==5 && Found==','if(P.RecordRules>=5 && Found==')
+    r('P.RecordRules==5?"port-momentum-1"','P.RecordRules==6?"harbour-crossing-1":P.RecordRules==5?"port-momentum-1"')
+    r('!Equal(Get(D,"rules"),V(5).Data))return false;', '!Equal(Get(D,"rules"),V(5).Data)&&!Equal(Get(D,"rules"),V(6).Data))return false;')
+    r('if(!P.Valid||S(Record(P),"geometryHash")','if(P.RecordRules==6&&!CanUseHarbourLane(P))return false;\n    if(!P.Valid||S(Record(P),"geometryHash")')
+    begin=s.index('            constexpr double k=.655;')
+    end=s.index('            R.Velocity*=rate;',begin)
+    r(s[begin:end],'''            constexpr double k=.655;
+            // Reallocate roughly 3 seconds from distant braking to near-station
+            // flight. Preserve the 20 s gate timer and the 32 m/s handover.
+            constexpr double Bias=.852;
+            const bool Lane=P.RecordRules==6;
+            const double a=1.-t;
+            const double tau=Lane?t+Bias*a*(1.-a*a):t+k*t*a;
+            const double rate=Lane?1.+Bias*(3.*a*a-1.):1.+k*(1.-2.*t);
+            const double curvature=Lane?-6.*Bias*a:-2.*k;
+            R=Read(*Found,tau);
+            R.Acceleration=R.Acceleration*(rate*rate)+R.Velocity*(curvature/Found->Seconds);
+''')
+    line='R.Acceleration=R.Acceleration*(1.-w)+D*(w*12.*t*(1.-t)/(H*H));'
+    r(line,line+'\n                if(Lane)ApproachSweep(P,R,t,H);')
+    write(name,s)
+    name='WayfarerSessionStellar.cpp'
+    write(name,patch(read(name),'Plan.Smooth->RecordRules=5;','Plan.Smooth->RecordRules=WFFlightPath::CanUseHarbourLane(*Plan.Smooth)?6:5;'))
+    name='WayfarerGameplayStellar.cpp'
+    write(name,patch(read(name),'P.Smooth->RecordRules==5&&From.Smooth','P.Smooth->RecordRules>=5&&From.Smooth'))
+    name='WayfarerSmoothFlight.cpp'
+    s=read(name)
+    r('P.Smooth->RecordRules==5 && S.Elapsed','P.Smooth->RecordRules>=5 && S.Elapsed')
+    r('const auto Look=Inbound?B0.Back:-B0.Back;', '''FVector3d Look=Inbound?B0.Back:-B0.Back;
+        FVector3d Vertical=B0.Up;
+        if(P.Smooth->RecordRules==6){
+            // The NOSE follows a real sight line, never a correction to the
+            // player's field of view. Keep space beside the berth to read
+            // the service arm as it moves across the glass.
+            const FVector3d Here=B0.ToLocal(R.Position);
+            const double u=FMath::Clamp((T-Arrival)/P.ApproachSeconds,0.,1.);
+            const double Track=.54+.39*Ease((u-.61)/.26);
+            const FVector3d Drift=B0.Right*Here.X+B0.Up*Here.Y;
+            Look=(B0.Back*(-Here.Z)-Drift*Track).GetSafeNormal();
+            const double bank=-.095*FMath::Clamp(Here.X/300.,-1.,1.)*Ease((u-.4)/.24);
+            Vertical=FQuat4d(Look,bank).RotateVector(B0.Up);
+        }''')
+    r('R.Up,Look,B0.Up,FMath::Clamp','R.Up,Look,Vertical,FMath::Clamp')
+    write(name,s)
+    if iteration(version)>=76:
+        import terminal
+        terminal.install(read,write,unit,patch,version)
+    if iteration(version)>=79:
+        import irradiance
+        irradiance.install(read,write,unit,patch,version)
+    if iteration(version)>=80:
+        import navigation_skin
+        navigation_skin.install(read,write,unit,patch,version)

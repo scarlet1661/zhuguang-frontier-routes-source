@@ -73,7 +73,8 @@ def assemble(version,twin,check):
             import measure_commit
             measure_commit.instrument(read,write,patch)
     import district
-    packed={k:h for k,(p,h) in district.containers(readout=player_changes.uses_lcd(version),slip=player_changes.ink_stage(version),gate=player_changes.gate_stage(version),sill=player_changes.enameled(version),plating=player_changes.plated(version)).items()} if version!='original' else {}
+    from crossing import iteration
+    packed={k:h for k,(p,h) in district.containers(version=version,veil=iteration(version)>=75,readout=player_changes.uses_lcd(version),slip=player_changes.ink_stage(version),gate=player_changes.gate_stage(version),sill=player_changes.enameled(version),plating=player_changes.plated(version)).items()} if version!='original' else {}
     playing={k:digest(p) for k,p in src.items()}
     if twin:
         runtime=read('WayfarerRuntime.cpp')
@@ -94,7 +95,7 @@ def assemble(version,twin,check):
         if version=='skymap41' or player_changes.uses_lcd(version):
             hud=patch(hud,'{"monitor",ImageReady}', '{"opening",WFEntry::Arrival()},{"monitor",ImageReady}')
         if version=='sample43':hud=measure_commit.packet(hud,patch)
-        if version in ('orbit66','orbit67','meridian68','survey68','arcade69','crest70'):
+        if version=='orbit66' or player_changes.plated(version):
             import option_study
             hud=option_study.camera(hud,unit,patch)
         if version=='survey62':

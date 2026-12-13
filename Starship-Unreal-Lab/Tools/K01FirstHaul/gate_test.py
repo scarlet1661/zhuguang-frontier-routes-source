@@ -13,6 +13,8 @@ def geom(t):
 def audit(v):
     inputs=[HERE/n for n in ('pressure_leaf.inl','back_leaf.inl','gate_cast.inl')]
     p='\n'.join(t.read_text('utf8') for t in inputs)
+    inputs.append(HERE/"quay_face.inl")
+    p=p.replace("    // INSERT_QUAY_OUTFIT",inputs[-1].read_text("utf8"))
     code=p+DUMP+"""
 int main(){
     if(fopen_s(&outFile,"scan.bin","wb")!=0)return 3;

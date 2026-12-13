@@ -4,10 +4,10 @@ from isolate import OUT, load, digest
 REFERENCE=OUT.with_name('Stations271-20261031')/'runtime-20261031-193351-8210f86a/runtime-manifest.json'
 SIGNATURE='715dcf563ef69e44b956dfd0877f7ea9814436510c70d1a5d75eae3e5e45c7e9'
 
-def containers(sky=True,readout=False,slip=False,gate=False,sill=False,plating=False):
+def containers(sky=True,readout=False,slip=False,gate=False,sill=False,plating=False,veil=False,version=''):
     result={}
     packages=[('contact',990),('district',991)]
-    if sky:packages.append(('sky',992))
+    if sky:packages.append(('orbitsky' if veil else 'sky',992))
     if readout:packages.append(('readout',993))
     if slip:packages.append(('jobslip',994))
     if gate:packages.append(('gate',995))
@@ -16,7 +16,9 @@ def containers(sky=True,readout=False,slip=False,gate=False,sill=False,plating=F
         packages.append(('sill',989))
     if plating:
         assert sill
-        packages.append(('plating',988))
+        from irradiance import field
+        level=field(version)
+        packages.append(('diffuse-'+level if level else 'quay' if veil else 'plating',988))
     for part,n in packages:
         src=OUT/part
         data=load(src/'receipt.json')
@@ -35,12 +37,21 @@ def containers(sky=True,readout=False,slip=False,gate=False,sill=False,plating=F
             from sill_cook import inputs
             assert data['inputs']==inputs() and data['asset']=='/Game/FirstHaulSill/SM_SillOuter.SM_SillOuter'
             assert data['source']==digest(src/'SM_SillOuter.fbx')
+        if part.startswith('diffuse-'):
+            from flux_cook import inputs
+            assert data['chartBase']==level and data['inputs']==inputs(level) and data['asset']=='/Game/FirstHaulPlating/M_Structural'
+        if part=='quay':
+            from quay_cook import inputs
+            assert data['inputs']==inputs() and data['asset']=='/Game/FirstHaulPlating/M_Structural' and data['sheetUV']==3
         if part=='plating':
             from plating_cook import inputs
             assert data['inputs']==inputs() and data['asset']=='/Game/FirstHaulPlating/M_Structural'
-        if part=='sky':
+        if part in ('sky','orbitsky'):
             from catalogue import DIGEST
             assert data['catalog']==DIGEST and data['stars']==9600
+        if part=='orbitsky':
+            from sky_cook import inputs
+            assert data['inputs']==inputs(True) and data['resolution']==[4096,2048]
         assert set(data['files'])=={f'pakchunk{n}-Windows.'+ext for ext in ['pak','utoc','ucas']}
         for k,h in data['files'].items():
             result['WayfarerCandidate/Content/Paks/'+k]=(src/k,h)
@@ -49,12 +60,13 @@ def containers(sky=True,readout=False,slip=False,gate=False,sill=False,plating=F
 def additions(tag):
     check=load(OUT/(tag+'-fixture')/'inputs.json')
     if not check.get('district'):return {}
+    from crossing import iteration
     files=containers(any('pakchunk992-' in k for k in check['district']),
                      any('pakchunk993-' in k for k in check['district']),
                      any('pakchunk994-' in k for k in check['district']),
                      any('pakchunk995-' in k for k in check['district']),
                      any('pakchunk989-' in k for k in check['district']),
-                     any('pakchunk988-' in k for k in check['district']))
+                     any('pakchunk988-' in k for k in check['district']),veil=iteration(tag)>=75,version=tag)
     assert check['district']=={k:h for k,(src,h) in files.items()}
     return files
 

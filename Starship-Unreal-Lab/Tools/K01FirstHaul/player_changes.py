@@ -475,7 +475,8 @@ def bridge_instruments(read,write,unit,patch):
     write(f,s)
 
 def plated(version):
-    return version in ('foundry66','orbit67','meridian68','survey68','arcade69','crest70')
+    from crossing import iteration
+    return iteration(version)>=73 or version in ('foundry66','orbit67','meridian68','survey68','arcade69','crest70','slipway71','truss72')
 
 def enameled(version):
     return plated(version) or version in ('pavilion64','latch65','orbit66')
@@ -611,6 +612,8 @@ def apply(read,write,unit,patch,version):
     if plated(version):
         import foundry
         foundry.install(read,write,patch,unit,version)
+        import crossing
+        if crossing.iteration(version)>=73:crossing.install(read,write,unit,patch,version)
     file='WayfarerFreightTheme.h'
     write(file,patch(read(file),'TArray<UTexture2D*> Textures;', 'TArray<TObjectPtr<UTexture2D>> Textures;'))
     file='WayfarerClientHUD.cpp'
