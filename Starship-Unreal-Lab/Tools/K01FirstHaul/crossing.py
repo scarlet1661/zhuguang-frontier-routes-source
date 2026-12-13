@@ -69,3 +69,30 @@ def install(read,write,unit,patch,version):
     if iteration(version)>=80:
         import navigation_skin
         navigation_skin.install(read,write,unit,patch,version)
+    if iteration(version)>=81:
+        import aspect
+        aspect.install(read,write,unit,patch,version)
+    if iteration(version)>=82:
+        import ocean
+        ocean.install(read,write,unit,patch,version)
+    if iteration(version)>=83:
+        head='WayfarerFlightVisuals.h'
+        token='    WFFlightVisuals::FState State;'
+        write(head,patch(read(head),token,token+"""
+#define WF_WINDOW_SCATTER 1
+    UPROPERTY() TArray<TObjectPtr<class URectLightComponent>> OrbitReturns;"""))
+        file='WayfarerFlightVisuals.cpp'
+        token='    // The field is an additive transparent shell:'
+        write(file,patch(read(file),token,unit('airlight.inl')+'\n'+token))
+    if iteration(version)>=84:
+        import farm_bent
+        farm_bent.install(read,write,unit,patch,version)
+    if iteration(version)>=86:
+        import one_arrival
+        one_arrival.install(read,write,unit,patch,version)
+    if iteration(version)>=88:
+        import pending_approach
+        pending_approach.install(read,write,unit,patch,version)
+    if iteration(version)>=89:
+        import third_range
+        third_range.install(read,write,unit,patch,version)

@@ -109,6 +109,11 @@ def run(build,name,src,mode,args):
         a=t.mark('berthed')
         assert a['credits']==0 and a['slot']==record['slot'] and a['sound'][5]==0
         for k in args:
+            if k=='proofPier':
+                packet=c.action('proofPier','')
+                assert packet['ack']=='proofPier'
+                print('live contact test passed: gantry blocked from above and below, harbour line clear in both directions')
+                continue
             c.action('overview',k)
             t.pause(.79)
             t.mark(k)

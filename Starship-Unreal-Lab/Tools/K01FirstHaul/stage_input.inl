@@ -186,6 +186,11 @@ void ObserveHaul(float FrameDelta) {
             const auto Sol=WFWorldLayers::Sun(WFWorldReference::StarCenter(S0->System),Scene.ShipSystemMetres,S0->Frame,Pose);
             if(Sol.Valid)Eye->SetArrayField(TEXT("incident"),Vector3(Sol.LightForwardShip));
         }
+#ifdef WF_WINDOW_SCATTER
+        WFData::List EW;
+        if(Runtime->FlightVisuals)for(auto L:Runtime->FlightVisuals->OrbitReturns)if(L)EW.Add(WFData::V(L->IsVisible()?L->Intensity:0.f).Data);
+        Eye->SetArrayField(TEXT("windowBlue"),EW);
+#endif
         WFData::List Suns;
         for(TActorIterator<ADirectionalLight> It(PC->GetWorld());It;++It){
             auto* L=It->FindComponentByClass<UDirectionalLightComponent>();

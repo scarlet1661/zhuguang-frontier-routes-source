@@ -19,6 +19,9 @@ def containers(sky=True,readout=False,slip=False,gate=False,sill=False,plating=F
         from irradiance import field
         level=field(version)
         packages.append(('diffuse-'+level if level else 'quay' if veil else 'plating',988))
+    from crossing import iteration
+    if iteration(version)>=82:
+        packages.append(('ocean',987))
     for part,n in packages:
         src=OUT/part
         data=load(src/'receipt.json')
@@ -40,6 +43,9 @@ def containers(sky=True,readout=False,slip=False,gate=False,sill=False,plating=F
         if part.startswith('diffuse-'):
             from flux_cook import inputs
             assert data['chartBase']==level and data['inputs']==inputs(level) and data['asset']=='/Game/FirstHaulPlating/M_Structural'
+        if part=='ocean':
+            from ocean_cook import inputs
+            assert data['inputs']==inputs() and data['asset']=='/Game/FirstHaulOcean/M_Orbit' and data['size']==[8192,4096]
         if part=='quay':
             from quay_cook import inputs
             assert data['inputs']==inputs() and data['asset']=='/Game/FirstHaulPlating/M_Structural' and data['sheetUV']==3

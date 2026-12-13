@@ -1,8 +1,30 @@
 // A second camera is only available in the disposable station comparison client.
         // No pawn, ship, port transform or player settings are changed.
-        else if(Op==TEXT("overview")&&Runtime->Stations && G.Seated&&!G.External&&
-              G.Flight.State.Dock==TEXT("relay")&&(Arg==TEXT("watch")||Arg==TEXT("craneway")||Arg==TEXT("after")||Arg==TEXT("roof")||Arg==TEXT("support")||Arg==TEXT("observer")||Arg==TEXT("skyline")||Arg==TEXT("pier")||Arg==TEXT("aside")||Arg==TEXT("eye")||Arg==TEXT("below")||Arg==TEXT("side")||Arg==TEXT("close")||Arg==TEXT("back")||Arg==TEXT("arm")||Arg==TEXT("pit")||Arg==TEXT("trolley")||Arg==TEXT("pilot"))){
+#if defined(WAYFARER_HAS_PIER_SWEEP)
+        else if(Op==TEXT("proofPier")&&Runtime->Stations&&G.Seated&&!G.External&&G.Flight.State.Dock==TEXT("relay")){
             if(auto* Base=Runtime->Stations->Resolve(TEXT("world/relay/FreightHangar"))){
+                if(auto* Berths=Runtime->Stations->NearStationsCandidate()){
+                    const FTransform T=Base->GetComponentTransform();
+                    const FQuat Tilt=FRotator(5.15,-13.7,-6.5).Quaternion();
+                    const FVector Foot(14.,-122.,2.);
+                    auto AtArm=[&](FVector Local){return T.TransformPosition((Foot+Tilt.RotateVector(Local-Foot))*100.);};
+                    const FVector Upper=AtArm({117.,-92.,43.}),Lower=AtArm({117.,-92.,-8.});
+                    const FVector A=T.TransformPosition({29000.,0.,0.}),B=T.TransformPosition({5500.,0.,0.});
+                    // Only query the live geometry. Never change the pose, camera or rig.
+                    const FVector H(1300.,650.,400.);
+                    auto Free=[&](FVector P0,FVector P1){
+                        return Berths->PierClear(TEXT("relay"),P0,P1,T.GetRotation(),H);
+                    };
+                    FirstHaulAck=FString::Printf(TEXT("sweep%d%d%d%d%d"),int(Free(Upper,Lower)),int(Free(Lower,Upper)),
+                        int(Free(A,B)),int(Free(B,A)),int(Free(A,A)));
+                    if(FirstHaulAck==TEXT("sweep00111"))FirstHaulAck=Op;
+                }
+            }
+        }
+#endif
+        else if(Op==TEXT("overview")&&Runtime->Stations && G.Seated&&!G.External&&
+              (G.Flight.State.Dock==TEXT("relay")||G.Flight.State.Dock==TEXT("meadow"))&&(Arg==TEXT("watch")||Arg==TEXT("craneway")||Arg==TEXT("after")||Arg==TEXT("roof")||Arg==TEXT("support")||Arg==TEXT("observer")||Arg==TEXT("skyline")||Arg==TEXT("pier")||Arg==TEXT("aside")||Arg==TEXT("eye")||Arg==TEXT("below")||Arg==TEXT("side")||Arg==TEXT("close")||Arg==TEXT("back")||Arg==TEXT("arm")||Arg==TEXT("pit")||Arg==TEXT("trolley")||Arg==TEXT("pilot"))){
+            if(auto* Base=Runtime->Stations->Resolve(TEXT("world/")+G.Flight.State.Dock+TEXT("/FreightHangar"))){
                 if(Arg==TEXT("pilot")){
                     PC->SetViewTarget(Pawn);FirstHaulAck=Op;
                 }else{

@@ -3,6 +3,8 @@
 // Slate swapchain and main audio submix. No screen grab, OS input, or system audio API.
 #include "AudioDevice.h"
 #include "WayfarerWorld.h"
+#include "WayfarerFlightVisuals.h"
+#include "Components/RectLightComponent.h"
 #include "WayfarerNearStations.h"
 #include "Components/StaticMeshComponent.h"
 #include "ISubmixBufferListener.h"
