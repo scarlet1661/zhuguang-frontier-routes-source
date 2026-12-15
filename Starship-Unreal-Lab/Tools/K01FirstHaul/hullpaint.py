@@ -293,7 +293,7 @@ def flank(d):
         d.box(-146,97,6,31,HONEY)
         d.docket(142,44,'CAB',.65)
 
-def dorsal(d):
+def dorsal(d,*,carrier=False):
     # Forward shoulder, cap over the ventilators, pressure deck, motor housing.
     for s in (-1,1):
         def side(points):
@@ -355,14 +355,17 @@ def dorsal(d):
     d.code('01',-556,0,74,49,SILT,angle=90,font='bahnschrift.ttf',split=True)
     d.seam([(-665,-152),(-642,-120),(-602,-112),(-458,-17)])
     d.studline((-693,159),(-693,-159),68)
-    d.stroke([(144,-20),(361,-20),(385,-37),(534,-37)],SILT,4)
-    d.seam([(133,32),(343,32),(363,52),(463,52),(495,84),(592,84)])
-    d.code('K-01',257,12,131,45,SLATE)
-    d.lid(clipper(423,4,76,51,7),SILT,.99,123,True)
-    d.tie(423,4,9)
-    d.stripe(519,54,4,r=1.19)
-    d.seam([(509,-119),(486,-99),(483,-37)])
-    d.studline((205,-68),(374,-68),40)
+    # The former panel's short edges led into a latch now underneath the
+    # forward ventilator. Do not clip the lid in half on the installed deck.
+    if not carrier:
+        d.stroke([(144,-20),(361,-20),(385,-37),(534,-37)],SILT,4)
+        d.seam([(133,32),(343,32),(363,52),(463,52),(495,84),(592,84)])
+        d.code('K-01',257,12,131,45,SLATE)
+        d.lid(clipper(423,4,76,51,7),SILT,.99,123,True)
+        d.tie(423,4,9)
+        d.stripe(519,54,4,r=1.19)
+        d.seam([(509,-119),(486,-99),(483,-37)])
+        d.studline((205,-68),(374,-68),40)
     d.seam([(-1082,0),(-1032,0)],scale=.8)
 
 def tail(d):

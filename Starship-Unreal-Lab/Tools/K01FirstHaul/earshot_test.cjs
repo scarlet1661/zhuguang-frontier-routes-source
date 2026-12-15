@@ -28,7 +28,7 @@ async function main(){
  }
  const steps=process.argv.slice(3);let clean=false;
  for(const n of steps.length?steps:['hide','plain','orbit','back','jetty','seat4','fan','orbit','back','jetty','seat4']){
-  if(n==='fan'||n==='plain'){option=n;await page.locator('#recipe').selectOption(n);continue}
+  if(['fan','picked','plain','fit'].includes(n)){option=n;await page.locator('#recipe').selectOption(n);continue}
   if(n==='clay'||n==='paint'){await page.locator('#'+n).click();continue}
   if(n==='hide'){clean=!clean;continue}
   const [_,name,t]=n.match(/^([a-z]+)([\d.]*)$/);

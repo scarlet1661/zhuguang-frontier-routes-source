@@ -171,7 +171,10 @@ class Pilot(Trip):
         self.mark('rack-receive')
         self.wait(lambda s:s['pending']==4,'first in warehouse',23)
         self.pause(.84)
-        self.mark('in-warehouse')
+        if int(c.version.removeprefix('crossing'))>=174:
+            received=self.mark('transferring')
+            assert received['data']['economy']['dispatch']['ticket']['posted']==0
+        else:self.mark('in-warehouse')
         self.pause(1.44)
         self.press('航行')
         c.key('E')

@@ -199,6 +199,8 @@ def assemble(version,twin,check,*,selection_only=False):
             hud=patch(hud,'        else if(Op==TEXT("exit")){',unit('sightline_fixture.inl')+'\n        else if(Op==TEXT("exit")){')
         if player_changes.staged_route(version):
             hud=patch(hud,'{"monitor",ImageReady}', '{"pilotBuffer",G.Session.StagedSeconds()},{"monitor",ImageReady}')
+        if iteration(version)>=177:
+            hud=patch(hud,'{"monitor",ImageReady}', '{"cropCpu",WFEntry::CultivationCpuMs},{"cropWait",WFEntry::CultivationWaitMs},{"cropMount",WFEntry::CultivationMountMs},{"cropTris",WFEntry::CultivationTriangles},{"monitor",ImageReady}')
         if version in ('witness48','tray49') or (version!='original' and player_changes.yard_stage(version)):
             hud=patch(hud,'    if(Op==TEXT("state"))Packet->SetObjectField(TEXT("data"),St);','''    if(Op==TEXT("state")){
         Packet->SetObjectField(TEXT("data"),St);

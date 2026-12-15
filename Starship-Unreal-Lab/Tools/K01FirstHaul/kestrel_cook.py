@@ -17,7 +17,7 @@ COAT=('M_Carrier','T_Carrier','T_Stamp','T_Enamel')
 CARRIER={'SM_K01_ForwardShell829':'SM_KestrelCrown','part_02484':'SM_KestrelPressure','part_02487':'SM_KestrelPort','part_02488':'SM_KestrelStarboard'}
 FILES=('kestrel_cook.py','windscreen_fit.py','quarterlight.py','locks_import.py','kiln.py','lookout.py','rib_loft.py','presswork.py','press_die.py','forming.py',
        'workshell.py','hullpaint.py','hullpaint_editor.py','shipscan.inl','shipwright.py','die.inl','foundry_type.py',
-       'apertures.py','cladding.py','gasket51.py','sill52.py','pressform48.py','sill.py','afterdeck.py','canopy.py','brow.py','foils.py','crowns.py','haunch44.py','heatshield.py','hotliner.py','sternpost49.py','native_sill.py','liner_seat.py','mullion50.py','chine45.py','well46.py','trunnions.py','cowling43.py','loft_deck.py','pumps41.py')
+       'apertures.py','cladding.py','gasket51.py','sill52.py','fair53.py','pressform48.py','sill.py','afterdeck.py','canopy.py','brow.py','foils.py','crowns.py','haunch44.py','heatshield.py','hotliner.py','sternpost49.py','native_sill.py','liner_seat.py','mullion50.py','chine45.py','well46.py','trunnions.py','cowling43.py','loft_deck.py','pumps41.py')
 PRINT=OUT/'refinish/tern'
 CURRENT=OUT/'kestrel-current.json'
 def sha(b):return hashlib.sha256(b).hexdigest()

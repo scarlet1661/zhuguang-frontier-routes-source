@@ -36,7 +36,7 @@ def cpp():
     h+=a[a.index('using V2=FVector2D;'):a.index('    UProceduralMeshComponent* mount(')]+'};\n'
     return h
 
-def compile_dump(body,optimize=False,*,seconds=45):
+def compile_dump(body,optimize=False,*,seconds=45,standalone=False):
     with tempfile.TemporaryDirectory(prefix='ZG-Aperture-') as tmp:
         tmp=Path(tmp).resolve()
         env=dict(os.environ)
@@ -44,7 +44,7 @@ def compile_dump(body,optimize=False,*,seconds=45):
         env['LIB']=';'.join([str(VS/'lib/x64')]+[str(SDK/'Lib'/SET/k/'x64') for k in ['ucrt','um']])
         cl=VS/'bin/Hostx64/x64/cl.exe'
         env['PATH']=str(cl.parent)+';'+env['PATH']
-        (tmp/'check.cpp').write_text(cpp()+body,'utf8')
+        (tmp/'check.cpp').write_text(body if standalone else cpp()+body,'utf8')
         for cmd in ([cl,'/nologo','/std:c++20','/O2' if optimize else '/Od','/EHsc','/utf-8','check.cpp','/Fe:measure.exe'],
                    [tmp/'measure.exe']):
             p=subprocess.run(cmd,cwd=tmp,creationflags=subprocess.CREATE_NO_WINDOW,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=seconds)

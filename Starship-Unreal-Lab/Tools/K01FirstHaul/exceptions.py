@@ -102,6 +102,41 @@ def inject(t):
     pause=t.mark('pause')
     assert pause['paused'] and pause['sound'][5:9]==q['sound'][5:9]
     assert payload(c)['credits']==0
+def arrival_cameras(t):
+    c=t.c
+    # A real relaunch after a failed in-flight checkpoint. Wait for physical
+    # speed and range, not time since login or an injected camera transform.
+    a=t.wait(lambda s:s['qPhase']=='orbital_arrive' and s['range'].startswith('距港 ') and 1400<s['speed']<1564,
+             'inbound ring',81)
+    c.image('ring',a['time']+.004)
+    x=t.wait(lambda s:s['docking'],'turning at threshold',46)
+    for sec,label in [(2.75,'swing'),(5.2,'aft'),(7.1,'reverse'),(8.5,'seated')]:
+        if t.wait(lambda s:s['dock']=='relay' or s['time']>=x['time']+sec,'reverse camera',14)['dock']:break
+        t.photo(label)
+
+def on_belt(t):
+    c=t.c
+    def posted(s):return s['data']['economy']['dispatch']['ticket']['posted']
+    alert='入库登记未保存' if int(c.version.removeprefix('crossing'))>=175 else '仓库回执未保存'
+    t.wait(lambda s:s['pending']==4,'carrier at first scale',32)
+    t.pause(.35)
+    a=t.mark('rack-feeding')
+    assert a['credits']==1130 and posted(a)==0 and a['busy']
+    keep=saved(c)
+    with keep.with_suffix('.json.lock').open('a+b'):
+        t.wait(lambda s:alert in s['message'],'simulated unavailable warehouse save',9)
+        failed=t.mark('rack-write-denied')
+        assert failed['busy'] and failed['credits']==1130 and posted(failed)==0
+        if int(c.version.removeprefix('crossing'))>=176:
+            assert a['receivingFeed'] and failed['receivingFeed']
+        assert payload(c)['economy']['dispatch']['ticket']['posted']==0
+        assert not list(keep.parent.glob('*.pending-*'))
+    t.wait(lambda s:alert not in s['message'],'warehouse save retry',7)
+    done=t.mark('rack-posted')
+    assert posted(done)==8 and done['credits']==1130 and done['pending']==4
+    assert payload(c)['economy']['dispatch']['ticket']['posted']==8
+    assert .0<failed['time']-a['time']<5
+
 def again(t):
     c=t.c;a=open_save(t)
     assert a['slot']==t.volume and a['credits']==0 and a['stage']=='rendezvous'
@@ -109,6 +144,7 @@ def again(t):
     if not a['move'] and not a['docking']:
         c.key("C")
         t.pause(.64)
+    if int(c.version.removeprefix('crossing'))>=174:arrival_cameras(t)
     t.wait(lambda x:x['dock']=='relay','arrival after restart',140)
     t.pause(1.55)
     a=t.mark('arrival')
@@ -125,6 +161,7 @@ def again(t):
     t.wait(lambda x:x['cart'][0]>8 and x['carrying'],'side platform',18)
     t.pause(.62)
     t.mark('truck')
+    if int(c.version.removeprefix('crossing'))>=174:on_belt(t)
     t.wait(lambda x:x['phase']==3 and x['pending']==4 and not sum(x['slot']),'last trip',52)
     c.key('C');t.pause(.22);p=t.mark('exit-in-transit')
     assert p['busy'] and p['credits']==1130 and sum(p['stock'])==8
@@ -155,4 +192,5 @@ if __name__=='__main__':
     v,n=sys.argv[1:3]
     for phase,fn in enumerate((inject,again,saved_bill),1):
         if len(sys.argv)>3 and phase<int(sys.argv[3]):continue
-        with Cockpit(v,n+'-'+str(phase),n,720,6) as c:fn(Pilot(c))
+        h,hz=(1080,20) if phase==2 and int(v.removeprefix('crossing'))>=174 else (720,6)
+        with Cockpit(v,n+'-'+str(phase),n,h,hz) as c:fn(Pilot(c))

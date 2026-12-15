@@ -7,7 +7,7 @@ import io,sys,struct,json,math,numpy as np
 def unit(n):return (HERE/n).read_text('utf8')
 
 from seedwalk import growing_parts
-def tray_clearance(deck,harvest):
+def tray_clearance(deck,harvest,heads=None):
     # Recover the floor from the actual slats, not from a copy of the
     # placement code. The lower face of a second nested crate is 250 mm
     # above the first base at the feet. The transfer lines need both grabs.
@@ -30,16 +30,31 @@ def tray_clearance(deck,harvest):
         extent=np.max(abs(sample[:,:2]-foot[:2]),0)
         margin=np.array([.17,.27])-extent
         assert margin.min()>.005 and hi[2]-foot[2]<.25-.042,('crate interference',lo,hi,foot)
-        # Count distinct stem end caps at the floor on both files, not leaves
-        # crossing a particular height in the rest of the bed.
-        base=sample[np.abs(sample[:,2]-foot[2])<.00005,:2]
-        for x in (-1.,1.):
-            for y in (-1.,0.,1.):
-                assert (np.linalg.norm(base-foot[:2]-[x*.08,y*.17],axis=1)<.03).sum()>6,'empty place'
+        if heads is None:
+            # Count distinct stem end caps at the floor on both files, not leaves
+            # crossing a particular height in the rest of the bed.
+            base=sample[np.abs(sample[:,2]-foot[2])<.00005,:2]
+            for x in (-1.,1.):
+                for y in (-1.,0.,1.):
+                    assert (np.linalg.norm(base-foot[:2]-[x*.08,y*.17],axis=1)<.03).sum()>6,'empty place'
+        else:
+            # Cut crowns lie on their sides. Recover the six actual loads by
+            # vertex range. Every crown (not just one vertex per crate) must
+            # bear on the floor with nothing below it, within 0.05 mm.
+            centers=heads.mean(axis=1)
+            here=heads[(abs(centers[:,1]-foot[1])<.27)&(abs(centers[:,0]-foot[0])<.17)]
+            assert len(here)==6 and here.size==sample.size,('cut heads',foot,len(here))
+            gaps=here[:,:,2].min(axis=1)-foot[2]
+            assert (gaps>=0).all() and (gaps<=.00005).all(),('untethered produce',foot,gaps)
+            for x in (-1.,1.):
+                for y in (-1.,0.,1.):
+                    # Check that each pocket contains exactly one head.
+                    delta=abs(here.mean(axis=1)[:,:2]-foot[:2]-[x*.08,y*.17])
+                    assert np.count_nonzero((delta[:,0]<.08)&(delta[:,1]<.085))==1,('vacant pocket',foot,delta)
         counts.append(np.round(np.r_[margin,foot[2]+.25-.042-hi[2]]*1000,2).tolist())
     print('Transfer: 4 trays, clearance at sides, ends and stacking plane (mm)',counts)
 
-def geometry():
+def chamber_source(cupped=True):
     s=body(source_set('crossing160'))
     s=s[:s.index('struct ShipmentArm')]+s[s.index('struct Keel : OrbitPier'):]
     # Keep the same frame definitions as the current assembly, including
@@ -47,10 +62,39 @@ def geometry():
     first=s.index('struct RangePort : Crown')
     last=s.index('struct GrainLock:Crown',first)
     s=s[:first]+unit('fields.inl')+'\n'+s[last:]
-    s+=unit('promenade.inl').split('    void stairs(')[0]+'};\n'+growing_parts(unit,transfer=True)
+    s+=unit('promenade.inl').split('    void stairs(')[0]+'};\n'+growing_parts(unit,transfer=True,cupped=cupped)
+    return s
+
+def aisle_lights():
+    # Assemble only the lighting portion of the room from its own generator.
+    # Tag the biological circuit separately from the always-powered walk.
+    s=unit('seedroom.inl')
+    p=s.index('    for(double x:{-51.4,')
+    q=s.index('    return Owner.FarmNotice',p)
+    lamps=s[p:q]
+    old='Owner.GrowCircuit.Add(houseLamp(Owner,Room,source,target,66.,range));'
+    assert lamps.count(old)==1
+    lamps=lamps.replace(old,'fixture(source,target,66.,range,2);').replace('houseLamp(Owner,Room,','fixture(')
+    assert 'Owner' not in lamps
+    return """
+    {
+        using A=Harvest;
+        constexpr double y=A::p,f=A::f;
+        auto fixture=[](V3 source,V3 target,double cd,double range,int kind=0){
+            const double spot[]={source.Y,source.Z,-source.X,target.Y,target.Z,-target.X,cd,range,double(kind)};
+            number(1);block(spot,sizeof(spot));
+        };
+    """+lamps+"""
+        number(0);
+    }
+"""
+
+def geometry(*,cupped=True,lights=None):
+    s=chamber_source(cupped)
     s+=unit('lookout_dump.inl').split('static void build()')[0]+"""
 int main(){
     if(fopen_s(&rows,"scan.bin","wb")!=0)return 1;
+"""+(aisle_lights() if lights is not None else '')+"""
     {Metal m,pack;Harvest a(m),b(pack);a.Picking=&b;
      a.install();a.grate();wire("wetdeck",m);wire("picking",pack);}
     {Metal m;Harvest a(m);a.living();wire("lettuce",m);}
@@ -67,6 +111,11 @@ int main(){
     stamp=tag(s,cpp())
     form=io.BytesIO(compile_dump(s,seconds=128))
     def u():return struct.unpack('<I',form.read(4))[0]
+    if lights is not None:
+        while u():
+            row=struct.unpack('<9d',form.read(72))
+            lights.append([row[:3],row[3:6],row[6:]])
+        assert len(lights)>50 and {c[-1] for a,b,c in lights}=={0.,1.,2.}
     nodes={};soups={}
     while n:=u():
         name=form.read(n).decode()
@@ -81,6 +130,12 @@ int main(){
                 parts.append((k,v,idx))
                 world=v[:,[2,0,1]].astype(float);world[:,0]*=-1.
                 tri.append(world[idx].reshape(-1,3,3))
+        if name=='picking' and cupped:
+            # Each packed head draws the same topology in each section.
+            # Read them back after pressure/rotation in the shipping source.
+            assert sum(map(len,tri))==24*(60+14*15*8*2)
+            assert all(len(section)%24==0 for section in tri)
+            heads=np.concatenate([a.reshape(24,-1,3) for a in tri],axis=1)
         a=soups[name]=np.concatenate(tri)
         ar=np.linalg.norm(np.cross(a[:,1]-a[:,0],a[:,2]-a[:,0]),axis=1)*.5
         assert ar.min()>=1e-7,(name,float(ar.min()),a[ar.argmin()])
@@ -101,7 +156,7 @@ int main(){
                            ('turn',x-3.11,y-.336,x+3.11,y+.336)]:
                 xx=arr[cut(arr,(a,b,-1.509),(c,d,.379))]
                 if len(xx):raise ValueError(('footbridge',h,q,name,len(xx),extent(xx),xx[0].mean(0)))
-    tray_clearance(soups['wetdeck'],soups['picking'])
+    tray_clearance(soups['wetdeck'],soups['picking'],heads if cupped else None)
     print(len(volumes),'bodies')
     return stamp,nodes,volumes
 

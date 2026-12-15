@@ -273,6 +273,8 @@ def press_glass():
     a,b,c=fit(a,b,c)
     from sill52 import fit as return_to_cowling
     a,b,c=return_to_cowling(a,b,c)
+    from fair53 import fit as stern_shoulder
+    a,b,c=stern_shoulder(a,b,c)
     return a,b,c,before,old,frame
 
 def stand_up():

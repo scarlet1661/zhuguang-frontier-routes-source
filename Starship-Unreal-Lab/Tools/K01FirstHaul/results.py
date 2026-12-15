@@ -94,6 +94,22 @@ def resume_bill(version,first,tag,spec):
                          manualFirstRun=False,initialExit='camera wait expired after real unload',
                          checks=stop['normalWindowChecks'],firstHandoff=hand['time'],firstReturn=released['time'])
 
+def cultivation_metrics(path,version):
+    """World load measurements, distinct from timing after player control."""
+    from math import isfinite
+    fields=('cropTris','cropCpu','cropWait','cropMount')
+    samples=load(path/'samples.json')
+    measures={tuple(row[k] for k in fields) for row in samples if row.get('cropTris',0)>0}
+    assert len(measures)==1,(path,len(measures))
+    tris,cpu,wait,mount=measures.pop()
+    assert all(isfinite(x) for x in (cpu,wait,mount)) and min(cpu,mount)>0 and wait>=0
+    if version=='crossing177':
+        # Measured in the pre-async independent cultivation mesh.
+        assert tris==3655812,tris
+    exposed=[row for row in samples if not row['cover']]
+    assert exposed and all(row.get('cropTris')==tris for row in exposed)
+    return dict(triangles=tris,workerMs=round(cpu,2),mainWaitingMs=round(wait,2),mountMs=round(mount,2))
+
 def follow(version,tags,continued=None):
     DST=destination(version)
     movie,quiet,farm,*repeats=map(clean_name,tags)
@@ -109,6 +125,8 @@ def follow(version,tags,continued=None):
         path=OUT/'tests'/tag
         state,item=evidence(version,path,rec)
         o=load(path/'order.json')
+        if int(version.removeprefix('crossing'))>=177:
+            item['rowBuild']=cultivation_metrics(path,version)
         summary['runs'][tag]=item
         if tag!=farm:
             assert state['flight']['dock']=='relay'

@@ -44,6 +44,11 @@ def source_id(e):
 
 def configured_root():
     if explicit:=os.environ.get('ZG_UE59_ROOT'):return Path(explicit)
+    # The per-user Launcher installs alongside source builds and may have no LauncherInstalled.dat.
+    # Still require the build receipt, editor, compiler, packaging and matching CL via engine_link.
+    installed=Path.home()/'Epic Games'/'UE_5.9'
+    if (installed/'Engine/Build/InstalledBuild.txt').is_file():
+        return installed
     if (SOURCE_ROOT/'Engine/Build/Build.version').is_file():return SOURCE_ROOT
     table=load(INSTALLS)['InstallationList']if INSTALLS.is_file()else []
     known=[x for x in table if x.get('AppName')=='UE_5.9' and x.get('AppVersion','').startswith('5.9.')]

@@ -47,7 +47,7 @@ def run(version,name,mode):
             econ=d['economy']
             assert econ['stocks']['meadow']['food']>0
             assert bool(econ['dispatch']['nursery']['crop'])==(mode=='readybin')
-            t.local([['crate',-57,-3],['sort',-42,-24],[-211,-16807],['handover',-90,-5]])
+            t.local([['crate',-57,-3],['sort',-42,-24],[-211,-16807],['handover',-90,-5],['produce',-90,-15]])
             if mode=='readybin':
                 t.local([[-952,-16807],[-952,-16500],[-2434,-16500],[-2434,-15994],
                          ['bunch',90,-9],['root',90,-26],['row',49,-19],

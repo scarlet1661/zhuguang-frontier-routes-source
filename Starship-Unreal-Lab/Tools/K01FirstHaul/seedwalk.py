@@ -1,5 +1,5 @@
 """Meadow. Link both sides of the real freight seal and the third growing bay."""
-def growing_parts(unit,transfer=False):
+def growing_parts(unit,transfer=False,cupped=False,field=True):
     code=unit('seedbeds.inl')
     slot='    // FIRSTHAUL_LIGHTWELL'
     assert code.count(slot)==1
@@ -23,7 +23,14 @@ def growing_parts(unit,transfer=False):
     if transfer:
         a=light.index('    // Older outer leaves')
         b=light.index('    // Each riser is attached',a)
-        light=light[:a]+unit('lamina.inl')+'\n'+light[b:]
+        leaves=unit('lamina.inl')
+        if cupped:
+            leaves=unit('rosette.inl')+(unit('basket54.inl') if field else leaves[leaves.index('    Harvest* Picking='):])
+        light=light[:a]+leaves+'\n'+light[b:]
+    if cupped and field:
+        import cultivar
+        light=cultivar.rooted(light,unit)
+        code=cultivar.other_walks(code)
     return code.replace(slot,light+'\n'+picker+'\n'+lift)
 
 def apply(read,write,unit,patch,version):
@@ -108,7 +115,7 @@ def apply(read,write,unit,patch,version):
         if(!Produce)return false;
         Produce->SetCastShadow(true);Produce->SetVisibility(false);
         Owner.HarvestOutput=Produce;Owner.HarvestCounted.Reset();''')
-    s=patch(s,k,growing_parts(unit,iteration(version)>=168)+'\n'+chamber+'\n'+k)
+    s=patch(s,k,growing_parts(unit,iteration(version)>=168,iteration(version)>=175,iteration(version)>=176)+'\n'+chamber+'\n'+k)
     s=patch(s,'            const bool FarmBay=Port.Id==TEXT("meadow")&&Side==1;\n','')
     a=s.index('            // The notice is inside the still jamb')
     b=s.index('            auto* TailSheet=',a)

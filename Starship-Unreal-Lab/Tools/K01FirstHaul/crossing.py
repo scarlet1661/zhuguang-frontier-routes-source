@@ -353,6 +353,40 @@ def install(read,write,unit,patch,version):
     if iteration(version)>=173:
         import approach_light
         approach_light.install(read,write,unit,patch,version)
+    if iteration(version)>=174:
+        import intake_lane
+        intake_lane.install(read,write,unit,patch)
+        import stern_monitor
+        stern_monitor.install(read,write,unit,patch)
+        f='WayfarerWorld.cpp'
+        write(f,patch(read(f),'''    FlightPosition=PositionCm;const auto Inverse=Attitude.Inverse();
+    // This changes the presentation reference frame, not the physical velocity
+    // of every station. Update attached collision bodies in the same operation.
+    WorldFrame->SetRelativeLocationAndRotation(Inverse.RotateVector(-PositionCm),Inverse,false,nullptr,ETeleportType::TeleportPhysics);
+    SkyFrame->SetRelativeRotation(Inverse,false,nullptr,ETeleportType::TeleportPhysics);''','''    const auto Inverse=Attitude.Inverse();
+    // UE 5.9 resets the previous render transform on TeleportPhysics.
+    // Let the station inherit motion when the reference frame moves
+    // continuously. For a load or a large step during transit, discard
+    // that discontinuity without inventing physics velocities.
+    const bool Discontinuous=(PositionCm-FlightPosition).SizeSquared()>120000.*120000.
+        || WorldFrame->GetRelativeTransform().GetRotation().AngularDistance(Inverse)>.45;
+    const auto Move=Discontinuous?ETeleportType::TeleportPhysics:ETeleportType::None;
+    FlightPosition=PositionCm;
+    WorldFrame->SetRelativeLocationAndRotation(Inverse.RotateVector(-PositionCm),Inverse,false,nullptr,Move);
+    SkyFrame->SetRelativeRotation(Inverse,false,nullptr,Move);'''))
+        f='WayfarerNearStations.cpp'
+        write(f,patch(read(f),'    SkylineRoot->SetRelativeTransform(ToFlight,false,nullptr,ETeleportType::TeleportPhysics);',
+                        '    SkylineRoot->SetRelativeTransform(ToFlight,false,nullptr,ETeleportType::None);'))
+
+    if iteration(version)>=175:
+        import intake_receipt
+        intake_receipt.install(read,write,patch)
+    if iteration(version)>=176:
+        import receipt_lens
+        receipt_lens.install(read,write,patch)
+    if iteration(version)>=177:
+        import early_harvest
+        early_harvest.install(read,write,patch)
 
 def bind_bins(read,write,unit,patch):
     f='WayfarerHangarSigns.cpp'

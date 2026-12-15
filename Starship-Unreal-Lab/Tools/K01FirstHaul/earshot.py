@@ -81,11 +81,26 @@ def viewer():
     controller=unit('lookout.js')
     controller=controller.replace("src=haven?'outbound.js':'version.js'","src='grainfeed.js'").replace("pref=haven?'ZG.QM.viewer':'ZG.YW.viewer'","pref='ZG.MS.viewer'")
     controller=controller.replace("const slot=haven?({station:'haven',route:'outbound'})[key]||key:key","const slot=({station:'harvest',route:'approachms'})[key]||key")
+    # Share the ten-light preview pool. These are unshadowed wide-angle
+    # luminaires, exactly as in houseLamp(). Avoid borrowing the berth lights.
+    a=controller.index('   const cards=active?')
+    b=controller.index('   const near=cards',a)
+    controller=controller[:a]+'   const cards=active?route.spots:[];\n'+controller[b:]
+    a=controller.index('   if(i<2){',controller.index(' const sources=Array.from('))
+    controller=controller[:a]+controller[controller.index('   area.add(spot,spot.target);',a):]
+    a=controller.index('     l.intensity=cd*.242;')
+    b=controller.index('   });',a)
+    controller=controller[:a]+"""
+     const grow=warm===2,run=formula==='fan'||formula==='picked',fit=formula==='fit';
+     l.intensity=.242*(grow?(run?57:fit?27:11):cd);l.distance=rad;
+     const spectrum=run?[.857,1,.768]:fit?[1,.709,.419]:[.635,.786,1];
+     l.color.setRGB(...(grow?spectrum:warm?[1,.793,.514]:[.701,.899,1]));
+"""+controller[b:]
     start=controller.index(' const havenRooms=')
     end=controller.index(" for(const [key,text]",start)
     controller=controller[:start]+"""
- const farming=['seeds','pass','plug','lift','span','catwalk','tall','nursery','trolley','raise','scope'];
- const publicView=()=>farming.includes(view),detailNames={plug:'营养槽',lift:'料箱升降机',span:'收菜台',seeds:'更换循环泵',pass:'育苗窗廊',catwalk:'采收连桥',tall:'向阳中庭',nursery:'种植层',trolley:'层间采收',raise:'天顶',scope:'根系试验廊',ridge:'三号温室',below:'冷库',side:'背架与农场'},M=vec(0,39,210);
+ const farming=['seeds','pass','plug','lift','span','catwalk','tall','nursery','trolley','raise','scope','canopy','packing','young'];
+ const publicView=()=>farming.includes(view),detailNames={plug:'营养槽',lift:'料箱升降机',span:'收菜台',seeds:'更换循环泵',pass:'育苗窗廊',catwalk:'采收连桥',tall:'向阳中庭',nursery:'种植层',trolley:'层间采收',canopy:'种植床侧视',packing:'回运筐',young:'种植床近看',raise:'天顶',scope:'根系试验廊',ridge:'三号温室',below:'冷库',side:'背架与农场'},M=vec(0,39,210);
  for(const k of Object.keys(views))delete views[k];
  Object.assign(views,{
    orbit:[M,vec(1111,912,-1815)],back:[M,vec(-911,910,2461)],
@@ -102,6 +117,9 @@ def viewer():
    raise:[vec(-165,70,23),vec(-165.6,.12,33)],
    scope:[vec(-85,.27,87),vec(-97,.12,74.5)],
    nursery:[vec(-165,.28,-27),vec(-165,.12,-8.4)],
+   canopy:[vec(-158.653,-.531,23.098),vec(-160.081,.12,24.339)],
+   young:[vec(-158.106,-.193,24.339),vec(-160.081,.12,24.339)],
+   packing:[vec(-170.720,-.620,2.114),vec(-168.070,.12,2.110)],
    trolley:[vec(-169,-.05,-17.7),vec(-165.,.12,-18.)]
  });
  let formula='plain';
@@ -114,15 +132,23 @@ def viewer():
     end=controller.index(' function ',start)
     controller=controller[:start]+"""
   sun.target.position.copy(M);sun.position.copy(M).addScaledVector(direction.normalize(),3600);
-  station.getObjectByName('plain').visible=formula!=='fan';
-  station.getObjectByName('fan').visible=formula==='fan';
+  const running=formula==='fan'||formula==='picked';
+  station.getObjectByName('plain').visible=!running;
+  station.getObjectByName('fan').visible=running;
   const inside=publicView();
-  for(const key of ['wetdeck','lettuce','sealed','running','installing']){
+  for(const key of ['wetdeck','lettuce','picking','sealed','running','installing']){
     const item=station.getObjectByName(key);
-    if(item)item.visible=inside&&(key==='wetdeck'||key==='lettuce'||key===(formula==='fan'?'running':formula==='fit'?'installing':'sealed'))
+    if(item)item.visible=inside&&(key==='wetdeck'||key==='lettuce'||(key==='picking'&&formula==='fan')||key===(running?'running':formula==='fit'?'installing':'sealed'))
   }
-  sky.intensity=inside?1.84:1.13;
-  if(inside) $('hints').textContent='站姿装配预览 · 临时照明 · 未模拟客户端混音与交互';
+  if(inside) for(const part of ['lettuce','picking']){
+    station.getObjectByName(part).traverse(n=>{
+      const m=n.userData.tint,d=m?.userData?.dye;
+      if(d)m.color.fromArray(running?d.ready:d.idle);
+    });
+  }
+  worklights(inside);
+  sky.intensity=inside?1.45:1.13;
+  if(inside) $('hints').textContent='站姿装配预览 · 取邻近十盏实装灯 · 未模拟间接光、声音与交互';
   sun.shadow.camera.left=sun.shadow.camera.bottom=inside?-48:-970;
   sun.shadow.camera.top=sun.shadow.camera.right=inside?48:970;
   if(inside){sun.target.position.copy(cam.position);sun.position.copy(cam.position).addScaledVector(direction.normalize(),3420);}
@@ -148,11 +174,42 @@ def viewer():
     release(area,station);station=station2;place(area,station)
    }
  """+controller[end:]
+    controller=controller.replace('n.userData.tint?.map?.dispose();','n.userData.tint?.map?.dispose();n.userData.tint?.normalMap?.dispose();')
     html=unit('lookout.html').replace('远望站','麦穗站').replace('src="place.js"','src="granary.js"')
-    html=html[:html.index('<button data-c="axis">')]+"""<button data-c="back">背面</button><button data-c="jetty">泊区</button><select id="recipe" aria-label="温室"><option value="plain">缺件</option><option value="fit">安装</option><option value="fan">复产</option></select>"""+html[html.index('<button data-c="seat">'):]
+    html=html[:html.index('<button data-c="axis">')]+"""<button data-c="back">背面</button><button data-c="jetty">泊区</button><select id="recipe" aria-label="温室"><option value="plain">缺件</option><option value="fit">安装</option><option value="fan">收成待运</option><option value="picked">已取货</option></select>"""+html[html.index('<button data-c="seat">'):]
     write(SITE/'麦穗站.html',html)
     write(SITE/'granary.js',controller.replace('远望站','麦穗站'))
     return tag(controller,html)
+
+def leaf_surfaces(model):
+    """Use the actual two linear maps with GLB's sRGB and +Y conventions."""
+    import re
+    from PIL import Image
+    from crop_press import leaf,png
+    # The pigments and root-to-tip tangent field come from the same press
+    # used by 973. Only the decoded colour space and texture basis differ.
+    maps=leaf()
+    g=model.g
+    def texture(name,normal):
+        a=np.asarray(Image.open(io.BytesIO(maps[name])).convert('RGB'),dtype=np.float32)/255.
+        if normal:a[:,:,1]=1.-a[:,:,1]
+        else:a=np.where(a<=.0031308,a*12.92,1.055*a**(1./2.4)-.055)
+        image=png(a)
+        off=len(model.buf);assert off%4==0
+        model.buf.extend(image);model.buf.extend(bytes(-len(model.buf)%4))
+        bid=model.add('bufferViews',dict(buffer=0,byteOffset=off,byteLength=len(image)))
+        idx=len(g.setdefault('images',[]))
+        g['images'].append(dict(name=name,bufferView=bid,mimeType='image/png'))
+        tid=len(g.setdefault('textures',[]))
+        g['textures'].append(dict(source=idx))
+        return {'index':tid}
+    def colours(key):
+        line,=[s for s in unit('seedwalk.py').splitlines() if key+'->SetVectorParameterValue(TEXT("Tint")' in s]
+        def triple(t):return [float(x.removesuffix('f'))for x in t.split(',')]
+        live,dry=[triple(v)for v in re.findall(r'FLinearColor\(([^()]*)\)',line)]
+        assert len(live)==len(dry)==3
+        return dict(ready=live,idle=dry)
+    return texture('T_Lamina',False),texture('T_Rib',True),[colours(k)for k in ('OuterLeaf','NewLeaf')]
 
 def preview():
     stamp,nodes,soups=geometry()
@@ -214,8 +271,10 @@ def preview():
     # Use the same harvest generator, including the service lift and both
     # pressure envelopes. No secondary "web" model to keep in sync.
     from bench_check import geometry as crop_geometry
-    pump,rooms,_=crop_geometry()
+    spots=[]
+    pump,rooms,_=crop_geometry(lights=spots)
     stamp=tag(stamp,pump)
+    pigment,rib,dyes=leaf_surfaces(model)
     base=len(mats)
     for k,(tint,r,m,lit) in enumerate([
         ((.016,.023,.031),.68,.193,(0,0,0)), ((.061,.085,.084),.52,.433,(0,0,0)),
@@ -225,17 +284,20 @@ def preview():
         ((.646,.6,.507),.35,.082,(.97,1.31,1.079)), ((.09,.181,.056),.64,0,(.017,.04,.002)),
         ((.184,.306,.092),.57,0,(.016,.042,.009))]):
         mtl=pbr('growth_'+str(k),tint,r,m,lit)
-        if k>=9:mtl['doubleSided']=True
+        if k>=9:
+            dye=dyes[k-9]
+            mtl.update(doubleSided=True,normalTexture=rib,emissiveFactor=[0.,0.,0.],extras=dict(dye=dye))
+            mtl['pbrMetallicRoughness'].update(baseColorFactor=dye['ready']+[1.],baseColorTexture=pigment,roughnessFactor=.466,metallicFactor=0.)
         if k==6:
             mtl.update(alphaMode='BLEND',doubleSided=True)
             mtl['pbrMetallicRoughness']['baseColorFactor'][3]=.144
         mats.append(mtl)
     for name,parts in rooms.items():
-        slot={5:10,6:9} if name=='lettuce' else {}
+        slot={5:10,6:9} if name in ('lettuce','picking') else {}
         model.attach(name,mesh=model.mesh(name,[(base+slot.get(k,k),v,i) for k,v,i in parts]))
     shell=package('harvest',model.bytes())
     pilot=json.loads((SITE/'version.js').read_text('utf8').strip()[17:-2])['pilot']
-    route=package('approachms',js(dict(tape=tape(),targets=[[0.,0.,0.]],spots=[],stroke=lock['strokeM'])).encode())
+    route=package('approachms',js(dict(tape=tape(),targets=[[0.,0.,0.]],spots=spots,stroke=lock['strokeM'])).encode())
     engine=viewer()
     rev=tag(engine,shell['digest'],pilot['digest'],route['digest'])
     feed=dict(assembly=rev,controller=engine,station=shell,pilot=pilot,route=route,game='Meadow',track='seed126',mesh=stamp,count=model.tris)
