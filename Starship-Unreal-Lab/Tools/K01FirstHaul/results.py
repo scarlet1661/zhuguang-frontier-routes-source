@@ -42,7 +42,60 @@ def input_windows(path):
     assert all(sum(1 for w in windows if w['label']==k)==1 for k in ('开始游戏','接取委托','一键装货','交付并卸货','查看新订单'))
     return windows
 
-def follow(version,tags):
+def resume_bill(version,first,tag,spec):
+    """Cross-process chain at an already paid, parked order. Do not splice
+    together films. Preserve the separate captures, inputs and identifiers."""
+    path=OUT/'tests'/clean_name(tag)
+    receipt=load(path/'continuation.json')
+    assert receipt['prior']==first.name
+    for k in ('samples','order','events'):
+        assert receipt[k]==digest(first/(k+'.json'))
+    start,stop=load(path/'start.json'),load(path/'end.json')
+    origin=load(first/'start.json')
+    for k in ('user','exe','programme','mounts'):
+        assert start[k]==origin[k]
+    assert 'campaign-unreal.json' in start['existing']
+    assert not start['osInput'] and not start['screenCaptured']
+    assert stop['exit']==0 and stop['normalWindowChecks']>0 and not stop['exception'] and not stop['skipped']
+    assert stop['pid']!=load(first/'end.json')['pid']
+    assert start['programme']==spec['source']
+    def clicks(p):
+        return [e['value'] for e in load(p/'events.json') if e.get('op')=='click']
+    a,b=clicks(first),clicks(path)
+    assert a.count('开始游戏')==1 and b.count('继续游戏')==1
+    assert b.index('继续游戏')<b.index('查看新订单')<b.index('接取委托')
+    for action in ('接取委托','一键装货','交付并卸货'):
+        assert a.count(action)==b.count(action)==1
+    old,new=load(first/'order.json'),load(path/'order.json')
+    samples=load(first/'samples.json')
+    first_job=old['paid']
+    assert old['start']['credits']==0 and old['start']['dock']=='haven'
+    assert old['paid-c']['pending']==8 and old['paid-c']['dock']=='meadow'
+    stored=[8,0,0,0,0]
+    assert first_job['stock']==[0]*5 and first_job['slot']==stored and first_job['credits']==1030
+    assert first_job['pending']==8 and first_job['frontier']['phase']=='shortage'
+    # The cart reaches the fork scale, never the back shelf. Inspect the
+    # observed sweep rather than claiming the missed camera trigger passed.
+    hand=next(q for q in samples if q['sending'] and q['phase']==3 and
+              q['pending']==8 and abs(q['cart'][0]-17.50)<.002 and abs(q['rackAngle'])>87)
+    assert not sum(hand['slot']) and not sum(hand['stock'])
+    released=next(q for q in samples if q['sending'] and q['returning'] and not q['pending'])
+    assert released['stock']==stored and released['busy'] and released['time']>hand['time']
+    assert samples[-1]['stock']==stored and not samples[-1]['busy']
+    assert samples[-1]['time']<new['first-reloaded']['time']
+    for k in ('first-reloaded','first-restored-receipt'):
+        z=new[k]
+        assert z['stock']==stored and not sum(z['slot']) and not z['busy']
+        assert z['job']==first_job['job'] and z['stage']=='settled' and z['credits']==1030
+        assert z['frontier']['delivered']==8 and z['frontier']['repair_cycle']==1 and not z['dispatch']['ticket']
+    assert new['first-next']['stage']=='available'
+    transfer={**{'first-'+k:v for k,v in old.items()},**new}
+    return transfer,dict(tag=tag,prior=first.name,pid=stop['pid'],previousSaveSHA256=receipt['save'],
+                         manualFirstRun=False,initialExit='camera wait expired after real unload',
+                         checks=stop['normalWindowChecks'],firstHandoff=hand['time'],firstReturn=released['time'])
+
+def follow(version,tags,continued=None):
+    DST=destination(version)
     movie,quiet,farm,*repeats=map(clean_name,tags)
     assert len(set(tags))==len(tags)
     root=OUT/(version+'-play')
@@ -82,16 +135,33 @@ def follow(version,tags):
         else:
             assert [(x['order'],x['delta']) for x in item['contracts']]==[('greenhouse',1030),('meadow_return',910)]
             assert state['flight']['dock']=='haven'
+            if continued:
+                assert continued not in tags
+                o,join=resume_bill(version,path,continued,rec)
+                path=OUT/'tests'/continued
+                item['continuation']=join
             assert o['first-ready']['slot']==o['first-paid']['slot']==[8,0,0,0,0]
             assert o['first-zero-c']['pending']==0 and o['first-zero-c']['busy']
-            assert o['first-returning']['busy'] and not o['first-returning']['pending']
+            if continued:
+                assert join['firstHandoff']<join['firstReturn']<o['first-reloaded']['time']
+                assert o['returning']['busy'] and not o['returning']['pending']
+            else:
+                assert o['first-returning']['busy'] and not o['first-returning']['pending']
             changes=[]
-            for k in ('first-paid','first-other-port','first-revisit','first-harvest-reserved','after-crop'):
+            for k in ('first-reloaded' if continued else ('first-finished' if 'dispatch' in state['economy'] else 'first-paid'),'first-other-port','first-revisit','first-harvest-reserved','after-crop'):
                 q=o[k]
                 h=q['frontier']
                 assert h['delivered']==h['player_units']==8
                 changes.append((q['market']['cycle'],q['meadow']['food'],h['phase']))
-            assert changes==[(1,2,'restoring'),(2,10,'recovered'),(3,18,'recovered'),(3,10,'recovered'),(4,18,'recovered')]
+            last=18
+            if 'dispatch' in state['economy']:
+                ns=state['economy']['dispatch']['nursery']
+                assert ns['sparesUsed']==2 and ns['harvest']==20 and ns['handoff']==8
+                assert not state['economy']['dispatch']['ticket']
+                assert o['after-crop']['dispatch']['nursery']==ns
+                assert o['first-paid']['frontier']['player_units']==0
+                last=8
+            assert changes==[(1,2,'restoring'),(2,10,'recovered'),(3,18,'recovered'),(3,10,'recovered'),(4,last,'recovered')]
             assert [x['cycle'] for x in state['economy']['ledger'] if x['kind']=='market_tick']==[1,2,3,4]
             ctrl=load(path/'market-controls.json')
             assert not ctrl['sameDock'] and ctrl['afterSame']['phase']=='restoring' and not ctrl['afterSame']['externalUnits']
@@ -110,4 +180,9 @@ def follow(version,tags):
 
 if __name__=='__main__':
     if not __debug__:raise RuntimeError("Require assertions")
-    follow(clean_name(sys.argv[1]),sys.argv[2:])
+    tags=sys.argv[2:]
+    joined=None
+    if '--continued' in tags:
+        assert tags[-2]=='--continued'
+        tags,joined=tags[:-2],clean_name(tags[-1])
+    follow(clean_name(sys.argv[1]),tags,joined)

@@ -5,7 +5,7 @@ import time,ctypes
 sys.path.insert(0,str(LAB/'Tools'))
 from gpu_load import GpuLoad
 
-def route():
+def route(DST=DST):
     # Call Prepare on the delivered EXE itself. No shell or graphical session needed.
     check = r"""using System;
 using System.Text;
@@ -41,7 +41,8 @@ def smoke(v,test):
         raise RuntimeError("Require normal isolated user")
     rec=validate(v,test)
     assert rec['launcherSource']==digest(HERE/'Departure.cs')
-    launch=route()
+    DST=destination(v)
+    launch=route(DST)
     assert not (DST/'PlayerData').exists()
     with acceptance_session(),reserve('cook'),TemporaryDirectory(dir=OUT,prefix='portable ') as space:
         temp=Path(space)

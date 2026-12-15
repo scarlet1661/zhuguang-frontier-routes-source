@@ -8,6 +8,17 @@ def current_stations(version):
 
 def field(version):
     if current_stations(version):
+        if int(version[8:])>=163:return 'crossing163'
+        if int(version[8:])>=160:return "crossing160"
+        if int(version[8:])>=159:return "crossing159"
+        if int(version[8:])>=133:return "crossing133"
+        if int(version[8:])>=132:return "crossing132"
+        if int(version[8:])>=131:return "crossing131"
+        if int(version[8:])>=130:return "crossing130"
+        if int(version[8:])>=129:return "crossing129"
+        if int(version[8:])>=128:return "crossing128"
+        if int(version[8:])>=127:return "crossing127"
+        if int(version[8:])>=124:return "crossing124"
         if int(version[8:])>=107:return "crossing107"
         if int(version[8:])>=105:return "crossing105"
         if int(version[8:])>=101:return "crossing101"
@@ -76,7 +87,11 @@ def coat(s,unit,patch,version):
 
 def finish(read,write,unit,patch,version):
     name='WayfarerHangarSigns.cpp'
-    write(name,coat(read(name),unit,patch,version))
+    src=read(name)
+    if field(version) in ('crossing159','crossing160','crossing163'):
+        import bloom
+        src=bloom.recast(src,unit)
+    write(name,coat(src,unit,patch,version))
 
 def install(read,write,unit,patch,version):
     if not current_stations(version):

@@ -1,0 +1,157 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><title>地面港　·　逐光</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0e161c;color:#fff;font:15px 'Microsoft Yahei UI',sans-serif}
+canvas{display:block;width:100vw;height:100vh}
+section,footer{position:fixed;left:2.2vw;right:2.2vw;display:flex;align-items:center;gap:4px;pointer-events:none}
+section{top:3.3vh}footer{bottom:3.7vh;text-shadow:1px 1px 5px #000}
+button,b{background:#091520df;border:0;color:#e3e7e6;padding:.72rem 1rem;letter-spacing:.02em}
+button{cursor:pointer;font:inherit;pointer-events:auto}button[aria-pressed=true]{background:#f1e2b9;color:#15191c}button:hover{background:#365360;color:white}
+b{font-weight:500;margin-left:auto}em{margin-left:auto;font-style:normal}code{position:fixed;top:45%;left:8vw;white-space:pre}body.h section,body.h footer{display:none}
+</style>
+<canvas id="scene"></canvas><section><button id="agri">青禾</button><button id="mine">石脊</button>
+<button id="valley">全域</button><button id="slope">区位</button><button id="above">俯视</button><button id="low">下降</button><button id="goods">生产区</button>
+<button id="glide">进场</button><button id="overcast">天光</button><button id="mill">转运</button><button id="person">站在机坪</button><button id="shadow">灰模</button><button id="compare">隐去扩建</button><b id="where"></b></section>
+<footer><span id="mark"></span><em>拖动旋转　右键平移　滚轮缩放　H 隐藏界面</em></footer>
+<code id="status">正在装配地面港</code>
+<script src="three.js"></script><script src="valley-air.js"></script><script src="surface-frame.js"></script>
+<script type="module">
+'use strict';
+(async()=>{
+ const $=s=>document.getElementById(s),readout=$('status');
+ function issue(e){console.error(e);readout.hidden=false;readout.textContent='装配未完成　'+e.message}
+ window.onerror=(_a,_b,_c,_d,e)=>{if(e)issue(e)};
+ window.onunhandledrejection=e=>issue(e.reason);
+ try {
+const haven=false,files={},packets={};
+ const url=source=>URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
+ const raw=window.modules,core=url(raw.core),engine=url(raw.three.replaceAll('./three.core.min.js',core));
+ const fix=s=>s.replace(/from\s+['"]three['"]/g,"from '"+engine+"'");
+ const util=url(fix(raw.geom)),model=url(fix(raw.gltf).replaceAll('../utils/BufferGeometryUtils.js',util));
+ const T=await import(engine),{OrbitControls}=await import(url(fix(raw.orbit))),{GLTFLoader}=await import(model);
+ window.modules=null;
+ const vec=(...q)=>new T.Vector3(...q),vAt=(row,j)=>vec(...row.slice(j,j+3)),sz=()=>innerWidth/innerHeight;
+ const loader=new GLTFLoader(),canvas=$('scene'),render=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
+ render.setPixelRatio(Math.min(1.65,devicePixelRatio)); render.outputColorSpace=T.SRGBColorSpace;
+ render.toneMapping=T.ACESFilmicToneMapping;render.toneMappingExposure=1.12;
+ render.shadowMap.enabled=true;render.shadowMap.type=T.PCFSoftShadowMap;
+ const area=new T.Scene(),cam=new T.PerspectiveCamera(45,sz(),1,11000);
+ const elevations=new T.OrthographicCamera(-140,140,80,-80,.1,11000);
+ const controls=new OrbitControls(cam,canvas);
+ controls.enableDamping=false;controls.zoomToCursor=true;
+ controls.minDistance=.3;controls.maxDistance=7200;controls.screenSpacePanning=true;
+ const sky=new T.HemisphereLight(0xcedfee,0x757781,1.13),sun=new T.DirectionalLight(0xffe9cd,3.32);
+ area.add(sky,sun,sun.target);
+ sun.castShadow=true;sun.shadow.mapSize.set(3072,3072);
+ Object.assign(sun.shadow.camera,{top:2075,bottom:-2075,left:-2075,right:2075,near:20,far:9250});
+ sun.shadow.normalBias=.19;sun.shadow.bias=-.00013;sun.shadow.camera.updateProjectionMatrix();
+ const edge=new T.DirectionalLight(0xb6d9ff,.94);
+ function script(file){
+  return new Promise((resolve,reject)=>{
+   const s=document.createElement('script');s.src=file;
+   s.onload=()=>{s.remove();resolve()};s.onerror=()=>{s.remove();reject(new Error('本地文件缺失　'+file))};document.head.append(s)
+  })
+ }
+ window.putAsset=(key,stamp,encoded)=>{packets[key]={stamp,encoded}};
+ async function unpack(key,d){
+  if(files[key]?.stamp===d.digest)return files[key].obj;
+  await script(d.file);
+  const slot=haven?({station:'haven',route:'outbound'})[key]||key:key;const p=packets[slot];delete packets[slot];
+  if(!p||p.stamp!==d.digest)throw Error('装配版本不符');
+  const raw=Uint8Array.from(atob(p.encoded),v=>v.charCodeAt(0));
+  const buf=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();
+  if(buf.byteLength!==d.bytes)throw Error('数据长度不符 '+key);
+  const h=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),v=>v.toString(16).padStart(2,'0')).join('');
+  if(h!==d.digest)throw Error('文件校验失败 '+key);
+  const obj=key==='route'?JSON.parse(new TextDecoder().decode(buf)):(await loader.parseAsync(buf,'')).scene;
+  files[key]={stamp:d.digest,obj};return obj
+ }
+
+ const keys=['svalley','sstone'],frames=await Promise.all(window.surface.map((e,i)=>unpack(keys[i],e.packet)));
+ // Use the production shader directly; only the proxy box and the background
+ // sky change in this viewer. Convert +Y up, -Z forward to the terrain's X,Y,Z.
+ const banks=await new T.TextureLoader().loadAsync(window.valley.banks);
+ banks.flipY=false;banks.colorSpace=T.NoColorSpace;banks.needsUpdate=true;
+ const vapour=await new T.TextureLoader().loadAsync(window.valley.vapour);
+ vapour.flipY=false;vapour.colorSpace=T.NoColorSpace;vapour.wrapS=vapour.wrapT=T.RepeatWrapping;vapour.needsUpdate=true;
+ const patch=new T.ShaderMaterial({
+    uniforms:{Vapour:{value:vapour},Banks:{value:banks},viewToWorld:{value:cam.matrixWorld},clipToView:{value:cam.projectionMatrixInverse}},
+    depthWrite:false,depthTest:false,transparent:false,
+    vertexShader:`varying vec2 p;
+       void main(){ p=position.xy; gl_Position=vec4(position.xy,1.,1.); }`,
+    fragmentShader:`varying vec2 p;
+       uniform mat4 viewToWorld,clipToView;
+       uniform sampler2D Banks,Vapour;
+       float sat(float v){return clamp(v,0.,1.);}
+       vec3 march(vec3 AirEye,vec3 AirPosition,out float AirOpacity){
+       ${window.valley.program}
+       }
+       void main(){
+          vec3 viewDir=normalize(mat3(viewToWorld)*(clipToView*vec4(p,1.,1.)).xyz);
+          vec3 ray=vec3(-viewDir.z,viewDir.x,viewDir.y);
+          vec3 local=vec3(-cameraPosition.z,cameraPosition.x,cameraPosition.y);
+          float alpha=0.;
+          vec3 cloud=march(local*100.,(local+ray*2048.)*100.,alpha);
+          vec3 sky=mix(vec3(.38,.586,.784),vec3(.023,.101,.241),pow(clamp(ray.z+.021,0.,1.),.386));
+          gl_FragColor=vec4(mix(sky,cloud*1.54,alpha),1.);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+       }`
+ });
+ const weather=new T.Mesh(new T.PlaneGeometry(2,2),patch);
+ weather.frustumCulled=false;weather.renderOrder=-1;area.add(weather);
+ const tint=new T.MeshStandardMaterial({color:0xb3c0bd,metalness:.06,roughness:.7});
+ const before=vec(-252,170,367),to=vec(10,0,-120);
+ const views={valley:[vec(37,0,-330),vec(-435,1050,1123)],slope:[to,before],above:[to,vec(10,462,-119.9)],
+     low:[vec(4,-1,-76),vec(-26,112,226)],goods:[vec(15,4,-204),vec(232,128,-40)],
+     glide:[vec(0,1,3),vec(0,101,242)],overcast:[vec(0,23,-138),vec(0,1,-6.7)],
+     mill:[vec(137,5,-265),vec(72,46,-212)],
+     person:[vec(32,4,-102),vec(22,.025,-51)]};
+ let current=0,v='slope',clay=false,old=false,locked=false;
+ const map=new Map(); const fog=[0xc0d5e0,0x0c0f17];
+ for(const root of frames){
+     area.add(root);root.traverse(o=>{if(o.isMesh){if(o.material.map)o.material.map.anisotropy=8;o.castShadow=o.receiveShadow=true;map.set(o,o.material)}});
+ }
+ const list=Object.keys(views);
+ const sf='ZG.Surfaces.v1';
+ function store(){
+   if(!locked)localStorage.setItem(sf,JSON.stringify({current,v,clay,old,eye:cam.position.toArray(),target:controls.target.toArray()}));
+ }
+ function paint(){
+   locked=true;
+   const plan=window.surface[current].plan;
+   frames.forEach((o,i)=>{o.visible=current===i;o.getObjectByName('works').visible=!old;o.getObjectByName('district').visible=!old;o.getObjectByName('perimeter').visible=!old;o.children.forEach(c=>{if(/_(VistaGround|VistaHills|VistaRidges|VistaFarm|VistaYard|Fence)$/.test(c.name))c.visible=old})});
+   map.forEach((val,o)=>o.material=clay?tint:val);
+   weather.visible=!current&&!old&&!clay;
+   area.background=new T.Color(fog[current]);area.fog=current?null:new T.FogExp2(0xc1d0ce,.000303);
+   sun.shadow.camera.left=sun.shadow.camera.bottom=-328;
+   sun.shadow.camera.right=sun.shadow.camera.top=328;sun.shadow.camera.updateProjectionMatrix();
+   sun.shadow.normalBias=.031;sun.shadow.bias=-.000018;
+   const aim=v==='mill'?views.mill[0]:to;
+   sun.target.position.copy(aim);sun.position.copy(aim).add(vec(-519,563,396));
+   sky.intensity=current?.587:1.395;sun.intensity=current?3.72:3.33;
+   edge.intensity=current?.2:.44;
+   $('where').textContent=(current?'石脊矿港':'青禾地表港')+'　/　'+(plan.radiusM/1000).toLocaleString('en')+' km 半径';
+   $('mark').textContent='同源尺度预览　·　'+(old?'原有港区':'扩建方案')+'　·　主坪 140 × 120 m';
+   for(const k of [...list,'agri','mine','shadow','compare'])$(k).setAttribute('aria-pressed',String(k===v||k===(current?'mine':'agri')||k==='shadow'&&clay||k==='compare'&&old));
+   cam.fov=v==='overcast'||v==='glide'?2*T.MathUtils.radToDeg(Math.atan(Math.tan(48*Math.PI/180)/sz())):v==='person'||v==='low'?2*T.MathUtils.radToDeg(Math.atan(Math.tan(43*Math.PI/180)/sz())):43;
+   cam.aspect=sz();cam.near=v==='person'?.128:1.;cam.far=18000;cam.updateProjectionMatrix();
+   render.setSize(innerWidth,innerHeight);controls.update();locked=false;show()
+ }
+ function show(){if(locked)return;render.render(area,cam);canvas.dataset.render=current+'-'+v;store()}
+ function set(q){
+   locked=true;cam.up.set(0,1,0);controls.target.copy(q[0]);cam.position.copy(q[1]);cam.lookAt(q[0]);controls.update();paint()
+ }
+ list.forEach(k=>$(k).onclick=()=>{v=k;set(views[k])});
+ $('agri').onclick=()=>{current=0;paint()};$('mine').onclick=()=>{current=1;paint()};
+ $('shadow').onclick=()=>{clay=!clay;paint()};$('compare').onclick=()=>{old=!old;paint()};
+ controls.addEventListener('change',show);
+ window.addEventListener('keydown',e=>{if(e.code==='KeyH')document.body.classList.toggle('h')});
+ window.addEventListener('resize',paint);
+ const pref=JSON.parse(localStorage.getItem(sf)||'null');
+ if(pref&&views[pref.v]&&frames[pref.current]){
+   ({current,v,clay,old}=pref);set([vec(...pref.target),vec(...pref.eye)])
+ }else set(views[v]);
+ readout.hidden=true;
+ }catch(e){issue(e)}
+})();
+</script></html>

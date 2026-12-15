@@ -88,10 +88,9 @@ struct TerminalLight {
             for(int k=0;k<6;k++){
                 const double z=4.+261.*k;
                 const double w=k==0||k==5?58.:28.;
-                M.pad(Seal,w*.5+3.,z,w,111.,39.,44.1,3.,1.);
-                M.pad(Edge,w*.5+3.,z,w-4.,95.,43.9,49.,5.,1.45);
-                M.pad(HardSteel,w*.5+3.,z,w-7.,67.,48.8,51.,1.,.8);
-                for(double h:{-16.,0.,16.})M.pad(Mark,w*.5+3.,z+h,w-12.,8.,50.9,51.7,1.,.4,.26*side);
+                // Replace the three raised marks with the bearing surface.
+                M.pad(Edge,w*.5+3.,z,w,76.,39.,46.,3.,1.45);
+                M.pad(HardSteel,w*.5+3.,z,w-4.,11.,45.8,48.,1.,.6);
             }
             M.pad(Seal,1348,645.,94.,1509.,34.5,38.4,12.,2.);
             M.pad(Edge,1382.,643.,12.,1464.,37.9,49.,2.,1.);
@@ -131,10 +130,6 @@ struct TerminalLight {
                     M.pad(Edge,u,26.,371.,162.,34.8,37.,7.,1.);
                     M.pad(Primer,u,26.,363.,152.,36.,39.,9.,1.4);
                     for(int n:{-1,1})M.pad(HardSteel,u,26.+31.*n,271.,16.,38.,43.,7.,3.);
-                }
-                if(face>0){
-                    M.pad(Seal,677.,26.,344.,126.,42.,44.,11.,1.);
-                    for(int k=-1;k<=1;k++)M.pad(Mark,677.+k*77.,26.,43.,91.,43.7,47.7,5.,1.5,.4);
                 }
             }
         }

@@ -19,7 +19,7 @@ def body(src):
         frame=src[src.index('struct OrbitPier{'):src.index('// Farwatch. A transfer arc')]
         rail=src[src.index('struct ShipmentArm : OrbitPier'):src.index('// ZG-K01-FIRSTHAUL-LIGHTER-08')]
         terminals=src[src.index('struct Keel : OrbitPier'):src.index('UPrimitiveComponent* dawn(')]
-        if 'void outboardReceiver(' in src:
+        if 'struct RangePort' not in src and ('void outboardReceiver(' in src or 'struct Daybreak' in src):
             frame+=src[src.index('struct WFCultivationArc : OrbitPier'):src.index('struct Keel : OrbitPier')]
         return '#define FIRSTHAUL_SKY\n'+frame+rail+terminals
     return src[src.index('static void radiator(Metal& M)'):src.index('UPrimitiveComponent* relayEquipment(')]
@@ -38,9 +38,31 @@ def build(version,dry=True,source=None):
         text=text.replace('1550,57,"RelayEquipment"','1670,57,"RelayEquipment"').replace('1550,2260,297,"Mooring"','1670,2420,297,"Mooring"').replace('2260,3528,49','2420,3528,49')
     bvh=(HERE/'ao_bvh.h').read_text('utf8')
     text=quay_bank.modify(text,version).replace('#include "ao_bvh.h"',quay_bank.insolation(bvh) if large else bvh)
-    if 'void outboardReceiver(' in builder:
+    if 'void outboardReceiver(' in builder or 'struct Daybreak' in builder:
         from opposite import survey
         text=survey(text)
+    if 'struct Daybreak' in builder:
+        text=text.replace('Metal M;ObserverCity city(M);city.build();','Metal M;Daybreak city(M);city.instrument();')
+        text=text.replace('Metal M;ShipmentArm arm(M);arm.build();','Metal M;Daybreak arm(M);arm.concourse();')
+        text=text.replace('Frame f(group==1);','Frame f(false);')
+        text=text.replace('0,3220,75,"RelayEquipment"','0,2100,114,"RelayEquipment"').replace('3220,4120,332,"Mooring"','2100,4120,344,"Mooring"')
+        if version.startswith('crossing') and int(version[8:])>=127:
+            text=text.replace('0,2100,114,"RelayEquipment"','0,2550,39,"RelayEquipment"').replace('2100,4120,344,"Mooring"','2550,4120,290,"Mooring"')
+            # Dawn is a 3.11 km harbour. Preserve the close, player-scale
+            # landing sheet separately. Density applies to the distant hull.
+            # Rebalance the packed rows across all groups. Sampling rates
+            # stay fixed. All four edges get recorded for runtime verification.
+            text=text.replace('4120,7060,70,"HavenDistrict"','4120,7456,29,"HavenDistrict"')
+            text=text.replace('7060,7728,123,"HavenPiers"','7456,7728,123,"HavenPiers"')
+            if int(version[8:])>=129:
+                for start,end in [('0,2550,39,"RelayEquipment"','0,2210,39,"RelayEquipment"'),
+                                  ('2550,4120,290,"Mooring"','2210,3420,290,"Mooring"'),
+                                  ('4120,7456,29,"HavenDistrict"','3420,7456,29,"HavenDistrict"')]:
+                    assert start in text,start
+                    text=text.replace(start,end)
+    if 'struct RangePort' in builder:
+        import bloom
+        text=bloom.chart(text)
     output=OUT/('illumination-'+version)
     with tempfile.TemporaryDirectory(prefix='ZGFlux-',dir=OUT) as t:
         tmp=Path(t)
@@ -58,10 +80,11 @@ def build(version,dry=True,source=None):
             msg=p.stdout.decode('utf8','replace')
             print(msg[-2070:],round(time.perf_counter()-start,2),flush=True)
             if p.returncode:raise ValueError('light trace',p.returncode)
-        if dry:return
         import json,hashlib
         records=[json.loads(x) for x in msg.splitlines() if x.startswith('{')]
-        assert records and all(e['stamp'] for e in records)
+        if not records or not all(e['stamp'] and e['n']>0 and e['height']<=e['end']-e['base'] for e in records):
+            raise ValueError('Lightmap allocation failed',records)
+        if dry:return
         output.mkdir(exist_ok=True)
         png=output/'T_Shade.png'
         raw=np.fromfile(tmp/'flux.rgb',dtype=np.uint8).reshape(8192 if large else 4096,4096,4 if large else 3)

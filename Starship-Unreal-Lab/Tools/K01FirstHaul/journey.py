@@ -17,6 +17,11 @@ class Trip:
         a=self.c.action('state')
         return [b for b in a['menu'] if b['on']]
     def press(self,prefix,delay=.38):
+        v=self.c.version.removeprefix("crossing")
+        if v.isdecimal() and int(v)>=134:
+            # The keycap is now a separate Slate child. Resolve by the
+            # literal label scan, preserving ambiguous/missing button failures.
+            prefix={"航行":"F1航行","靠港":"F2靠港","作业":"F3作业","委托    2":"委托2"}.get(prefix,prefix)
         til=now()+6
         while True:
             buttons=self.buttons()
@@ -131,7 +136,16 @@ class Trip:
             self.mark('reject1')
         if self.wheat and c.fps and not c.live and not c.perf and self.route=='greenhouse':
             if out:
-                self.wait(lambda a:a['cart'][0]>25 and abs(a['rackAngle'])>87,'to storage',28)
+                from crossing import iteration
+                if iteration(c.version)>=153:
+                    # The shared scale is at 17.50 m now. The belt, not the
+                    # truck, carries an unloaded case to the back rows.
+                    self.wait(lambda a:a['phase']==3 and a['sending'] and
+                              a['pending']==sum(self.volume) and not sum(a['slot'])
+                              and abs(a['cart'][0]-17.50)<.002 and abs(a['rackAngle'])>87,
+                              'scale handoff',28)
+                else:
+                    self.wait(lambda a:a['cart'][0]>25 and abs(a['rackAngle'])>87,'to storage',28)
                 self.mark('placing')
             else:
                 for spot,m in [('pickup',28),('aisle',17),('lift',6.53),('berth',1.14)]:
@@ -206,7 +220,17 @@ class Trip:
             self.photo(prefix+'outside-berth');c.key('V');self.pause(.32)
         return self.mark(prefix+'aligned')
     def refresh(self,prefix=''):
-        self.press('查看新订单')
+        # Returning from a receiver preview keeps the selected contract.
+        # The same real click is labelled differently from a fresh list.
+        names={'核对委托','查看新订单'}
+        til=now()+8
+        while True:
+            valid=[b['text'] for b in self.buttons() if b['text'] in names]
+            if valid: break
+            if now()>til:raise RuntimeError('no next order button after truck parked')
+            self.pause(.13)
+        chosen,=valid
+        self.press(chosen)
         a=self.mark(prefix+'next')
         assert a['stage']=='available' and a['credits']==self.opening+self.fee
         return a

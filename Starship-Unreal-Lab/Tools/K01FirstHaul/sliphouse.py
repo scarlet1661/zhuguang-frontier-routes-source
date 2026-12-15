@@ -7,10 +7,9 @@ def install(read,write,unit,patch,version):
     src=patch(src, '    auto CastPart=[&](int32 Number){',
         '''    auto* ApronStock=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/FirstHaulApron/M_Apron.M_Apron"));
     auto CastPart=[&](int32 Number){''')
-    # The loading shutter still has full travel. Remove the second written
-    # warehouse label; the sign on the original jamb now has a new folded seat.
-    begin=src.index('            W(Primer,427,61,149,228,')
-    stop=src.index('            Fixed.place({0,3049,0}',begin)
+    # The entry and exit of the transfer tunnel are both formed by ScaleHouse.
+    begin=src.index('        for(double SideSign:',src.index('        // Recessed transfer guides'))
+    stop=src.index('        Fixed.pad(Edge,0,321,701',begin)
     src=src[:begin]+src[stop:]
     begin=src.index('        // Boxed guide sock on the fixed wall')
     stop=src.index('        // Destination on the continuous lintel.',begin)

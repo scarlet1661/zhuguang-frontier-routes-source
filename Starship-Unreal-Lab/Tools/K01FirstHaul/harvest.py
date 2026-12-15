@@ -23,13 +23,24 @@ def enabled(s,tag):
     return any(w['on'] and w['text'].startswith(tag) for w in s['menu'])
 def harvest(c,fresh=False,observer=None):
     from room_check import Room
-    t=(observer or Room)(c,'greenhouse') if fresh else Trip(c,'greenhouse')
+    t=(observer or (Room if fresh else Trip))(c,'greenhouse')
     if fresh:
         t.first(True)
         s=c.action("state")
     else:
         s=open_save(t)
-        t.press('本港委托')
+        if s['stage']=='settled':
+            # Continue a real signed bill. Never sign again on resume.
+            cycle(s,1,'meadow',2)
+            assert s['sit'] and not s['busy'] and not sum(s['slot']) and not s['pending']
+            assert s['stock']==t.volume and s['credits']==t.fee
+            t.bill(s)
+            t.press('作业')
+            t.mark('restored-receipt')
+            s=t.refresh()
+        else:
+            assert s['stage']=='available'
+            t.press('本港委托')
     cycle(s,1,'meadow',2)
     controls=c.action('state','market')['fixedMarket']
     assert not controls['sameDock'] and controls['afterSame']['phase']=='restoring' and controls['afterSame']['cycle']==1
@@ -59,15 +70,23 @@ def harvest(c,fresh=False,observer=None):
     cycle(t.mark('other-port'),2,'haven',10)
     t.press('本港委托')
     t.press('异地机会')
+    from crossing import iteration
+    current=iteration(c.version)>=170
+    # The condensed list now has one shared route action. Pick the card
+    # explicitly and verify both the pending target and the committed route.
+    if current:t.press('合作社收成回运')
     remote=t.mark('recovered-remote')
-    assert enabled(remote,"查看航线 · 麦穗站") and not enabled(remote,"接取委托")
-    t.press('查看航线 · 麦穗站')
+    label='查看航线' if current else '查看航线 · 麦穗站'
+    assert enabled(remote,label) and not enabled(remote,"接取委托")
+    if current:assert remote['dock']=='haven' and not sum(remote['slot']) and remote['stage']=='available'
+    t.press(label)
     st=t.mark('preview')
     assert st['to']=='relay' and st['stage']=='available'
     t.press('设为目的地',.82)
     dest=t.mark("selected")
     assert dest["to"]=="meadow" and dest["dock"]=="haven"
-    t.press('启航 · C')
+    if current:assert dest['stage']=='available' and not sum(dest['slot']) and dest['credits']==1030
+    t.press('空船启航' if current else '启航 · C')
     t.wait(lambda a:a["move"],"returning")
     t.pause(2.52)
     c.key('V');t.pause(1.2)
@@ -114,7 +133,12 @@ def take_back(t,c):
     end=c.action('state')
     e=end['data']['economy']
     assert e['frontier']['player_units']==e['frontier']['delivered']==8
-    assert e['stocks']['meadow']['food']==18 and e['market']['cycle']==4
+    assert e['market']['cycle']==4
+    if getattr(t,'serviced_filters',False):
+        assert e['stocks']['meadow']['food']==8
+        assert e['dispatch']['nursery']['sparesUsed']==2 and e['dispatch']['nursery']['harvest']==20
+    else:
+        assert e['stocks']['meadow']['food']==18
     assert [x['delta'] for x in e['ledger'] if x['kind']=='contract']==[1030,910]
     assert end['credits']==1940
     t.refresh('crop-')

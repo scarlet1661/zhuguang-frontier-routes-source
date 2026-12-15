@@ -14,25 +14,16 @@ UPrimitiveComponent* dayboard(AActor& Owner,bool Portside) {
     for(double Dir:{-1.,1.}) {
         M.place({0,0,0},{0,S,0},V3::UpVector,{Dir,0,0});
         M.pad(HardSteel,0,-1610,325,438,-1,182,51,19);
-        M.pad(Mark,0,-1694,348,120,169,199,21,7);
-        M.pad(HardSteel,0,-2200,160,939,-1,112,32,13);
-        M.pad(HardSteel,578,-2359,1394,281,-1,174,62,23);
-        M.pad(Edge,717,-2332,902,141,165,191,29,11);
-        M.pad(HardSteel,1276,-2474,402,471,-1,211,54,22);
-        M.pad(Mark,1276,-2446,305,193,201,221,32,9);
-        const V2 Link(1256,-584);
-        M.pad(HardSteel,628,-2054,Link.Size(),98,-1,73,22,15,FMath::Atan2(Link.Y,Link.X));
-        M.pad(HardSteel,1277,-3950,177,2980,-1,84,41,16);
-        // Recessed, segmented enamel faces, common spine and edge protectors.
-        for(int Row=0;Row<3;++Row){
-            const double H=-3044-878*Row;
-            M.pad(HardSteel,1277,H,854,839,60,116,67,23);
-            M.pad(Row==1?Edge:Mark,1277,H,765,759,110,141,59,10);
-            M.pad(HardSteel,1277,H-82,602,130,136,152,12,4,.27*S);
-            M.pad(Edge,826,H,75,836,30,145,25,8);
+        // Both cheeks support the sensor collar. The colour is confined
+        // to the sleeve on the instrument, visible on port and starboard.
+        M.pad(Edge,0,-1767,282,35,174,185,8,3);
+        M.pad(HardSteel,0,-1959,151,352,-1,99,32,13);
+        M.pad(HardSteel,0,-2204,395,437,-1,182,58,20);
+        M.pad(Mark,0,-2231,401,32,178,185,5,2);
+        for(double d:{-1.,1.}){
+            M.pad(Edge,d*99.,-1904,421.,44.,72.,131.,6.,3.,d*.992);
+            M.pad(Edge,d*214.,-2219,44.,236.,-1.,152.,8.,3.);
         }
-        M.pad(HardSteel,1262,-5334,956,161,-1,132,36,21);
-        M.pad(Edge,1255,-5331,665,84,126,150,20,6);
     }
     auto* Root=Owner.GetRootComponent();
     auto* C=M.mount(Owner,Root,Root,P,TEXT("RangeVane"));

@@ -33,7 +33,40 @@ struct GateCasting{
             V3 u=a.point(i),v=a.point(i+1),w=b.point(i+1),q=b.point(i);
             const V3 rad=M.U*(u.Y-v.Y)+M.V*(v.X-u.X);
             V3 n=rad.GetSafeNormal()*(a.depth-b.depth)+M.N*((b.half-a.half)+(b.top-a.top));
-            if(Outside&&a.half==1500.&&i<3)plating(u,v,w,q,n,Primer,i==1?2:i==0?6:8,3.91);
+            if(Outside&&a.half==1500.&&i==2){
+                // Machine one uninterrupted recessed reveal into the jamb.
+                // No filler on top of the guide slot and no trim through it.
+                auto point=[&](double k,double z,double offset=0.){
+                    return V3(1500.+66.*k,z,145.+68.*k+offset);
+                };
+                const V3 out=M.N-M.U*(68./66.);
+                patch(Primer,v,w,point(1.,-32.),point(0.,-32.),out);
+                patch(Primer,point(0.,1252.),point(1.,1252.),q,u,out);
+                for(int sign:{-1,1}){
+                    const double a0=.5+sign*.50,a1=.5+sign*.424,a2=.5+sign*.392;
+                    patch(Edge,point(a0,-32.),point(a1,-32.),point(a1,1252.),point(a0,1252.),out);
+                    patch(HardSteel,point(a1,-32.),point(a2,-32.,-3.1),point(a2,1252.,-3.1),point(a1,1252.),out);
+                    const double h=610.+sign*642.;
+                    patch(HardSteel,point(.076,h),point(.924,h),point(.892,h,-3.1),point(.108,h,-3.1),-M.V*sign);
+                }
+                patch(Glass,point(.108,-32.,-3.1),point(.892,-32.,-3.1),point(.892,1252.,-3.1),point(.108,1252.,-3.1),out);
+            }
+            else if(Outside&&a.half==1500.&&i==0){
+                const V3 out=M.N-M.V*(68./66.);
+                // One housing folds onto the header. A paired light gives
+                // the pilot a horizontal reference in the last turn.
+                auto hp=[](double x,double f,double b=0.){return V3(x,1531.+66.*f,145.+68.*f+b);};
+                const double span=1326.;
+                patch(Primer,hp(span,0.),v,w,hp(span,1.),out);
+                for(int sign:{-1,1}){
+                    double a0=.5+sign*.5,a1=.5+sign*.433,a2=.5+sign*.398;
+                    patch(Edge,hp(0.,a0),hp(span,a0),hp(span,a1),hp(0.,a1),out);
+                    patch(HardSteel,hp(0.,a1),hp(span,a1),hp(span,a2,-4.),hp(0.,a2,-4.),out);
+                }
+                patch(Seal,hp(0.,.102,-4.),hp(span,.102,-4.),hp(span,.898,-4.),hp(0.,.898,-4.),out);
+                patch(HardSteel,hp(span,.067),hp(span,.933),hp(span,.898,-4.),hp(span,.102,-4.),-M.U);
+            }
+            else if(Outside&&a.half==1500.&&i==1)plating(u,v,w,q,n,Primer,2,3.91);
             else patch(i==1&&slope>=0?slope:m,u,v,w,q,n);
         }
     }
@@ -217,14 +250,11 @@ struct GateCasting{
         }
         // The header drains to a concealed receiver. Free the shoulder so that
         // the folded skin continues unbroken from the glazing to the duct.
-        M.pad(HardSteel,816.,2027.,1632.,32.,d-.21,d+69.,2.,1.);
-        M.pad(Edge,818.,2046.,1636.,11.,d-.12,d+74.,2.,1.);
-        M.pad(Seal,812.,2003.,1622.,16.,d+.1,d+7.53,2.,.51);
-        for(int i=0;i<12;i++){
-            const double U=63.+i*135.;
-            M.pad(Edge,U,2044.,14.,79.,d+.08,d+43.,1.,.76);
-            if(i<4||i==11)M.pad(Outside?Frost:Lamp,U,1997.,116.,9.,d+4.93,d+9.04,1.,.73);
-        }
+        const double run=1620.;
+        M.pad(HardSteel,run*.5,2027.,run,32.,d-.21,d+54.,2.,1.);
+        M.pad(Edge,run*.5,2046.,run,9.,d+39.,d+53.,1.7,.76);
+        M.pad(Seal,run*.5,2003.,run,16.,d+.1,d+7.53,2.,.51);
+        if(Outside)return;
         // Recess and two different bearing seats. Keep the inboard lamp body
         // behind its emitting plane (x=4614); leave the cone fully exposed.
         double a=Outside?1.:.435;
@@ -234,7 +264,7 @@ struct GateCasting{
         }
         M.pad(HardSteel,1513.,494.,61.,139.,135.*a,Outside?181.:110.,3.,1.);
         M.pad(Seal,1513.,494.,52.,124.,Outside?180.:109.,Outside?187.:111.,2.,.76);
-        for(int j:{-1,0,1})M.pad(j?Frost:Lamp,1513.,494.+j*36.,29.,28.,Outside?186.:110.,Outside?189.:113.,3.,.53);
+        M.pad(Outside?Frost:Lamp,1513.,494.,8.,88.,Outside?186.:110.,Outside?189.:113.,2.,.67);
     }
 };
 static void frame(Metal& M,int Axis,int Side,bool Outer){

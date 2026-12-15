@@ -1,22 +1,24 @@
 """Use the same structural surface on the core and its windows.
 A return carriage runs on its own clock. It cannot pass through a hull."""
-def install(read,write,unit,patch,version):
-    file='WayfarerHangarSigns.cpp'
-    s=read(file)
-    i=s.index('UMaterialInterface* Finish[Count]={',s.index('UPrimitiveComponent* dawn('))
-    j=s.index('    for(auto* q:Finish)',i)
-    s=s[:i]+"""UMaterialInterface* Finish[Count]={
+DAWN_FINISH="""UMaterialInterface* Finish[Count]={
         metalFinish({.008f,.012f,.014f},.63f,.27f),
         metalFinish({.066f,.074f,.072f},.46f,.51f,{.002f,.0029f,.0036f}),
         metalFinish({.273f,.297f,.26f},.55f,.18f,{.0063f,.0067f,.0074f}),
         metalFinish({.672f,.603f,.456f},.48f,.11f,{.012f,.0116f,.0112f}),
         metalFinish({.295f,.31f,.321f},.371f,.62f,{.006f,.0062f,.0065f}),
         metalFinish({.885f,.283f,.032f},.472f,.14f,{.016f,.005f,.001f}),
-        metalFinish({.012f,.045f,.068f},.204f,.52f,{.006f,.015f,.021f}),
+        metalFinish({.021f,.082f,.158f},.281f,.38f,{.006f,.015f,.021f}),
         metalFinish({.716f,.57f,.318f},.37f,.12f,{1.767f,1.133f,.452f}),
         metalFinish({.451f,.67f,.718f},.41f,.13f,{.551f,.878f,.923f})
     };
-"""+s[j:]
+"""
+
+def install(read,write,unit,patch,version):
+    file='WayfarerHangarSigns.cpp'
+    s=read(file)
+    i=s.index('UMaterialInterface* Finish[Count]={',s.index('UPrimitiveComponent* dawn('))
+    j=s.index('    for(auto* q:Finish)',i)
+    s=s[:i]+DAWN_FINISH+s[j:]
     s=patch(s,'UPrimitiveComponent*& Tram, UPrimitiveComponent*& Track){',
               'UPrimitiveComponent*& Tram, UPrimitiveComponent*& Track,UPrimitiveComponent*& Overpass){')
     s=patch(s,'    auto* Piece=M.mount(Owner,Base,Base,Paint,TEXT("RelayEquipment"));',

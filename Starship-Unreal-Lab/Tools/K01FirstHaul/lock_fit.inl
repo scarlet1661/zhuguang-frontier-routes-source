@@ -30,6 +30,8 @@ auto retire=[&](int part){
 };
 for(int part:{323,326,329,332,335,338,341,344,347,348,397,400,403,406,409,412,415,418,421,422,
               444,462,478,496,512})retire(part);
+// Redundant baked luminous pillars and ochre rear-door appliques.
+for(int part:{560,563,615,618,590,596,606,612})retire(part);
 for(int j=722;j<=735;j++)retire(j);
 UMaterialInterface* Pal[Count];
 for(int k=0;k<Count;k++)Pal[k]=Finish[k];

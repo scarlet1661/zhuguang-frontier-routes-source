@@ -7,10 +7,10 @@ def install(read,write,unit,patch,version):
         s=patch(s,a,b)
     start='static void leadIn(AWayfarerWorld& Owner,USceneComponent* Room,Metal& M,int Side,const FString& PortID)'
     change(start,unit('range_line.inl')+'\n'+start.replace('M,int','M,Metal& Line,int'))
-    change('M.pad(Side>0?Lamp:Frost,0,upper-65,70,91,116.,123.,13,4.);','''if(d>0.){
+    change('M.pad(Side>0?Lamp:Frost,0,upper-57,19,84,93.,95.,4.,1.);','''if(d>0.){
                 Line.place(P(x,0),Y,Z,X);
-                Line.pad(Frost,0,upper-65,103,91,116.,123.,13,4.);
-            }else M.pad(Side>0?Lamp:Frost,0,upper-65,70,91,116.,123.,13,4.);''')
+                Line.pad(Frost,0,upper-57,19,84,93.,95.,4.,1.);
+            }else M.pad(Side>0?Lamp:Frost,0,upper-57,19,84,93.,95.,4.,1.);''')
     change('Metal Fixed;\n        highBayMetal(Fixed);','Metal Fixed,Line;\n        highBayMetal(Fixed);')
     change('leadIn(Owner,Room,Fixed,Side,Port.Id);','''rangeGlass(Fixed,Line,Side);
             leadIn(Owner,Room,Fixed,Line,Side,Port.Id);''')

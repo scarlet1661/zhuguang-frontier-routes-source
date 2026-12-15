@@ -57,11 +57,12 @@ def shrink(pts,d):
     return [(q+(n[i]+n[i-1])*d/max(.1,1+np.dot(n[i],n[i-1]))).tolist() for i,q in enumerate(p)]
 
 class Skin:
-    def __init__(self,shape,view,mag):
+    def __init__(self,shape,view,mag,samples=2):
         self.view=view
         self.mult=mag
         self.x,self.y=PLAN[view][4:6]
-        self.size=tuple(k*2 for k in shape[::-1])
+        self.size=tuple(k*samples for k in shape[::-1])
+        self.samples=samples
         self.finish=Image.new('RGBA',self.size,(0,0,0,0))
         self.h=Image.new('L',self.size,128)
         self.draw=ImageDraw.Draw(self.finish)
@@ -72,6 +73,19 @@ class Skin:
         if tone is not None:self.draw.polygon(pts,tone)
         if level is not None:self.emboss.polygon(pts,level)
     def stroke(self,pts,tone,d=1,level=None):
+        # A pixel-wide diagonal drawn by line() is not a constant-width
+        # groove. Rasterize a swept disc at its actual width, with shared
+        # circular shoulders through bends. Only on pressed hulls.
+        if self.samples>2 and len(pts)>=2:
+            pts=np.asarray(pts,dtype=float)
+            half=.5*d
+            for a,b in zip(pts,pts[1:]):
+                dx,dy=b-a
+                if abs(dx)+abs(dy)<1.e-7:continue
+                t=np.array([-dy,dx])*(half/math.hypot(dx,dy))
+                self.poly((a+t,b+t,b-t,a-t),tone,level)
+            for x,y in pts:self.disk(x,y,half,tone,level)
+            return
         coords=[self.pt(*p) for p in pts]
         w=max(1,round(d*self.mult))
         if tone is not None:self.draw.line(coords,tone,w,joint='curve')
@@ -427,29 +441,52 @@ def tone(part,ids,view):
         paint[(part>=3)&(ids==21)]=CLAY
     return paint
 
-def panel(ch,j):
-    ratio=TILES[j][2]
+def panel(ch,j,*,tiles=TILES,plan=PLAN,illustrate=None,pressed=False):
+    ratio=tiles[j][2]
     shape=ch.shape; h,w=shape
     rng=np.random.default_rng(2972+j)
     ids=ch['slot']
     depth=ch['depth']
-    f=Skin(shape,j,2*ratio)
-    (dorsal,flank,flank,fore,tail,belly)[j](f)
+    samples=5 if pressed else 2
+    f=Skin(shape,j,samples*ratio,samples)
+    f.x,f.y=plan[j][4:6]
+    if illustrate is None:(dorsal,flank,flank,fore,tail,belly)[j](f)
+    else:illustrate(f)
     # RGBA here is DATA, unpremultiply is invalid, so filter channel by channel.
-    finish=np.stack([np.array(a.resize((w,h),Image.Resampling.LANCZOS)) for a in f.finish.split()],axis=-1)
-    ht=np.array(f.h.resize((w,h),Image.Resampling.LANCZOS),dtype='f')
+    sampling=Image.Resampling.BOX if pressed else Image.Resampling.LANCZOS
+    if pressed:
+        # Brush index is a data channel, not opacity. Decode area coverage
+        # separately. When it is treated as straight RGB, the transparent
+        # part of a subpixel seam injects black dots and bare-metal flakes.
+        coverage=f.finish.getchannel('A').point([0]+[255]*255)
+        cover=np.asarray(coverage.resize((w,h),sampling),dtype='f')/255.
+        del coverage
+    finish=np.stack([np.asarray(f.finish.getchannel(k).resize((w,h),sampling)) for k in range(4)],axis=-1)
+    ht=np.array(f.h.resize((w,h),sampling),dtype='f')
     del f
     confidence=ids>0
     steel=np.isin(ids,(10,11,13,15,17,19,20,22,23,24))
     hit=(finish[:,:,3]>23)&~steel
     raw=tone(ch['piece'],ids,j)
+    if pressed:
+        # On Kestrel the inboard ramp and outboard case are cast to the same
+        # paint schedule. Do not colour the moving black seals or bare latches.
+        raw[np.isin(ids,(7,18))]=(144,155,143,149)
+        if j in (1,2):raw[(ids==21)&(ch['piece']>=3)]=(150,158,143,158)
     soft=(finish[:,:,3]<61)&(np.max(finish[:,:,:3],axis=2)<51)&(ht>108)
     hit&=~soft
     # Discard accidental projection onto deep hangar returns or a remote skin.
     if j in (1,2):hit&=(depth>200)
     if j in (3,4):hit&=(depth>594)
     if j==0:hit&=(depth>10)
-    raw[hit]=finish[hit]
+    if illustrate is not None:hit&=~np.isin(ids,(9,10,11,17,19))
+    if pressed:
+        hit=(cover>.008)&~steel&~np.isin(ids,(9,10,11,17,19))
+        if j in (1,2):hit&=depth>200
+        if j in (3,4):hit&=depth>594
+        if j==0:hit&=depth>10
+        raw[hit]=np.rint(finish[hit]+raw[hit].astype('f')*(1.-cover[hit,None])).clip(0,255)
+    else:raw[hit]=finish[hit]
     ht[~hit]=128
     # Darken contact lines and grime traps. The same stroke does not cross
     # a material break onto a real vent or into the boarding doorway.
@@ -477,6 +514,11 @@ def panel(ch,j):
     # Small chips, dragged heel marks by footholds, patchwork repaint.
     scratch=coast*np.maximum(wear*.35+sand*.24+touch*.29+wave*.28+.33,0)
     chip=np.clip((scratch-.245)*2.55,0,.84)
+    if pressed:
+        # Chips belong at the edges of actual working metal, not on every
+        # sampled depth jump across a bevel. Restrict to scattered contact patches.
+        abrasive=np.clip((touch+.42*wave-1.35)*.9,0,1)
+        chip*=abrasive*.36
     chip[steel]*=.33
     swipe=field(shape,2.75*ratio,rng,8 if 0<j<5 else .43)
     scuff=field(shape,28*ratio,rng,.138 if j==0 else 2.85)
@@ -488,6 +530,12 @@ def panel(ch,j):
     oxide=(puddle+.036*runoff+.08*inside)*(1-.47*chip)
     shade=(1.-.66*(1.-np.sqrt(occ))-.28*(1.-occ))*(1-.32*inside-.55*puddle)
     shade+=.018*wave+.011*touch+.014*scuff+.008*sand+.011*wear-.021*runoff+.076*coast
+    if pressed:
+        # Preserve occlusion from measured depth. A turned face is continuous
+        # paint; projecting a high-contrast pair of lines here doubled the bevel.
+        shade=(1.-.64*(1.-np.sqrt(occ))-.30*(1.-occ))*(1.-.17*inside-.32*puddle)
+        shade+=.012*wave+.006*touch+.008*scuff+.004*wear-.012*runoff+.012*coast
+        oxide*=.48
     shade=np.clip(shade,.31,1.19)
     base*=shade[...,None]
     base-=oxide[:,:,None]*np.array([26.,40.,47.],dtype='f')
@@ -495,10 +543,14 @@ def panel(ch,j):
     for k,r in enumerate((1.,1.05,1.07)):
         base[:,:,k]=base[:,:,k]*(1.-chip)+col*r*chip
     gloss+=8.5*wave+7.2*swipe+6.1*wear+6.2*sand+13.*valley+10.8*scuff
+    if pressed:
+        gloss=raw[:,:,3].astype('f')+6.1*wave+3.9*swipe+2.4*wear+1.9*sand+5.6*valley+7.2*scuff
     gloss=np.maximum(np.where(raw[:,:,3]>70,82.,22.),gloss)
     gloss=gloss*(1.-chip)+41*chip
     # Millimetre-height return and softened shoulder of a pressed seam.
     bump=Image.fromarray(np.clip(ht-6*chip+1.25*wear+.87*sand,0,255).astype('u1'))
+    if pressed:
+        bump=Image.fromarray(np.clip(ht-3*chip+.19*wear+.14*sand,0,255).astype('u1'))
     soft=np.array(bump.filter(ImageFilter.GaussianBlur(.76*ratio)),dtype='f')
     ny,nx=np.gradient(soft)
     data=np.stack((128-nx*ratio*3.55,128-ny*ratio*3.55,

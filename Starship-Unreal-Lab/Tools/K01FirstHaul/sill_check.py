@@ -51,6 +51,19 @@ def check(tag,run,base='dock62'):
     points=np.array([(x,y,276.-(x+112.)*135./4592.-(y-335.)*19./82.) for y,u in [(358.8,47.43),(359.17,47.8),(362.33,47.8),(362.7,47.43)] for x in [-u,u]])
     w=np.column_stack((points[:,:2],np.ones(len(points))))@np.linalg.inv(np.column_stack((lintel[:,:2],np.ones(3))))
     assert min(w.flat)>0 and np.max(abs(points-w@lintel))<.0001
+    revised='WayfarerCandidate/Content/Paks/pakchunk978-Windows.pak' in meta['mounts']
+    if revised:
+        import coaming
+        active=load(OUT/'pocket-current.json')
+        g=load(OUT/active['key']/'receipt.json')
+        assert g['inputs']==coaming.identity()
+        assert all(meta['mounts']['WayfarerCandidate/Content/Paks/'+n]==h for n,h in g['files'].items())
+        raw,plan,stats=coaming.packet()
+        assert hashlib.sha256(raw).hexdigest()==g['glb'] and plan==g['assets']
+        assert stats==g['interfaces'] and stats['maxSeamErrorCm']<.0001
+        assert 'if(Exterior || (HasBunkDoors' in code and 'Good&=!C->IsVisible()' in code
+        stem=(selected/'WayfarerKestrelHelm.cpp').read_text('utf-8-sig')
+        assert 'SeatOuterPlate(' not in stem and '/Game/FirstHaulDoorway/SM_AirlockPocket.SM_AirlockPocket' in stem
     leaves=[m for m in config['modules']if m.get('movesWith')in ('n01115','n01127')]
     assert len(leaves)==4
     # The leaves translate in X; support and pressure plate are outboard.
@@ -63,7 +76,12 @@ def check(tag,run,base='dock62'):
     report=dict(old=old,live=after,source=digest(p),expectedPlateBounds=[shift.min(0).tolist(),shift.max(0).tolist()],
         lowerBoundYcm=gap,outerTriangle=lintel.tolist(),contactErrorMaxCm=np.max(abs(points-w@lintel)),
         note='Authored geometry + mounted bounds. Camera proof separately in dock and exit views. No claim of a physical touch test.')
-    print('clearance lower bound',gap,after)
+    if revised:
+        report=dict(old=old,live=after,pocket=stats,headerVisible=False,
+            retiredSource=digest(p),note='Signed H24 jamb, external sign is retired. Camera proof separately.')
+        assert stats['fullSweepClearanceCm']>1.34
+    print('outer pocket sweep cm' if revised else 'clearance lower bound',
+          stats['fullSweepClearanceCm'] if revised else gap,after)
     for k in ('cross','threshold','landing','step'):
         assert '沿舷梯下船' in after[k] and '入座驾驶' not in after[k] and '登船' not in after[k]
     assert '登船' in after['return'] and '入座驾驶' in after['way-in']

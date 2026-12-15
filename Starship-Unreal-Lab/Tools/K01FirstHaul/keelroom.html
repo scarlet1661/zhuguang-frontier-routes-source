@@ -1,0 +1,264 @@
+<!DOCTYPE html><html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>红隼 · 船体装配</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#1c2428;font:14px "Microsoft YaHei UI",sans-serif;color:#e9eeec}
+#scene{display:block;width:100vw;height:100vh;touch-action:none}
+header,footer{position:fixed;left:3%;right:3%;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{top:3.8%}footer{bottom:3.2%;gap:6px}footer nav{display:flex;gap:4px;flex-wrap:wrap}footer button{font-size:13px;padding:6px 9px}#adjust{display:flex;align-items:center;gap:12px;font-size:13px;background:#131d23e8;padding:8px 13px;color:#dccdab}#stroke{width:156px;accent-color:#ead6af}b{font-size:21px;letter-spacing:2px}small{margin-right:auto;font-size:13px;color:#bdc7c9}
+button{border-radius:2px;color:inherit;border:1px solid #aabfb744;background:#121c22bd;padding:9px 16px;cursor:pointer;font:inherit}button:hover{border-color:#d9ebe2}button[aria-pressed="true"]{color:#182826;border-color:#e3d4b9;background:#e3d4b9}#status{position:fixed;inset:46% 10%;text-align:center}#pick{display:flex;gap:8px}
+body.bare header,body.bare footer{display:none}
+</style></head>
+<body><canvas id="scene"></canvas><header><b>红隼</b><small>K-01　/　外壳设计　·　网页预览</small><label id="adjust">收起<input id="stroke" type="range" min="0" max="100" value="0" step="1" aria-label="起落架、舷梯及内收门">放架　·　梯门</label><nav id="pick"></nav></header>
+<footer><small>拖动旋转　右键平移　滚轮缩放　H 隐藏界面</small><nav id="view"></nav>
+<button id="grey">灰模</button><button id="night">掠光</button></footer>
+<div id="status">正在装配</div><script src="three.js"></script>
+<script type="module">
+'use strict';
+(async()=>{
+ const $=s=>document.getElementById(s),readout=$('status');
+ function issue(e){console.error(e);readout.hidden=false;readout.textContent='装配未完成　'+e.message}
+ window.onerror=(_a,_b,_c,_d,e)=>{if(e)issue(e)};
+ window.onunhandledrejection=e=>issue(e.reason);
+ try {
+const haven=false,files={},packets={};
+ const url=source=>URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
+ const raw=window.modules,core=url(raw.core),engine=url(raw.three.replaceAll('./three.core.min.js',core));
+ const fix=s=>s.replace(/from\s+['"]three['"]/g,"from '"+engine+"'");
+ const util=url(fix(raw.geom)),model=url(fix(raw.gltf).replaceAll('../utils/BufferGeometryUtils.js',util));
+ const T=await import(engine),{OrbitControls}=await import(url(fix(raw.orbit))),{GLTFLoader}=await import(model);
+ window.modules=null;
+ const vec=(...q)=>new T.Vector3(...q),vAt=(row,j)=>vec(...row.slice(j,j+3)),sz=()=>innerWidth/innerHeight;
+ const loader=new GLTFLoader(),canvas=$('scene'),render=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
+ render.setPixelRatio(Math.min(1.65,devicePixelRatio)); render.outputColorSpace=T.SRGBColorSpace;
+ render.toneMapping=T.ACESFilmicToneMapping;render.toneMappingExposure=.95;
+ render.shadowMap.enabled=true;render.shadowMap.type=T.PCFSoftShadowMap;
+ const stage=new T.Scene,cam=new T.PerspectiveCamera(34,sz(),.02,350),orbit=new OrbitControls(cam,canvas);
+ orbit.zoomToCursor=true;orbit.minDistance=.32;orbit.maxDistance=89;
+ const parts={},cache={},GLB={},coats=new Map;
+ const lin=new Float32Array(512*256*4);let offset=0;
+ for(let j=0;j<256;++j)for(let i=0;i<512;++i){
+   const az=(i/512-.5)*Math.PI*2,v=(j/256-.5)*Math.PI;
+   const main=v>.39&&v<1.18&&Math.abs(az-.66)<1.26;
+   const tall=v>-.36&&v<.43&&Math.abs(az+1.7)<.27;
+   const bar=v>.07&&v<.28&&Math.abs(az)>2.6;
+   const k=(main?2.2:tall?3.2:bar?2.65:0)+.21+Math.max(0,Math.sin(v))*.36;
+   lin.set([k*(main?1.04:.8),k*(main?1.:.93),k*(main?.90:1.1),1.],offset);offset+=4;
+ }
+ const hdr=new T.DataTexture(lin,512,256,T.RGBAFormat,T.FloatType);
+ hdr.mapping=T.EquirectangularReflectionMapping;hdr.needsUpdate=true;
+ stage.environment=hdr;stage.environmentIntensity=.44;
+ const fill=new T.HemisphereLight(0xe9f4ff,0xfff3d9,.38),key=new T.DirectionalLight(0xffedda,1.93),edge=new T.DirectionalLight(0xd0e5ff,.79);
+ key.position.set(8,19,-13);edge.position.set(-19,7,10);
+ key.castShadow=true;key.shadow.mapSize.set(3072,3072);
+ Object.assign(key.shadow.camera,{left:-15,right:15,top:15,bottom:-15,near:.2,far:50});key.shadow.camera.updateProjectionMatrix();
+ key.shadow.bias=-.00009;key.shadow.normalBias=.014;key.shadow.radius=2;
+ const bounce=new T.DirectionalLight(0xfbe6d1,.61);
+ bounce.position.set(-3,-14,6);
+ stage.add(fill,key,edge,bounce);
+ const sky=new T.Mesh(new T.SphereGeometry(145,40,28),new T.ShaderMaterial({
+    side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 d;void main(){d=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'varying vec3 d;void main(){float v = .168 + .071*normalize(d).y + .032*normalize(d).x; gl_FragColor=vec4(v*.77,v*.935,v,1.);}'
+ }));stage.add(sky);
+ const clay=new T.MeshStandardMaterial({color:0x81888b,roughness:.68});
+ const shots={fore:['登船侧',20.7,10.92,-21.25],aft:['尾斜',21.38,12.26,24.4],port:['另一舷',-25.8,9.7,-13.5],deck:['机顶',0,53,.001],keel:['机腹',18,-22,24],line:['正侧',32,1.33,1.1],bow:['迎面',0,3,-34],
+   stem:['风挡',6.35,4.07,-14.71,0,1.36,-7.16],
+   leaves:['登船门',9.57,2.47,-1.57,3.49,1.44,-.13],sideon:['登舷',11.4,2.38,3.66,3.36,1.52,-.05],
+   beam:['舱门',12.72,3.97,-5.1,3.29,1.41,-.5],
+   // check132 state-1130, public131 landing. Standing views use 76° HFOV at 16:9.
+   stairfoot:['梯下',4.2898651,.03650014,-5.30948447,3.58,1.30,0],
+   threshold:['平台',4.55,1.6715,-.012,3.43,1.56,.43],
+   servicewell:['梯井',-6.81,2.09,-4.76,-3.46,1.68,-3.65],
+   lift:['舷梯',-11.78,3.75,-5.85,-2.95,1.35,-2.73],
+   pier:['泊位尾斜',14.4,8.82,30.3],nacelle:['尾罩',12.05,6.73,17.4,3.2,2.19,8.2],
+   drive:['尾框',-.52,3.43,21.52,0,1.16,10.13],
+   aftgrid:['回热芯',4.4,9.7,11.4,0,3.58,8.94],fan:['换热',-6.15,9.96,4.1,-1.65,3.38,2.56],cap:['舱顶',6.05,11.4,-8.0,.1,3.03,-4.35],underbow:['艏底',5.55,-6.75,-12.22,.3,-.35,-6.11],
+   stencil:['机背铭印',-5.35,7.98,6.03,0.,3.41,6.03],top:['检修位',-5.,16.1,8.84,-1.44,3.32,3.33],
+   bus:['地勤接口',-10.2,2.78,-.03,-3.4,1.8,-.09],
+   sillstep:['翻踏',-6.49,4.69,-5.17,-3.54,2.45,-3.63],
+   skid:['龙骨',-6.3,-7.85,14.37,0,-.66,6.2],
+   hold:['门槛',-6.28,.18,-1.26,-3.18,-.18,-2.47],
+   under:['中舱',9.5,-8.6,3.9,.45,-.4,2.75],
+   ridges:['眉梁',4.66,6.2,-10.34,0,2.4,-7.87],
+   joint:['搭接',6.5,3.26,-12.8,2.13,1.0,-8.53],
+   mullion:['风挡',1.83,3.58,-10.36,.44,1.97,-8.44],
+   edgecap:['压盖',1.04,2.82,-8.95,.8,2.34,-8.12],
+   sternpost:['尾柱',9.27,1.18,15.56,6.04,.79,10.56],
+   sternfoot:['导流下缘',-7.84,-2.54,13.77,-5.93,-.27,10.39],
+   collar:['隔热',9.2,2.52,16.45,4.64,.88,11.51],
+   boiler:['另一肩',-12.4,3.83,12.17,-4.61,1.5,6.13],
+   access:['舷梯全景',-12.45,.83,-8.46,-3.34,.85,-2.79],
+   belly:['仰视',0,-32,.05,0,0,.05],
+   apron:['起落架',13.6,-3.98,-13.7,1.57,-.26,-4.53],
+   heel:['后脚',10.2,-5.13,11.29,4.73,-.66,7.49],
+   leg:['脚舱',6.9,-5.4,-7.14,1.84,-.73,-3.51],
+   gear:['前整流罩',6.17,1.93,-11.26,1.62,.28,-8.18],
+   pump:['泵舱',13.4,1.51,9.16,5.3,1.53,5.91]};
+ const labels={base:'现装轮廓',tern:'红隼　内收折肩',kite:'B　双脊',pincer:'C　双艏',delta:'D　掠翼',hound:'E　回环'};
+ function keep(){return {pose,kind,stroke,grey,night,p:cam.position.toArray(),t:orbit.target.toArray(),u:cam.up.toArray()}}
+ let {stroke=0,pose='fore',kind='base',grey=false,night=false,p,t,u}=JSON.parse(localStorage.KesLoft1||'{}');
+ let data={},loaded='',assembling=false;
+ function draw(){
+   if(!loaded)return;
+   sky.position.copy(cam.position);render.render(stage,cam);
+   canvas.dataset.render=[kind,pose,+grey,+night].join('-');
+   localStorage.KesLoft1=JSON.stringify(keep())
+ }
+ function buttons(){
+   for(const b of document.querySelectorAll('button')){
+     b.setAttribute('aria-pressed',String(b.dataset.part===kind||b.dataset.view===pose||b.id==='grey'&&grey||b.id==='night'&&night))
+   }
+ }
+ function strokePose(){
+   $('adjust').style.display=parts.motion?'flex':'none';$('stroke').value=stroke;
+   if(!parts.motion)return;
+   for (let obj of parts.motion.children){
+       obj.visible=!obj.name.startsWith('Fit')||kind==='tern';
+       const M=data.motion.frames[obj.name][1][stroke];
+       obj.matrix.set(...M,0,0,0,1);obj.matrixWorldNeedsUpdate=true;
+   }
+ }
+ $('stroke').oninput=e=>{stroke=+e.target.value;strokePose();draw()};
+ function show(){
+   strokePose();
+   for(const [node,material] of coats)node.material=grey?clay:material;
+   key.position.set(...(night?[-19,3,7]:[8,19,-13]));
+   bounce.intensity=night?.21:1.14;
+   fill.intensity=night?.21:.46;edge.intensity=night?.49:1.18;stage.environmentIntensity=night?.32:.44;
+   for(const k of Object.keys(parts))parts[k].visible=(k===kind||k==='hardware'||k==='motion');
+   const old=parts.hardware?.getObjectByName('OriginalStraps');if(old)old.visible=kind==='base';
+   parts.hardware?.traverse(o=>{if(o.name.startsWith('QWindow'))o.visible=kind!=='base'})
+   buttons();draw()
+ }
+ function angle(q){
+   pose=q;lens();cam.up.set(...(q==='deck'?[0,0,-1]:[0,1,0]));
+   const f=shots[q]; cam.position.set(...f.slice(1,4)).multiplyScalar((f.length>4||['deck','bow','line'].includes(q))?1:.893);orbit.target.set(...(f.length>4?f.slice(4):[0,1.35,.7]));orbit.update();buttons();draw()
+ }
+ function add(parent,name,attr,k,fn){const e=document.createElement('button');e.textContent=name;e.dataset[attr]=k;e.onclick=fn;$(parent).appendChild(e)}
+ Object.entries(shots).forEach(([k,s])=>add('view',s[0],'view',k,()=>angle(k)));
+ $('grey').onclick=()=>{grey=!grey;show()};$('night').onclick=()=>{night=!night;show()};
+ window.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='h')document.body.classList.toggle('bare')});
+ orbit.addEventListener('change',draw);
+ function lens(){cam.fov=['stairfoot','threshold'].includes(pose)?T.MathUtils.radToDeg(2*Math.atan(Math.tan(T.MathUtils.degToRad(38))/cam.aspect)):34;cam.updateProjectionMatrix()}
+ function resize(){cam.aspect=sz();lens();render.setSize(innerWidth,innerHeight);draw()}
+ window.addEventListener('resize',resize);resize();
+ if(p&&t&&u){cam.up.fromArray(u);cam.position.fromArray(p);orbit.target.fromArray(t);orbit.update()}else angle(pose);
+ window.putAsset=(k,stamp,encoded)=>{packets[k]={stamp,encoded}};
+ const textures={};
+ async function loadMaps(item){
+   const list=item.maps??[];
+   const get=async record=>{
+     if(textures[record.digest])return textures[record.digest];
+     await new Promise((a,b)=>{const s=document.createElement('script');s.src=record.file;s.onload=()=>{s.remove();a()};s.onerror=()=>b(new Error(record.file));document.head.append(s)});
+     const packet=packets[record.key];delete packets[record.key];
+     if(!packet||packet.stamp!==record.digest)throw Error(record.file+' 文件缺失');
+     const res=await fetch('data:image/png;base64,'+packet.encoded);
+     const b=await res.blob();
+     const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await b.arrayBuffer())),v=>v.toString(16).padStart(2,'0')).join('');
+     if(hash!==record.digest)throw Error(record.file+' 贴图校验失败');
+     const bmp=await createImageBitmap(b,{premultiplyAlpha:'none',colorSpaceConversion:'none'});
+     const tex=new T.Texture(bmp);tex.flipY=false;tex.wrapS=tex.wrapT=T.RepeatWrapping;
+     tex.anisotropy=Math.min(6,render.capabilities.getMaxAnisotropy());tex.needsUpdate=true;
+     textures[record.digest]=tex;return tex;
+   }
+   const a=[];
+   for(const x of list)a.push(await get(x));
+   return a;
+ }
+ function modelPaint(obj,maps,legacy){
+   if(!maps.length)return;
+   const [body,tool,peel]=maps;
+   const materials=new Set();
+   obj.traverse(m=>{
+     if(!m.isMesh||materials.has(m.material))return;
+     const mat=m.material;
+     if(mat.name.startsWith('tool')||['chamber','window','well'].includes(mat.name)||(!legacy&&mat.name==='bronze'))return;
+     materials.add(mat);
+     mat.customProgramCacheKey=()=>legacy?'type1':'type2';
+     mat.onBeforeCompile=program=>{
+       Object.assign(program.uniforms,{coldRoll:{value:body},engrave:{value:tool},dapple:{value:peel}});
+       program.vertexShader='varying vec3 pCM;\n'+program.vertexShader.replace('#include <project_vertex>',
+          '#include <project_vertex>\nvec3 cx=(modelMatrix*vec4(transformed,1.)).xyz;pCM=vec3(-cx.z,cx.x,cx.y)*100.;');
+       program.fragmentShader='varying vec3 pCM;uniform sampler2D coldRoll,engrave,dapple;\n'+program.fragmentShader
+         .replace('#include <normal_fragment_maps>',`
+          #include <normal_fragment_maps>
+          vec3 pa=dFdx(pCM),pb=dFdy(pCM),hull=abs(cross(pa,pb));
+          vec3 weight=smoothstep(vec3(.37),vec3(1.),hull/max(1.e-8,max(hull.x,max(hull.y,hull.z))));
+          weight*=weight;
+          vec3 sumRGB=vec3(0.),deflect=vec3(0.);float wet=0.,amount=0.,dust=0.;
+          for(int j=0;j<3;j++){
+             vec3 u=(j==0)?vec3(0.,1.,0.):vec3(1.,0.,0.);
+             vec3 v=(j==2)?vec3(0.,-1.,0.):vec3(0.,0.,-1.);
+             vec3 layer;
+             if(j==0)layer=vec3(pCM.x>0.?0.:2048.,3456.,${legacy?'1.11111111':'1.'});
+             else if(j==1)layer=vec3(0.,pCM.y>0.?2496.:1536.,${legacy?'1.66666667':'1.5'});
+             else layer=pCM.z>81.?vec3(0.,0.,1.083333333):vec3(2560.,0.,.625);
+             vec2 m=vec2(dot(pCM,u),dot(pCM,v)),du=vec2(dot(pa,u),dot(pa,v)),dv=vec2(dot(pb,u),dot(pb,v));
+             vec2 uv=((m+vec2(j==0?704.:1224.,j==2?704.:${legacy?'416.':'472.'}))*layer.z+layer.xy)/4096.;
+             vec2 da=du*layer.z/4096.,db=dv*layer.z/4096.;
+             vec4 relief=textureGrad(engrave,uv,da,db),ink=textureGrad(coldRoll,uv,da,db);
+             vec3 dull=textureGrad(dapple,m*.01162,du*.01162,dv*.01162).rgb-.5;
+             float depth=j==0?abs(pCM.x):(j==1?abs(pCM.y):pCM.z>81.?pCM.z:-pCM.z);
+             float dist=abs(relief.b*(255./.192)-64.-depth);
+             float w=weight[j]*relief.a*(1.-smoothstep(14.,54.,dist));
+             sumRGB+=ink.rgb*w;amount+=w;wet+=ink.a*w;dust+=dull.r*w;
+             vec2 grain=(relief.rg-.502)*${legacy?'.74':'.38'}+dull.gb*${legacy?'.129':'.021'};
+             deflect+=w*(u*grain.x+v*grain.y);
+          }
+          float denom=max(.0001,dot(weight,vec3(1.)));float clean=max(0.,denom-amount);
+          vec3 rgb=(sumRGB+clean*pow(diffuseColor.rgb,vec3(.44643)))/denom;
+          float lacquer=(wet+clean*roughnessFactor)/denom;
+          /* PRESS-INK */
+          diffuseColor.rgb=pow(max(vec3(.016),rgb),vec3(2.24))*(.89+${legacy?'.056':'.014'}*dust/denom);
+          float rawMetal=1.-smoothstep(.19,.314,lacquer);
+          metalnessFactor=mix(.095,.83,rawMetal);
+          roughnessFactor=clamp(lacquer+.181*rawMetal+dust*${legacy?'.13':'.043'}/denom,.226,.86);
+          normal=normalize(normal+mat3(viewMatrix)*vec3(deflect.y,deflect.z,-deflect.x)/denom);
+         `);
+     }
+   })
+ }
+ async function load(k){
+   const item=data[k];
+   const stamp=[item.digest,...(item.maps||[]).map(a=>a.digest)].join('/');
+   if(cache[k]===stamp)return;
+   await new Promise((a,b)=>{const s=document.createElement('script');s.src=item.file;s.onload=()=>{s.remove();a()};s.onerror=()=>b(new Error(item.file));document.head.append(s)});
+   const raw=Uint8Array.from(atob(packets['kes-'+k].encoded),v=>v.charCodeAt(0));delete packets['kes-'+k];
+   const buf=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();
+   const h=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),v=>v.toString(16).padStart(2,'0')).join('');
+   if(h!==item.digest)throw Error(item.file+' 校验失败');
+   let obj=(await loader.parseAsync(buf,'')).scene;
+   if(k==='motion'){
+      const fleet=new T.Group;
+      for(const [n,[geometry]] of Object.entries(item.frames)){
+         const source=obj.getObjectByName(geometry);
+         if(!source) throw new Error('装配缺件 '+geometry);
+         const part=source.clone(true);
+         part.name=n;part.matrixAutoUpdate=false;fleet.add(part);
+      }
+      obj=fleet;
+   }
+   const maps=await loadMaps(item);
+   modelPaint(obj,maps,k==='base');
+   obj.traverse(m=>{if(m.isMesh){
+     // Docked like the reference capture. No synthetic thrust at the workbench.
+     if(m.material.name==='chamber'){m.material.emissive.set(0);m.material.color.multiplyScalar(.12)}
+     coats.set(m,m.material);m.castShadow=m.receiveShadow=true}});
+   if(parts[k]){
+     stage.remove(parts[k]);parts[k].traverse(m=>{if(m.isMesh){m.geometry.dispose();coats.get(m)?.dispose();coats.delete(m)}})
+   }
+   stage.add(obj);parts[k]=obj;cache[k]=stamp
+ }
+ async function select(k){
+   if(assembling)return;assembling=true;
+   try{await Promise.all([load('hardware'),load(k),...(data.motion?[load('motion')]:[])]);kind=k;loaded=data[k].digest;readout.hidden=true;show()}finally{assembling=false}
+ }
+ window.partsReady=async bank=>{
+   if(assembling||JSON.stringify(bank)===JSON.stringify(data))return;
+   data=bank;$('pick').replaceChildren();
+   for(const k of Object.keys(labels))if(data[k])add('pick',labels[k],'part',k,()=>select(k));
+   await select(data[kind]?kind:'base')
+ };
+ function check(){const s=document.createElement('script');s.src='loft-bank.js?m='+Date.now();s.onload=()=>s.remove();s.onerror=()=>issue(new Error('待载入索引'));document.head.append(s)}
+ window.drydock=async(k,q,gray=false,low=false,opened=0)=>{if(!data[k])throw Error(k);if(k!==kind)await select(k);grey=gray;night=low;stroke=opened;angle(q);show()};
+ check();setInterval(()=>{if(!document.hidden&&!assembling)check()},4200)
+ }catch(e){issue(e)}
+})();</script></body></html>

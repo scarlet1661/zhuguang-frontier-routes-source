@@ -219,6 +219,140 @@ def install(read,write,unit,patch,version):
 
     if iteration(version)>=123:
         bind_bins(read,write,unit,patch)
+    if iteration(version)>=124:
+        import harbour
+        harbour.apply(read,write,unit,patch,version)
+    if iteration(version)>=125:
+        import cradles
+        cradles.apply(read,write,unit,patch,version)
+    if iteration(version)>=126:
+        import shift
+        shift.apply(read,write,unit,patch,version)
+    if iteration(version)>=127:
+        import public_landing
+        public_landing.apply(read,write,unit,patch,version)
+        import starboard
+        starboard.apply(read,write,unit,patch,version)
+    if iteration(version)>=130:
+        import transfer_access
+        transfer_access.apply(read,write,unit,patch,version)
+    if iteration(version)>=132:
+        import airframe_fit
+        airframe_fit.apply(read,write,unit,patch,version)
+    if iteration(version)>=133:
+        import early_terminal
+        early_terminal.apply(read,write,unit,patch,version)
+    if iteration(version)>=134:
+        import flightdesk
+        flightdesk.apply(read,write,unit,patch,version)
+    if iteration(version)>=135:
+        import frame_policy
+        frame_policy.apply(read,write,unit,patch,version)
+        import atlas_ui
+        atlas_ui.apply(read,write,unit,patch,version)
+    if iteration(version)>=136:
+        import workslate
+        workslate.apply(read,write,unit,patch,version)
+        import boarding_fit
+        boarding_fit.apply(read,write,unit,patch,version)
+    if iteration(version)>=137:
+        import departure_read
+        departure_read.apply(read,write,unit,patch,version)
+    if iteration(version)>=138:
+        import one_voice
+        one_voice.apply(read,write,unit,patch,version)
+        import chartroom
+        chartroom.apply(read,write,unit,patch,version)
+    if iteration(version)>=139:
+        import readouts
+        readouts.apply(read,write,unit,patch,version)
+    if iteration(version)>=140:
+        import ticker
+        ticker.apply(read,write,unit,patch,version)
+    if iteration(version)>=141:
+        import port_sheet
+        port_sheet.apply(read,write,unit,patch,version)
+    if iteration(version)>=142:
+        import port_copy
+        port_copy.apply(read,write,unit,patch,version)
+    if iteration(version)>=143:
+        import run_sheet
+        run_sheet.apply(read,write,unit,patch,version)
+        import sail
+        sail.apply(read,write,unit,patch,version)
+    if iteration(version)>=173:
+        import limb_light
+        limb_light.install(read,write,patch)
+    if iteration(version)>=144:
+        import clear_copy
+        clear_copy.apply(read,write,unit,patch,version)
+        import light_front
+        light_front.apply(read,write,unit,patch,version)
+    if iteration(version)>=145:
+        import cargo_desk
+        cargo_desk.apply(read,write,unit,patch,version)
+    if iteration(version)>=146:
+        import docket
+        docket.apply(read,write,unit,patch,version)
+        import rolling_arrival
+        rolling_arrival.apply(read,write,unit,patch,version)
+    if iteration(version)>=147:
+        import yard_edge
+        yard_edge.apply(read,write,unit,patch,version)
+        import bench_fit
+        bench_fit.apply(read,write,unit,patch,version)
+    if iteration(version)>=148:
+        import counter_sign
+        counter_sign.apply(read,write,unit,patch,version)
+    if iteration(version)>=149:
+        import stable_bid
+        stable_bid.apply(read,write,unit,patch,version)
+    if iteration(version)>=150:
+        import receipt_book
+        receipt_book.apply(read,write,unit,patch,version)
+    if iteration(version)>=151:
+        import sundries
+        sundries.apply(read,write,unit,patch,version)
+    if iteration(version)>=152:
+        import desk_book
+        desk_book.apply(read,write,unit,patch,version)
+    if iteration(version)>=153:
+        import after_payment,traverse
+        after_payment.apply(read,write,unit,patch,version)
+        traverse.apply(read,write,unit,patch,version)
+    if iteration(version)>=154:
+        import winter_crop
+        winter_crop.apply(read,write,unit,patch,version)
+    if iteration(version)>=156:
+        import flight_glass
+        flight_glass.apply(read,write,unit,patch,version)
+    if iteration(version)>=159:
+        import bloom
+        bloom.apply(read,write,unit,patch,version)
+    if iteration(version)>=160:
+        import seedwalk
+        seedwalk.apply(read,write,unit,patch,version)
+    if iteration(version)>=161:
+        import surface_layout
+        surface_layout.apply(read,write,unit,patch,version)
+    if iteration(version)>=162:
+        import run_in
+        run_in.apply(read,write,unit,patch,version)
+    if iteration(version)>=166:
+        import dial_type,fitout
+        dial_type.apply(read,write,unit,patch,version)
+        fitout.apply(read,write,unit,patch,version)
+    if iteration(version)>=167:
+        import shipmark
+        shipmark.apply(read,write,unit,patch,version)
+    if iteration(version)>=168:
+        import ink_cut
+        ink_cut.apply(read,write,unit,patch,version)
+        import sky_return
+        sky_return.apply(read,write,unit,patch,version)
+    if iteration(version)>=173:
+        import approach_light
+        approach_light.install(read,write,unit,patch,version)
 
 def bind_bins(read,write,unit,patch):
     f='WayfarerHangarSigns.cpp'

@@ -37,11 +37,14 @@ def run(v,tag,source):
         b=t.mark("while-empty")
         assert b['busy'] and b['credits']==a['credits'] and b['data']['serial']==a['data']['serial']
         print([q['text'] for q in b['menu'] if q['on']][:16])
-        assert not any(q['on'] and q['text'].startswith(('接取委托','一键装货','查看新订单')) for q in b['menu'])
+        assert not any(q['on'] and q['text'].startswith(('接取委托','一键装货','查看新订单','核对委托','空船启航')) for q in b['menu'])
         t.press("看卸货")
         t.pause(.4)
-        t.mark('live')
-        t.press("下一趟")
+        live=t.mark('live')
+        if int(v.removeprefix('crossing'))>=139:
+            assert len([q for q in live['menu'] if q['on'] and '下一趟' in q['text']])==1
+            t.press("预览下一趟")
+        else:t.press("下一趟")
         t.wait(lambda s:s['carrying'] and s['phase']==3,'truck at work',21)
         c=t.mark("while-loaded")
         t.bill(c)
@@ -56,7 +59,10 @@ def run(v,tag,source):
         s=t.mark("returned")
         assert s['job']==a['job'] and s['credits']==a['credits'] and s['stock']==t.volume
         t.bill(s)
-        t.press('查看新订单')
+        if int(v.removeprefix('crossing'))>=146:
+            assert any(q['text'].startswith('空船启航') and q['on'] for q in s['menu'])
+            t.press('核对委托')
+        else:t.press('查看新订单')
         u=t.mark("opened")
         assert u['stage']=='available' and not u['busy'] and u['credits']==a['credits'] and u['data']['serial']==a['data']['serial']+1
         assert any(q['text'].startswith('接取委托') and q['on'] for q in u['menu'])

@@ -7,9 +7,9 @@ DEST=OUT/'contact'
 REFERENCE=OUT.with_name('Stations271-20261031')/'runtime-20261031-193351-8210f86a/runtime-manifest.json'
 SIGNATURE='715dcf563ef69e44b956dfd0877f7ea9814436510c70d1a5d75eae3e5e45c7e9'
 
-def module(host):
+def sources(host):
     p=host.host
-    (p/'Automation/Evidence').mkdir(parents=True)
+    (p/'Automation/Evidence').mkdir(parents=True,exist_ok=True)
     plan=load(ART/'data/assembly.json')
     plan['collisions']={port:load(ART/f'data/collision_{port}.json')['proposals'] for port in ['meadow','relay']}
     store(p/'SourceData/p1.json',plan)
@@ -19,7 +19,7 @@ def module(host):
     ini=p/'Config/DefaultGame.ini'
     ini.write_text(ini.read_text().replace('/Game/K01HelmNative','/Game/World271/Contacts'),encoding='utf8')
     src=p/'Source/K01Native'
-    src.mkdir(parents=True)
+    src.mkdir(parents=True,exist_ok=True)
     for q in [LAB/'Tools/World271/Native271.inc',LAB/'Plugins/WayfarerRuntime/Source/WayfarerRuntime/Public/WayfarerData.h']:
         shutil.copyfile(q,src/q.name)
     (src.parent/'K01NativeEditor.Target.cs').write_text('''using UnrealBuildTool;
@@ -67,6 +67,10 @@ int32 UHarbourCollisionsCommandlet::Main(const FString& Params){
     return Prepare271(Plan);
 }
 ''',encoding='utf-8')
+
+def module(host):
+    sources(host)
+    p=host.host
     binaries=host.engine.parents[1]
     command=[binaries/'ThirdParty/DotNet/10.0/win-x64/dotnet.exe',binaries/'DotNET/UnrealBuildTool/UnrealBuildTool.dll',
             'K01NativeEditor','Win64','Development','-Project='+str(host.project),'-WaitMutex','-NoHotReload','-NoUBA',

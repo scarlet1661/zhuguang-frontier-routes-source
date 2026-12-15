@@ -54,6 +54,11 @@ def video_pixels(data,w,h,fmt):
 @contextlib.contextmanager
 def instance(v,look=''):
     _,binary=paths(v)
+    from crossing import iteration
+    if iteration(v)>=170:
+        import runtime59
+        with runtime59.instance(v,binary,look)as pair:yield pair
+        return
     ref=load(OUT/'H86-private.json')
     # Explicit read-only content selection. Scratch tree contains no old executable, save or log.
     with TemporaryDirectory(prefix='run-',dir=OUT) as folder:
@@ -161,7 +166,18 @@ class Cockpit:
         self.pid=self.p.pid;self.owned=Owned(self.pid)
         self.guardian=threading.Thread(target=self.guard_loop,daemon=True);self.guardian.start()
         self.listener=threading.Thread(target=self.monitor,daemon=True);self.listener.start()
-        self.wait(lambda a:bool(a),150,'first playable frame')
+        try:
+            self.wait(lambda a:bool(a),150,'first playable frame')
+            if 'startupFailure' in self.latest:
+                raise RuntimeError('Startup rejected: '+self.latest['startupFailure'])
+        except (TimeoutError,RuntimeError):
+            # Startup-error Slate is displayed before gameplay instrumentation
+            # attaches. Keep its last game buffer, never a desktop capture.
+            if 'startupFailure' in self.latest:
+                self.owned.stop()
+            if self.fps and self.lastFrame[1]>0 and not self.latest:
+                self.save_frame('boot-failure',self.lastFrame)
+            raise
         return self
     def check(self):
         if self.exception:raise RuntimeError(self.exception)
@@ -272,7 +288,7 @@ class Cockpit:
     def shutdown(self):
         try:
             if self.pid and self.p.poll() is None:
-                if self.latest and not self.exception:
+                if self.latest and not self.exception and 'startupFailure' not in self.latest:
                     try:self.action('exit')
                     except RuntimeError:
                         if self.p.poll() is None:raise

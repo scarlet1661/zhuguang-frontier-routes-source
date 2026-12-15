@@ -49,6 +49,10 @@ secret = re.compile(rb"-----BEGIN (?:OPENSSH |RSA |EC )?PRIVATE KEY-----|"
 def allowed(path):
     if path in entry_points:
         return True
+    # Both are first-haul build inputs. Keep other TSV and external shaders out.
+    if path in ("Starship-Unreal-Lab/Tools/K01FirstHaul/legacy59.tsv",
+                "Starship-Unreal-Lab/Tools/K01FirstHaul/ValleyAir.hlsl"):
+        return True
     a = path.split("/")
     name = a[-1]
     ext = name.rpartition(".")[2].lower()

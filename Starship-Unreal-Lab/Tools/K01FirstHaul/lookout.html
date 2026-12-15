@@ -1,0 +1,41 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>远望站　·　逐光装配观察</title>
+<style>
+:root{color-scheme:dark;--night:#091017;--line:#c4eaff32;--low:#a1b9c3;--ink:#e6f2f3;--ice:#8bd9db;--sun:#f5c589}
+*{box-sizing:border-box}
+body{background:#050a10;color:var(--ink);font:14px/1.5 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;margin:0;overflow:hidden;letter-spacing:.025em}
+canvas{position:absolute;width:100%;height:100%;inset:0;outline:0}
+button,a{appearance:none;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:1px solid transparent;color:#c2d1d7;font:inherit;line-height:1;cursor:pointer;padding:11px 15px;white-space:nowrap;border-radius:5px;transition:background .14s}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+button:hover,a:hover{color:white;background:#ffffff15}
+button[aria-pressed=true],button.sel{background:#c8e7e51e;color:#c4f8ed;border-color:#86dfd64f}
+header,footer,.label{position:fixed;left:0;right:0;pointer-events:none;display:flex;align-items:center;gap:20px}
+header{top:0;padding:24px 2.9vw 45px;background:linear-gradient(#030810cb,#03081000)}
+.logo{display:flex;align-items:center;gap:17px}.logo svg{width:34px;color:#ffdeac}.name{font-size:21px;font-weight:650;letter-spacing:.1em}
+small{display:block;font-size:12px;color:var(--low)}.mono{font:12px/1.5 Consolas,monospace;font-variant-numeric:tabular-nums;letter-spacing:.07em}
+nav,.tools,.ctrl{display:flex;align-items:center;pointer-events:auto;gap:4px;background:#09131bd9;border:1px solid var(--line);padding:4px;border-radius:9px;box-shadow:0 5px 30px #0002}
+nav{margin-left:auto;justify-content:center;flex-wrap:wrap;gap:0}nav button{font-size:13px;padding:10px clamp(6px,.58vw,14px)}nav button:nth-child(5),nav button:nth-child(11),nav button:nth-child(13){margin-left:5px}nav button:nth-child(5):not(.sel),nav button:nth-child(11):not(.sel),nav button:nth-child(13):not(.sel){border-left-color:#9fb9c536;border-radius:0}.tools{gap:0}.tools hr{margin:auto 3px;height:16px;border:0;border-left:1px solid var(--line)}
+footer{bottom:0;align-items:flex-end;padding:46px 2.9vw 26px;background:linear-gradient(transparent,#040a12e6);justify-content:space-between}
+time{display:flex;align-items:center;gap:12px;white-space:nowrap}
+#state{font-size:12px;color:var(--low)}#state:before{display:inline-block;width:6px;height:6px;border-radius:50%;background:#63dbc0;content:'';margin-right:8px}
+#headline{color:white;font-size:18px;letter-spacing:.07em;margin-bottom:7px}#headline strong{color:var(--sun)}
+#clock{color:var(--ice)}.ctrl{padding:7px 13px;gap:10px}.ctrl button{color:#d6f5f2;padding:8px 10px}
+input{accent-color:#89d4ca;width:clamp(126px,20vw,420px);margin:0;height:4px;cursor:pointer}#readout{color:#d8e6e9;min-width:111px}
+#status{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);color:var(--ice);font-size:15px;max-width:75%;text-align:center;background:#0c141cee;border:1px solid var(--line);padding:14px 25px;border-radius:7px}
+#ruler{border:1px solid #c5dce192;border-top:none;margin-left:auto;margin-top:12px;height:6px;max-width:190px}
+label{color:var(--low)}
+.clr header,.clr footer{display:none}
+@media(max-width:1080px){header,footer{gap:9px}button{padding:10px 9px}.logo>svg,#dim{display:none}.name{font-size:16px}}
+@media(max-width:1210px){.tools{position:absolute;right:3vw;top:108px}nav{margin-left:auto;max-width:min(74vw,925px);justify-content:center;flex-wrap:wrap}header{padding-top:16px}.ctrl{margin-left:auto}#state,footer small{font-size:10px}#headline{font-size:14px}}
+@media(max-width:620px){.logo{display:none}nav{margin:auto}footer{align-items:flex-start;flex-direction:column}.ctrl{margin:auto;width:100%}input{flex:1}.tools{top:69px}}
+#detail{color:#d6e5ea;background:#0b1a24;border:1px solid #718b9148;border-radius:5px;margin:2px;padding:7px 4px;max-width:95px;font:13px "Microsoft Yahei UI"}
+</style>
+<body>
+<canvas id="scene" aria-label="远望站全三维装配视图" tabindex=0></canvas>
+<header><div class=logo><svg viewBox="0 0 40 40" fill=none stroke="currentColor" stroke-width="1.4"><path d="M4 27L18 5l6 10m3 5 8 12H8l5-8"/><ellipse cx=20 cy=20 rx=19 ry=5.6 transform="rotate(-28 20 20)"/><circle cx=20 cy=20 r=2.5 fill="currentColor"/></svg><div><div class=name>远望站</div><small>逐光　/　同源三维预览</small></div></div>
+<nav aria-label="观察位置"><button data-c="orbit">整站</button><button data-c="axis">轴向正视</button><button data-c="back">背架</button><button data-c="jetty">泊区</button><button data-c="scale">收货 8U</button><button data-c="smallload">4U</button><button data-c="steps">客梯</button><button data-c="walk">连桥</button><button data-c="freight">运轨</button><button data-c="hall">转运厅</button><button data-c="landing">候船席</button><button data-c="plan">库后剖视</button><button data-c="register" title="三座门同开度正视核对，时间滑块调整开度">正视校核</button><button data-c="seat">红隼驾驶座</button><button data-c="front">净视野</button><select id="detail" aria-label="近看"><option value="">近看</option></select></nav>
+<div class=tools><button id="paint" title="切换涂装与灰模" aria-pressed=true>材质</button><button id="clay" aria-pressed=false>灰模</button><hr><button id="sun" title="实测日照或掠射光">同光位</button><button id="reset">复位</button></div></header>
+<footer><div><div id="headline">深空观测港</div><span id=state>正在装配</span><small id=hints>左键旋转　滚轮缩放　右键平移　H 隐藏界面</small></div>
+<div class=ctrl><button id=play aria-label="播放或暂停">▶　进近</button><time><input type=range id=scrub aria-label="实录进近时间" step=".01" min="0" max="34" value="13"><span class=mono id=clock>00.00 s</span></time><button id="speed">1×</button></div>
+<div id=dim style="text-align:right"><span class=mono id=readout></span><small id=legend>泊区作业</small><div id=ruler></div></div></footer><div id=status>正在读取远望站装配数据…</div>
+<script src="three.js"></script><script src="place.js"></script></body></html>

@@ -5,20 +5,11 @@ def install(read,write,unit,patch,version):
     write(head,patch(read(head),'class UWidgetComponent;','class UWidgetComponent;\n#define WAYFARER_HAS_PIER_SWEEP 1'))
     name='WayfarerHangarSigns.cpp'
     s=read(name)
-    # Retain axial beacons for hand flight. Perpendicular lenses face the crew
-    # across 27 m. Louver the inspection slit and recess it in ordinary metal.
-    a=s.index('            M.pad(Edge,0,upper-68,145,174')
-    b=s.index('            M.pad(Seal,0,Heel(i)+49.',a)
-    s=s[:a]+"""            M.pad(Edge,0,upper-68.,141.,164.,95.,102.,18.,5.);
-            M.pad(Primer,0,upper-68.,125.,148.,101.,105.,17.,3.);
-            M.pad(Seal,0,upper-51.,90.,46.,104.,108.,11.,2.5);
-            for(int k:{-1,1}) {
-                M.pad(Side>0?Lamp:Frost,k*16.,upper-51.,21.,12.,106.,109.,3.,1.);
-                M.pad(Edge,k*52.,upper-85.,7.,39.,104.,109.,1.8,.9);
-            }
-            M.pad(HardSteel,0,upper-39.,97.,10.,106.,123.,3.,2.);
-            for(int j=0;j<4;j++) M.pad(Edge,0,upper-88.-j*10.,72.,5.,104.,111.,1.,.7);
-""" + s[b:]
+    # The lateral lens, seal, heel and column are authored together now.
+    # Do not put the old louver insert back over this narrower casting.
+    for line in ('M.pad(Side>0?Lamp:Frost,0,upper-49,19,89,100,102,3,1);',
+                 'double gap=upper-115.-(Heel(i)+28.);'):
+        if s.count(line)!=1:raise ValueError('lead-in lens/heel contract changed: '+line)
     # Dedicated car finish. Keep the ground station palette intact and never
     # change a wheel seat, tank, tie or the swept volume.
     a=s.index('static void lighterFreightNear(')

@@ -1,5 +1,18 @@
 """Build the Meridian port outfit in the private FirstHaul source selection only."""
 
+def mill(s,unit,patch):
+    # One surface generator for the native runtime, bake, WebGL and clearances.
+    def replace(a,b):
+        nonlocal s
+        s=patch(s,a,b)
+    replace('    void quad(V3 A,V3 B,',unit('mill_uv.inl')+'    void quad(V3 A,V3 B,')
+    replace('if((N|Out)<0.){Swap(B,D);N*=-1.;}',
+            'if((N|Out)<0.){if(D.Equals(A,.0001))Swap(B,C);else Swap(B,D);N*=-1.;}')
+    replace('if(!D.Equals(A,.0001))Face.Append({I,I+2,I+3});','if(!D.Equals(A,.0001))Face.Append({I,I+2,I+3});\n        rolled(I);')
+    replace('for(int k=2;k<P.Num();k++)Face.Append','rolled(I);\n        for(int k=2;k<P.Num();k++)Face.Append')
+    replace('S0.Normal,S0.UV,TArray<FColor>()','S0.Normal,S0.UV,S0.MidCm,S0.SpanCm,TArray<V2>(),TArray<FColor>()')
+    return s
+
 def install(read,write,patch,unit,version):
     file='WayfarerHangarSigns.cpp'
     s=read(file)
@@ -12,12 +25,7 @@ def install(read,write,patch,unit,version):
     # Use the existing nine swatches and separate their finishes in the BRDF.
     replace('auto* Base=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Wayfarer/Materials/M_Industrial.M_Industrial"));',
             'auto* Base=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/FirstHaulPlating/M_Structural.M_Structural"));')
-    replace('    void quad(V3 A,V3 B,',unit('mill_uv.inl')+'    void quad(V3 A,V3 B,')
-    replace('if((N|Out)<0.){Swap(B,D);N*=-1.;}',
-            'if((N|Out)<0.){if(D.Equals(A,.0001))Swap(B,C);else Swap(B,D);N*=-1.;}')
-    replace('if(!D.Equals(A,.0001))Face.Append({I,I+2,I+3});','if(!D.Equals(A,.0001))Face.Append({I,I+2,I+3});\n        rolled(I);')
-    replace('for(int k=2;k<P.Num();k++)Face.Append','rolled(I);\n        for(int k=2;k<P.Num();k++)Face.Append')
-    replace('S0.Normal,S0.UV,TArray<FColor>()','S0.Normal,S0.UV,S0.MidCm,S0.SpanCm,TArray<V2>(),TArray<FColor>()')
+    s=mill(s,unit,patch)
     replace('Hull->SetCastShadow(false);','''Hull->SetCastShadow(!FCString::Strcmp(TagName,TEXT("FreightShutter")) ||
                           !FCString::Strcmp(TagName,TEXT("FreightBack")) ||
                           !FCString::Strcmp(TagName,TEXT("RelayEquipment")) ||
@@ -71,7 +79,8 @@ def install(read,write,patch,unit,version):
     between('                Carriage.pad(Seal,698,640','                Owner.FarmNotice=', '                Carriage.pad(Seal,698,640,1018,257,18.,24.9,4.,1.);')
     between('            Carriage.pad(HardSteel,700,630,1320','            auto* TailSheet=', '            pressureWeb(Carriage,Side,true);')
     between('            // Each roller shoe','            Carriage.mount(', '            // Directly attached to the legacy driven leaf.')
-    gate=patch(unit('gate_cast.inl'),'    // INSERT_QUAY_OUTFIT',unit('quay_face.inl'))
+    from promenade_source import gates
+    gate=patch(unit('gate_cast.inl'),'    // INSERT_QUAY_OUTFIT',gates() if iteration(version)>=127 else unit('quay_face.inl'))
     between('static void frame(', 'static void aft(', gate)
     between('            // Side returns wrap the front of the existing outer box.', '            Fixed.place({0,Side*2385.,0}', '            // Portal skirt integrated into the casting.')
     between('        Fixed.place({4870,0,0}', '        // Same HabitatArc,', '        // Destination on the continuous lintel.')

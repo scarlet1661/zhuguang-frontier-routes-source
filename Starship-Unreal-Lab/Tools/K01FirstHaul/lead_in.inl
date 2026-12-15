@@ -88,11 +88,9 @@ static void leadIn(AWayfarerWorld& Owner,USceneComponent* Room,Metal& M,int Side
                 M.pad(HardSteel,m+d*(w*.36),Top,17,57,76,88,3,1);
             }
             if(!HasHead(i)){
-                M.pad(HardSteel,x,Top,121,106,31.,93.,17.,6.);
-                M.pad(Edge,x,Top,85,82,92.,97.,12.,3.);
-                M.pad(Seal,x,Top,65,71,96.,103.,10.,3.);
-                M.pad(i%2==0?Lamp:Frost,x,Top,37,53,102.,107.,7.,2.);
-                for(double d:{-1.,1.})M.pad(Edge,x+47*d,Top,9,37,92,97,3,1);
+                // Small clear lens recessed into the flange. No nested sign stack.
+                M.pad(Seal,x,Top,109.,19.,74.,83.,6.,1.);
+                M.pad(i%2==0?Lamp:Frost,x,Top,92.,6.,82.5,83.9,2.,.5);
             }
         }
     }
@@ -107,29 +105,21 @@ static void leadIn(AWayfarerWorld& Owner,USceneComponent* Room,Metal& M,int Side
         Contact(x,Heel(i)-19.,x,upper,178,140);
         for(double d:{-1.,1.}){
             M.place(P(x,0),Y,Z,X*d);
-            M.pad(Primer,0,upper-66,209,201,60.,90.,33.,13.,0,Edge);
-            M.pad(Seal,0,upper-64,151,145,89,114.,22,8.);
-            M.pad(Mark,0,upper-67,136,117,113,117.,16.,3.);
-            M.pad(Side>0?Lamp:Frost,0,upper-65,70,91,116.,123.,13,4.);
-            M.pad(HardSteel,0,upper+22,215,31,66.,142.,8,5);
+            // A steel cowl straddles the working head. Only the recessed
+            // aperture is emissive. A narrow side strip remains visible in
+            // cross-traffic. The steelwork below is deliberately bare.
+            M.pad(Primer,0,upper-41,153,149,58.,91.,12.,5.,0,Edge);
+            M.pad(Seal,0,upper-57,39,98,89.,94.,6.,1.);
+            M.pad(Side>0?Lamp:Frost,0,upper-57,19,84,93.,95.,4.,1.);
+            M.pad(HardSteel,0,upper+26,166,18,66.,107.,3.,2.);
             M.place(P(x,0),X,Z,Y*d);
-            M.pad(HardSteel,0,upper-68,168,199,77,96,21,8);
-            M.pad(Edge,0,upper-68,145,174,95,102,19,4);
-            M.pad(Seal,0,upper-68,115,145,101,111,16,4);
-            M.pad(Primer,0,upper-68,91,127,110,113,15,1);
-            M.pad(Side>0?Lamp:Frost,0,upper-68,62,102,112,116,12,3);
-            for(int k:{-1,1}){
-                M.pad(HardSteel,60*k,upper-66,13,75,101,106,4,2);
-                M.pad(Edge,0,upper-68+36*k,66,5,114,119,1.5,1);
-            }
-            M.pad(Seal,0,Heel(i)+49.,101,108,85.,91.,12,2);
-            M.pad(Primer,0,Heel(i)+49.,87,98,90.,94.,8,1);
-            for(int k=0;k<2;k++)
-                M.pad(Mark,0,Heel(i)+33.+32.*k,73,20,93.,97.,4,1,-.30);
-            double gap=upper-173.-(Heel(i)+106.);
+            M.pad(HardSteel,0,upper-38,141,154,77,96,9,5);
+            M.pad(Seal,0,upper-49,41,122,95,101,4,1);
+            M.pad(Side>0?Lamp:Frost,0,upper-49,19,89,100,102,3,1);
+            M.pad(Edge,0,Heel(i)+14.,153,28,61.,88.,5.,1.5);
+            double gap=upper-115.-(Heel(i)+28.);
             if(gap>30.){
-                M.pad(Edge,0,Heel(i)+106.+gap*.5,87,gap,85,89,6,1);
-                M.pad(HardSteel,0,Heel(i)+106.+gap*.5,51,gap-9,88,92,4,1);
+                M.pad(Edge,0,Heel(i)+28.+gap*.5,26,gap,63,76,2,1);
             }
         }
     }

@@ -16,6 +16,7 @@ def cpp():
     assert digest(shim)=='c323fbbcd9e8fc7f1cc06a429bd04f5bdb32f68602b77f301c946aedef3b6f39'
     h=shim.read_text('utf8').replace('#pragma once','')
     h=h.replace('struct FMath {','''struct FMath {
+    static double Asin(double x){return std::asin(x);}
     static double Frac(double x){return x-std::trunc(x);}
     static double DegreesToRadians(double x){return x*UE_PI/180.;}
     static double Sqrt(double x){return std::sqrt(x);}''')
@@ -26,7 +27,12 @@ def cpp():
     h=h.replace('    double Length()', '''    static double Distance(FVector a,FVector b){return (a-b).Size();}
     static double Dist(FVector a,FVector b){return (a-b).Size();}
     double Length()''')
-    a=(OUT/'orbit67-fixture/selection/WayfarerHangarSigns.cpp').read_text('utf8')
+    from foundry import mill
+    def one(src,a,b):
+        if src.count(a)!=1:raise ValueError(a)
+        return src.replace(a,b)
+    load=lambda f:(HERE/f).read_text('utf8')
+    a=mill(load('berth_skin.inl'),load,one)
     h+=a[a.index('using V2=FVector2D;'):a.index('    UProceduralMeshComponent* mount(')]+'};\n'
     return h
 

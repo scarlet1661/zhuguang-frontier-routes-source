@@ -26,7 +26,11 @@ def source_set(version):
         irradiance.finish=capture
         player_changes.apply(read,write,unit,assemble.patch,version)
     except LightReady:
-        return cache['WayfarerHangarSigns.cpp']
+        src=cache['WayfarerHangarSigns.cpp']
+        if irradiance.field(version) in ('crossing159','crossing160','crossing163'):
+            import bloom
+            src=bloom.recast(src,unit)
+        return src
     finally:
         irradiance.finish=original
     raise ValueError('no station geometry selected')

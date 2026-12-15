@@ -77,9 +77,8 @@ static void pressureWeb(Metal& M,double Side,bool Outer) {
         const double z=-46.+326.*j;
         M.pad(Seal,43.,z,78.5,128.,14.5,18.,9.,2.2);
         M.pad(Edge,45.,z,63.,106.,17.2,20.73,6.,2.1);
-        M.pad(HardSteel,45.,z,47.,75.,20.52,21.9,2.,.57);
+        M.pad(HardSteel,45.,z,51.,18.,20.52,22.03,1.5,.57);
         for(double h:{-1.,1.})Fab.nut(46.,z+h*43.,20.7,4.2);
-        for(int t:{-1,1})M.pad(Mark,46.,z+t*15.,42.,9.,21.61,22.4,1.,.42,.26*Side);
     }
     M.pad(HardSteel,1381.,632.,31.,1557.,6.4,16.,1.5,.75);
     for(int i=0;i<2;i++){

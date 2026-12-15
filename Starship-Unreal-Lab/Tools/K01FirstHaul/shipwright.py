@@ -46,18 +46,19 @@ PLAN=[(0,1,2,1,-1224,704,2352,1408),
       (1,2,0,1,-704,416,1408,576),
       (1,2,0,-1,-704,416,1408,576),
       (0,1,2,-1,-1224,704,2352,1408)]
-def scans(ratio=.5,ao=False,views=range(6)):
-    v,names=surfaces()
+def scans(ratio=.5,ao=False,views=range(6),*,source=None,plan=PLAN):
+    v,names=surfaces() if source is None else source
+    scale=[ratio]*len(plan) if np.isscalar(ratio) else ratio
     with tempfile.TemporaryDirectory(prefix='ZG-Sheet-') as folder:
         path=Path(folder)/'body.bin'
         path.write_bytes(v.tobytes())
-        setup='\n'.join('   render('+','.join(str(i) for i in (*PLAN[j],ratio,int(ao)))+');' for j in views)
+        setup='\n'.join('   render('+','.join(str(i) for i in (*plan[j],scale[j],int(ao)))+');' for j in views)
         src=(HERE/'shipscan.inl').read_text('utf8').replace('@PATH@',str(path).replace('\\','/')).replace('@NF@',str(len(v))).replace('@CALLS@',setup)
         raw=compile_dump(src,True,seconds=190)
     arr=[]
     k=0
     for j in views:
-        w,h=[round(x*ratio) for x in PLAN[j][-2:]]
+        w,h=[round(x*scale[j]) for x in plan[j][-2:]]
         bytesz=w*h*8
         arr.append(np.frombuffer(raw,dtype=[('depth','<f4'),('slot','u1'),('piece','u1'),('ao','u1'),('face','u1')],count=w*h,offset=k).reshape(h,w))
         k+=bytesz

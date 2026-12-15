@@ -41,6 +41,16 @@ def install(read,write,unit,patch,version):
     if int(version[8:])>=107:
         import forecastle
         s=forecastle.recast(s,patch,unit)
+    if int(version[8:])>=124:
+        a=s.index('struct ObserverCity:Keel{')
+        b=s.index('UPrimitiveComponent* dawn(',a)
+        s=s[:a]+unit('observatory.inl')+'\n'+s[b:]
+    if int(version[8:])>=127:
+        # Both light bake and runtime see the same dockyard section.
+        a=s.index('struct Crown : Keel {')
+        b=s.index('// Daybreak,',a)
+        c=s.index('UPrimitiveComponent* dawn(',b)
+        s=s[:a]+s[b:c]+unit('haven_gate.inl').replace('    // INSERT ORBITAL YARD',unit('shipwright.inl')).replace('    // INSERT TERMINAL STACK',unit('transfer_stack.inl'))+'\n'+s[c:]
     write(name,s)
     name='WayfarerNearStations.cpp'
     s=patch(read(name),'    FGroup DawnGroup;', '''    // Remove the legacy relay and all of its collision together. Complete()

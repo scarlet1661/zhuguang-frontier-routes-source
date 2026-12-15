@@ -1,5 +1,6 @@
 """Assemble the private first-haul edition with no controller, observer, or player progress."""
 from isolate import *
+from crossing import iteration
 import district, re, subprocess
 from return_light import KEY,relight
 from zipfile import ZipFile, ZIP_DEFLATED
@@ -13,11 +14,21 @@ def clean_name(v):
     if not re.fullmatch('[a-z0-9-]+',v):raise ValueError(v)
     return v
 
+def destination(v):
+    clean_name(v)
+    if iteration(v)>=170:
+        if not re.fullmatch(r'crossing[0-9]{3,4}',v):raise ValueError(v)
+        return LAB/'Builds'/('首趟货运·红隼-'+v[8:])
+    if v=='crossing152':return LAB/'Builds'/'首趟货运·远望'
+    if v=='crossing157':return LAB/'Builds'/'首趟货运·启航'
+    return DST
+
 def matches(v):
     """Only the three telemetry injection sites may differ."""
     player,probe=[load(OUT/(v+suffix)/'inputs.json') for suffix in ['-play','-fixture']]
     assert not player['observer'] and probe['observer']
-    for k in ('version','gameSourceHash','returnLight','zones','district','playerInputs'):
+    per_engine=('template','engine','targetEngine') if iteration(v)>=170 else ('district',)
+    for k in ('version','gameSourceHash','returnLight','zones','playerInputs',*per_engine):
         assert player[k]==probe[k],k
     assert player['inputs']==player['playerInputs'] and len(player['inputs'])==488
     assert player['inputs'].keys()==probe['inputs'].keys()
@@ -37,6 +48,7 @@ def matches(v):
     return player,binary,diff
 
 def assemble(v):
+    DST=destination(v)
     client,exe,diff=matches(v)
     ref=load(OUT/'H86-private.json')
     assert not DST.exists() and DST.resolve()==DST and ref['root']==str(ROOT)
@@ -45,37 +57,48 @@ def assemble(v):
         pack=Path(folder)/DST.name
         stage=pack/'Windows'
         stage.mkdir(parents=True)
-        listing={}
-        for k,h in ref['hashes'].items():
-            if k==EXE or k.endswith('.pdb') or not (k=='NOTICES.txt' or k.startswith(('Engine/','WayfarerCandidate/'))):continue
-            dst=stage/k
-            if dst.resolve()!=dst or not dst.is_relative_to(stage) or (ROOT/k).is_symlink():raise ValueError(k)
-            if set(k.lower().split('/')) & {'saved','playerdata','logs','crashes','config_backup'}:raise ValueError(k)
-            dst.parent.mkdir(exist_ok=True,parents=True)
-            if k==KEY:
-                assert digest(ROOT/k)==h
-                dst.write_bytes(relight(ROOT,client['returnLight']))
-                h=digest(dst)
-            elif k.startswith(('Engine/','WayfarerCandidate/Content/')):os.link(ROOT/k,dst)
-            else:copy_fixed(ROOT/k,dst,h)
-            listing[k]=h
-        assert KEY in listing and listing[KEY]!=ref['hashes'][KEY]
-        copy_fixed(exe,stage/EXE,client['exe'])
-        listing[EXE]=client['exe']
-        for k,(src,h) in district.additions(v).items():
-            assert k not in listing
-            os.link(src,stage/k)
-            listing[k]=h
-        import player_changes
-        from crossing import iteration
-        if iteration(v)>=96:
-            assert set(client['district'])=={'WayfarerCandidate/Content/Paks/pakchunk%d-Windows.%s'%(n,kind)
-                                             for n in range(980 if iteration(v)>=105 else 981 if iteration(v)>=104 else 983 if iteration(v)>=103 else
-                                                            984 if iteration(v)>=99 else 985 if iteration(v)>=97 else 986,996) for kind in ['pak','utoc','ucas']}
-            assert all(listing[k]==h for k,h in client['district'].items())
+        if iteration(v)>=170:
+            import runtime59
+            root,items=runtime59.certified(v,client)
+            listing=runtime59.materialize(root,items,stage,exe,client['exe'])
+            mounts=dict(listing)
         else:
-            assert len(client['district'])==(12 if player_changes.uses_lcd(v) else 9)
-        mounts={k:listing[k] for k in (*ref['mounted'],*client['district'])}
+            listing={}
+            for k,h in ref['hashes'].items():
+                if k==EXE or k.endswith('.pdb') or not (k=='NOTICES.txt' or k.startswith(('Engine/','WayfarerCandidate/'))):continue
+                dst=stage/k
+                if dst.resolve()!=dst or not dst.is_relative_to(stage) or (ROOT/k).is_symlink():raise ValueError(k)
+                if set(k.lower().split('/')) & {'saved','playerdata','logs','crashes','config_backup'}:raise ValueError(k)
+                dst.parent.mkdir(exist_ok=True,parents=True)
+                if k==KEY:
+                    assert digest(ROOT/k)==h
+                    dst.write_bytes(relight(ROOT,client['returnLight']))
+                    h=digest(dst)
+                elif k.startswith(('Engine/','WayfarerCandidate/Content/')):os.link(ROOT/k,dst)
+                else:copy_fixed(ROOT/k,dst,h)
+                listing[k]=h
+            assert KEY in listing and listing[KEY]!=ref['hashes'][KEY]
+            copy_fixed(exe,stage/EXE,client['exe'])
+            listing[EXE]=client['exe']
+            for k,(src,h) in district.additions(v).items():
+                assert k not in listing
+                os.link(src,stage/k)
+                listing[k]=h
+            import player_changes
+            if iteration(v)>=96:
+                required={'WayfarerCandidate/Content/Paks/pakchunk%d-Windows.%s'%(n,kind)
+                                                 for n in range(972 if iteration(v)>=166 else 973 if iteration(v)>=161 else 974 if iteration(v)>=147 else 975 if iteration(v)>=140 else 976 if iteration(v)>=137 else
+                                                                977 if iteration(v)>=136 else 978 if iteration(v)>=132 else 979 if iteration(v)>=127 else
+                                                                980 if iteration(v)>=105 else 981 if iteration(v)>=104 else 983 if iteration(v)>=103 else
+                                                                984 if iteration(v)>=99 else 985 if iteration(v)>=97 else 986,996) if n!=984 or iteration(v)<166 for kind in ['pak','utoc','ucas']}
+                if iteration(v)>=167:
+                    from shipmark import MARK
+                    required.add(MARK)
+                assert set(client['district'])==required
+                assert all(listing[k]==h for k,h in client['district'].items())
+            else:
+                assert len(client['district'])==(12 if player_changes.uses_lcd(v) else 9)
+            mounts={k:listing[k] for k in (*ref['mounted'],*client['district'])}
         verify(stage,listing)
         src=HERE/'Departure.cs'
         subprocess.run([str(CSC),'/nologo','/target:winexe','/platform:x64','/optimize+','/codepage:65001',
@@ -91,6 +114,7 @@ def assemble(v):
     print(TITLE,len(files),rec['bytes'],len(mounts),client['exe'])
 
 def validate(v,test=''):
+    DST=destination(v)
     rec=load(OUT/(v+'-play')/'installed.json')
     assert rec['tag']==v and rec['root']==str(DST)
     verify(DST,rec['files'])
@@ -105,6 +129,7 @@ def validate(v,test=''):
     return rec
 
 def compress(v,test):
+    DST=destination(v)
     rec=validate(v,test)
     archive=OUT/(v+'-play')/'逐光-首趟货运.zip'
     assert shutil.disk_usage(OUT).free>rec['bytes']*1.1

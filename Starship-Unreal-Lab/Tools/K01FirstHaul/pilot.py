@@ -128,7 +128,11 @@ class Pilot(Trip):
         self.press("一键装货")
         s=self.mark('load-start')
         assert s['pending']==12 and s['credits']==0
-        self.pause(.98)
+        self.wait(lambda r:r['carrying'] and abs(r['rackAngle'])>87 and
+                  17.4<r['cart'][0]<17.6,'rack forks lift',12)
+        self.pause(.27)
+        self.mark('rack-collect')
+        self.pause(.61)
         self.observe()
         self.pause(1.45)
         self.press('启航')
@@ -144,7 +148,7 @@ class Pilot(Trip):
             self.press('预览下一趟',.36)
             review=self.mark('return-board')
             assert review['busy'] and review['credits']==paid['credits'] and review['data']['serial']==paid['data']['serial']
-            assert not any(w['on'] and w['text'].startswith(('接取委托','一键装货','查看新订单')) for w in review['menu'])
+            assert not any(w['on'] and w['text'].startswith(('接取委托','一键装货','查看新订单','核对委托')) for w in review['menu'])
             self.bill(review)
             self.pause(3.23)
         else:self.pause(2.8)
@@ -161,6 +165,10 @@ class Pilot(Trip):
         c.key('V')
         self.pause(.82)
         self.press("作业")
+        self.wait(lambda r:r['carrying'] and abs(r['rackAngle'])>87 and
+                  17.4<r['cart'][0]<17.6,'warehouse forks receive',20)
+        self.pause(.26)
+        self.mark('rack-receive')
         self.wait(lambda s:s['pending']==4,'first in warehouse',23)
         self.pause(.84)
         self.mark('in-warehouse')

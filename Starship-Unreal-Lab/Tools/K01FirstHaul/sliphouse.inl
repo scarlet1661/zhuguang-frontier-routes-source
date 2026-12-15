@@ -108,12 +108,13 @@ struct SlipHouse:OrbitPier{
         edge(Primer,u-flange+.078,u+flange-.078,.113);
         front();
         if(!bridge){
-            skin(HardSteel,u,1.,1.64,2.,.11,3.29,.12,.113);
-            skin(Primer,u,1.04,1.33,1.68,3.22,3.355,.12,.071);
-            skin(Mark,u,1.25,1.28,.19,3.34,3.377,.016,.011);
-            skin(Seal,u,.612,1.24,.42,3.34,3.42,.046,.02);
-            for(double s:{-.44,.44}){
-                shaft(Edge,p(u+s,3.407,.62),p(u+s,3.451,.62),.078,6);
+            // Continuous foot dropped over the two gallery service lines.
+            fold(u-.851,u+.851,{{.11,.003,Seal},{3.343,.003,Edge},{3.343,.211,Edge},
+                 {3.248,.338,Primer},{3.104,1.472,Primer},{2.577,1.957,Primer},
+                 {1.642,2.092,HardSteel},{.114,2.092,Seal}},Edge);
+            for(double s:{-.61,.61}){
+                shaft(HardSteel,p(u+s,2.971,1.291),p(u+s,3.163,1.291),.047,14);
+                shaft(Edge,p(u+s,3.139,1.291),p(u+s,3.176,1.291),.03,6);
             }
             for(double t:{-1.,1.}){
                 auto a=u+t*.705;
@@ -123,11 +124,9 @@ struct SlipHouse:OrbitPier{
                     hull(Edge,p(a,1.785,z),p(u,1.773,z),Z,.142,.21,.142,.31);
                 }
             }
-            skin(Seal,u,4.615,.72,3.63,2.218,2.28,.121,.04);
-            skin(Edge,u,4.615,.559,3.466,2.277,2.305,.114,.021);
-            for(double t:{-1.,1.}){
-                skin(t<0?Frost:Glass,u+.136*t,4.636,.098,2.924,2.30,2.336,.031,.01);
-            }
+            // Duty light under the inboard edge of the maintenance traverse.
+            skin(HardSteel,u,4.869,.169,1.16,2.175,2.298,.037,.011);
+            skin(Frost,u,4.882,.049,1.018,2.288,2.305,.016,.008);
         }
         // Each hoist rail is picked up from beside the web on a tapered knee.
         hull(Edge,p(u,1.35,14.111),p(u,5.21,11.979),X,2.*flange,.98,1.18,.391);
@@ -171,12 +170,7 @@ struct SlipHouse:OrbitPier{
                 panel(light,base+out*.211+along*.432,X,along,out,pitch-.461,.148,.024,.028,.008);
                 panel(Edge,base+out*.236+along*.32,X,along,out,pitch-.403,.056,.187,.01,.006);
                 panel(HardSteel,base+out*.235-along*.602,X,along,out,pitch-.379,.19,.18,.021,.01);
-                if(cut%3==0){
-                    panel(Seal,base+out*.25-along*.429+X*(pane*.359),X,along,out,
-                        (.78*pane),.25,.082,.025,.012);
-                    panel(cut<7?Glass:Frost,base+out*.261-along*.437+X*(pane*.359),X,along,out,
-                        (.68*pane),.16,.025,.019,.011);
-                }
+                // Opaque mullion returns into the window bed.
                 panel(Edge,base+out*.273+X*(pane*.663),along,X,out,1.538,.067,.113,.014,.009);
             }else{
                 panel(Primer,base+out*.221,X,along,out,pitch-.321,1.629,.05,.097,.019);
@@ -200,13 +194,10 @@ struct SlipHouse:OrbitPier{
             hull(Edge,p(ux,4.094,3.90),p(ux,4.094,5.25),X,.067,.069,.067,.069,.085);
             if(j%2==0){
                 hull(HardSteel,p(ux,1.172,2.738),p(ux,4.035,3.94),X,.24,.335,.24,.221);
-                front();
-                skin(Mark,ux,3.996,.217,.179,4.159,4.227,.032,.014);
-                skin(Seal,ux,5.00,.138,.424,4.06,4.153,.024,.018);
-                skin(Edge,ux,5.06,.083,.209,4.151,4.17);
+                shaft(HardSteel,p(ux,4.094,4.083),p(ux,4.094,4.191),.071,16);
             }
         }
-        for(double z:{4.693,5.25})tube(z>5.?Mark:Edge,lo,hi,4.101,z,z>5.?.042:.027,7);
+        for(double z:{4.693,5.25})tube(z>5.?HardSteel:Edge,lo,hi,4.101,z,z>5.?.042:.027,16);
     }
     // Shell on both flanks. Span only across the solid wall. Two half-decks
     // stop at the central lift, which is free to travel all the way to 8.765 m.
@@ -336,36 +327,51 @@ struct SlipHouse:OrbitPier{
         }
         for(double end:{lo,hi}){
             skin(Edge,end,.472,.227,.935,.178,2.772,.041,.028);
-            skin(Mark,end,.668,.19,.216,2.758,2.798,.012,.011);
+            shaft(Edge,p(end,2.766,.669),p(end,2.791,.669),.041,6);
         }
     }
+    // Repeated ship's lockers share a folded sill and a lipped cap. A
+    // vertical gasket follows the catch edge; no overlaid symbols or bumpers.
     void ventCabinet(double u,double w,int seq){
-        front();
-        skin(HardSteel,u,1.786,w,3.577,.00,1.587,.148,.102);
-        skin(Primer,u,1.795,w-.279,3.401,1.52,1.746,.184,.105,Edge);
-        skin(Mark,u,2.837,w-.386,.177,1.703,1.804);
-        const int n=w>6.?4:3;
-        const double gap=(w-.553)/n;
-        for(int i=0;i<n;i++){
-            double x=u+gap*(i-(n-1)*.5);
-            skin(Seal,x,1.51,gap-.053,2.262,1.73,1.789,.075,.021);
-            skin((i+seq)%4==1?Edge:Primer,x,1.52,gap-.152,2.149,1.78,1.843,.078,.064);
-            if((i+seq)%4==1){
-                skin(Seal,x,1.82,gap-.372,.735,1.825,1.873,.042,.02);
-                skin(Glass,x,1.82,gap-.464,.611,1.871,1.91,.041,.013);
-                skin(Frost,x,1.914,gap-.635,.085,1.892,1.923);
-            }else{
-                for(int j=0;j<4;j++)skin(HardSteel,x,1.877+.113*j,gap-.345,.078,1.822,1.87,.014,.012);
-                skin(HardSteel,x-.192,1.42,.122,.285,1.84,1.887,.024,.018);
-            }
-            skin(HardSteel,x,.69,gap-.223,.208,1.84,1.886,.04,.013);
+        const double l=u-w*.5,r=u+w*.5;
+        fold(l,r,{{.00,.002,HardSteel},{1.714,.002,Edge},{1.739,.131,Edge},
+            {1.617,.264,HardSteel},{1.606,3.243,Seal},{1.512,3.414,Primer},
+            {.113,3.419,HardSteel}},Edge);
+        fold(l,r,{{1.441,3.288,Edge},{1.843,3.292,Edge},{1.818,3.369,Primer},
+            {1.612,3.512,Primer},{1.415,3.508,Primer}},Edge);
+        for(double q:{l+.043,r-.043}){
+            hull(Edge,p(q,1.596,.02),p(q,1.596,3.338),X,.083,.435,.077,.411,.071);
+            shaft(HardSteel,p(q,1.647,.215),p(q,1.87,.215),.022,12);
         }
-        // There is a real floor anchorage behind each bumper.
-        for(double s:{-1.,1.}){
-            double x=u+s*(w*.5-.33);
-            skin(Edge,x,.18,.415,.359,1.41,2.416,.058,.04);
-            skin(Seal,x,.77,.284,1.45,1.659,2.255,.089,.056);
-            skin(Mark,x,1.1,.278,.153,2.198,2.29,.021,.014);
+        front();
+        const int n=w>6.?7:5;
+        const double gap=(w-.19)/n;
+        for(int i=0;i<n;i++){
+            const double x=l+.095+(i+.5)*gap,edge=i%2?-1.:1.;
+            const bool fan=i==(seq%2==0?0:n-1);
+            const double h=fan?2.486:3.262;
+            skin(i==1&&!fan?Edge:Primer,x,(h+.249)*.5,gap-.013,h-.249,1.559,1.708,.023,.017);
+            // The handle seats into the gap between the folded skins.
+            double a=x+(gap*.5-.084)*edge;
+            for(double z:{1.13,1.37}){
+                shaft(HardSteel,p(a,1.692,z),p(a,1.757,z),.024,12);
+                shaft(Edge,p(a,1.705,z),p(a,1.714,z),.033,12);
+            }
+            shaft(Edge,p(a,1.748,1.12),p(a,1.748,1.38),.016,12);
+            for(double z:{.446,h-.211}){
+                const double b=x-edge*(gap*.5-.029);
+                shaft(Edge,p(b,1.704,z-.067),p(b,1.704,z+.067),.014,12);
+            }
+            if(fan){
+                // Space behind the blades is left open down to the duct.
+                const double b=x-.5*gap+.028,c=x+.5*gap-.028;
+                for(int j=0;j<11;++j){
+                    const double z=2.513+j*.068;
+                    fold(b,c,{{1.594,z+.053,HardSteel},{1.729,z-.011,Edge},
+                        {1.735,z-.003,Edge},{1.607,z+.066,HardSteel}},Edge);
+                }
+                front();
+            }
         }
     }
     void jamb(double a,int index){
@@ -437,44 +443,89 @@ struct SlipHouse:OrbitPier{
 
 // Bridge above the lift, entirely in front of the travelling shutter.
     // Keep the apertures already aligned with the 2.62 m fork lanes.
+    // Three support folds all use the same datum. The side rails of the
+    // conveyor return into the bottom flange; the lift guides stay clear at
+    // +/-2.57 m. The nose turns under the ceiling beam rather than carrying
+    // a faceplate. v is toward the room; the roller gate runs behind v=0.
+    void jambPost(double hand){
+        const double x=3.842*hand;
+        auto inside=[&](double w,double v,double h){return p(x+w*hand,v,h);};
+        auto extrusion=[&](double u,double rear,double width,double r,
+                            std::initializer_list<Form> outline,int finish){
+            Loop bottom;
+            for(auto s:outline){
+                auto mid=inside(u,(rear+s.v)*.5,s.h);
+                auto ring=ribbon(mid,X,A,width,s.v-rear,r);
+                if(bottom.Num())join(s.mat,bottom,ring,inside(u,(rear+s.v)*.5,s.h));
+                else W.Sections[finish].cap(ring,-Z,X);
+                bottom=ring;
+            }
+            W.Sections[finish].cap(bottom,Z,X);
+        };
+        extrusion(0.,.027,2.10,.093,
+            {{.98,.006,Seal},{.98,4.835,HardSteel},{1.087,5.094,HardSteel}},Seal);
+        extrusion(.05,.883,1.711,.102,
+            {{1.651,.018,Seal},{1.651,.126,Edge},{1.572,.229,Primer},{1.354,.603,Primer},
+             {1.333,.702,Primer},{1.333,3.728,Primer},{1.356,3.867,Primer},
+             {1.418,4.002,Primer},{2.577,5.186,Primer},{2.898,5.454,HardSteel}},Edge);
+        for(double d:{-.841,.959}){
+            extrusion(d,.744,.117,.021,
+                {{1.661,.011,Edge},{1.664,.177,Edge},{1.429,.719,Edge},{1.429,3.851,Edge},
+                 {1.526,4.013,Edge},{2.793,5.243,Edge}},HardSteel);
+        }
+        // A pair of bare guides inboard of the wall. Lower ends land on a
+        // replaceable shoe, upper ends disappear into the underside of the lintel.
+        for(double v:{.36,.818}){
+            shaft(HardSteel,inside(-1.091,v,.096),inside(-1.091,v,5.061),.088,20);
+            for(double z:{.148,1.719,3.402,4.871}){
+                hull(Edge,inside(-1.071,v,z),inside(-.929,v,z),Z,.161,.209,.226,.262);
+                shaft(Edge,inside(-1.091,v,z-.064),inside(-1.091,v,z+.064),.103,16);
+            }
+        }
+        // A continuous stainless return catches the safety rails. Beyond
+        // the return the face remains clear of ladders, plaques and signage.
+        for(double z:{.415,.964}){
+            shaft(Edge,inside(-.489,1.291,z),inside(-.489,2.337,z),.0415,16);
+            shaft(HardSteel,inside(-.489,1.283,z),inside(-.489,1.545,z),.078,14);
+            shaft(Edge,inside(-.489,1.308,z),inside(-.489,1.391,z),.117,20);
+        }
+        // Hinge-side inspection cover with a real latch and two pins,
+        // separated from the girder by a narrow perimeter joint.
+        front();
+        const double axis=x+.044*hand;
+        skin(Seal,axis,2.014,1.469,1.738,1.311,1.346,.036,.006);
+        skin(Primer,axis,2.014,1.447,1.716,1.33,1.366,.031,.016);
+        for(double h:{1.467,2.561}){
+            auto a=inside(.738,1.373,h);
+            shaft(Edge,a-Z*.103,a+Z*.103,.024,12);
+            for(double d:{-.076,.076})shaft(HardSteel,a+Z*(d-.022),a+Z*(d+.022),.034,12);
+        }
+        const auto catchAt=inside(-.525,1.367,1.973);
+        shaft(Seal,catchAt-A*.008,catchAt+A*.008,.072,18);
+        shaft(Edge,catchAt+A*.007,catchAt+A*.023,.057,18);
+        shaft(HardSteel,catchAt+A*.02,catchAt+A*.035,.022,6);
+        // The source is concealed behind a turned return under the shoulder.
+        fold(x-.764,x+.764,{{1.294,3.768,HardSteel},{1.624,3.793,HardSteel},
+             {1.637,3.844,Primer},{1.433,3.943,Primer},{1.311,3.933,Seal}},Edge);
+        hull(Frost,inside(-.626,1.529,3.777),inside(.626,1.529,3.777),A,.067,.029,.067,.029);
+        hull(Edge,inside(.95,2.181,9.998),inside(-1.039,.358,11.224),X,.381,.274,.33,.372);
+    }
     void warehouse(){
         fold(-5.24,5.24,{{.597,5.013,Seal},{1.99,5.013,HardSteel},{3.08,5.54,Edge},
                {3.08,6.29,Primer},{2.706,6.67,Primer},{2.592,10.404,Primer},
                {1.785,11.203,Seal},{.366,11.22,Seal}},HardSteel);
+        for(double end:{-1.,1.})jambPost(end);
         front();
-        skin(Primer,0,5.911,10.38,1.363,2.615,3.122,.12,.082);
-        skin(HardSteel,0,5.906,4.41,1.21,2.948,3.273,.138,.057);
-        skin(Edge,0,9.59,8.849,.471,2.425,2.811,.045,.036);
-        for(double end:{-1.,1.}){
-            double x=end*3.842;
-            skin(Edge,x,5.861,2.467,.167,3.062,3.152,.041,.021);
-            skin(Mark,x,5.835,2.359,.099,3.143,3.176,.015,.009);
-            skin(HardSteel,x,2.461,2.022,4.89,.691,1.688,.146,.099);
-            skin(Primer,x,2.36,1.725,4.54,1.642,1.756,.145,.088);
-            // Cantilever transfers into a deeply seated bracket on each jamb.
-            hull(Primer,p(x,1.447,4.17),p(x,2.68,5.48),X,1.915,.52,1.855,.354);
-            skin(Edge,x,1.056,1.937,2.11,1.48,1.91,.12,.068);
-            skin(Seal,x,1.05,1.872,1.526,1.866,1.991,.114,.048);
-            for(double u:{-.49,.0,.49})skin(Mark,x+u,.952,.251,.911,1.987,2.018,.03,.025,-1,.408*end);
-            skin(HardSteel,x,3.183,1.368,1.245,1.732,1.789,.117,.043);
-            for(int j=0;j<5;j++)skin(Edge,x,2.791+j*.207,1.184,.088,1.76,1.935,.011,.009);
-            skin(Seal,x,4.285,1.237,.294,1.711,1.799,.042,.03);
-            skin(Lamp,x,4.311,1.087,.117,1.775,1.815,.027,.014);
-            skin(Seal,x,8.136,2.,2.299,2.552,2.675,.12,.052);
-            skin(Edge,x,8.118,1.807,2.108,2.602,2.796,.091,.058);
-            skin(Primer,x,8.102,1.595,1.908,2.701,2.823,.067,.032);
-            for(double t:{-1.,0.,1.}){
-                skin(HardSteel,x+.447*t,8.102,.319,1.659,2.804,2.871,.054,.017);
-                skin(Frost,x+.447*t,8.102,.142,.82,2.857,2.907,.032,.021);
-            }
-            hull(Edge,p(4.80*end,2.181,9.998),p(2.803*end,.358,11.224),X,.381,.274,.33,.372);
+        // The service gallery shares a sill and two buried horizontal seals.
+        // No bank of duplicate light boxes above the lift.
+        skin(Edge,0,5.481,10.38,.143,2.768,3.093,.032,.014);
+        skin(Seal,0,7.999,9.841,2.121,2.577,2.736,.103,.028);
+        for(int i=-3;i<=3;i++){
+            skin(Glass,i*1.372,8.018,1.332,2.003,2.728,2.757,.053,.013);
+            if(i<3)skin(Edge,(i+.5)*1.372,8.012,.049,2.078,2.718,2.805,.009,.008);
         }
-        for(int i=-2;i<=2;i++){
-            skin(Seal,i*.943,8.02,.92,2.152,2.573,2.702,.054,.029);
-            skin(Glass,i*.943,8.02,.848,2.025,2.689,2.739,.05,.021);
-            skin(Edge,i*.943,7.52,.912,.116,2.686,2.821);
-            skin(Frost,i*.943,8.887,.81,.065,2.721,2.752);
-        }
+        skin(Edge,0,6.946,9.881,.144,2.551,2.947,.028,.023);
+        skin(Edge,0,9.101,9.877,.11,2.549,2.851,.028,.008);
     }
     void upperLine(){
         // The bridge has its own bogie above each running surface. The low
