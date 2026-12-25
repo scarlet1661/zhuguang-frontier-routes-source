@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+ <title>逐光</title>
+ <path d="M4 39 39 4H252V217L217 252H4Z" fill="#081937"/>
+ <ellipse cx="126" cy="129" rx="103" ry="48" transform="rotate(-28.65 126 129)" fill="none" stroke="#59ddf6" stroke-width="12" stroke-dasharray="428 72"/>
+ <path fill="#eafaff" stroke="#081937" stroke-width="6" d="M197 46 158 172 130 153 68 157Z"/>
+ <path fill="#081937" d="M94 160 162 87 126 155Z"/>
+ <path d="M82 169 49 196M116 167 83 194" stroke="#59ddf6" stroke-width="9"/>
+</svg>
