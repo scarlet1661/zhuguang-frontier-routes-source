@@ -24,6 +24,11 @@ LOCK={
 DELTA={'crossing300':{
     'WayfarerRuntime/Private/WayfarerGameRuntime.cpp':'283c82d1c329941a5b1d637c3d4b5c1f035597435d6e0ade79479e41f58f1f66',
     'WayfarerRuntime/Private/WayfarerHangarSigns.cpp':'672aed32f88e28a7a1740d2b1f6ac7fac72887e49559dffb88af7f0a034213ce'}}
+# A purely visual change in the same runtime translation unit. Only
+# receding hull meshes are staggered, without changing content or gameplay.
+DELTA['crossing301']={**DELTA['crossing300'],
+    'WayfarerRuntime/Private/WayfarerGameRuntime.cpp':'d23cffebfa91b82bdf509373e710f915d39ae2ecb0f4351e82d851a4139c23fe'}
+
 def verify_delta(tag, player, ref, build):
     require(tag in DELTA and build['version']==tag and not build['observer'],'unreviewed player')
     require(build['inputs']==build['playerInputs'] and build['videoSlots']==0,'non-player build')

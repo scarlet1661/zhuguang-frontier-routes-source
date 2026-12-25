@@ -579,3 +579,16 @@ void FWayfarerSession::WorkQuay(double Step){
     if gen>=300:
         from . import pier_link
         pier_link.install(change,read,unit)
+    if gen>=301:
+        edge='static bool Ready(FKit& Kit){'
+        change('GameRuntime.cpp',
+               (edge,unit('traffic_falloff.inl')+edge),
+               ('    const int32 Level=FBand::Skin(Kit.Level,Metres);',
+                '''    const int32 Wanted301=FBand::Skin(Kit.Level,Metres);
+    const bool Fine301=FBand::Detail(Kit.FineOn,Metres);
+    const bool Leaving301=Kit.Level>=0&&Wanted301>=Kit.Level&&
+        (Wanted301>Kit.Level||(Kit.FineOn&&!Fine301));
+    const bool Hold301=Leaving301&&!Retire301.Take();
+    const int32 Level=Hold301?Kit.Level:Wanted301;'''),
+               ('    const bool Near=FBand::Detail(Kit.FineOn,Metres);',
+                '    const bool Near=Fine301||(Hold301&&Kit.FineOn);'))

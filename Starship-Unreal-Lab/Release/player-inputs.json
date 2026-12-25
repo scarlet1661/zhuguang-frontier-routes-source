@@ -1,6 +1,6 @@
 {
-  "exe": "cfdd8033f6c9ac34c19472165750b5718307dd77cff79b2dfee3a203bd367c2e",
-  "gameSourceHash": "0f64dd0b2717a893631961894bc70c9a814e4af4ae1e9ce0ca23f2691001ae4c",
+  "exe": "427878530cab1d0272d2a6e3276ae20240347315508250bd2e5ca16ea839cc46",
+  "gameSourceHash": "177d3cf4b0dfb19aebc27a01bc7cdeb593255f861f783116240dc7c6e1692f4d",
   "inputs": {
     "WayfarerRuntime/Private/HelmInstallAudit.inl": "81728d095bffb0bdb7f8a9bba3503803b47bac6bfe9f5ea5913a67fdfbf44e08",
     "WayfarerRuntime/Private/K01Bridge960.h": "d21480b1f07559c971d82cc444af9e1b4e49ba829793fc07bad273128ba27128",
@@ -121,7 +121,7 @@
     "WayfarerRuntime/Private/WayfarerFreightSecurity.cpp": "8f3b2268384a0dec6ca98d230a34d827fed8c21e9f2126570198f9f29256e14c",
     "WayfarerRuntime/Private/WayfarerFreightSecurity.h": "b251aca6699bf4b8961423fa5eeb351d8545c400d93a176c443af45f3ccc8438",
     "WayfarerRuntime/Private/WayfarerFreightTheme.h": "8cf0ab2e807a787a0e173008e86856aa92869ed703ab516082bba943742ff282",
-    "WayfarerRuntime/Private/WayfarerGameRuntime.cpp": "283c82d1c329941a5b1d637c3d4b5c1f035597435d6e0ade79479e41f58f1f66",
+    "WayfarerRuntime/Private/WayfarerGameRuntime.cpp": "d23cffebfa91b82bdf509373e710f915d39ae2ecb0f4351e82d851a4139c23fe",
     "WayfarerRuntime/Private/WayfarerGameplay.cpp": "affa98fc57e7277518e021ab177d970fe08d247f1195b7713ecafaf3dbffb88d",
     "WayfarerRuntime/Private/WayfarerGameplayAuditCommandlet.cpp": "af0854be93831fad8a1a33bc7c3ff279d10dd3d4a653eec5edbdee0bb23cefaa",
     "WayfarerRuntime/Private/WayfarerGameplayEngineer.cpp": "9b27ed203b0a937984904c2b335d1c46bdcc9c2b6ffdf9bf307454e5f3ec24f6",
@@ -491,5 +491,5 @@
     "WayfarerRuntime/Public/WayfarerYard.h": "922d358d539b27b06348d7b5475aeca17efe9d1e627fa0f608a0ab1bba293d7b",
     "WayfarerRuntime/WayfarerRuntime.Build.cs": "554b32b5d6343474c1534f917f650bbc766f6b4013013b14ce47d23cc2199284"
   },
-  "version": "crossing300"
+  "version": "crossing301"
 }

@@ -256,6 +256,20 @@ class HavenExit:
         # The follow stop is 215 m from the threshold. A pilot braking
         # there still physically occupies the approach.
         on_axis=abs(x)<34 and abs(y)<36 and -225<=z<=46
+        # A reconnected client can restore its position one tick before
+        # autopilot. Report its original place only while on the assigned
+        # shelf; a position-only pulse can neither renew it nor clear entry.
+        if (mode is None and leasing and lateral and abs(x-side)<=2 and pose["visible"]):
+            previous=db.execute("""SELECT line,pier FROM district_haven
+                WHERE pilot=? AND phase='holding' AND session<>? AND seen>=?
+                AND hull=? AND flight=? AND pier=?""",
+                (pilot,owner["session"],now-WAIT,hull,serial,owner.get('pier',1))).fetchone()
+            if previous:
+                self._prune(now,pilot)
+                ahead=db.execute("SELECT count(*) FROM district_haven WHERE pier=? AND line<?",
+                                 (previous[1],previous[0])).fetchone()[0]
+                report.update(phase="holding",queue=ahead)
+                return
         if (mode!="auto" or not (lateral or straight)) and not on_axis:
             # X or a manual turn away from the approach gives up the ticket.
             # A stopped hull on the actual centre line still blocks traffic.
@@ -362,7 +376,7 @@ class HavenExit:
         valid=(type(request) is int and 0<request<=2147483647 and
                math.dist(pose["flight"]["pos"],(0,0,0))<=1 and not pose["visible"])
         if row and (row[3] not in ("queued","granted") or (row[3]=="queued" and now-row[7]>WAIT)
-                    or not valid or row[1]!=owner["session"] or row[2]!=request or
+                    or not valid or (row[1]!=owner["session"] and row[3]!="queued") or row[2]!=request or
                     row[4]!=hull or row[5]!=serial or row[3]=="clearing"):
             db.execute("DELETE FROM district_haven WHERE pilot=?",(pilot,))
             row=None
@@ -372,7 +386,9 @@ class HavenExit:
         # reservation of a ship already moving survives a missing first report.
         self._prune(now,pilot)
         if row:
-            db.execute("UPDATE district_haven SET seen=? WHERE pilot=?",(now,pilot))
+            # Only an unexpired pending request may change sessions in place.
+            # Never move a granted permit to another connection.
+            db.execute("UPDATE district_haven SET seen=?,session=? WHERE pilot=?",(now,owner["session"],pilot))
             number=row[0]
         else:
             number=db.execute("""INSERT INTO district_haven

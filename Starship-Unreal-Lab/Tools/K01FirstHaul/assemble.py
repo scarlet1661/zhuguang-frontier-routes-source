@@ -173,6 +173,13 @@ def assemble(version,twin,check,*,selection_only=False):
                 sound=patch(sound,'Map QuayBoard(){','Map QuayReplayQuote;\nMap QuayBoard(){\n    if(QuayReplayQuote)return QuayReplayQuote;')
             if iteration(version)>=290:
                 witness=unit('frontier/traffic_witness.inl')
+                if iteration(version)>=301:
+                    witness=patch(witness,'    int32 shown=0,','    int32 tiers301[3]={};\n    int32 shown=0,')
+                    witness=patch(witness,'        ++shown;','        ++shown; if(K.Level>=0&&K.Level<3)++tiers301[K.Level];')
+                    witness=patch(witness,'    return R;', '''    Set(R,"nearCount",tiers301[0]);
+    Set(R,"middleCount",tiers301[1]);
+    Set(R,"farCount",tiers301[2]);
+    return R;''')
                 if iteration(version)>=291:
                     witness=patch(witness,'    return R;', '    Set(R,"lampStatus",LampState291());\n    return R;')
                 if iteration(version)>=297:
