@@ -1,0 +1,95 @@
+"""Build a native patch on a verified immutable UE 5.9 distribution.
+
+This cannot create or certify an editor kit or a new content cook. Neither
+old directories in %TEMP% nor a locally edited selection are authority here.
+"""
+from pathlib import Path
+import sys,hashlib
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from runtime59 import (EXE, OUT, REL, acceptance_session, materialize, location,
+                       inventory, certified, resources, reserve, TemporaryDirectory,
+                       digest, load, store, require)
+import author59, edition, package_map59
+
+BASE='crossing299'
+COOK='crossing192'
+LOCK={
+    'ue59/crossing299-staged.json':'e3bd2f5261ff8a2b235de3f201a2427303298cd26fbcd97613fa15305b9a2060',
+    'ue59/crossing192-staged.json':'05d5295c31395896f769a92a158b01301c285c66cfe39109cd4f21fe96eda566',
+    'ue59/recipes.json':'1f0864ebe49bdd6d7fde36e8425cffeab8f4f0a84d05f642fe20234b14f33a6f',
+    'crossing299-play/installed.json':'60e5b7b15f6853a660b7b48c8d01ba13752cfbc2e7268386aa2f6253095752da',
+    'crossing299-play/startup.json':'2438b026b1207687790b6369fd355e896bd1be1dfd7c2b0df27c79b98ded9057',
+}
+# Reviewed generated private modules. No new UHT types, assets or headers.
+DELTA={'crossing300':{
+    'WayfarerRuntime/Private/WayfarerGameRuntime.cpp':'283c82d1c329941a5b1d637c3d4b5c1f035597435d6e0ade79479e41f58f1f66',
+    'WayfarerRuntime/Private/WayfarerHangarSigns.cpp':'672aed32f88e28a7a1740d2b1f6ac7fac72887e49559dffb88af7f0a034213ce'}}
+def verify_delta(tag, player, ref, build):
+    require(tag in DELTA and build['version']==tag and not build['observer'],'unreviewed player')
+    require(build['inputs']==build['playerInputs'] and build['videoSlots']==0,'non-player build')
+    for key in ('engine','template','targetEngine','returnLight','zones'):
+        require(ref[key]==build[key],key)
+    delta=DELTA[tag]
+    require(build['inputs']=={**ref['inputs'],**delta} and set(delta)<=set(ref['inputs']),'unreviewed source delta')
+    for k,h in delta.items():
+        require(Path(k).parent.as_posix()=='WayfarerRuntime/Private' and k.endswith('.cpp')
+                and digest(player/'selection'/Path(k).name)==h and ref['inputs'][k]!=h,k)
+    return sorted(delta)
+
+def verify_baseline():
+    for k,h in LOCK.items():require(digest(OUT/k)==h,'unexpected baseline '+k)
+    edition.validate(BASE,'piers299-e0130a')
+    installed=load(OUT/'crossing299-play/installed.json')
+    old=load(REL/(BASE+'-staged.json'))
+    ref=load(OUT/'crossing299-play/inputs.json')
+    root,listing=certified(BASE,ref)
+    require(inventory(root)==listing==installed['mounts'] and ref['gameSourceHash']==installed['source'],'299 package changed')
+    require(all(installed['files']['Windows/'+k]==h for k,h in listing.items()),'installed file mismatch')
+    origin=load(REL/(COOK+'-staged.json'))
+    croot,cfiles=certified(COOK,load(OUT/(COOK+'-play/inputs.json')))
+    require(old['inheritedCook']['version']==COOK and old['inheritedCook']['receipt']==digest(REL/(COOK+'-staged.json'))
+            and inventory(croot)==cfiles and {**cfiles,EXE:ref['exe']}==listing,'cook lineage mismatch')
+    dep={k:v for k,v in old['inputs'].items() if k!='player'}
+    require(origin['inputs']=={**dep,'player':origin['inputs']['player']},'content receipts differ')
+    require(digest(REL/'native.json')==dep['native'],'unrecognized native receipt')
+    native=load(REL/'native.json')
+    recipe=load(REL/'recipes.json')
+    require(native['engine']==ref['engine'] and native['recipes']==author59.sig(recipe['lots'])
+            and set(native['assets'])==set(author59.mounted()),'native recipe inventory')
+    require(old['raw']==origin['raw']==author59.data_files(),'data source mismatch')
+    loose={k:hashlib.sha256(data).hexdigest() for k,data in resources(ref['returnLight']).items()}
+    require(loose==dep['loose'] and all(listing[k]==h for k,h in loose.items()),'loose file drift')
+    require(package_map59.verify(root)==old['assets']==origin['assets'],'package index changed')
+    return old,ref,root,listing,dep
+
+def stage(tag):
+    if not __debug__:raise RuntimeError('verification must be enabled')
+    require(tag in DELTA,'not authorized for a binary-only build')
+    with acceptance_session(),reserve('cook',timeout=600):
+        old,ref,root,listing,dep=verify_baseline()
+        player=OUT/(tag+'-play')
+        build=load(player/'inputs.json')
+        binary=player/Path(EXE).name
+        require(digest(binary)==build['exe'],'binary mismatch')
+        changes=verify_delta(tag,player,ref,build)
+        dst=location(tag)
+        record=REL/(tag+'-staged.json')
+        fresh=dict(old,version=tag,root=str(dst),source=build['gameSourceHash'],
+                   inputs=dict(dep,player=digest(player/'inputs.json')),hashes={**listing,EXE:build['exe']},
+                   bytes=old['bytes']-(root/EXE).stat().st_size+binary.stat().st_size,
+                   inheritedCook=dict(version=BASE,receipt=digest(REL/(BASE+'-staged.json')),codeChanges=changes),
+                   packagedOnly=dict(locked=LOCK,originalCook=COOK,editorKitRevalidated=False))
+        if dst.exists():
+            require(load(record)==fresh and inventory(dst)==fresh['hashes'],'new iteration required')
+        else:
+            require(dst.resolve()==dst and not record.exists(),'target conflict')
+            dst.parent.mkdir(exist_ok=True,parents=True)
+            with TemporaryDirectory(dir=dst.parent,prefix='patch-') as tmp:
+                single=Path(tmp)/'Windows'; single.mkdir()
+                require(materialize(root,listing,single,binary,build['exe'])==fresh['hashes'],'incorrect assets')
+                single.rename(dst)
+            store(record,fresh)
+        certified(tag,build)
+        print('verified packaged content',len(listing)-1,old['assets']['files'],'only binary changed',tag,digest(record))
+
+if __name__=='__main__':stage(*sys.argv[1:])

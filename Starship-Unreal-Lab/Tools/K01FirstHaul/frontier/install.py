@@ -1,0 +1,581 @@
+"""The candidate selects one auditable source patch. 182 and old archives stay immutable."""
+from pathlib import Path
+HERE=Path(__file__).resolve().parent
+def unit(name):return (HERE/name).read_text("utf-8-sig").strip()+"\n"
+
+def apply(read,write,patch,gen):
+    if gen<183: return
+    def change(name,*pairs):
+        h=read('Wayfarer'+name)
+        for a,b in pairs:h=patch(h,a,b)
+        write('Wayfarer'+name,h)
+    change('Catalog.h',('LatestSaveSchema=26','LatestSaveSchema=27'))
+    change('SaveStore.h',('LatestEnvelopeVersion=35','LatestEnvelopeVersion=36'))
+    change('SaveStore.cpp',('if(I(State,"state_schema")>=26)return 35;',
+        'if(I(State,"state_schema")>=27)return 36;if(I(State,"state_schema")>=26)return 35;'))
+    change('Catalog.cpp',('if(!D)return false;if(Number(Get(D,"state_schema"))',
+        'if(!D)return false;if(N(M(M(D,"economy"),"district"),"rules")>1)return true;if(Number(Get(D,"state_schema"))'))
+    change('Economy.h',('WAYFARERRUNTIME_API Map Initial(','''WAYFARERRUNTIME_API int ShiftDuration();
+WAYFARERRUNTIME_API bool OpenDistrict(const Map& D);
+WAYFARERRUNTIME_API bool StepDistrict(const Map& E);
+WAYFARERRUNTIME_API int DistrictRoom(const Map& E,const FString& port,const FString& good);
+WAYFARERRUNTIME_API Map DistrictBid(const Map& E,const FString& port,const FString& good);
+WAYFARERRUNTIME_API FString DistrictReason(const Map& E,const FString& order);
+WAYFARERRUNTIME_API FString DistrictNews(const Map& D,const FString& good,const FString& port,const FString& dest);
+WAYFARERRUNTIME_API FString DistrictBrief(const Map& D);
+WAYFARERRUNTIME_API Map Initial('''))
+    for kind in ('Mining','Agriculture'):
+        change(kind+'.cpp',('#include "WayfarerCatalog.h"','#include "WayfarerCatalog.h"\n#include "WayfarerEconomy.h"'),
+            ('if(!IsContract(Id))return ', 'if(IsContract(Id)){auto Why=WFEconomy::DistrictReason(E,Id);if(!Why.IsEmpty())return Why;}\n    if(!IsContract(Id))return '))
+    # The district never advances a player's location, contract or repair quest.
+    # For old ledgers the complete original port-turn path remains reachable.
+    change('Economy.cpp',
+        ('namespace WFEconomy\n',unit('district.h')+'namespace WFEconomy\n'),
+        ('static void turn(const Map& E,int previous,bool farmWasOpen,int aid){',
+         'static void turn(const Map& E,int previous,bool farmWasOpen,int aid,bool timed=false){'),
+        ('const int n=cycle(E);','const int n=timed?I(M(E,"district"),"shift")/3:cycle(E);'),
+        ('if(shifts(E)>0){','if(!Has(E,"district")||timed){\n        if(shifts(E)>0){'),
+        ('if(local>0){\n', '''if(timed){
+                    auto depot=M(M(E,"stocks"),"relay");
+                    for(auto key:bin)local=FMath::Min(local,I(depot,key));
+                    if(local>0)for(auto key:bin)charge(depot,key,-local);
+                }
+                if(local>0){
+'''),
+        ('const bool ready=S(M(E,"frontier"),"phase")==TEXT("recovered");',
+         '''}
+        const bool ready=S(M(E,"frontier"),"phase")==TEXT("recovered");
+        if(Has(E,"district")&&!timed&&(!ready||farmWasOpen))return;'''),
+        ('const int eaten=FMath::Min(I(s,"food"),ready?2:6);',
+         'const int eaten=Has(E,"district")&&!timed?0:FMath::Min(I(s,"food"),ready?2:6);'),
+        ('bool ReserveFreight(const Map& E,const Map& T){',unit("district_runtime.inl")+unit("district_news.inl")+'\nbool ReserveFreight(const Map& E,const Map& T){'),
+        ('if(!Has(E,"dispatch")||port!=TEXT("meadow")||!In(good,{"food","parts"}))return false;',
+         'if(units>DistrictRoom(E,port,good))return true;\n    if(!Has(E,"dispatch")||port!=TEXT("meadow")||!In(good,{"food","parts"}))return false;'),
+        ('if(!Goods(E).Contains(Good))return false;', '''if(!Goods(E).Contains(Good))return false;
+    if(!Buying && Has(E,"district")&&WFCatalog::IsSurface(Port)){
+        return Good==TEXT("parts")&&(Port==TEXT("mine_surface")||Port==TEXT("agri_surface")) ||
+            (Good==TEXT("food")&&Port==TEXT("mine_surface"));
+    }'''),
+        ('if(Port==TEXT("industrial_exchange"))return In(Good,{"food","parts"})?', '''if(Has(E,"district")){
+        const int i=District::index(Port,Good);
+        if(i>=0)return I(District::rack(E,i),District::Id[i]);
+    }
+    if(Port==TEXT("industrial_exchange"))return In(Good,{"food","parts"})?'''),
+        ('Key(GoodIds[(I(M(E,"market"),"cycle")+', 'Key(GoodIds[((Has(E,"district")?I(M(E,"district"),"shift")/3:I(M(E,"market"),"cycle"))+'),
+        ('else if(S(F,"phase")==TEXT("shortage")','else if(!Has(E,"district")&&S(F,"phase")==TEXT("shortage")'),
+        ('if(Has(E,"industrial_market")){auto F=M(E,"industrial_market");Set(F,"food",',
+         'if(!Has(E,"district")&&Has(E,"industrial_market")){auto F=M(E,"industrial_market");Set(F,"food",'),
+        ('WFRelayProject::Advance(E);WFMining::Advance(E);','WFRelayProject::Advance(E);if(!Has(E,"district")){WFMining::Advance(E);'),
+        ('Add(E,"ledger",Make({{"kind","market_tick"}','}\n    Add(E,"ledger",Make({{"kind","market_tick"}'),
+        ('{auto P=Clone(E);AdvanceMarket(P,Port);return P;}','{if(Has(E,"district"))return DistrictProjection(E,Port);auto P=Clone(E);AdvanceMarket(P,Port);return P;}'),
+        ('if(Buying&&!CanTrade(E,Destination(D),Good,false))','''if(Has(E,"district"))Set(Result,"districtShift",I(M(E,"district"),"shift"));
+    if(Buying&&(!CanTrade(E,Destination(D),Good,false)||(Has(E,"district")&&DistrictRoom(ProjectedMarket(E,Destination(D)),Destination(D),Good)<Qty)))'''),
+        ('if(!CanTrade(E,Port,Good,Buying))return 0;','''if(!CanTrade(E,Port,Good,Buying))return 0;
+    if(Has(E,"district")){
+        const int i=District::index(Port,Good);
+        if(i>=0){
+            const auto state=District::snapshot(E);
+            int cost=0;
+            for(int j=0;j<Qty;j++)cost+=ZGRegion::offer(state,i,state.Qty[i]+(Buying?-j:j),Buying);
+            return cost;
+        }
+    }'''),
+        ('return Reject("青禾仅出售自产食品，不收购自营货物；其他货品请前往轨道港。");',
+         'return Has(E,"district")?Reject("青禾出售食品，收购备件。"):Reject("青禾仅出售自产食品，不收购自营货物；其他货品请前往轨道港。");'),
+        ('return Reject("石脊仅出售矿料，不收购自营货物。");',
+         'return Has(E,"district")?Reject("石脊出售矿料，收购食品和备件。"):Reject("石脊仅出售矿料，不收购自营货物。");'),
+        ('else if(IntakeFull(E,Port,Good,Qty))return Reject(','''else if(DistrictRoom(E,Port,Good)<Qty)return Make({{"ok",false},{"message",FString::Printf(TEXT("收货仓还能接 %d U。已签和在途的仓位已扣除。"),DistrictRoom(E,Port,Good))}});
+    else if(IntakeFull(E,Port,Good,Qty))return Reject('''),
+        ('auto Stock=TradeInventory(E,Port);Stock->SetNumberField(Good,Count(Stock,Good)-Sign*Qty);',
+         'auto Stock=TradeInventory(E,Port);District::put(E,Port,Good,Sign,Qty);'),
+        ('auto Stock=TradeInventory(Replay,Port);Stock->SetNumberField(Good,Count(Stock,Good)-Sign*Qty);',
+         'auto Stock=TradeInventory(Replay,Port);District::put(Replay,Port,Good,Sign,Qty);'),
+        ('if(Has(E,"market")){Set(Entry,"rules",TradeRules(Port));','if(Has(E,"market")){Set(Entry,"rules",Has(E,"district")?8:TradeRules(Port));'),
+        ('V(TradeRules(Port)).Data','V(Has(Replay,"district")?8:TradeRules(Port)).Data'),
+        ('else if(Kind==TEXT("market_tick")){', '''else if(Kind==TEXT("district_open")){
+            if(I(D,"state_schema")<27||!District::start(Replay)||!Equal(Item,A(Replay,"ledger").Last()))return false;
+        }else if(Kind==TEXT("district_shift")){
+            if(!District::replay(Replay,Entry))return false;
+        }else if(Kind==TEXT("market_tick")){'''),
+        ('if(Has(E,"industrial_market")!=Has(Replay,"industrial_market")', '''if(Has(E,"district")!=Has(Replay,"district")||Has(D,"district_elapsed")!=Has(Replay,"district"))return false;
+    if(Has(Replay,"district")&&(!Equal(Get(E,"district"),Get(Replay,"district"))||
+       !Number(Get(D,"district_elapsed"))||N(D,"district_elapsed")<0.||N(D,"district_elapsed")>=ShiftDuration()||
+       !ZGRegion::sound(District::snapshot(Replay))))return false;
+    if(Has(E,"industrial_market")!=Has(Replay,"industrial_market")'''))
+    open_action='if(!WFLane::SharedFreightEnabled()&&!WFEconomy::OpenDistrict(D))return Failure(TEXT("地区账目未对齐，本次操作未生效。"));'
+    change('Session.h',('void WorkQuay(double Step);','void WorkQuay(double Step);\n    void WorkDistrict(double Step);'),
+           ('Map State;','Map State;\n    double DistrictRetry=0.;'))
+    change('Session.cpp',
+        ('for(auto K:{"revision","port","total","cost","profit"})','''if(Has(Current,"districtShift")&&(!Has(Q,"districtShift")||!Equal(Get(Current,"districtShift"),Get(Q,"districtShift"))))
+        return Failure(TEXT("市场已换班，请重新报价。"));
+    for(auto K:{"revision","port","total","cost","profit"})'''),
+        ('if(Has(Copy,"quay_time"))','if(Has(Copy,"district_elapsed"))Set(D,"district_elapsed",Get(Copy,"district_elapsed"));\n    if(Has(Copy,"quay_time"))'),
+        ('return Commit(D,TEXT("航线：")',open_action+'return Commit(D,TEXT("航线：")'),
+        ('return Commit(D,TEXT("已选择「")',open_action+'return Commit(D,TEXT("已选择「")'),
+        ('if(Action==TEXT("accept")){','if(Action==TEXT("accept")){\n        '+open_action),
+        ('if(!Has(State,"quay_time"))return Json(State);','if(!Has(State,"quay_time")&&!Has(State,"district_elapsed"))return Json(State);'),
+        ('Snapshot->RemoveField(TEXT("quay_time"));','Snapshot->RemoveField(TEXT("quay_time"));\n    Snapshot->RemoveField(TEXT("district_elapsed"));'),
+        ('void FWayfarerSession::WorkQuay(double Step){','''void FWayfarerSession::WorkDistrict(double Step){
+    if(!State||ReadOnly||Step<=0.||!FMath::IsFinite(Step)||WFLane::SharedFreightEnabled()||Has(State,"lane_pending"))return;
+    if(!Has(State,"district_elapsed")){
+        // A fresh local game can study the market before committing to an order.
+        // Never upgrade an archived voyage, paid ledger or a shared profile on display.
+        if(I(State,"serial")!=1||I(State,"credits")||I(State,"state_schema")||Stage()!=TEXT("available")||
+           Dock()!=TEXT("haven")||A(M(State,"economy"),"ledger").Num()!=2||B(M(State,"voyage"),"legacy")||
+           !Equal(Get(State,"economy"),Get(Initial(),"economy")))return;
+        auto opened=Clone(State);
+        if(!WFEconomy::OpenDistrict(opened)||!Has(opened,"district_elapsed")||!Valid(opened))return;
+        State=opened;
+        NotifyChanged();
+    }
+    if(DistrictRetry>0.){DistrictRetry-=Step;return;}
+    const double period=double(WFEconomy::ShiftDuration());
+    const double elapsed=N(State,"district_elapsed")+Step;
+    if(elapsed<period){Set(State,"district_elapsed",elapsed);return;}
+    // Only active simulation time advances. Commit all crossed boundaries together.
+    if(elapsed>period*61.)return;
+    auto next=Clone(State);
+    Set(next,"district_elapsed",FMath::Fmod(elapsed,period));
+    bool ok=true;
+    for(int ticks=FMath::FloorToInt(elapsed/period);ticks>0&&ok;--ticks)ok=WFEconomy::StepDistrict(M(next,"economy"));
+    if(!ok||!Valid(next)||!Persist||!Persist(next)){
+        DistrictRetry=4.;
+        NotifyChanged(TEXT("system"),TEXT("district_deferred"),TEXT("保存未完成，地区行情暂缓刷新。"));return;
+    }
+    State=next;
+    NotifyChanged();
+}
+void FWayfarerSession::WorkQuay(double Step){
+    WorkDistrict(Step);'''))
+    change('Gameplay.cpp',('if(!Flight.SaveFailed&&!ExitSaveFailed)Session.WorkQuay(Delta);',
+         'if(Started&&!Flight.SaveFailed&&!ExitSaveFailed)Session.WorkQuay(Delta);'))
+    change('ClientHUD.cpp',('Key+=TEXT("|counter:")+G.StationService;', '''if(Has(M(D,"economy"),"district"))
+            Key+=TEXT("|market:")+FString::FromInt(I(M(M(D,"economy"),"district"),"shift"));
+        Key+=TEXT("|counter:")+G.StationService;'''))
+    from .intake import install as physical_intake
+    physical_intake(change)
+    from .interface import install
+    install(change,read,write,patch)
+    if gen>=185:
+        from .exchange import install as dock_transfers
+        dock_transfers(change,read,unit)
+    if gen>=186:
+        from .longplay import install as longplay
+        longplay(change,read,unit)
+        from .prospect import install as assay
+        assay(change,read,unit)
+    if gen>=188:
+        from .outfit import install as outfit
+        outfit(change,read,unit)
+    if gen>=189:
+        from .watch import install as watch
+        watch(change,read,unit)
+        from .bank_model import source as controllers
+        if gen>=202:
+            from .lab_route import geometry
+            rack=geometry(controllers,unit)
+        else:rack=controllers()
+        change("KestrelHelm.cpp",('void AWayfarerCabinPresentation::InstallKestrelInteriorPacks(',
+            rack+'\nvoid AWayfarerCabinPresentation::InstallKestrelInteriorPacks('),
+            ('// Baked labels went away with the fascia.','ZGCartridge::mount(*this,Rack,BenchFinishes);\n            // Baked labels went away with the fascia.'))
+        change("CabinPresentation.cpp",('void AWayfarerCabinPresentation::Apply(const FWayfarerGameplay& Game,',
+                'namespace ZGCartridge {void Sync(AActor&,const WFData::Map&);}\nvoid AWayfarerCabinPresentation::Apply(const FWayfarerGameplay& Game,'),
+            ('if(!Ready)return;\n    if(VesselInstruments){','if(!Ready)return;\n    ZGCartridge::Sync(*this,M(Game.Session.Data(),"economy"));\n    if(VesselInstruments){'))
+    if gen>=192:
+        from .touch import install as physical
+        physical(change,read,unit)
+    if gen>=193:
+        from .aisle import install as aisle
+        aisle(change,read,unit)
+    if gen>=194:
+        from .charter import install as company
+        company(change,read,unit)
+    if gen>=197:
+        from .research import install as field
+        field(change,read,unit)
+    if gen>=198:
+        from .folio import install as folio
+        folio(change,read,unit)
+    if gen>=199:
+        from .readability import install as clarity
+        clarity(change,read,unit)
+    if gen>=200:
+        from .terms import install as terms
+        terms(change,read,unit)
+    if gen>=191:
+        change('Runtime.cpp',('namespace WFEntry\n{',unit("deck_cook.inl")+'\nnamespace WFEntry\n{'),
+            ('WFEditorCompatibility::Install(); WFEntry::Install();','WFEditorCompatibility::Install(); WFDeckCook::Install(); WFEntry::Install();'),
+            ('WFEntry::Shutdown(); WFEditorCompatibility::Remove();','WFEntry::Shutdown(); WFDeckCook::Remove(); WFEditorCompatibility::Remove();'))
+        change('Workbench298.inl',('const int task=I(b,"assignment"),paired=I(w,"paired");',
+            '''if(!Runtime->EngineerSpawnFailure.IsEmpty()&&!Runtime->Engineer){
+        Line(box,TEXT("轮机员无法出勤，请接手或撤回任务。"),19);
+        if(I(b,"assignment"))WatchKey298(box,5,TEXT("撤回任务"),true);
+        return;
+    }
+    const int task=I(b,"assignment"),paired=I(w,"paired");'''))
+    if gen>=201:
+        from .brevity import install as trim
+        trim(change,read,unit)
+    if gen>=202:
+        from .outcomes import install as visibility
+        visibility(change,read,unit)
+        from .lab_route import install as reader
+        reader(change,read,unit)
+    if gen>=203:
+        from .heritage import install as station_index
+        station_index(change,read,unit)
+    if gen>=204:
+        from .second_plate import install as restore_plate
+        restore_plate(change,read,unit)
+        from .survey_lens import install as panel_reading
+        panel_reading(change,read,unit)
+    if gen>=205:
+        from .cooperative import install as joint
+        joint(change,read,unit)
+    if gen>=206:
+        from .sightline import install as board206
+        board206(change,read,unit)
+    if gen>=207:
+        from .joint_seat import install as shift207
+        shift207(change,read,unit)
+        from .port_language import install as language207
+        language207(change,read,unit)
+    if gen>=208:
+        from .transfer_notice import install as wheel208
+        wheel208(change,read,unit)
+        from .works import install as works208
+        works208(change,read,unit)
+    if gen>=209:
+        from .ship_desk import install as desk209
+        desk209(change,read,unit)
+        from .active_racks import install as rack209
+        rack209(change,read,unit)
+    if gen>=210:
+        from .focus import install as focus210
+        focus210(change,read,unit)
+    if gen>=211:
+        from .focus import scope
+        scope(change)
+        from .frost import install as frost
+        if gen>=216:
+            from . import nest, short_glass
+            frost(change,read,unit,nest)
+        elif gen>=215:
+            from . import short_glass
+            frost(change,read,unit,short_glass)
+        elif gen>=212:
+            from . import watch_glass
+            frost(change,read,unit,watch_glass)
+        else:
+            frost(change,read,unit)
+
+    if gen>=213:
+        # Available is the session's authoritative, unsigned state. A free
+        # cargo hold can equally well mean that a signed load is still en route.
+        change("Interface225.h",("    bool EncounterOwnsHelm=false;",
+               "    bool Unbooked=false;\n    bool EncounterOwnsHelm=false;"))
+        change("Interface225.cpp",('R.Docked=!F.State.Dock.IsEmpty();',
+              'R.Docked=!F.State.Dock.IsEmpty();R.Unbooked=R.Docked&&G.Session.Stage()==TEXT("available");'))
+        change("Instrument225.h",(unit("frost_panel.inl"),unit("owl_watch.inl")),
+               ('Key+=V.ContractDestination+', 'if(V.Unbooked)Key+=TEXT("|unbooked");\n            Key+=V.ContractDestination+'))
+        # In the external camera, in flight and during handovers the glass
+        # is not the authoritative visible prompt. Keep actions and warnings.
+        change("Workbench298.inl",(
+            'const bool AtGlass=UI.Docked&&G.Seated&&!G.External&&\n                    (!Runtime->VesselBinding||!Runtime->VesselBinding->IsC03());',
+            '''const bool AtGlass=UI.Docked&&G.Seated&&!G.External&&
+                    (!Runtime->VesselBinding||!Runtime->VesselBinding->IsC03()||
+                     (UI.Alert.IsEmpty()&&(UI.ModeId==TEXT("docked")||UI.ModeId==TEXT("landed"))&&
+                      UI.ContractDestination.IsEmpty()&&!G.Cargo.Busy()));'''))
+        # Use the two fitted hooded lamps to graze the paths off the mat,
+        # rather than pointing both sources at the same patch underfoot.
+        change("VesselInterior.cpp",
+            ('foot->SetIntensity(12.f);','foot->SetIntensity(2.6f);'),
+            ('foot->SetAttenuationRadius(255.f);','foot->SetAttenuationRadius(390.f);'),
+            ('foot->SetInnerConeAngle(22.f);','foot->SetInnerConeAngle(16.f);'),
+            ('foot->SetOuterConeAngle(53.f);','foot->SetOuterConeAngle(63.f);'),
+            ('FVector(-74.,-42.*s,-16.)','FVector(-137.,65.*s,-9.)'),
+            ('foot->SetSpecularScale(.18f);','foot->SetSpecularScale(.05f);'),
+            ('FVector(-144.,-s*39.,-74.)','FVector(-335.,s*32.,-100.)'),
+            ('light->SetIntensity(4.5f);light->SetAttenuationRadius(312.f);',
+             'light->SetIntensity(11.f);light->SetAttenuationRadius(650.f);'))
+    if gen>=214:
+        from .warehouse import install as warehouse
+        warehouse(change)
+    if gen>=215:
+        short_glass.install(change,unit)
+    if gen>=216:
+        nest.install(change,unit)
+        from . import decisions
+        decisions.install(change,read,unit)
+    if gen>=217:
+        from . import decision_prices
+        decision_prices.install(change,read,unit)
+    if gen>=218:
+        from . import priorities
+        priorities.install(change,read,unit)
+    if gen>=219:
+        from . import lot_compare
+        lot_compare.install(change,read,unit)
+    if gen>=220:
+        from . import vessel_receipts
+        vessel_receipts.install(change,read,unit)
+    if gen>=221:
+        from . import readout
+        readout.install(change,read,unit)
+    if gen>=222:
+        from . import two_ports
+        two_ports.install(change,read,unit)
+    if gen>=223:
+        from . import handover_ui
+        handover_ui.install(change,read,unit)
+    if gen>=224:
+        from . import short_forms
+        short_forms.install(change,read,unit)
+    if gen>=225:
+        from . import one_choice
+        one_choice.install(change,read,unit)
+    if gen>=226:
+        from . import mixed
+        mixed.install(change,read,unit)
+    if gen>=227:
+        from . import shared_booking
+        shared_booking.install(change,read,unit)
+    if gen>=228:
+        from . import pier_receipt
+        pier_receipt.install(change,read,unit)
+    if gen>=229:
+        from . import manifest_readout
+        manifest_readout.install(change,read,unit)
+    if gen>=230:
+        from . import pier_silhouette
+        pier_silhouette.install(change,read,unit)
+    if gen>=231:
+        from . import apron_joint
+        apron_joint.install(change,read,unit)
+    if gen>=232:
+        from . import apron_skin
+        apron_skin.install(change,read,unit)
+    if gen>=233:
+        from . import cargo_glance
+        cargo_glance.install(change,read,unit)
+    if gen>=234:
+        from . import fixed_rows
+        fixed_rows.install(change,read,unit)
+    if gen>=235:
+        from . import handling_view
+        handling_view.install(change,read,unit)
+    if gen>=237:
+        from . import crew_return
+        crew_return.install(change,read,unit)
+    if gen>=238:
+        from . import two_ledgers
+        two_ledgers.install(change,read,unit)
+    if gen>=239:
+        from . import own_space
+        own_space.install(change,read,unit)
+    if gen>=240:
+        from . import buyer_room
+        buyer_room.install(change,read,unit)
+    if gen>=241:
+        from . import resale
+        resale.install(change,read,unit)
+    if gen>=242:
+        from . import offer_choice,watch_flight
+        offer_choice.install(change,read,unit)
+        watch_flight.install(change,read,unit)
+    if gen>=243:
+        from . import duty_terms
+        duty_terms.install(change,read,unit)
+        from . import supply_desk
+        supply_desk.install(change,read,unit)
+    if gen>=244:
+        from . import packing
+        packing.install(change,read,unit)
+    if gen>=245:
+        from . import glass
+        glass.install(change,read,unit)
+    if gen>=246:
+        from . import prism
+        prism.install(change,read,unit)
+    if gen>=247:
+        from . import dockyard
+        dockyard.install(change,read,unit)
+    if gen>=248:
+        from . import shuttle
+        shuttle.install(change,read,unit)
+    if gen>=249:
+        from . import portside
+        portside.install(change,read,unit)
+    if gen>=250:
+        from . import meridian
+        meridian.install(change,read,unit)
+    if gen>=251:
+        from . import landfall
+        landfall.install(change,read,unit)
+    if gen>=252:
+        from . import deckscan
+        deckscan.install(change,read,unit)
+    if gen>=253:
+        from . import section
+        section.install(change,read,unit)
+    if gen>=254:
+        from . import aperture
+        aperture.install(change,read,unit)
+    if gen>=255:
+        from . import liftoff
+        liftoff.install(change,read,unit)
+    if gen>=256:
+        from . import counter
+        counter.install(change,read,unit)
+    if gen>=257:
+        from . import sunward
+        sunward.install(change,read,unit)
+    if gen>=258:
+        from . import orbital
+        orbital.install(change,read,unit)
+    if gen>=259:
+        from . import sungraze
+        sungraze.install(change,read,unit)
+    if gen>=260:
+        from . import lantern
+        lantern.install(change,read,unit)
+    if gen>=261:
+        from . import projector
+        projector.install(change,read,unit)
+    if gen>=262:
+        from . import handling
+        handling.install(change,read,unit)
+    if gen>=263:
+        from . import rejoin
+        rejoin.install(change,read,unit)
+    if gen>=264:
+        from . import manifest_hold
+        manifest_hold.install(change,read,unit)
+    if gen>=265:
+        from . import relay_last_hold
+        relay_last_hold.install(change,read,unit)
+    if gen>=266:
+        from . import manifest_receipt
+        manifest_receipt.install(change,read,unit)
+    if gen>=267:
+        from . import settled_watch
+        settled_watch.install(change,read,unit)
+    if gen>=268:
+        from . import branch_line
+        branch_line.install(change,read,unit)
+    if gen>=269:
+        from . import dues,deck_duty
+        dues.install(change,read,unit)
+        deck_duty.install(change,read,unit)
+    if gen>=270:
+        from . import threshold
+        threshold.install(change,read,unit)
+    if gen>=271:
+        from . import factory_scene
+        factory_scene.install(change,read,unit)
+        from . import arrival_gate
+        arrival_gate.install(change,read,unit)
+        from . import exchange_floor
+        exchange_floor.install(change,read,unit)
+        from . import district_desk
+        district_desk.install(change,read,unit)
+    if gen>=272:
+        from . import passage
+        passage.install(change,read,unit)
+    if gen>=273:
+        from . import traffic
+        traffic.install(change,read,unit)
+    if gen>=274:
+        from . import touchdown
+        touchdown.install(change,read,unit)
+    if gen>=275:
+        from . import depot_clarity,shifts
+        depot_clarity.install(change,read,unit)
+        shifts.install(change,read,unit)
+    if gen>=277:
+        from . import shipment_readout
+        shipment_readout.install(change,read,unit)
+        from . import line_clarity
+        line_clarity.install(change,read,unit)
+    if gen>=278:
+        from . import flight_feel
+        flight_feel.install(change,read,unit)
+    if gen>=279:
+        from . import crown
+        crown.install(change,read,unit)
+        from . import yard_link
+        yard_link.install(change,read,unit)
+    if gen>=280:
+        from . import airspace,channel
+        airspace.install(change,read,unit)
+        channel.install(change,read,unit)
+    if gen>=281:
+        from . import homecoming
+        homecoming.install(change,read,unit)
+    if gen>=282:
+        from . import port_return
+        port_return.install(change,read,unit)
+    if gen>=283:
+        from . import filing, berth_readout
+        filing.install(change,read,unit)
+        berth_readout.install(change,read,unit)
+    if gen>=284:
+        from . import give_way
+        give_way.install(change,read,unit)
+        from . import docks_clear
+        docks_clear.install(change,read,unit)
+    if gen>=285:
+        from . import service_head, mill_feed
+        service_head.install(change,read,unit)
+        mill_feed.install(change,read,unit)
+    if gen>=286:
+        from . import mill_finish
+        mill_finish.install(change,read,unit)
+    if gen>=287:
+        from . import traffic_clarity
+        traffic_clarity.install(change,read,unit)
+    if gen>=288:
+        from . import traffic_range
+        traffic_range.install(change,read,unit)
+    if gen>=289:
+        from . import stock_ticket
+        stock_ticket.install(change,read,unit)
+    if gen>=290:
+        from . import project_quote
+        project_quote.install(change,read,unit)
+        from . import flight_signal
+        flight_signal.install(change,read,unit)
+        from . import gallery
+        gallery.install(change,read,unit)
+        from . import peer_traffic
+        peer_traffic.install(change,read,unit)
+    if gen>=291:
+        from . import salute
+        salute.install(change,read,unit)
+    if gen>=292:
+        from . import lamp_life
+        lamp_life.install(change,read,unit)
+    if gen>=293:
+        from . import stern_guide,aft_marker
+        stern_guide.install(change,read,unit)
+        aft_marker.install(change,read,unit)
+        from . import lobby
+        lobby.install(change,read,unit)
+    if gen>=294:
+        from . import arrival_readback,depot_stock
+        arrival_readback.install(change,read,unit)
+        depot_stock.install(change,read,unit,vertex_paint=gen>=296)
+    if gen>=295:
+        from . import stern_repeat,courtesy
+        stern_repeat.install(change,read,unit)
+        courtesy.install(change,read,unit,visible_range=gen>=296,painted=gen>=297)
+    if gen>=297:
+        from . import pier_client
+        pier_client.install(change,read,unit,gen)
+    if gen>=299:
+        from . import incoming,service_walk
+        incoming.install(change,read,unit)
+        service_walk.install(change,read,unit)
+    if gen>=300:
+        from . import pier_link
+        pier_link.install(change,read,unit)

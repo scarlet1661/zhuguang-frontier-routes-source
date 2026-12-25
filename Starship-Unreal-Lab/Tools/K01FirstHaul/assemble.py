@@ -150,6 +150,9 @@ def assemble(version,twin,check,*,selection_only=False):
         name='WayfarerGameRuntime.cpp'
         write(name,patch(read(name),'    if(IsReady())return true;\n    WFEntry::Show();',
             '    if(IsReady())return true;\n    if(!StartupError.IsEmpty())return false;\n    WFEntry::Show();'))
+    if iteration(version)>=183:
+        from frontier.install import apply as frontier_changes
+        frontier_changes(read,write,patch,iteration(version))
     playing={k:digest(p) for k,p in src.items()}
     if version in study:
         base=load(OUT/(study[version]+'-fixture/inputs.json'))
@@ -164,19 +167,176 @@ def assemble(version,twin,check,*,selection_only=False):
             sound=read('WayfarerGameRuntime.cpp')
             sound=patch(sound,'namespace WFInteriorSound {','namespace FirstHaulObserver {int32 Events[13]={};}\nnamespace WFInteriorSound {')
             sound=patch(sound,'Mixer->push(X,One);','Mixer->push(X,One);if(X.Power>0)for(int32 b=0;b<13;b++)if(One&(1u<<b))FirstHaulObserver::Events[b]++;')
+            if iteration(version)>=233:
+                # Snapshot each recorded market quote on the synchronous fixture
+                # thread only. The live pilot and their board stay untouched.
+                sound=patch(sound,'Map QuayBoard(){','Map QuayReplayQuote;\nMap QuayBoard(){\n    if(QuayReplayQuote)return QuayReplayQuote;')
+            if iteration(version)>=290:
+                witness=unit('frontier/traffic_witness.inl')
+                if iteration(version)>=291:
+                    witness=patch(witness,'    return R;', '    Set(R,"lampStatus",LampState291());\n    return R;')
+                if iteration(version)>=297:
+                    anchor='#include "WayfarerWorld.h"'
+                    sound=patch(sound,anchor,anchor+'\nextern bool WFSisterBerth66(AWayfarerWorld&,const TCHAR*,int32,FTransform&,float*);')
+                    witness=patch(witness,'    return R;',unit('frontier/pier_witness.inl')+'\n    return R;')
+                    if iteration(version)>=300:
+                        witness=patch(witness,'    return R;', '''    if(Link&&Owner.IsValid()&&Owner->Stations){
+        auto& Dock300=*Owner->Stations;
+        Set(R,"heads",WFPierSignals67(Dock300));
+        Set(R,"lens1",WFReadPier300(Dock300,0));
+        Set(R,"lens2",WFReadPier300(Dock300,1));
+        Set(R,"lens3",WFReadPier300(Dock300,2));
+    }
+    return R;''')
+                    if iteration(version)>=298:
+                        witness=patch(witness,'    return R;', '''    if(Owner.IsValid()&&Owner->Stations){
+        if(const auto* Edge=Owner->Stations->Resolve(TEXT("world/haven/Edge298"))){
+            Set(R,"galleryY",Edge->GetRelativeLocation().Y*.01);
+            Set(R,"edgeParts",Edge->GetNumChildrenComponents());
+        }
+        if(const auto* Floor=Owner->Stations->Resolve(TEXT("world/haven/FreightHangar")))
+            Set(R,"apronY",Floor->GetRelativeLocation().Y*.01);
+    }
+    return R;''')
+                sound=patch(sound,'static void ClearPeers(){',witness+'\nstatic void ClearPeers(){')
             write('WayfarerGameRuntime.cpp',sound)
         hud=read('WayfarerClientHUD.cpp')
         recorder=unit('stage_recorder.inl')
+        if iteration(version)>=240:
+            # The observer reports pending PSO work on its own last frame
+            # and before it releases callbacks. No wait, no change to priority.
+            recorder='#include "PipelineStateCache.h"\n'+recorder
+            recorder=patch(recorder,'    Publish(32,3);',
+                '    Publish(92,1u+PipelineStateCache::NumActivePrecacheRequests());Publish(32,3);')
+            recorder=patch(recorder,'    auto Id=++FrameSeq;',
+                '    auto Id=++FrameSeq;Publish(88,1u+PipelineStateCache::NumActivePrecacheRequests());')
+        if iteration(version)>=289:
+            # Reserved observer header. A profile's Engine.ini is only an intention,
+            # so record the effective shader warm-up mode once on the game thread.
+            recorder='#include "HAL/IConsoleManager.h"\n'+recorder
+            recorder=patch(recorder,'    Publish(32,1);',
+                '    if(const auto* V=IConsoleManager::Get().FindConsoleVariable(TEXT("r.PSOPrecache.Mode")))'
+                '{Publish(96,1u+V->GetInt());}\n    Publish(32,1);')
+        if iteration(version)>=183:
+            if iteration(version)>=233:
+                recorder=unit('frontier/yard_witness.inl')+'\n'+recorder
+            recorder='#include "WayfarerSaveStore.h"\n'+unit('frontier/observation.inl')+'\n'+recorder
+            if iteration(version)>=204:
+                end='    Set(r,"made",record().Made);Set(r,"ok",bool(FWayfarerSaveStore::Decode(encode())));'
+                recorder=patch(recorder,end,unit('frontier/relay_evidence.inl')+'\n'+end)
+        if iteration(version)>=179:
+            recorder='#include "RenderTimer.h"\n'+recorder
+            key='    LastTick=Now; Publish(At+24,Id);Publish(64,Id);'
+            recorder=patch(recorder,key,'''    // Observation twin only. Use the spare last word of each clock slot.
+    // Prior completed counters, 2 ms bins through 508 ms, 255 = saturated.
+    auto bin=[](uint32 Cycles)->uint32{
+        return uint32(FMath::Clamp(int(FPlatformTime::ToMilliseconds(Cycles)*.5f+.5f),0,255));
+    };
+    Publish(At+28,bin(GGameThreadTime)|(bin(GGameThreadWaitTime)<<8)
+         |(bin(GRenderThreadTime)<<16)|(bin(GRHIThreadTime)<<24));
+'''+key)
         video_slots=48 if iteration(version)>=122 else 9
         if video_slots!=9:recorder=patch(recorder,'int32 VFrames=9,',f'int32 VFrames={video_slots},')
         hud=patch(hud,'using namespace WFData;\nnamespace\n{',recorder+'\nusing namespace WFData;\nnamespace\n{')
         hud=patch(hud,'    virtual void Tick(const FGeometry& Geometry,double Time,float Delta) override{'.strip(),
                   unit('stage_input.inl')+'\n    virtual void Tick(const FGeometry& Geometry,double Time,float Delta) override{')
         hud=patch(hud,'SCompoundWidget::Tick(Geometry,Time,Delta);AdvanceDeparture();','SCompoundWidget::Tick(Geometry,Time,Delta);AdvanceDeparture();ObserveHaul(Delta);')
+        if iteration(version)>=183:
+            key='    if(Op==TEXT("state"))Packet->SetObjectField(TEXT("data"),St);'
+            hud=patch(hud,key,key+'\n    if(Op==TEXT("state")&&Arg==TEXT("frontier"))Packet->SetObjectField(TEXT("frontier"),FrontierCases::ProveDistrict());')
+        if iteration(version)>=190:
+            hud=patch(hud,'#include "WayfarerSaveStore.h"','#include "WayfarerSaveStore.h"\n#include "WayfarerEngineerPawn.h"')
+            hud=patch(hud,key,key+'\n'+unit('frontier/watch_witness.inl'))
+        if iteration(version)>=254:
+            proof=unit('frontier/ship_witness.inl')
+            if iteration(version)>=255:
+                line='        Section->SetArrayField(TEXT("bounds"),Rows);'
+                proof=patch(proof,line,unit('frontier/section_witness.inl')+'\n'+line)
+                if iteration(version)>=258:
+                    proof=patch(proof,line,unit('frontier/exposure_witness.inl')+'\n'+line)
+                if iteration(version)>=260:
+                    proof=patch(proof,'||sm->GetComponentLocation().Z<3000.','')
+                    proof=patch(proof,'sm->IsRenderStateCreated(),sm->GetName()', 'sm->IsRenderStateCreated(),sm->GetSceneProxy()!=nullptr,sm->GetName()')
+                    proof=patch(proof,'            Inspect(TEXT("rackCapture")','''            Section->SetNumberField(TEXT("samplesPending"),Mdl.StockQueued);
+            Section->SetNumberField(TEXT("pads"),Mdl.Touched.Num());
+            Inspect(TEXT("rackCapture")''')
+                if iteration(version)>=261:
+                    proof=patch(proof,'sm->GetSceneProxy()!=nullptr,sm->GetName()', '''sm->GetSceneProxy()!=nullptr,sm->GetName(),
+                        sm->GetStaticMesh()->GetRenderData()!=nullptr,
+                        sm->GetStaticMesh()->GetRenderData()&&sm->GetStaticMesh()->GetRenderData()->IsInitialized()''')
+                    proof=patch(proof,'            Section->SetNumberField(TEXT("pads")','''            Section->SetArrayField(TEXT("eyeCm"),Vector3(Mdl.Plan.Eye->GetComponentLocation()-Mdl.Aim));
+            Section->SetNumberField(TEXT("pads")''')
+            if iteration(version)>=262:
+                hud=patch(hud,'#include "Framework/Application/SlateApplication.h"', '#include "Framework/Application/SlateApplication.h"\n#include "Framework/Application/SlateUser.h"\n#include "Widgets/SWindow.h"\n#include "Input/HittestGrid.h"')
+                hud=patch(hud,'FString FirstHaulAck;', 'TSharedPtr<FSlateVirtualUserHandle> MiniUser;\nFVector2D MiniLast=FVector2D::ZeroVector;\nFString FirstHaulAck;')
+                hud=patch(hud,'TSharedPtr<FSlateVirtualUserHandle> MiniUser;', 'FDelegateHandle DeferredPointer; TFunction<void()> DeferredPadPress;\nTSharedPtr<FSlateVirtualUserHandle> MiniUser;')
+                hud=patch(hud,'    O::State(Packet);',unit('frontier/pointer_witness.inl')+'\n    O::State(Packet);')
+            hud=patch(hud,key,key+'\n'+proof)
+        if iteration(version)>=233:
+            hud=patch(hud,key,key+'\n    if(Op==TEXT("state")&&Arg==TEXT("commission"))Packet->SetObjectField(TEXT("earned"),FrontierCases::EarnShip(In,G.Session));')
+        if iteration(version)>=227:
+            hud=patch(hud,'#include "WayfarerEngineerPawn.h"',
+                      '#include "WayfarerEngineerPawn.h"\n#include "Components/StaticMeshComponent.h"\n#include "Engine/StaticMesh.h"\nnamespace WFLane { AActor* VisiblePeer(); }')
+            sample=unit('frontier/hull_witness.inl')
+            if iteration(version)>=230:
+                decl='                auto box=part->Bounds.GetBox();'
+                sample=patch(sample,decl,decl+'''
+                const auto id=part->GetName();
+                if(id.StartsWith(TEXT("BayGear"))&&id.EndsWith(TEXT("Shoe"))){
+                    sample->SetNumberField(id,box.Min.Z);
+                }''')
+            if iteration(version)>=231:
+                sample=patch(sample,'            int count=0,blocking=0;', '''            int count=0,blocking=0;
+            int stairs=0,links=0;
+            TInlineComponentArray<UPrimitiveComponent*> draw(other);
+            int obstruct=0;
+            for(auto* primitive:draw)if(primitive&&primitive->GetCollisionEnabled()!=ECollisionEnabled::NoCollision)++obstruct;
+            Set(sample,"contact",obstruct);''')
+                sample=patch(sample,'                ++count;', '''                ++count;
+                const auto meshName=part->GetStaticMesh()->GetPathName();
+                if(meshName.Contains(TEXT("/FirstHaulAccess/")))++stairs;
+                if(meshName.Contains(TEXT("/K01ForeGear915/"))||meshName.Contains(TEXT("/K01ForeFoot908/")))++links;''')
+                sample=patch(sample,'            Set(sample,"foot",base);','''            Set(sample,"foot",base);
+            Set(sample,"stairs",stairs);
+            Set(sample,"legParts",links);''')
+            if iteration(version)>=232:
+                item='                if(meshName.Contains(TEXT("/FirstHaulAccess/")))++stairs;'
+                sample=patch(sample,item,item+'''
+                const auto asset=part->GetStaticMesh()->GetName();
+                if(meshName.Contains(TEXT("/FirstHaulDoorway/"))||asset.StartsWith(TEXT("SM_Kestrel"))||
+                   asset.StartsWith(TEXT("SM_NativeFold8"))||asset.StartsWith(TEXT("SM_Airlock_"))){
+                    sample->SetNumberField(asset,sample->HasField(asset)?sample->GetNumberField(asset)+1.:1.);
+                }''')
+            if iteration(version)>=235:
+                sample+='\n'+unit('frontier/cart_witness.inl')
+            if iteration(version)>=238:
+                sample=patch(sample,'Set(observed,"truck",model.RoverVisible);',
+                    '''Set(observed,"truck",model.RoverVisible);
+                Set(observed,"busy",model.Busy());
+                Set(observed,"onPad",model.OnReturnPad());
+                Set(observed,"open",double(model.EntryOpening));
+                Set(observed,"carrier",model.CarrierVisible);''')
+            hud=patch(hud,key,key+'\n'+sample)
+        if iteration(version)>=205:
+            hud=patch(hud,key,key+'\n    if(Op==TEXT("state")&&Arg==TEXT("quay")){if(auto desk=WFLane::QuayBoard()) Packet->SetObjectField(TEXT("quay"),desk);}')
+        if iteration(version)>=290:
+            hud=patch(hud,'    WFData::Map QuayBoard();','    WFData::Map QuayBoard();\n    WFData::Map VisibleTraffic290();')
+            hud=patch(hud,key,key+'\n    if(Op==TEXT("state")&&Arg==TEXT("quay")) Packet->SetObjectField(TEXT("visiting"),WFLane::VisibleTraffic290());'
+                     '\n    if(const auto* V=IConsoleManager::Get().FindConsoleVariable(TEXT("r.PSOPrecache.GlobalShaders"))) Packet->SetNumberField(TEXT("preloadCompute"),V->GetInt());')
+        if iteration(version)>=279:
+            hud=patch(hud,'    WFData::Map QuayBoard();','    WFData::Map QuayBoard();\n    WFData::Map ReadYard279();')
+            hud=patch(hud,key,key+'\n    if(Op==TEXT("state")&&Arg==TEXT("site")) Packet->SetObjectField(TEXT("site"),WFLane::ReadYard279());')
+        if iteration(version)>=285:
+            hud=patch(hud,'    WFData::Map ReadYard279();','    WFData::Map ReadYard279();\n    WFData::Map ReadMill285();')
+            hud=patch(hud,key,key+'\n    if(Op==TEXT("state")&&Arg==TEXT("mill")) Packet->SetObjectField(TEXT("mill"),WFLane::ReadMill285());')
         hud=patch(hud,'void AWayfarerClientHUD::EndPlay(const EEndPlayReason::Type Reason){','void AWayfarerClientHUD::EndPlay(const EEndPlayReason::Type Reason){FirstHaulObserver::Close();')
         if iteration(version)>=172:
             failure='auto Message=Runtime?Runtime->StartupError:TEXT("运行关卡缺少游戏管理器。");'
             hud=patch(hud,failure,failure+'if(FirstHaulObserver::Buffer)FirstHaulObserver::State(WFData::Make({{"id",0},{"startupFailure",Message}}));')
+        if iteration(version)>=180:
+            key='{"cartVisible",Cargo.RoverVisible}'
+            hud=patch(hud,key,key+''',{"storeSeat",Cargo.OnReturnPad()},{"stopView",Cargo.ShowingStop()},
+        {"truckInShip",Vector3(Runtime->Cargo?Runtime->Cargo->RoverPoseInShip().GetLocation():FVector::ZeroVector)}''')
         if version=='skymap41' or player_changes.uses_lcd(version):
             hud=patch(hud,'{"monitor",ImageReady}', '{"opening",WFEntry::Arrival()},{"monitor",ImageReady}')
         if iteration(version)>=143:
@@ -191,6 +351,20 @@ def assemble(version,twin,check,*,selection_only=False):
             import option_study
             hud=option_study.camera(hud,unit,patch)
             if iteration(version)>=166:hud=option_study.vessel_photos(hud,unit,patch)
+            if iteration(version)>=230:
+                hook='        else if(Op==TEXT("exit")){'
+                camera=unit('frontier/apron_camera.inl')
+                if iteration(version)>=235:
+                    camera=patch(camera,'FVector(0.,0.,-36.)','Arg==TEXT("cart")?FVector(0.,785.,-58.):FVector(0.,0.,-36.)')
+                    camera=patch(camera,'Arg==TEXT("side")?FVector(', 'Arg==TEXT("cart")?FVector(-1100.,1970.,145.):Arg==TEXT("side")?FVector(')
+                    camera=patch(camera,'Arg==TEXT("side")?70.f:62.f','Arg==TEXT("cart")?71.f:Arg==TEXT("side")?70.f:62.f')
+                    if iteration(version)>=237:
+                        # C03's ramp is on the port side, opposite K01's platform.
+                        camera=patch(camera,'Arg==TEXT("cart")?FVector(0.,785.,-58.)',
+                            'Arg==TEXT("ramp")?FVector(-785.,-830.,-112.):Arg==TEXT("cart")?FVector(0.,785.,-58.)')
+                        camera=patch(camera,'Arg==TEXT("cart")?FVector(-1100.,1970.,145.)',
+                            'Arg==TEXT("ramp")?FVector(-232.,-2210.,155.):Arg==TEXT("cart")?FVector(-1100.,1970.,145.)')
+                hud=patch(hud,hook,camera+'\n'+hook)
         if version=='survey62':
             hud=patch(hud,'#include "WayfarerCharacter.h"','#include "WayfarerCharacter.h"\n#include "EngineUtils.h"')
             hook='    if(Op==TEXT("state"))Packet->SetObjectField(TEXT("data"),St);'
@@ -201,6 +375,8 @@ def assemble(version,twin,check,*,selection_only=False):
             hud=patch(hud,'{"monitor",ImageReady}', '{"pilotBuffer",G.Session.StagedSeconds()},{"monitor",ImageReady}')
         if iteration(version)>=177:
             hud=patch(hud,'{"monitor",ImageReady}', '{"cropCpu",WFEntry::CultivationCpuMs},{"cropWait",WFEntry::CultivationWaitMs},{"cropMount",WFEntry::CultivationMountMs},{"cropTris",WFEntry::CultivationTriangles},{"monitor",ImageReady}')
+        if iteration(version)>=178:
+            hud=patch(hud,'{"monitor",ImageReady}', '{"cropRequests",WFEntry::CropRequests},{"cropPages",WFEntry::CropPages},{"cropUploaded",WFEntry::CropUploaded},{"cropFault",WFEntry::CropFault},{"cropPeak",WFEntry::CropPeakMs},{"monitor",ImageReady}')
         if version in ('witness48','tray49') or (version!='original' and player_changes.yard_stage(version)):
             hud=patch(hud,'    if(Op==TEXT("state"))Packet->SetObjectField(TEXT("data"),St);','''    if(Op==TEXT("state")){
         Packet->SetObjectField(TEXT("data"),St);
@@ -231,6 +407,15 @@ def assemble(version,twin,check,*,selection_only=False):
             if version in ('meter122','meter123'):hud=switch_cost.admission(read,write,hud,patch)
         if version in ('thread38','sample43','crossing116','crossing117','meter122','meter123','crossing132','crossing133','crossing134','crossing135')+TIMINGS:
             hud=frame_measurements(hud)
+        if iteration(version)>=291:
+            hud=patch(hud,'EKeys::V,EKeys::Home,EKeys::Escape,','EKeys::V,EKeys::H,EKeys::Home,EKeys::Escape,')
+        if iteration(version)>=292:
+            from frontier import lamp_life
+            sound,hud=lamp_life.observer(sound,hud,patch)
+            if iteration(version)>=294:
+                from frontier import approach_probe
+                sound,hud=approach_probe.observer(sound,hud,patch)
+            write('WayfarerGameRuntime.cpp',sound)
         write('WayfarerClientHUD.cpp',hud)
     selected={k:digest(p) for k,p in src.items()}
     assert {k.rsplit('/',1)[1] for k in selected if selected[k]!=playing[k]}==({'WayfarerClientHUD.cpp','WayfarerRuntime.cpp'}|({'WayfarerGameRuntime.cpp'} if version!='original' else set()) if twin else set())
