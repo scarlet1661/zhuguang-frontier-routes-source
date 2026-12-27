@@ -607,3 +607,74 @@ void FWayfarerSession::WorkQuay(double Step){
     if gen>=305:
         from . import dock305
         dock305.install(change)
+    if gen>=306:
+        from . import addresses306
+        addresses306.install(change,read,unit)
+    if gen>=307:
+        # Only use the FBX reader's built-in corner stream for pressings
+        # absent from the cooked CPU set. Use the normal section cutter.
+        from .case_clip307 import stream
+        src=unit('case_section307.inl').replace('__PRESS_ORIGINALS__',stream())
+        header='static bool Carve(UStaticMeshComponent* src,const FBoxCut& cut,const FTransform& pose,'
+        change('ClientHUD.cpp',
+               ('#include "StaticMeshResources.h"\nnamespace WFLiftOff {',
+                '#include "StaticMeshResources.h"\n#include "Misc/Base64.h"\n#include "Misc/Compression.h"\nnamespace WFLiftOff {'),
+               (header,src+'\n'+header),
+               ('    if(!shape||!shape->bAllowCPUAccess||!shape->GetRenderData()||',
+                '    if(shape&&!shape->bAllowCPUAccess)return Pressing307(src,cut,pose,target);\n'
+                '    if(!shape||!shape->GetRenderData()||'),
+               ('!v.PositionVertexBuffer.GetAllowCPUAccess())return false;\n    const auto indices=lod.IndexBuffer.GetArrayView();',
+                '!v.PositionVertexBuffer.GetAllowCPUAccess())return Pressing307(src,cut,pose,target);\n    const auto indices=lod.IndexBuffer.GetArrayView();'))
+    if gen>=308:
+        rack=read('WayfarerCargo.cpp')
+        begin=rack.index('        auto Entry=V->AsObject();auto Kind=S(Entry,"kind");',rack.index('TArray<FString> TradeCells('))
+        end=rack.index('        for(int32 J=Count;J<Slots.Num();J++)',begin)
+        effect=rack[begin:end]
+        if effect.count('IndexOfByKey')!=1 or effect.count('assay_work')!=1 or len(effect)>800:
+            raise ValueError('trade receipt format changed')
+        change('Cargo.cpp',(effect,'        '+unit('stock_flow308.inl')))
+    if gen>=309:
+        # Keep the old case/pallet serialization, contract packing and other rigs.
+        change('Cargo.cpp',
+            ('    for(int32 J=0;J<Packed.Num();){auto Item=Packed[J];',
+             unit('skid309.inl')+'    for(int32 J=0;J<Packed.Num();){auto Item=Packed[J];'),
+            ('Row=SingleLayer?J/2:J/4;FWayfarerCase Case;',
+             'Row=SingleLayer?J/2:J/4;\n'
+             '        if(Skid.Num()){const int32 Place=Skid[J];Col=Place%2;Level=Place/4;Row=(Place/2)%2;}\n'
+             '        FWayfarerCase Case;'),
+            ('for(auto Cell:Full.Contents)if(Cell->Values.Num())',unit('manifest309.inl')+'        for(auto Cell:Full.Contents)if(Cell->Values.Num())'))
+    if gen>=310:
+        # A full hold opens on the physical inventory, without a sell request.
+        change('Workbench298.inl',
+            ('const bool trial=!busy&&!good.IsEmpty()&&requested>0&&',
+             'const bool trial=!busy&&!good.IsEmpty()&&requested>0&&(!selling||TradePanel.Quote)&&'))
+        # Keep the first case outboard; the second can reach the same row
+        # from the aisle without crossing the existing case.
+        change('Cargo.cpp',
+            ('Col=Place%2;Level=Place/4;Row=(Place/2)%2;',
+             'Col=(Place%2)^((Index==1||Index==4)?1:0);Level=Place/4;Row=(Place/2)%2;'),
+            ('if(!Outbound&&FVector3f::Distance(NextAt,Homes[Job.Slot])<1.3f&&BayVisible[Job.Slot])',
+             'if(CustomRig&&!Outbound&&FVector3f::Distance(NextAt,Homes[Job.Slot])<1.3f&&BayVisible[Job.Slot])'),
+            ('ReturnClock=0;BayVisible[Job.Slot]=false;CarrierVisible=true;',
+             'ReturnClock=0;if(!CustomRig&&Job.After.Units>0)SetBay(Job.Slot,Job.After);'
+             'else BayVisible[Job.Slot]=false;CarrierVisible=true;'))
+        # Cache identity includes physical seat as well as each good.
+        change('CargoPresentation.cpp',
+            ('C.ContentName+FString::FromInt(C.Units);return R;',
+             'C.ContentName+FString::FromInt(C.Units)+TEXT("@")+C.Position.ToString();return R;'),
+            ('auto Root=Node(RootComponent);float High=.18f;',
+             'auto Root=Node(RootComponent);auto Slide310=Root;\n'
+             '    if(Ship&&!Model.UsesCustomRig()){Slide310=Node(Root);Slide310->ComponentTags.Add(TEXT("PalletSlide310"));}\n'
+             '    float High=.18f;'),
+            ('AddMesh(D,Root,FTransform(Vector(A(D,"origin"))));',
+             'AddMesh(D,Slide310,FTransform(Vector(A(D,"origin"))));'),
+            ('Box->SetupAttachment(Root);Box->SetBoxExtent(FVector(55,60,',
+             'Box->SetupAttachment(Slide310);Box->SetBoxExtent(FVector(55,60,'),
+            ('AddMesh(D,Root,FTransform(FQuat::Identity,(Min+Max)*.5-Scale*',
+             'AddMesh(D,FCString::Strcmp(Id,TEXT("cpart_00002"))==0?Slide310:Root,FTransform(FQuat::Identity,(Min+Max)*.5-Scale*'),
+            ('AddMesh(Rim,Root,Seat(Rim,FVector(Side>0?',
+             'AddMesh(Rim,Slide310,Seat(Rim,FVector(Side>0?'),
+            ('AddMesh(Rim,Root,Seat(Rim,FVector(-RailX,',
+             'AddMesh(Rim,Slide310,Seat(Rim,FVector(-RailX,'),
+            ('Active(Carrier,Model.CarrierVisible);}else if(!(Standard',
+             'Active(Carrier,Model.CarrierVisible);\n        '+unit('slide310.inl')+'    }else if(!(Standard'))

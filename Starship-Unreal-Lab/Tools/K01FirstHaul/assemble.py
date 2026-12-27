@@ -278,6 +278,11 @@ def assemble(version,twin,check,*,selection_only=False):
                 hud=patch(hud,'FString FirstHaulAck;', 'TSharedPtr<FSlateVirtualUserHandle> MiniUser;\nFVector2D MiniLast=FVector2D::ZeroVector;\nFString FirstHaulAck;')
                 hud=patch(hud,'TSharedPtr<FSlateVirtualUserHandle> MiniUser;', 'FDelegateHandle DeferredPointer; TFunction<void()> DeferredPadPress;\nTSharedPtr<FSlateVirtualUserHandle> MiniUser;')
                 hud=patch(hud,'    O::State(Packet);',unit('frontier/pointer_witness.inl')+'\n    O::State(Packet);')
+            if iteration(version)>=306:
+                anchor='        Section->SetArrayField(TEXT("bounds"),Rows);'
+                proof=patch(proof,anchor,unit('frontier/bay_witness306.inl')+'\n'+anchor)
+                if iteration(version)>=307:
+                    proof=patch(proof,anchor,unit('frontier/bay_gate307.inl')+'\n'+anchor)
             hud=patch(hud,key,key+'\n'+proof)
         if iteration(version)>=233:
             hud=patch(hud,key,key+'\n    if(Op==TEXT("state")&&Arg==TEXT("commission"))Packet->SetObjectField(TEXT("earned"),FrontierCases::EarnShip(In,G.Session));')

@@ -50,6 +50,19 @@ HUD305={
     'WayfarerRuntime/Private/WayfarerNavigation580.inl':'97c219ede4aed0c8f118841d0d8d868dccb1da60f039a36be1aa2c6a20520127',
     'WayfarerRuntime/Private/WayfarerWorkbench298.inl':'78edc0850448c00526f412ab94b6efb6f54a7201dcb3de8927c3c3e48dfcfbb9'}
 DELTA['crossing305']={**DELTA['crossing304'],**HUD305}
+DELTA['crossing306']={**DELTA['crossing305'],
+    'WayfarerRuntime/Private/WayfarerClientHUD.cpp':'59655244305920def67c9e2d815fa14d43486d85fd3641f73b4883d8cace3868',
+    'WayfarerRuntime/Private/WayfarerWorkbench298.inl':'e48fdefae1b31d0122d259edb3b0fd83e6c0e94e689a9f84499b90d39aa7ece8'}
+DELTA['crossing307']={**DELTA['crossing306'],
+    'WayfarerRuntime/Private/WayfarerClientHUD.cpp':'f2d4a31bb0b2b96bc009517096a064ca13132c43c92dc2243d85b02d8cf4cfe7'}
+DELTA['crossing308']={**DELTA['crossing307'],
+    'WayfarerRuntime/Private/WayfarerCargo.cpp':'d66456e3d80ca3ebf1b7c75c4fb15ae01f0f9aefffe0d04a2e5e105d560fd23e'}
+DELTA['crossing309']={**DELTA['crossing308'],
+    'WayfarerRuntime/Private/WayfarerCargo.cpp':'cb8fad6a772afee65ca6e093345f00324ed88bd14f191f07388b0ec12f729bf3'}
+DELTA['crossing310']={**DELTA['crossing309'],
+    'WayfarerRuntime/Private/WayfarerCargo.cpp':'2b4bab6f645c82ffb0fddea128f030237e0c703d1b4aba44174b1d155e27105d',
+    'WayfarerRuntime/Private/WayfarerCargoPresentation.cpp':'96c25b1734e07ce51f8c4fb42361c776e1ee844ce3a2ea0bcf3c3d83a5273c8c',
+    'WayfarerRuntime/Private/WayfarerWorkbench298.inl':'adb2298956613dc28253867f1d228409c43edac02b9ce2ab9fddebedd6b159be'}
 
 def verify_delta(tag, player, ref, build):
     require(tag in DELTA and build['version']==tag and not build['observer'],'unreviewed player')
@@ -62,7 +75,7 @@ def verify_delta(tag, player, ref, build):
         if k in HUD305:
             include='#include "'+Path(k).name+'"'
             host=player/'selection/WayfarerClientHUD.cpp'
-            require(h==HUD305[k] and host.read_text('utf-8-sig').count(include)==1 and
+            require(h in (HUD305[k],DELTA['crossing306'][k],DELTA['crossing310'][k]) and host.read_text('utf-8-sig').count(include)==1 and
                     digest(player/'selection'/Path(k).name)==h and ref['inputs'][k]!=h,k)
             continue
         require(Path(k).parent.as_posix()=='WayfarerRuntime/Private' and k.endswith('.cpp')
