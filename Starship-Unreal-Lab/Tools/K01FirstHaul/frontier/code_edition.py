@@ -44,6 +44,13 @@ DELTA['crossing304']={**DELTA['crossing303'],
     'WayfarerRuntime/Private/WayfarerInteraction.cpp':'50ea6cd6f57c757ca57233455de9b8adb6d3a12f5f22cad3be8be168a602d90b',
     'WayfarerRuntime/Private/WayfarerKestrelHelm.cpp':'4aa76409a418c2873ae4e5d9d578c7b76dfd9a343649a23f245d8fdfcbabe959'}
 
+# Two existing, private, text-only HUD includes. Pin both complete contents
+# and their actual include sites. Older versions remain cpp-only.
+HUD305={
+    'WayfarerRuntime/Private/WayfarerNavigation580.inl':'97c219ede4aed0c8f118841d0d8d868dccb1da60f039a36be1aa2c6a20520127',
+    'WayfarerRuntime/Private/WayfarerWorkbench298.inl':'78edc0850448c00526f412ab94b6efb6f54a7201dcb3de8927c3c3e48dfcfbb9'}
+DELTA['crossing305']={**DELTA['crossing304'],**HUD305}
+
 def verify_delta(tag, player, ref, build):
     require(tag in DELTA and build['version']==tag and not build['observer'],'unreviewed player')
     require(build['inputs']==build['playerInputs'] and build['videoSlots']==0,'non-player build')
@@ -52,6 +59,12 @@ def verify_delta(tag, player, ref, build):
     delta=DELTA[tag]
     require(build['inputs']=={**ref['inputs'],**delta} and set(delta)<=set(ref['inputs']),'unreviewed source delta')
     for k,h in delta.items():
+        if k in HUD305:
+            include='#include "'+Path(k).name+'"'
+            host=player/'selection/WayfarerClientHUD.cpp'
+            require(h==HUD305[k] and host.read_text('utf-8-sig').count(include)==1 and
+                    digest(player/'selection'/Path(k).name)==h and ref['inputs'][k]!=h,k)
+            continue
         require(Path(k).parent.as_posix()=='WayfarerRuntime/Private' and k.endswith('.cpp')
                 and digest(player/'selection'/Path(k).name)==h and ref['inputs'][k]!=h,k)
     return sorted(delta)

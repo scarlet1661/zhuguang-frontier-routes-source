@@ -604,3 +604,6 @@ void FWayfarerSession::WorkQuay(double Step){
     if gen>=304:
         from . import bench304
         bench304.install(change,read,unit)
+    if gen>=305:
+        from . import dock305
+        dock305.install(change)
