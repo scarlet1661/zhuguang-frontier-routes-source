@@ -29,6 +29,15 @@ DELTA={'crossing300':{
 DELTA['crossing301']={**DELTA['crossing300'],
     'WayfarerRuntime/Private/WayfarerGameRuntime.cpp':'d23cffebfa91b82bdf509373e710f915d39ae2ecb0f4351e82d851a4139c23fe'}
 
+# 302 adds per-view input preferences and the title/pause controls.
+DELTA['crossing302']={**DELTA['crossing301'],
+'WayfarerRuntime/Private/WayfarerCharacter.cpp':'9a707fdfc671bbfc023013c0d03a34799218d2c8cde2c2a71c48bbfdf8428f15',
+'WayfarerRuntime/Private/WayfarerClientHUD.cpp':'1e925959f5ad5ac2238fc01342552c2493450cc1270c731ec20d280d2e9b5b6d'}
+
+# 303 only replaces the slider brush and pause-menu height.
+DELTA['crossing303']={**DELTA['crossing302'],
+    'WayfarerRuntime/Private/WayfarerClientHUD.cpp':'82381c99576ac322d118543ff9ddbc1865e7b55e05a348afb1e1330c004684fd'}
+
 def verify_delta(tag, player, ref, build):
     require(tag in DELTA and build['version']==tag and not build['observer'],'unreviewed player')
     require(build['inputs']==build['playerInputs'] and build['videoSlots']==0,'non-player build')
@@ -70,7 +79,18 @@ def verify_baseline():
 def stage(tag):
     if not __debug__:raise RuntimeError('verification must be enabled')
     require(tag in DELTA,'not authorized for a binary-only build')
-    with acceptance_session(),reserve('cook',timeout=600):
+    # This path exclusively hashes an already cooked package and stages files.
+    # Use the existing 4 GiB hard-capped asset worker and the same system
+    # margins/exclusive work lane. Never cook, compile or launch UE in this job.
+    from project59 import ordinary
+    from Workflow.resource_budget import K, limit_texture_tree, NEED
+    from contextlib import ExitStack
+    ordinary()
+    with acceptance_session(),reserve('texture',timeout=600),ExitStack() as scope:
+        require(NEED['texture']==4,'asset job memory budget changed')
+        job=limit_texture_tree()
+        scope.callback(K.CloseHandle,job)
+        ordinary()
         old,ref,root,listing,dep=verify_baseline()
         player=OUT/(tag+'-play')
         build=load(player/'inputs.json')
@@ -92,9 +112,11 @@ def stage(tag):
             with TemporaryDirectory(dir=dst.parent,prefix='patch-') as tmp:
                 single=Path(tmp)/'Windows'; single.mkdir()
                 require(materialize(root,listing,single,binary,build['exe'])==fresh['hashes'],'incorrect assets')
+                ordinary()
                 single.rename(dst)
             store(record,fresh)
         certified(tag,build)
+        print('file stage, 4 GiB job ceiling, unchanged system margins')
         print('verified packaged content',len(listing)-1,old['assets']['files'],'only binary changed',tag,digest(record))
 
 if __name__=='__main__':stage(*sys.argv[1:])

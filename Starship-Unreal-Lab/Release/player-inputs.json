@@ -1,6 +1,6 @@
 {
-  "exe": "427878530cab1d0272d2a6e3276ae20240347315508250bd2e5ca16ea839cc46",
-  "gameSourceHash": "177d3cf4b0dfb19aebc27a01bc7cdeb593255f861f783116240dc7c6e1692f4d",
+  "exe": "717c9b94e49452004410e5d0eaaa1fd2180aaa0d0723263bf5f4409e40e78543",
+  "gameSourceHash": "2d3c08581578e7585879b3e4d64408a02e5e8e287d84272ddf53606968ea4058",
   "inputs": {
     "WayfarerRuntime/Private/HelmInstallAudit.inl": "81728d095bffb0bdb7f8a9bba3503803b47bac6bfe9f5ea5913a67fdfbf44e08",
     "WayfarerRuntime/Private/K01Bridge960.h": "d21480b1f07559c971d82cc444af9e1b4e49ba829793fc07bad273128ba27128",
@@ -44,9 +44,9 @@
     "WayfarerRuntime/Private/WayfarerCargoStraps384Audit.inl": "06bbf781b6d5a617f9b23f93a3d2bcaf171549fc71446f126f5ba00947c6fc31",
     "WayfarerRuntime/Private/WayfarerCatalog.cpp": "9e008c965cd479022ad96e9b7ccce5a50a8c94cffe71101fc2b4c0b4d95d17b8",
     "WayfarerRuntime/Private/WayfarerCavern613Audit.inl": "906a00e857fee6b02afd36c0431d2c0c5a1553e9dcaadd68a2c48273994265f6",
-    "WayfarerRuntime/Private/WayfarerCharacter.cpp": "7bd3a0c71e6637132d1c6944d28b323ddfc712b45fd4d627d3d396bc71015cbb",
+    "WayfarerRuntime/Private/WayfarerCharacter.cpp": "9a707fdfc671bbfc023013c0d03a34799218d2c8cde2c2a71c48bbfdf8428f15",
     "WayfarerRuntime/Private/WayfarerClientAuditCommandlet.cpp": "a4b74f847ab2ca9226c20b59cf91c25437a74b4ca1d6efd78f1f156e06c2a51b",
-    "WayfarerRuntime/Private/WayfarerClientHUD.cpp": "82b787e4b09b5ac443cea3fb25c6f82c7d758bdbc2a0d3ae646168f036cfaaa7",
+    "WayfarerRuntime/Private/WayfarerClientHUD.cpp": "82381c99576ac322d118543ff9ddbc1865e7b55e05a348afb1e1330c004684fd",
     "WayfarerRuntime/Private/WayfarerClosure519Audit.inl": "59823ba99d0978cea683e345bb7b00932481f4e072078d3138d7cec5aad7a47c",
     "WayfarerRuntime/Private/WayfarerCockpit517Audit.inl": "688cb38693bf67c3d48a4c23f1b14fa2f465e478b25cf0dd7406a6bef13834cb",
     "WayfarerRuntime/Private/WayfarerCockpit600.h": "065bdcf9314a555396bef198aff4542fb961374952f9cc175fa80659cff4b2d2",
@@ -491,5 +491,5 @@
     "WayfarerRuntime/Public/WayfarerYard.h": "922d358d539b27b06348d7b5475aeca17efe9d1e627fa0f608a0ab1bba293d7b",
     "WayfarerRuntime/WayfarerRuntime.Build.cs": "554b32b5d6343474c1534f917f650bbc766f6b4013013b14ce47d23cc2199284"
   },
-  "version": "crossing301"
+  "version": "crossing303"
 }

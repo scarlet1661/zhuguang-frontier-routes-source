@@ -592,3 +592,12 @@ void FWayfarerSession::WorkQuay(double Step){
     const int32 Level=Hold301?Kit.Level:Wanted301;'''),
                ('    const bool Near=FBand::Detail(Kit.FineOn,Metres);',
                 '    const bool Near=Fine301||(Hold301&&Kit.FineOn);'))
+
+    if gen>=302:
+        from . import look302
+        look302.install(change,read,unit)
+    if gen>=303:
+        # The stock Slate black track multiplies the supplied colour. Use a
+        # neutral brush so the dark cabin still shows a full, legible range.
+        from . import look302
+        look302.presentation(change)

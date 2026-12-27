@@ -423,6 +423,9 @@ def assemble(version,twin,check,*,selection_only=False):
                 from frontier import approach_probe
                 sound,hud=approach_probe.observer(sound,hud,patch)
             write('WayfarerGameRuntime.cpp',sound)
+        if iteration(version)>=302:
+            from frontier import look302
+            hud=look302.observer(hud,patch)
         write('WayfarerClientHUD.cpp',hud)
     selected={k:digest(p) for k,p in src.items()}
     assert {k.rsplit('/',1)[1] for k in selected if selected[k]!=playing[k]}==({'WayfarerClientHUD.cpp','WayfarerRuntime.cpp'}|({'WayfarerGameRuntime.cpp'} if version!='original' else set()) if twin else set())
