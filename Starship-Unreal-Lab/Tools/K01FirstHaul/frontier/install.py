@@ -771,3 +771,6 @@ void FWayfarerSession::WorkQuay(double Step){
     if gen>=349:
         from . import mill349
         mill349.install(change,read,unit)
+    if gen>=350:
+        from . import foundry350
+        foundry350.install(change,read,unit)
