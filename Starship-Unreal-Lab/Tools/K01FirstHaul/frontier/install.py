@@ -777,3 +777,6 @@ void FWayfarerSession::WorkQuay(double Step){
     if gen>=354:
         from . import shipfit351
         shipfit351.install(change,read,unit)
+    if gen>=355:
+        from . import chill355
+        chill355.install(change,read,unit)
