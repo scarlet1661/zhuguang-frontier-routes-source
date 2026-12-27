@@ -801,3 +801,6 @@ void FWayfarerSession::WorkQuay(double Step){
     if gen>=362:
         from . import limits362
         limits362.install(change,read,unit)
+    if gen>=363:
+        from . import history363
+        history363.install(change,read,unit)

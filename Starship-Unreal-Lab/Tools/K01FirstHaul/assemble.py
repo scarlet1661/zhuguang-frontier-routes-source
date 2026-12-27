@@ -484,6 +484,9 @@ def assemble(version,twin,check,*,selection_only=False):
             anchor='if(Op==TEXT("state")&&Arg==TEXT("look302")){'
             hud=patch(hud,'#include "WayfarerEngineerPawn.h"', '#include "WayfarerEngineerPawn.h"\n#include "WayfarerPackageAudit.h"\n#include "WayfarerColdChain.h"')
             hud=patch(hud,anchor,unit('frontier/pay_witness360.inl')+'\n'+anchor)
+        if version=='crossing363':
+            anchor='if(Op==TEXT("state")&&Arg==TEXT("look302")){'
+            hud=patch(hud,anchor,unit('frontier/history_witness363.inl')+'\n'+anchor)
         write('WayfarerClientHUD.cpp',hud)
     selected={k:digest(p) for k,p in src.items()}
     assert {k.rsplit('/',1)[1] for k in selected if selected[k]!=playing[k]}==({'WayfarerClientHUD.cpp','WayfarerRuntime.cpp'}|({'WayfarerGameRuntime.cpp'} if version!='original' else set()) if twin else set())
