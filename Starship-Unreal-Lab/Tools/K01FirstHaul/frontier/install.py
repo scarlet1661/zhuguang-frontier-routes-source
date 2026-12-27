@@ -738,3 +738,6 @@ void FWayfarerSession::WorkQuay(double Step){
     if gen>=325:
         from . import safes325
         safes325.install(change,read,unit)
+    if gen>=330:
+        from . import keys329
+        keys329.install(change,read,unit)
