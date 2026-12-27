@@ -780,3 +780,15 @@ void FWayfarerSession::WorkQuay(double Step){
     if gen>=355:
         from . import chill355
         chill355.install(change,read,unit)
+    if gen>=356:
+        from . import crew356
+        crew356.install(change,read,unit)
+    if gen>=357:
+        from . import reader357
+        reader357.install(change,read,unit)
+    if gen>=358:
+        from . import bearing358
+        bearing358.install(change,read,unit)
+    if gen>=359:
+        from . import aisle359
+        aisle359.install(change,read,unit)
