@@ -792,3 +792,9 @@ void FWayfarerSession::WorkQuay(double Step){
     if gen>=359:
         from . import aisle359
         aisle359.install(change,read,unit)
+    if gen>=360:
+        from . import pay360
+        pay360.install(change,read,unit)
+    if gen>=361:
+        from . import return361
+        return361.install(change,read,unit)
