@@ -678,3 +678,17 @@ void FWayfarerSession::WorkQuay(double Step){
              'AddMesh(Rim,Slide310,Seat(Rim,FVector(-RailX,'),
             ('Active(Carrier,Model.CarrierVisible);}else if(!(Standard',
              'Active(Carrier,Model.CarrierVisible);\n        '+unit('slide310.inl')+'    }else if(!(Standard'))
+    # Human-study builds. Keep their signed fixtures reproducible without adding them to a delivery.
+    if 311<=gen<=313:
+        from . import berth101
+        if gen>=312:
+            from . import berth_gate312
+            berth101.install(change,read,berth_gate312.tune(unit,patch),paired=True)
+        else:
+            berth101.install(change,read,unit)
+    if gen==313:
+        from . import core_marks313
+        core_marks313.install(change,unit)
+    if gen>=314:
+        from . import fit314
+        fit314.install(change,read,unit)
