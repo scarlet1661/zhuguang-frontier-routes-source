@@ -762,3 +762,6 @@ void FWayfarerSession::WorkQuay(double Step){
     if gen>=346:
         from . import onramp346
         onramp346.install(change,read,unit)
+    if gen>=347:
+        from . import comparable347
+        comparable347.install(change,read,unit)
