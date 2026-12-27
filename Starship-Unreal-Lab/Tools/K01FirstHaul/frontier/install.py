@@ -759,3 +759,6 @@ void FWayfarerSession::WorkQuay(double Step){
     if gen>=345:
         from . import reap345
         reap345.install(change,read,unit)
+    if gen>=346:
+        from . import onramp346
+        onramp346.install(change,read,unit)
