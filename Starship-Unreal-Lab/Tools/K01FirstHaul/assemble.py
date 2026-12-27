@@ -445,6 +445,9 @@ def assemble(version,twin,check,*,selection_only=False):
         if iteration(version)>=333:
             from frontier import slots333
             hud=slots333.observer(hud,patch)
+        if iteration(version)>=334:
+            from frontier import deal334
+            hud=deal334.observer(hud,patch)
         if version=='crossing304':
             from frontier import bench304
             hud=bench304.observer(hud,patch,unit)
