@@ -426,6 +426,9 @@ def assemble(version,twin,check,*,selection_only=False):
         if iteration(version)>=302:
             from frontier import look302
             hud=look302.observer(hud,patch)
+        if version=='crossing304':
+            from frontier import bench304
+            hud=bench304.observer(hud,patch,unit)
         write('WayfarerClientHUD.cpp',hud)
     selected={k:digest(p) for k,p in src.items()}
     assert {k.rsplit('/',1)[1] for k in selected if selected[k]!=playing[k]}==({'WayfarerClientHUD.cpp','WayfarerRuntime.cpp'}|({'WayfarerGameRuntime.cpp'} if version!='original' else set()) if twin else set())

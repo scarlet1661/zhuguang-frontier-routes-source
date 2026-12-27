@@ -38,6 +38,12 @@ DELTA['crossing302']={**DELTA['crossing301'],
 DELTA['crossing303']={**DELTA['crossing302'],
     'WayfarerRuntime/Private/WayfarerClientHUD.cpp':'82381c99576ac322d118543ff9ddbc1865e7b55e05a348afb1e1330c004684fd'}
 
+# 304 adds the S100 workstand, switch interaction and its matching range.
+DELTA['crossing304']={**DELTA['crossing303'],
+    'WayfarerRuntime/Private/WayfarerGameplay.cpp':'a6c3ec3cb3035f3db9cd9ce143ffd22df4c018587dd3ef6fd316295a72ef7ee0',
+    'WayfarerRuntime/Private/WayfarerInteraction.cpp':'50ea6cd6f57c757ca57233455de9b8adb6d3a12f5f22cad3be8be168a602d90b',
+    'WayfarerRuntime/Private/WayfarerKestrelHelm.cpp':'4aa76409a418c2873ae4e5d9d578c7b76dfd9a343649a23f245d8fdfcbabe959'}
+
 def verify_delta(tag, player, ref, build):
     require(tag in DELTA and build['version']==tag and not build['observer'],'unreviewed player')
     require(build['inputs']==build['playerInputs'] and build['videoSlots']==0,'non-player build')

@@ -601,3 +601,6 @@ void FWayfarerSession::WorkQuay(double Step){
         # neutral brush so the dark cabin still shows a full, legible range.
         from . import look302
         look302.presentation(change)
+    if gen>=304:
+        from . import bench304
+        bench304.install(change,read,unit)
