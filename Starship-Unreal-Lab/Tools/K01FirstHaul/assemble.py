@@ -487,6 +487,16 @@ def assemble(version,twin,check,*,selection_only=False):
         if version=='crossing363':
             anchor='if(Op==TEXT("state")&&Arg==TEXT("look302")){'
             hud=patch(hud,anchor,unit('frontier/history_witness363.inl')+'\n'+anchor)
+        if version=='crossing364':
+            anchor='if(Op==TEXT("state")&&Arg==TEXT("look302")){'
+            hud=patch(hud,anchor,unit('frontier/lease_witness364.inl')+'\n'+anchor)
+        if version=='crossing365':
+            anchor='if(Op==TEXT("state")&&Arg==TEXT("look302")){'
+            lease=unit('frontier/lease_witness364.inl')
+            lease=patch(lease,'Arg==TEXT("lease364")','(Arg==TEXT("lease364")||Arg==TEXT("quote365"))')
+            key='const auto pre364=quote364(Ch364::Rent);'
+            lease=patch(lease,key,key+'\n'+unit('frontier/lease_witness365.inl'))
+            hud=patch(hud,anchor,lease+'\n'+anchor)
         write('WayfarerClientHUD.cpp',hud)
     selected={k:digest(p) for k,p in src.items()}
     assert {k.rsplit('/',1)[1] for k in selected if selected[k]!=playing[k]}==({'WayfarerClientHUD.cpp','WayfarerRuntime.cpp'}|({'WayfarerGameRuntime.cpp'} if version!='original' else set()) if twin else set())

@@ -804,3 +804,9 @@ void FWayfarerSession::WorkQuay(double Step){
     if gen>=363:
         from . import history363
         history363.install(change,read,unit)
+    if gen>=364:
+        from . import lease364
+        lease364.install(change,read,unit)
+    if gen>=365:
+        from . import exit365
+        exit365.install(change,read,unit)
