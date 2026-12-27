@@ -774,3 +774,6 @@ void FWayfarerSession::WorkQuay(double Step){
     if gen>=350:
         from . import foundry350
         foundry350.install(change,read,unit)
+    if gen>=354:
+        from . import shipfit351
+        shipfit351.install(change,read,unit)
