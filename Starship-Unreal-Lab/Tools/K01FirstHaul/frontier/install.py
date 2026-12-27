@@ -735,3 +735,6 @@ void FWayfarerSession::WorkQuay(double Step){
     if gen>=324:
         from . import fit324
         fit324.install(change,read,unit)
+    if gen>=325:
+        from . import safes325
+        safes325.install(change,read,unit)
