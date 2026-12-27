@@ -726,3 +726,12 @@ void FWayfarerSession::WorkQuay(double Step){
             ('if((!Pane&&!Prime) || !Runtime.IsValid()',warm+'if((!Pane&&!Prime&&!Cabin321) || !Runtime.IsValid()'),
             ('(Runtime->Game->Paused&&!Prime))return;','(Runtime->Game->Paused&&!Prime&&!Cabin321))return;'),
             ('ImageReady=Pane.IsValid();','if(Cabin321)CabinTried321=true;\n    ImageReady=Pane.IsValid();'))
+    if gen>=322:
+        from . import zones102
+        zones102.install(change,read,unit)
+    if gen>=323:
+        from . import fit323
+        fit323.install(change,read,unit)
+    if gen>=324:
+        from . import fit324
+        fit324.install(change,read,unit)

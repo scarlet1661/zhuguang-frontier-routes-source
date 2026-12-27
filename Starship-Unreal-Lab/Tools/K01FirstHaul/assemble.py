@@ -195,6 +195,14 @@ def assemble(version,twin,check,*,selection_only=False):
         Set(R,"lens3",WFReadPier300(Dock300,2));
     }
     return R;''')
+                    if 311<=iteration(version)<=313:
+                        sound=patch(sound,anchor,anchor+'\nextern int32 WFReadBerth101(AWayfarerWorld&,int32);')
+                        witness=patch(witness,'        Set(R,"heads",WFPierSignals67(Dock300));',
+                            '        Set(R,"heads",WFPierSignals67(Dock300));\n'
+                            '        Set(R,"berthL",WFReadBerth101(Dock300,1));\n'
+                            '        Set(R,"berthR",WFReadBerth101(Dock300,2));\n'
+                            '        Set(R,"stayL",Link->Stay101[0+(0>=Link->Home297?1:0)]);\n'
+                            '        Set(R,"stayR",Link->Stay101[1+(1>=Link->Home297?1:0)]);')
                     if iteration(version)>=298:
                         witness=patch(witness,'    return R;', '''    if(Owner.IsValid()&&Owner->Stations){
         if(const auto* Edge=Owner->Stations->Resolve(TEXT("world/haven/Edge298"))){
@@ -434,6 +442,9 @@ def assemble(version,twin,check,*,selection_only=False):
         if version=='crossing304':
             from frontier import bench304
             hud=bench304.observer(hud,patch,unit)
+        if iteration(version)>=323:
+            from frontier import fit323
+            hud=fit323.observer(hud,patch)
         write('WayfarerClientHUD.cpp',hud)
     selected={k:digest(p) for k,p in src.items()}
     assert {k.rsplit('/',1)[1] for k in selected if selected[k]!=playing[k]}==({'WayfarerClientHUD.cpp','WayfarerRuntime.cpp'}|({'WayfarerGameRuntime.cpp'} if version!='original' else set()) if twin else set())
