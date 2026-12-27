@@ -76,6 +76,21 @@ DELTA['crossing314']={**DELTA['crossing310'],
     'WayfarerRuntime/Private/WayfarerWorkbench298.inl':'9369df9af4f19d1968e7ba93cb22639dc352673506f71070641a0af79af0aa1f'}
 DELTA['crossing315']={**DELTA['crossing314'],
     'WayfarerRuntime/Private/WayfarerWorkbench298.inl':'5f859ddba36d1ff89d481af62f589f4ad2912c91234ff3ebfcfff4d88cb2c355'}
+DELTA['crossing316']={**DELTA['crossing315'],
+    'WayfarerRuntime/Private/WayfarerClientHUD.cpp':'a5714099f5d0bd4db4e604e894c21b241f9bc517d9b76daada87fc60e8d27c5a',
+    'WayfarerRuntime/Private/WayfarerWorkbench298.inl':'da06a8c67f11d537c4f7248be303089b2835dd2c7bcacb80a284047ac2357936'}
+DELTA['crossing317']={**DELTA['crossing316'],
+    'WayfarerRuntime/Private/WayfarerClientHUD.cpp':'0b464c4784d2d7d909bf685cfa1a932b5bfd8a54dfcae1698693057868df040d'}
+DELTA['crossing318']={**DELTA['crossing317'],
+    'WayfarerRuntime/Private/WayfarerClientHUD.cpp':'99397ce9955b5709a32edf00a38f46d70d285c8a2a53ebb3d1bd0509b0a33ac6'}
+DELTA['crossing319']={**DELTA['crossing318'],
+    'WayfarerRuntime/Private/WayfarerClientHUD.cpp':'c81e506cc6a82f999bfad1d7d0676593f648a42a07a54b9c23848419ec6ea51c',
+    'WayfarerRuntime/Private/WayfarerSaveStore.cpp':'d49548d19acc43fb4e183d2a80486edb3cef77b51aaa3baab666fdbce5cee25f'}
+DELTA['crossing320']={**DELTA['crossing318'],
+    'WayfarerRuntime/Private/WayfarerClientHUD.cpp':'69894c3365849f7adcc0dbf075a293d38f93eb91bf0ef11994f3a1faa7102a0a',
+    'WayfarerRuntime/Private/WayfarerGameplay.cpp':'a545af9b0c9ca6ce6de14e09df6184f34316fe92593c3b69a90fa17448313776'}
+DELTA['crossing321']={**DELTA['crossing320'],
+    'WayfarerRuntime/Private/WayfarerClientHUD.cpp':'43ce59343180512a9e99daaa88541358fb36c8fe5a617fffe42d06fd5090f469'}
 
 def verify_delta(tag, player, ref, build):
     require(tag in DELTA and build['version']==tag and not build['observer'],'unreviewed player')
@@ -88,7 +103,7 @@ def verify_delta(tag, player, ref, build):
         if k in HUD305:
             include='#include "'+Path(k).name+'"'
             host=player/'selection/WayfarerClientHUD.cpp'
-            require(h in (HUD305[k],DELTA['crossing306'][k],DELTA['crossing310'][k],DELTA['crossing313'][k],DELTA['crossing314'][k],DELTA['crossing315'][k]) and host.read_text('utf-8-sig').count(include)==1 and
+            require(h in (HUD305[k],DELTA['crossing306'][k],DELTA['crossing310'][k],DELTA['crossing313'][k],DELTA['crossing314'][k],DELTA['crossing315'][k],DELTA['crossing316'][k]) and host.read_text('utf-8-sig').count(include)==1 and
                     digest(player/'selection'/Path(k).name)==h and ref['inputs'][k]!=h,k)
             continue
         require(Path(k).parent.as_posix()=='WayfarerRuntime/Private' and k.endswith('.cpp')

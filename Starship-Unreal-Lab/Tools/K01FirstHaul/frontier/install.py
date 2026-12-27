@@ -695,3 +695,34 @@ void FWayfarerSession::WorkQuay(double Step){
     if gen>=315:
         from . import pact315
         pact315.install(change,read,unit)
+    if gen>=316:
+        from . import prep316
+        prep316.install(change,read,unit)
+    if gen>=317:
+        glass=unit('dock_glass317.inl' if gen==317 else 'dock_glass318.inl')
+        draw='    DrawMonitor317(Feed,Cut);' if gen==317 else '    DrawMonitor318(Feed);'
+        includes='#include "Slate/SceneViewport.h"\n#include "RHICommandList.h"\n#include <atomic>'
+        if gen>=318:includes+='\n#include "GameFramework/PlayerController.h"'
+        change('ClientHUD.cpp',('#include "Engine/GameViewportClient.h"','#include "Engine/GameViewportClient.h"\n'+includes),
+            ('TWeakObjectPtr<USceneCaptureComponent2D> BayEye;',glass+'TWeakObjectPtr<USceneCaptureComponent2D> BayEye;'),
+            ('        Feed->bAlwaysPersistRenderingState=true;\n',''),
+            ('    Feed->bCameraCutThisFrame=Cut;\n    Feed->CaptureSceneDeferred();',draw))
+    if gen==319:
+        from . import pair319
+        pair319.install(change,unit)
+    if gen>=320:
+        from . import pair320
+        pair320.install(change,unit)
+    if gen>=321:
+        # The initial offscreen view prepares the quay conveyor. The first
+        # operator page looks the opposite way, inside the hull. Draw that
+        # second angle just once while the title still covers the world.
+        warm="""const bool Cabin321=!Pane&&!CabinTried321&&BayPixels&&Now-LastBayImage>.5&&
+    TitleSurface.IsValid()&&WFEntry::IsCovering()&&Runtime.IsValid()&&Runtime->Game&&
+    !Runtime->Game->Flight.State.Dock.IsEmpty()&&!Runtime->Game->Cargo.Busy()&&FApp::CanEverRender();
+"""
+        change('ClientHUD.cpp',
+            ('double LastBayImage=-1.;','bool CabinTried321=false;\ndouble LastBayImage=-1.;'),
+            ('if((!Pane&&!Prime) || !Runtime.IsValid()',warm+'if((!Pane&&!Prime&&!Cabin321) || !Runtime.IsValid()'),
+            ('(Runtime->Game->Paused&&!Prime))return;','(Runtime->Game->Paused&&!Prime&&!Cabin321))return;'),
+            ('ImageReady=Pane.IsValid();','if(Cabin321)CabinTried321=true;\n    ImageReady=Pane.IsValid();'))
