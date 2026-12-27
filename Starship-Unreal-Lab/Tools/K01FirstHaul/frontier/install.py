@@ -810,3 +810,12 @@ void FWayfarerSession::WorkQuay(double Step){
     if gen>=365:
         from . import exit365
         exit365.install(change,read,unit)
+    if gen>=366:
+        from . import capacity366
+        capacity366.install(change,read,unit)
+    if gen>=367:
+        from . import return367
+        return367.install(change,read,unit)
+    if gen>=368:
+        from . import capital368
+        capital368.install(change,read,unit)

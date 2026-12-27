@@ -497,6 +497,12 @@ def assemble(version,twin,check,*,selection_only=False):
             key='const auto pre364=quote364(Ch364::Rent);'
             lease=patch(lease,key,key+'\n'+unit('frontier/lease_witness365.inl'))
             hud=patch(hud,anchor,lease+'\n'+anchor)
+        if version=='crossing367':
+            anchor='if(Op==TEXT("state")&&Arg==TEXT("look302")){'
+            hud=patch(hud,anchor,unit('frontier/capacity_witness367.inl')+'\n'+anchor)
+        if version=='crossing368':
+            anchor='if(Op==TEXT("state")&&Arg==TEXT("look302")){'
+            hud=patch(hud,anchor,unit('frontier/capacity_witness367.inl')+'\n'+unit('frontier/capital_witness368.inl')+'\n'+anchor)
         write('WayfarerClientHUD.cpp',hud)
     selected={k:digest(p) for k,p in src.items()}
     assert {k.rsplit('/',1)[1] for k in selected if selected[k]!=playing[k]}==({'WayfarerClientHUD.cpp','WayfarerRuntime.cpp'}|({'WayfarerGameRuntime.cpp'} if version!='original' else set()) if twin else set())
