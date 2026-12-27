@@ -768,3 +768,6 @@ void FWayfarerSession::WorkQuay(double Step){
     if gen>=348:
         from . import cut_plan348
         cut_plan348.install(change,read,unit)
+    if gen>=349:
+        from . import mill349
+        mill349.install(change,read,unit)
