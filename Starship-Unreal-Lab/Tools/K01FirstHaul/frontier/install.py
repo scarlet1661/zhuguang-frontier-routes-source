@@ -765,3 +765,6 @@ void FWayfarerSession::WorkQuay(double Step){
     if gen>=347:
         from . import comparable347
         comparable347.install(change,read,unit)
+    if gen>=348:
+        from . import cut_plan348
+        cut_plan348.install(change,read,unit)

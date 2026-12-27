@@ -8,7 +8,7 @@ import uuid
 from onramp_trial346 import BASE, active, has, economy, lot
 from bay_trial306 import board,Dealer,Cockpit,OUT,SLOT,load
 
-def quote_test(tag):
+def quote_test(tag,*,compare_only=False):
     assert __debug__ and re.fullmatch('crossing[0-9]{3,4}',tag)
     key='bid'+tag[8:]+'-'+uuid.uuid4().hex[:6]
     print(key,flush=True)
@@ -56,23 +56,33 @@ def quote_test(tag):
             assert plain['credits']==changed['credits']==sample['credits']
             if k<3:
                 act('卖断资料及采权','posted-'+name)
-        expected=next(b for b in active(plain) if b.startswith('租机自采'))
-        fee=int(re.search(r'(\d+)\s*CR',expected).group(1))
-        hired=act('租机自采','rented',True)
-        assert lot(hired)['cost']==fee and hired['credits']==plain['credits']-fee
-        moved=act('装入货舱','loaded',False,50)
-        assert lot(moved)['units']>0 and moved['busy']
-        pilot.wait(lambda s:not s['busy'],'off forklift',80)
-        pilot.pause(.65)
-        ready=record('ready',True)
-        income=act('本港交售','paid',True)
-        assert income['credits']>ready['credits'] and lot(income)['due']==lot(moved)['units']
-        pilot.wait(lambda s:not s['busy'],'off conveyor',85)
-        pilot.pause(.65)
-        last=record('posted')
-        assert not lot(last)['due'] and income['credits']==last['credits']
+        if compare_only:
+            assert int(tag[8:])>=348 and all('留存金属' in row['words'] for row in readings if row['point'].startswith(('all-','narrow-','reset-')))
+            assert plain['credits']==198 and lot(plain)['phase']==2
+            last=plain
+        else:
+            expected=next(b for b in active(plain) if b.startswith('租机自采'))
+            fee=int(re.search(r'(\d+)\s*CR',expected).group(1))
+            hired=act('租机自采','rented',True)
+            assert lot(hired)['cost']==fee and hired['credits']==plain['credits']-fee
+            moved=act('装入货舱','loaded',False,50)
+            assert lot(moved)['units']>0 and moved['busy']
+            pilot.wait(lambda s:not s['busy'],'off forklift',80)
+            pilot.pause(.65)
+            ready=record('ready',True)
+            income=act('本港交售','paid',True)
+            assert income['credits']>ready['credits'] and lot(income)['due']==lot(moved)['units']
+            pilot.wait(lambda s:not s['busy'],'off conveyor',85)
+            pilot.pause(.65)
+            last=record('posted')
+            assert not lot(last)['due'] and income['credits']==last['credits']
         c.deferred['bids.json']=dict(rows=readings,source=BASE,ledger=economy(last)['ledger'])
     end=load(run.target/'end.json')
     assert end['exit']==0 and end['ack']==end['requested'] and not end['closeTimeout']
     print(key,'ok',flush=True)
-if __name__=='__main__':quote_test(*sys.argv[1:])
+if __name__=='__main__':
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument('tag')
+    parser.add_argument('--compare-only',action='store_true',help='stop on the last sample after comparing both cuts')
+    quote_test(**vars(parser.parse_args()))
