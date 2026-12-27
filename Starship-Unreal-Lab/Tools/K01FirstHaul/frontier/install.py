@@ -798,3 +798,6 @@ void FWayfarerSession::WorkQuay(double Step){
     if gen>=361:
         from . import return361
         return361.install(change,read,unit)
+    if gen>=362:
+        from . import limits362
+        limits362.install(change,read,unit)
