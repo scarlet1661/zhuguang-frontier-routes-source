@@ -74,6 +74,8 @@ DELTA['crossing313']={**DELTA['crossing312'],
 DELTA['crossing314']={**DELTA['crossing310'],
     'WayfarerRuntime/Private/WayfarerClientHUD.cpp':'59d6b76d9fb4516b9401fa7dcf7fdc1c52e374bef318fa0e57bcb3e228264965',
     'WayfarerRuntime/Private/WayfarerWorkbench298.inl':'9369df9af4f19d1968e7ba93cb22639dc352673506f71070641a0af79af0aa1f'}
+DELTA['crossing315']={**DELTA['crossing314'],
+    'WayfarerRuntime/Private/WayfarerWorkbench298.inl':'5f859ddba36d1ff89d481af62f589f4ad2912c91234ff3ebfcfff4d88cb2c355'}
 
 def verify_delta(tag, player, ref, build):
     require(tag in DELTA and build['version']==tag and not build['observer'],'unreviewed player')
@@ -86,7 +88,7 @@ def verify_delta(tag, player, ref, build):
         if k in HUD305:
             include='#include "'+Path(k).name+'"'
             host=player/'selection/WayfarerClientHUD.cpp'
-            require(h in (HUD305[k],DELTA['crossing306'][k],DELTA['crossing310'][k],DELTA['crossing313'][k],DELTA['crossing314'][k]) and host.read_text('utf-8-sig').count(include)==1 and
+            require(h in (HUD305[k],DELTA['crossing306'][k],DELTA['crossing310'][k],DELTA['crossing313'][k],DELTA['crossing314'][k],DELTA['crossing315'][k]) and host.read_text('utf-8-sig').count(include)==1 and
                     digest(player/'selection'/Path(k).name)==h and ref['inputs'][k]!=h,k)
             continue
         require(Path(k).parent.as_posix()=='WayfarerRuntime/Private' and k.endswith('.cpp')

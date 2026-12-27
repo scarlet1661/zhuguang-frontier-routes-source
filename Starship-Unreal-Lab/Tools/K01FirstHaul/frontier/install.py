@@ -692,3 +692,6 @@ void FWayfarerSession::WorkQuay(double Step){
     if gen>=314:
         from . import fit314
         fit314.install(change,read,unit)
+    if gen>=315:
+        from . import pact315
+        pact315.install(change,read,unit)
