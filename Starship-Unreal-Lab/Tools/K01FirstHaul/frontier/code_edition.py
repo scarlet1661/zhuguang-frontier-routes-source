@@ -119,6 +119,12 @@ DELTA['crossing334']={**DELTA['crossing333'],
     'WayfarerRuntime/Private/WayfarerClientHUD.cpp':'c85eb14ce99f766f5f01c12e51447fc758e1e4add1f9e8d7e1f41e6686191299',
     'WayfarerRuntime/Private/WayfarerWorkbench298.inl':'460688ce9f2e78a2662d12260b5b7f2854ba1cc6481244c0096e078768068646'}
 
+DELTA['crossing342']={**DELTA['crossing334'],
+    'WayfarerRuntime/Public/WayfarerCargo.h':'da9c4bfe0de1c338d9c8f7d58d6d30ee504547ee547d6beea7f3951d472b6514',
+    'WayfarerRuntime/Private/WayfarerCargo.cpp':'e487f9f66b2a9c5c66576855889b77f8ddfafcb483e3c96af6d98e1d0aff2202',
+    'WayfarerRuntime/Private/WayfarerInterface225.cpp':'ee10a503402fff884a2d452ad645f534c3a3c5d42e024948172142af59287666',
+    'WayfarerRuntime/Private/WayfarerClientHUD.cpp':'ccad9aec679c06fa88c912cf5ad0b3fe8a8ba64355952a2ece61e2dd986bd259'}
+
 def verify_delta(tag, player, ref, build):
     require(tag in DELTA and build['version']==tag and not build['observer'],'unreviewed player')
     require(build['inputs']==build['playerInputs'] and build['videoSlots']==0,'non-player build')
@@ -127,6 +133,15 @@ def verify_delta(tag, player, ref, build):
     delta=DELTA[tag]
     require(build['inputs']=={**ref['inputs'],**delta} and set(delta)<=set(ref['inputs']),'unreviewed source delta')
     for k,h in delta.items():
+        if k=='WayfarerRuntime/Public/WayfarerCargo.h' and h=='da9c4bfe0de1c338d9c8f7d58d6d30ee504547ee547d6beea7f3951d472b6514':
+            # Only non-reflected, in-memory yield state. Rebuild every native consumer.
+            header=(player/'selection'/Path(k).name).read_bytes()
+            member=b"    enum class EYield342 : uint8 { Clear, Lift, Gate, Fork, Tray, Cart, Belt };\n    EYield342 Halt342=EYield342::Clear;\n    float SweepTime342=0.f;\n"
+            require(header.count(member)==1 and member+b'    bool StoppedByCrew=false;\n' in header
+                and hashlib.sha256(header).hexdigest()==h
+                and hashlib.sha256(header.replace(member,b'')).hexdigest()==ref['inputs'][k]
+                =='46366e05a0e23435090b35970d63af7e941272b891806035fdcc2cedf9b79de8',k)
+            continue
         if k in HUD305:
             include='#include "'+Path(k).name+'"'
             host=player/'selection/WayfarerClientHUD.cpp'

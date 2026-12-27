@@ -747,3 +747,6 @@ void FWayfarerSession::WorkQuay(double Step){
     if gen>=334:
         from . import deal334
         deal334.install(change,read,unit)
+    if gen>=342:
+        from . import yield342
+        yield342.install(change,read,unit)
