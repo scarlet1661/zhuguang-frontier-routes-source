@@ -741,3 +741,6 @@ void FWayfarerSession::WorkQuay(double Step){
     if gen>=330:
         from . import keys329
         keys329.install(change,read,unit)
+    if gen>=333:
+        from . import slots333
+        slots333.install(change,read,unit)
