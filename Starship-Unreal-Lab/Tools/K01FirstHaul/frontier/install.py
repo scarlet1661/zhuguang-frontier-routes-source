@@ -756,3 +756,6 @@ void FWayfarerSession::WorkQuay(double Step){
     if gen>=344:
         from . import claim344
         claim344.install(change,read,unit)
+    if gen>=345:
+        from . import reap345
+        reap345.install(change,read,unit)
