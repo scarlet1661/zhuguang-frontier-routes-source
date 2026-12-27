@@ -125,6 +125,12 @@ DELTA['crossing342']={**DELTA['crossing334'],
     'WayfarerRuntime/Private/WayfarerInterface225.cpp':'ee10a503402fff884a2d452ad645f534c3a3c5d42e024948172142af59287666',
     'WayfarerRuntime/Private/WayfarerClientHUD.cpp':'ccad9aec679c06fa88c912cf5ad0b3fe8a8ba64355952a2ece61e2dd986bd259'}
 
+DELTA['crossing343']={**DELTA['crossing342'],
+    'WayfarerRuntime/Private/WayfarerWorkbench298.inl':'bd52c60fc7dc1c63aa6c62191d49937b8df7387ed1e80f03088576a0493c8a49'}
+
+DELTA['crossing344']={**DELTA['crossing343'],
+    'WayfarerRuntime/Private/WayfarerWorkbench298.inl':'b918f4e16661e9ae5a28bbda4f5d019677d044f6ff38390ba6170e082c867e04'}
+
 def verify_delta(tag, player, ref, build):
     require(tag in DELTA and build['version']==tag and not build['observer'],'unreviewed player')
     require(build['inputs']==build['playerInputs'] and build['videoSlots']==0,'non-player build')
@@ -145,7 +151,7 @@ def verify_delta(tag, player, ref, build):
         if k in HUD305:
             include='#include "'+Path(k).name+'"'
             host=player/'selection/WayfarerClientHUD.cpp'
-            require(h in (HUD305[k],DELTA['crossing306'][k],DELTA['crossing310'][k],DELTA['crossing313'][k],DELTA['crossing314'][k],DELTA['crossing315'][k],DELTA['crossing316'][k],DELTA['crossing330'][k],DELTA['crossing333'][k],DELTA['crossing334'][k]) and host.read_text('utf-8-sig').count(include)==1 and
+            require(h in (HUD305[k],DELTA['crossing306'][k],DELTA['crossing310'][k],DELTA['crossing313'][k],DELTA['crossing314'][k],DELTA['crossing315'][k],DELTA['crossing316'][k],DELTA['crossing330'][k],DELTA['crossing333'][k],DELTA['crossing334'][k],DELTA['crossing343'][k],DELTA['crossing344'][k]) and host.read_text('utf-8-sig').count(include)==1 and
                     digest(player/'selection'/Path(k).name)==h and ref['inputs'][k]!=h,k)
             continue
         require(Path(k).parent.as_posix()=='WayfarerRuntime/Private' and k.endswith('.cpp')

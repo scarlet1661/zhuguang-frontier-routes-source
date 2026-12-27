@@ -750,3 +750,9 @@ void FWayfarerSession::WorkQuay(double Step){
     if gen>=342:
         from . import yield342
         yield342.install(change,read,unit)
+    if gen>=343:
+        from . import release343
+        release343.install(change,read,unit)
+    if gen>=344:
+        from . import claim344
+        claim344.install(change,read,unit)
