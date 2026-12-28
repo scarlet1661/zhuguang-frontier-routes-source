@@ -42,6 +42,10 @@ class HavenExit:
         # originals; a restart with three active finals must never rebuild them.
         if 'pier' not in {r[1] for r in db.execute("PRAGMA table_info(district_haven)")}:
             db.execute("ALTER TABLE district_haven ADD COLUMN pier INTEGER NOT NULL DEFAULT 1 CHECK(pier BETWEEN 1 AND 3)")
+        columns={r[1] for r in db.execute("PRAGMA table_info(district_haven)")}
+        for name,type_hint in (("wave","INTEGER"),("queued_at","REAL"),("passed","INTEGER NOT NULL DEFAULT 0")):
+            if name not in columns:
+                db.execute("ALTER TABLE district_haven ADD COLUMN "+name+" "+type_hint)
         db.execute("""CREATE TABLE IF NOT EXISTS district_address(
             pilot TEXT PRIMARY KEY, pier INTEGER NOT NULL CHECK(pier BETWEEN 1 AND 3))""")
         db.execute("""CREATE UNIQUE INDEX IF NOT EXISTS district_mouth
@@ -103,12 +107,164 @@ class HavenExit:
                 flow[door-1]="in" if phase=="final" else "out"
         return flow
 
+    def stay(self,crews,work):
+        # Appearance only, like flow: one word per door for the berth behind
+        # it. No callsign, hull, goods, head count or place in the queue.
+        now=self.clock()
+        leaving={pilot for pilot,phase,seen in self.db.execute("""SELECT pilot,phase,seen FROM district_haven
+                WHERE phase IN ('queued','granted')""") if now-seen<=(WAIT if phase=="queued" else GRACE)}
+        words=("empty","berth","load","ready")
+        doors=[0]*3
+        for pilot,crew in crews:
+            if docked(crew["pose"]):
+                i=crew.get('pier',1)-1
+                doors[i]=max(doors[i],words.index("ready" if pilot in leaving else work(pilot)))
+        return [words[n] for n in doors]
+
     def filing(self,pilot,leasing):
         rec=self.db.execute("SELECT slot,expires FROM district_home_fix WHERE pilot=?",(pilot,)).fetchone()
         if not rec:return None
         report=dict(slot=rec[0],phase="filed",queue=0)
         if leasing:report["locked"]=rec[1] is None
         return report
+
+    # A lane number is permanent over a short reconnect. Only NEW requests
+    # can join the preceding convoy, never at the expense of a clearance,
+    # the first three, or a ship waiting longer than one assembly window.
+    WINDOW = 24.
+    MAX_PASS = 6
+    DEPTH = 5
+    FRONT = 3
+
+    def _order(self,pier):
+        return self.db.execute("""SELECT line,phase,COALESCE(wave,line),queued_at,passed
+                FROM district_haven WHERE pier=? ORDER BY COALESCE(wave,line),line""",
+                (pier,)).fetchall()
+
+    def _book(self,pier,line,now):
+        rows=self._order(pier)
+        if not rows or rows[-1][0]!=line:raise RuntimeError('unexpected harbour order')
+        stop=len(rows)-1
+        if stop<self.DEPTH:return
+        # All ships of one direction retain their filing order. This only
+        # saves a change of direction behind an existing same-way group.
+        incoming=rows[-1][1]=="holding"
+        cut=stop
+        while cut and (rows[cut-1][1] in ("holding","joining","final"))!=incoming:
+            cut-=1
+        if cut<self.FRONT or cut==stop:return
+        movers=rows[cut:stop]
+        if any(phase not in ("holding","queued") or arrived is None or
+               not 0<=now-arrived<self.WINDOW or passed>=self.MAX_PASS
+               for _,phase,_,arrived,passed in movers):return
+        self.db.execute("UPDATE district_haven SET wave=? WHERE line=?",(rows[cut-1][2],line))
+        self.db.executemany("UPDATE district_haven SET passed=passed+1 WHERE line=?",
+                           [(other,)for other,*_ in movers])
+
+    def _ahead(self,pier,line):
+        return next(i for i,r in enumerate(self._order(pier)) if r[0]==line)
+
+    def _band(self,pier,inbound,traffic,stop=None):
+        """Time to the mouth, at normal speed, from the current manifest.
+        No lease duration is used as a promise; turns, the first long row
+        and the occupied stretch matter. Estimates never grant clearance."""
+        plan=self.db.execute("""SELECT h.line,h.phase,h.session,f.slot,h.queued_at,h.passed FROM district_haven h
+            LEFT JOIN district_home_fix f ON h.pilot=f.pilot
+            WHERE h.pier=? ORDER BY COALESCE(h.wave,h.line),h.line""",(pier,))
+        seconds=changes=0
+        last=None
+        reserve=0
+        length=run=0
+        for line,phase,session,slot,entered,passed in plan:
+            if line==stop:
+                # An open convoy immediately before our group can add up to
+                # MAX_PASS - passed ships before its hard close. Only include
+                # this on the high side while that order can still change.
+                if (run>=self.FRONT and entered is not None
+                        and 0<=self.clock()-entered<self.WINDOW):
+                    reserve=(self.MAX_PASS-passed)*(4 if inbound else 10)
+                break
+            inc=phase in ('final','joining','holding')
+            length+=1
+            if inc!=inbound:run=length
+            if last is not None and inc!=last:
+                seconds+=4 if inc else 2
+                changes+=1
+            if inc:
+                # The following ship has already closed to the 215 m stop.
+                distance=215 if last or phase=="joining" else abs(self.fix(slot or 1)[2])+56
+                speed=25
+            else:
+                distance,speed=SEPARATION,25
+            if phase in ("clearing","final"):
+                lead=next((v['pose'] for v in traffic if v["session"]==session),None)
+                if local(lead):
+                    x,y,z=lead['flight']['pos']
+                    distance=abs(x)+abs(z) if inc else max(0,SEPARATION-abs(z))
+            seconds+=max(2,2*math.ceil(distance/(speed*2)))
+            last=inc
+        if last is None:return {}
+        if last!=inbound:
+            seconds+=4 if inbound else 2
+            changes+=1
+        # One early report in each direction. On the late side allow a
+        # missed update when pulling out, and one per traffic reversal.
+        # The open-convoy tail is accounted separately on this side only.
+        early=4+seconds*.05
+        late=early+4+changes*2
+        return dict(waitLow=int(max(0,seconds-early)//5)*5,
+                    waitHigh=min(86400,5*math.ceil((seconds+late+reserve)/5)))
+
+    def meter(self,pilot,owner,pose,body,traffic,updates):
+        """A manual choice before pin, never a sideways warp at the threshold.
+        Same transaction as the pose. Caller publishes the address on commit."""
+        if not pose:return
+        here=owner['pier']
+        f=pose['flight']
+        updates["homePier"]=here
+        now=self.clock()
+        for word in ("havenExit","havenReturn"):
+            r=updates.get(word)
+            if r and r.get("phase") in ("holding","queued") and r["queue"]:
+                number=self.db.execute("SELECT line FROM district_haven WHERE pilot=?",(pilot,)).fetchone()
+                if number:r.update(self._band(here,word=="havenReturn",traffic,number[0]))
+        if (pose['frame']!='mine_surface' or f.get('stellar_transfer') or f.get('interstellar_transfer')
+                or f['dock'] not in ('','mine_surface') or f['pos'][1]-PAD[1]>=119.98
+                or body.get('havenReturn')=='pin'):return
+        ticket=self.return_file(pilot)
+        if ticket and self.filing(pilot,True)['locked']:return
+        if self.db.execute("SELECT 1 FROM district_haven WHERE pilot=?",(pilot,)).fetchone():return
+        self._prune(now,pilot)
+        estimate=self._band(here,True,traffic)
+        report=updates["havenPlan"]=dict(pier=here,**estimate)
+        if not estimate:return
+        # Do not advertise a door with a moving hull, a booked approach,
+        # or any occupied centreline (including a manual, unqueued pilot).
+        for other in sorted((g for g in (1,2,3) if g!=here),key=lambda g:abs(g-here)):
+            if self.db.execute("SELECT 1 FROM district_haven WHERE pier=? LIMIT 1",(other,)).fetchone():continue
+            if self.db.execute("""SELECT 1 FROM district_home_fix f JOIN district_address a
+                ON a.pilot=f.pilot WHERE a.pier=? AND (f.expires IS NULL OR f.expires>?) LIMIT 1""",
+                (other,now)).fetchone():continue
+            if any(local(v["pose"]) and abs(v["pose"]["flight"]["pos"][0]+88*(other-v.get("pier",1)))<36
+                   and abs(v["pose"]["flight"]["pos"][1])<36 for v in traffic):continue
+            slot=self.next_fix(other)
+            if not slot:continue
+            report["alternate"]=other
+            selected=body.get("divertPier")
+            prior=owner.get('pose')
+            if (type(selected)!=int or selected!=other or not prior or prior['frame']!='mine_surface'
+                    or prior['serial']!=pose['serial'] or prior.get('vessel')!=pose.get('vessel')
+                    or prior['flight'].get('stellar_transfer')):return
+            if ticket:
+                moved=self.db.execute("""UPDATE district_home_fix SET slot=? WHERE pilot=? AND slot=?
+                     AND flight=? AND hull=? AND expires IS NOT NULL""",(slot,pilot,*ticket)).rowcount
+                if not moved:return
+                updates["havenReturn"]=self.filing(pilot,True)
+            if self.db.execute("UPDATE district_address SET pier=? WHERE pilot=? AND pier=?",
+                               (other,pilot,here)).rowcount!=1:
+                raise sqlite3.IntegrityError("harbour address changed")
+            updates.update(homePier=other,havenPlan=dict(pier=other))
+            return
 
     def _prune(self,now,pilot):
         self.db.execute("""DELETE FROM district_haven
@@ -266,8 +422,7 @@ class HavenExit:
                 (pilot,owner["session"],now-WAIT,hull,serial,owner.get('pier',1))).fetchone()
             if previous:
                 self._prune(now,pilot)
-                ahead=db.execute("SELECT count(*) FROM district_haven WHERE pier=? AND line<?",
-                                 (previous[1],previous[0])).fetchone()[0]
+                ahead=self._ahead(previous[1],previous[0])
                 report.update(phase="holding",queue=ahead)
                 return
         if (mode!="auto" or not (lateral or straight)) and not on_axis:
@@ -287,11 +442,12 @@ class HavenExit:
             db.execute("UPDATE district_haven SET seen=?,session=? WHERE pilot=?",(now,owner["session"],pilot))
         else:
             line=db.execute("""INSERT INTO district_haven
-                (pilot,session,request,phase,hull,flight,permit,seen,pier)
-                VALUES(?,?,0,'holding',?,?,'',?,?)""",(pilot,owner["session"],hull,serial,now,owner.get('pier',1))).lastrowid
+                (pilot,session,request,phase,hull,flight,permit,seen,pier,queued_at)
+                VALUES(?,?,0,'holding',?,?,'',?,?,?)""",(pilot,owner["session"],hull,serial,now,owner.get('pier',1),now)).lastrowid
+            self._book(owner.get('pier',1),line,now)
             phase="holding"
         pier=owner.get('pier',1)
-        ahead=db.execute("SELECT count(*) FROM district_haven WHERE pier=? AND line<?",(pier,line)).fetchone()[0]
+        ahead=self._ahead(pier,line)
         if phase!="final" and (mode=="auto" or on_axis):
             # Once merged, keep the same clearance around our stern but
             # do not include the section we have already vacated.
@@ -392,11 +548,11 @@ class HavenExit:
             number=row[0]
         else:
             number=db.execute("""INSERT INTO district_haven
-                (pilot,session,request,phase,hull,flight,permit,seen,pier)
-                VALUES(?,?,?,'queued',?,?,'',?,?)""",
-                (pilot,owner["session"],request,hull,serial,now,owner.get('pier',1))).lastrowid
-        ahead=db.execute("SELECT count(*) FROM district_haven WHERE pier=? AND line<?",
-                         (owner.get('pier',1),number)).fetchone()[0]
+                (pilot,session,request,phase,hull,flight,permit,seen,pier,queued_at)
+                VALUES(?,?,?,'queued',?,?,'',?,?,?)""",
+                (pilot,owner["session"],request,hull,serial,now,owner.get('pier',1),now)).lastrowid
+            self._book(owner.get('pier',1),number,now)
+        ahead=self._ahead(owner.get('pier',1),number)
         if not ahead and not self.busy(traffic):
             if row and row[3]=="granted":
                 grant=row[6]

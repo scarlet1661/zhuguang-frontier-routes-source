@@ -831,3 +831,9 @@ void FWayfarerSession::WorkQuay(double Step){
     if gen>=372:
         from . import slides372
         slides372.install(change,read,unit)
+    if gen>=373:
+        from . import busy373
+        busy373.install(change,read,unit)
+    if gen>=374:
+        from . import pier374
+        pier374.install(change,read,unit)
