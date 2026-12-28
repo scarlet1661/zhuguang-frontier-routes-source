@@ -237,6 +237,11 @@ DELTA['crossing371']={**DELTA['crossing370'],
     'WayfarerRuntime/Private/WayfarerWorkbench298.inl':'ec662d08a3d49ae2ad5302b903b014c26b19484b3ead35a0f06687f40dc90323',
     'WayfarerRuntime/Private/WayfarerNavigation580.inl':'da4806f0d575c42cc6092eaa81924c589e8f2468807da3f8b297d109ed01ddb5'}
 
+DELTA['crossing372']={**DELTA['crossing371'],
+    'WayfarerRuntime/Public/WayfarerEconomy.h':'4a4f8d79deba478b26c9757932e0c28866c9907e7065296d55145b6cc556f179',
+    'WayfarerRuntime/Private/WayfarerEconomy.cpp':'d655d7c4d1773180f981053514193d1d5de6479d41fda0802290ae1d2c9fd106',
+    'WayfarerRuntime/Private/WayfarerWorkbench298.inl':'d417ad2262171b0066e55b68c36c73fe896364ec046c9de19538a62c0e38ddd2'}
+
 def verify_delta(tag, player, ref, build):
     require(tag in DELTA and build['version']==tag and not build['observer'],'unreviewed player')
     require(build['inputs']==build['playerInputs'] and build['videoSlots']==0,'non-player build')
@@ -245,6 +250,20 @@ def verify_delta(tag, player, ref, build):
     delta=DELTA[tag]
     require(build['inputs']=={**ref['inputs'],**delta} and set(delta)<=set(ref['inputs']),'unreviewed source delta')
     for k,h in delta.items():
+        if k=='WayfarerRuntime/Public/WayfarerEconomy.h' and h=='4a4f8d79deba478b26c9757932e0c28866c9907e7065296d55145b6cc556f179':
+            # 372. Only the plain C++ ZGStrata survey clock. No UHT or cooked data.
+            # Verify both complete headers and every byte outside that one section.
+            header=(player/'selection'/Path(k).name).read_bytes()
+            old=(OUT/'crossing299-play'/'selection'/Path(k).name).read_bytes()
+            fence=b'#ifndef ZG_STRATA_1\n'
+            require(hashlib.sha256(old).hexdigest()==ref['inputs'][k]
+                    =='0110f24e1eff102e2de60c55fef6c9baed5bbe932e69cd79b27d09df0551e964'
+                    and hashlib.sha256(header).hexdigest()==h and old.count(fence)==header.count(fence)==1,k)
+            def frame372(raw):
+                before,section=raw.split(fence)
+                return before,section.split(b'#endif',1)[1]
+            require(frame372(header)==frame372(old) and b'int SlideUS=0;' in header,k)
+            continue
         if k=='WayfarerRuntime/Public/WayfarerCargo.h' and h=='da9c4bfe0de1c338d9c8f7d58d6d30ee504547ee547d6beea7f3951d472b6514':
             # Only non-reflected, in-memory yield state. Rebuild every native consumer.
             header=(player/'selection'/Path(k).name).read_bytes()
@@ -266,7 +285,7 @@ def verify_delta(tag, player, ref, build):
         if k in HUD305:
             include='#include "'+Path(k).name+'"'
             host=player/'selection/WayfarerClientHUD.cpp'
-            require(h in (HUD305[k],DELTA['crossing306'][k],DELTA['crossing310'][k],DELTA['crossing313'][k],DELTA['crossing314'][k],DELTA['crossing315'][k],DELTA['crossing316'][k],DELTA['crossing330'][k],DELTA['crossing333'][k],DELTA['crossing334'][k],DELTA['crossing343'][k],DELTA['crossing344'][k],DELTA['crossing345'][k],DELTA['crossing346'][k],DELTA['crossing347'][k],DELTA['crossing348'][k],DELTA['crossing349'][k],DELTA['crossing350'][k],DELTA['crossing354'][k],DELTA['crossing355'][k],DELTA['crossing356'][k],DELTA['crossing360'][k],DELTA['crossing361'][k],DELTA['crossing362'][k],DELTA['crossing363'][k],DELTA['crossing364'][k],DELTA['crossing365'][k],DELTA['crossing366'][k],DELTA['crossing367'][k],DELTA['crossing368'][k],DELTA['crossing371'][k]) and host.read_text('utf-8-sig').count(include)==1 and
+            require(h in (HUD305[k],DELTA['crossing306'][k],DELTA['crossing310'][k],DELTA['crossing313'][k],DELTA['crossing314'][k],DELTA['crossing315'][k],DELTA['crossing316'][k],DELTA['crossing330'][k],DELTA['crossing333'][k],DELTA['crossing334'][k],DELTA['crossing343'][k],DELTA['crossing344'][k],DELTA['crossing345'][k],DELTA['crossing346'][k],DELTA['crossing347'][k],DELTA['crossing348'][k],DELTA['crossing349'][k],DELTA['crossing350'][k],DELTA['crossing354'][k],DELTA['crossing355'][k],DELTA['crossing356'][k],DELTA['crossing360'][k],DELTA['crossing361'][k],DELTA['crossing362'][k],DELTA['crossing363'][k],DELTA['crossing364'][k],DELTA['crossing365'][k],DELTA['crossing366'][k],DELTA['crossing367'][k],DELTA['crossing368'][k],DELTA['crossing371'][k],DELTA['crossing372'][k]) and host.read_text('utf-8-sig').count(include)==1 and
                     digest(player/'selection'/Path(k).name)==h and ref['inputs'][k]!=h,k)
             continue
         require(Path(k).parent.as_posix()=='WayfarerRuntime/Private' and k.endswith('.cpp')

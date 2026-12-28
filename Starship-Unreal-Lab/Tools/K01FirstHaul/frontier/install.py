@@ -828,3 +828,6 @@ void FWayfarerSession::WorkQuay(double Step){
     if gen>=371:
         from . import sample_plan371
         sample_plan371.install(change,read,unit)
+    if gen>=372:
+        from . import slides372
+        slides372.install(change,read,unit)
