@@ -219,6 +219,19 @@ DELTA['crossing368']={**DELTA['crossing367'],
     'WayfarerRuntime/Private/WayfarerClientHUD.cpp':'d4c110ba9e47fb6ce9b41703c8a0188c5314cef3fbaf508e62879d5f7871853c',
     'WayfarerRuntime/Private/WayfarerWorkbench298.inl':'dbbee055cf165812c795b4865bb93afaf3e4c35f5fbe0402930c1a01ce676424'}
 
+DELTA['crossing369']={**DELTA['crossing368'],
+    'WayfarerRuntime/Private/WayfarerFlight.cpp':'20ab49352eb3fbd47ed3f988da31fde91fce27b4f52805c066ddfa856117cf54',
+    'WayfarerRuntime/Private/WayfarerGameRuntime.cpp':'bf60478786f0fff97098d8dc1e6e0c8aae25a51e85d0e17ed5307a7cd0b0d783',
+    'WayfarerRuntime/Private/WayfarerGameplay.cpp':'16ff445480b330733bcb84b45df8b74642c7c4ce98bdf6e65052fc7746d594f5',
+    'WayfarerRuntime/Private/WayfarerGameplayStellar.cpp':'16144453ff09c80adc3b9904361c32e063385baaa7cdd9fd079049613c71939f',
+    'WayfarerRuntime/Private/WayfarerSessionStellar.cpp':'154701179cf934a6053f835404a374884c38404535f330d09644ecd69c8cef3d',
+    'WayfarerRuntime/Private/WayfarerSmoothFlight.cpp':'b7838438245ba812fa265efd9899335f45ce46ff609eee0cf84b0aab9a4ec271',
+    'WayfarerRuntime/Private/WayfarerNavigationGuide.cpp':'860583eae8ddd2a09db9308c505fcac24273ce4bb744851b5434e6c576ac3b73'}
+
+DELTA['crossing370']={**DELTA['crossing369'],
+    'WayfarerRuntime/Private/WayfarerFlight.cpp':'0b75ecc77e5848820dafc11bcc82a318beb5e53d0d304f6c03b39f2702da62ef',
+    'WayfarerRuntime/Private/WayfarerClientHUD.cpp':'3d4b14cb1adb3dc784329aa2f6ea7c2760120130be80eca95af60bdc59df5de7'}
+
 def verify_delta(tag, player, ref, build):
     require(tag in DELTA and build['version']==tag and not build['observer'],'unreviewed player')
     require(build['inputs']==build['playerInputs'] and build['videoSlots']==0,'non-player build')

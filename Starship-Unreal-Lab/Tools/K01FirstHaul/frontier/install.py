@@ -819,3 +819,9 @@ void FWayfarerSession::WorkQuay(double Step){
     if gen>=368:
         from . import capital368
         capital368.install(change,read,unit)
+    if gen>=369:
+        from . import handover104
+        handover104.install(change,read,unit)
+    if gen>=370:
+        from . import helm_notice370
+        helm_notice370.install(change,read,unit)

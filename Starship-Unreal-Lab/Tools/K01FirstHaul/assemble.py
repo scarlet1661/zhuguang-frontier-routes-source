@@ -503,6 +503,14 @@ def assemble(version,twin,check,*,selection_only=False):
         if version=='crossing368':
             anchor='if(Op==TEXT("state")&&Arg==TEXT("look302")){'
             hud=patch(hud,anchor,unit('frontier/capacity_witness367.inl')+'\n'+unit('frontier/capital_witness368.inl')+'\n'+anchor)
+        if version in ('crossing369','crossing370'):
+            from frontier import handover104
+            hud=handover104.observer(hud,patch)
+            sound=handover104.observe_runtime(sound,patch,lambda n:unit('frontier/'+n))
+            if version=='crossing370':
+                marker='if(Op==TEXT("state")&&Arg==TEXT("handover104"))Packet->SetObjectField'
+                hud=patch(hud,marker,'if(Op==TEXT("state")&&Arg==TEXT("handover104"))Packet->SetStringField(TEXT("pilotToast"),FPlatformTime::Seconds()<ToastUntil?ToastText():FString());\n    '+marker)
+            write('WayfarerGameRuntime.cpp',sound)
         write('WayfarerClientHUD.cpp',hud)
     selected={k:digest(p) for k,p in src.items()}
     assert {k.rsplit('/',1)[1] for k in selected if selected[k]!=playing[k]}==({'WayfarerClientHUD.cpp','WayfarerRuntime.cpp'}|({'WayfarerGameRuntime.cpp'} if version!='original' else set()) if twin else set())
