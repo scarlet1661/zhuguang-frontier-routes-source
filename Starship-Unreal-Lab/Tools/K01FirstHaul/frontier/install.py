@@ -825,3 +825,6 @@ void FWayfarerSession::WorkQuay(double Step){
     if gen>=370:
         from . import helm_notice370
         helm_notice370.install(change,read,unit)
+    if gen>=371:
+        from . import sample_plan371
+        sample_plan371.install(change,read,unit)
