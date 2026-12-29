@@ -1507,3 +1507,6 @@ static void ApplyOrder(const Map Reply){'''),
     }else ReportError=TEXT("报告保存失败，请重试。");
 '''),
                (close415,close415+'\n    WFField413::ReleaseCapture(ReportId);'))
+    if gen>=417:
+        from . import yard113
+        yard113.install(change,read,unit)
