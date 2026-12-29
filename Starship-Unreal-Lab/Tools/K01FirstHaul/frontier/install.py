@@ -1396,3 +1396,6 @@ static void ApplyOrder(const Map Reply){'''),
             ('    auto wire=M(book,"wire");\n    auto note=', '    auto wire=ReceivingWire408(E,book);\n    auto note='),
             ('    const auto wire=M(book,"wire");\n    const int i=District::index(port,good);',
              '    const auto wire=ReceivingWire408(E,book);\n    const int i=District::index(port,good);'))
+    if gen>=409:
+        from . import ridge409
+        ridge409.install(change,read,unit)
