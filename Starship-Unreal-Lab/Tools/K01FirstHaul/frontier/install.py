@@ -843,3 +843,17 @@ void FWayfarerSession::WorkQuay(double Step){
     if gen>=377:
         change("GameplayStellar.cpp",('const bool Steady=!Boundary && !Preview.Blocked',
             '// The district clock mutates the saved map on every simulation tick.\n        // A staged basis would be obsolete before confirmation. Commit those\n        // legs from current state, without starving the five-second guard.\n        const bool Steady=!Has(D,"district_elapsed") && !Boundary && !Preview.Blocked'))
+    if gen>=383:
+        from . import berth107
+        berth107.install(change,read,unit)
+    if gen>=384:
+        # One receipt, two visual weights. Leave the ledger and quotes alone.
+        # In the work page the remaining obstruction belongs at the launch key.
+        change('Workbench298.inl',
+            ('else AccountTotal(Right,TEXT("运费已入账"),I(LastReceipt,"net"),true);',
+             'else Row298(Right,TEXT("运费已入账"),FString::Printf(TEXT("%+d CR"),I(LastReceipt,"net")),WFBenchColor::Good,true);'),
+            ('''        Words->SetColorAndOpacity(TAttribute<FSlateColor>::CreateLambda([this](){
+            return FSlateColor(Refused107()?FLinearColor(1,.55,.125):FLinearColor(.75,.839,.859));''',
+             '''        const bool AtWork=Bench==EBench::Work&&!OverScene;
+        Words->SetColorAndOpacity(TAttribute<FSlateColor>::CreateLambda([this,AtWork](){
+            return FSlateColor(Refused107()?FLinearColor(1,.55,.125):AtWork?WFBenchColor::Amber:FLinearColor(.75,.839,.859));'''))
