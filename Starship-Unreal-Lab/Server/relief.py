@@ -41,6 +41,13 @@ class Relief:
                 "kept INTEGER NOT NULL DEFAULT 0,sold INTEGER NOT NULL DEFAULT 0,paid INTEGER NOT NULL DEFAULT 0,"
                 "phase TEXT NOT NULL CHECK(phase IN ('due','late','in','done','missed')),"
                 "CHECK(0<=used AND used<=landed AND landed<=units))",
+            "relief_estimate(lot INTEGER PRIMARY KEY REFERENCES relief_lot(no),"
+                "units INTEGER NOT NULL,free INTEGER NOT NULL,room INTEGER NOT NULL,"
+                "keep INTEGER NOT NULL,sell INTEGER NOT NULL,CHECK(free>=0 AND room>=free AND keep>=0 AND sell>=0))",
+            "relief_allocation(no INTEGER PRIMARY KEY AUTOINCREMENT,lot INTEGER NOT NULL REFERENCES relief_lot(no),"
+                "piece INTEGER NOT NULL,turn INTEGER NOT NULL,free INTEGER NOT NULL,kept INTEGER NOT NULL,"
+                "sold INTEGER NOT NULL,bid INTEGER NOT NULL,UNIQUE(lot,piece),"
+                "CHECK(free>=0 AND kept>=0 AND sold>=0 AND kept<=free AND kept+sold IN (1,3) AND bid>0))",
             "relief_release(lot INTEGER PRIMARY KEY REFERENCES relief_lot(no),turn INTEGER NOT NULL)",
             "relief_shift(port TEXT NOT NULL,turn INTEGER NOT NULL,lot INTEGER REFERENCES relief_lot(no),"
                 "PRIMARY KEY(port,turn))",
@@ -88,7 +95,7 @@ class Relief:
         for port in RECIPES:
             if port in dry:self.missed(port,turn)
             elif port in running:self.sql("UPDATE relief_line SET fed=1 WHERE port=? AND fed=0",(port,))
-            made+=self.run(port)+self.outbound(port)
+            made+=self.run(port,turn)+self.outbound(port)
             self.settle(port,turn)
         return made>0
 
@@ -109,7 +116,7 @@ class Relief:
         self.sql("UPDATE relief_line SET sent=sent+? WHERE port=?",(count,port))
         return count
 
-    def run(self,port):
+    def run(self,port,turn):
         feed,need,output=RECIPES[port]
         done=0
         while done<BENCHES:
@@ -133,6 +140,10 @@ class Relief:
                 part=basis[keep:]
                 self.sql("INSERT INTO quay_sales(owner,kind,units,proceeds,cost,source) VALUES(?,?,?,?,?,-2)",
                          (account,output,sell,sell*bid,None if None in part else sum(part)))
+            # Same transaction as payment, goods and shift consumption. Price can change
+            # on the very next bench, including two posts in the same shift.
+            self.sql("INSERT INTO relief_allocation(lot,piece,turn,free,kept,sold,bid) VALUES(?,?,?,?,?,?,?)",
+                     (no,used//need+1,turn,free,keep,sell,bid))
             self.q.change(port,feed,0,-need)
             if keep<YIELD:self.q.change(port,output,YIELD-keep)
             self.sql("UPDATE quay_counters SET spent=spent+?,made=made+? WHERE port=?",(need,YIELD,port))
@@ -236,6 +247,54 @@ class Relief:
             raise sqlite3.IntegrityError("release count")
         return dict(returned=quote["units"],site=at,lot=lot,job=quote["job"])
 
+    def estimate(self,pilot,port,kind,units):
+        """Offer from this port's private hold. Looking ahead cannot open a remote account."""
+        from joint_market import SLOT
+        account=pilot+"@"+port
+        row=self.sql("SELECT capacity FROM quay_accounts WHERE pilot=?",(account,)).fetchone()
+        free=SLOT if not row else row[0]-qs._pilot_hold_used(self.q.db,account)-self.q.yard.reserved(account)
+        if free<0:raise sqlite3.IntegrityError("negative room at mill")
+        # Only contributing one's own stock releases personal space.
+        room=free+(units if kind=="stock" else 0)
+        count=units//RECIPES[port][1]*SHARE[kind]
+        return dict(units=units,free=free,room=room,keep=min(count,room),sell=max(0,count-room))
+
+    def remember(self,lot,plan):
+        self.sql("INSERT INTO relief_estimate(lot,units,free,room,keep,sell) VALUES(?,?,?,?,?,?)",
+                 (lot,plan["units"],plan["free"],plan["room"],plan["keep"],plan["sell"]))
+
+    def statements(self,pilot):
+        # Up to 8 recent lots, each with at most 8 postings. Preserve the whole
+        # history on disk, never send another pilot's balance, feed or receipts.
+        rows=self.sql("""
+            SELECT l.no,l.port,l.kind,l.used,l.kept,l.sold,l.paid,l.phase,l.call,
+                   e.units,e.free,e.room,e.keep,e.sell
+            FROM relief_lot l LEFT JOIN relief_estimate e ON e.lot=l.no
+            WHERE l.pilot=? AND l.used>0 ORDER BY l.no DESC LIMIT 8""",(pilot,)).fetchall()
+        if not rows:return []
+        bills={}
+        for lot,site,kind,used,kept,sold,paid,phase,batch,*plan in rows:
+            quantity=used//RECIPES[site][1]*SHARE[kind]
+            if kept+sold!=quantity:raise sqlite3.IntegrityError("lot quantity")
+            bill=dict(lot=lot,port=site,kind=kind,used=used,earned=quantity,kept=kept,sold=sold,
+                      paid=paid,phase=phase,batch=batch,lines=[])
+            if plan[0] is not None:bill["estimate"]=dict(zip(("units","free","room","keep","sell"),plan))
+            bills[lot]=bill
+        for lot,no,turn,free,kept,sold,bid in self.sql(
+                "SELECT lot,no,turn,free,kept,sold,bid FROM relief_allocation "
+                "WHERE lot IN ("+",".join("?"*len(bills))+") ORDER BY lot,no",tuple(bills)):
+            row=dict(number=no,turn=turn,free=free,kept=kept,sold=sold)
+            if sold:row.update(bid=bid,paid=bid*sold,reason="hold-full")
+            bills[lot]["lines"].append(row)
+        for bill in bills.values():
+            lines=bill["lines"]
+            delta=[bill[k]-sum(x.get(k,0) for x in lines) for k in ("kept","sold","paid")]
+            if any(delta):
+                if min(delta)<0 or "estimate" in bill:raise sqlite3.IntegrityError("lot receipt")
+                # An older world stored totals only. Do not invent a price for it.
+                bill["legacy"]=dict(zip(("kept","sold","paid"),delta))
+        return list(bills.values())
+
     def change(self,pilot,port,req,turn):
         if not self.ready():raise qs.ForbiddenError("no-depot")
         batch=req.get("batch")
@@ -251,6 +310,7 @@ class Relief:
                 raise qs.ConflictError("no-relief-load")
             no=self.sql("INSERT INTO relief_lot(call,pilot,port,kind,job,turn,units,phase) VALUES(?,?,?,'haul',?,?,?,'due')",
                         (self.call(load["port"]),pilot,load["port"],load["job"],turn,load["units"])).lastrowid
+            self.remember(no,self.estimate(pilot,load["port"],"haul",n))
             self.claim(no,load["port"],load["units"])
             return dict(job=load["job"],site=load["port"],lot=no,count=load["units"])
         feed,need,output=RECIPES[port]
@@ -260,12 +320,14 @@ class Relief:
         account=self.q._account(pilot,port)
         desk=self.q._desk(account,port,feed)
         if desk["held"]-desk["listed"]<n:raise qs.InsufficientStockError("held")
+        plan=self.estimate(pilot,port,"stock",n)
         self.q.change(port,feed,0,n)     # the hopper is rack space, not new storage
         if self.sql("UPDATE pilot_holdings SET held=held-? WHERE pilot=? AND good=? AND held>=?",
                     (n,account,feed,n)).rowcount!=1:raise sqlite3.IntegrityError("relief stock")
         cost=self.q.costs.take(account,feed,n)
         no=self.sql("INSERT INTO relief_lot(call,pilot,port,kind,turn,units,landed,cost,phase) "
                     "VALUES(?,?,?,'stock',?,?,?,?,'in')",(self.call(port),pilot,port,turn,n,n,cost)).lastrowid
+        self.remember(no,plan)
         self.claim(no,port,n)
         result=dict(site=port,lot=no,count=n)
         if cost is not None:result["cost"]=cost
@@ -367,7 +429,11 @@ class Relief:
             calls.append(entry)
         data=dict(calls=calls)
         load=self.open_load(pilot)
-        if load:data["haul"]=load
+        if load:
+            data["haul"]=load
+            data["haulEstimate"]=self.estimate(pilot,load["port"],"haul",load["units"])
+        bills=self.statements(pilot)
+        if bills:data["statements"]=bills
         release=self.releasable(pilot,port)
         if release:data["release"]=release
         # A call can aggregate many shifts. Quote only this pilot's own
@@ -386,7 +452,9 @@ class Relief:
             desk=self.q._desk(self.q._account(pilot,port),port,feed)
             room=desk["capacity"]-desk["reserved_in"]-desk["available"]
             own=min(desk["held"]-desk["listed"],self.short(port),room)//need*need
-            if own:data["stock"]=dict(good=feed,units=own,step=need)
+            if own:
+                data["stock"]=dict(good=feed,units=own,step=need)
+                data["stockEstimates"]=[self.estimate(pilot,port,"stock",n) for n in range(need,min(8,own)+1,need)]
         row=self.sql("SELECT port,kind,units,landed,used,kept,sold,paid,phase,turn,call,no FROM relief_lot WHERE pilot=? "
                      "ORDER BY no DESC LIMIT 1",(pilot,)).fetchone()
         if row:

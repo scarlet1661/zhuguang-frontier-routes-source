@@ -1125,3 +1125,45 @@ static void ApplyOrder(const Map Reply){'''),
         change('Gameplay.cpp',
             ('Flight.Notice=TEXT("确认进港航路");return;','Flight.Notice=TEXT("等待石脊分配进港航路");FlightNotice();return;'),
             ('Flight.Notice=WFLane::HomeHold283();return;','Flight.Notice=WFLane::HomeHold283();FlightNotice();return;'))
+    if gen>=394:
+        # T0075: compare the destination hold forecast with the posted allocation.
+        marker394='void Open60(const FString& site){'
+        change('Workbench298.inl',
+            (marker394,unit("statements394.inl")+marker394),
+            ('LeadAmount(side,TEXT("预计分得 · ")+made,FString::FromInt(n/need),TEXT("U"),ink,43);',
+             'Offer394(side,M(relief,"haulEstimate"),n/need,made);'),
+            ('''        const int fits=FMath::Max(0,I(stock,"pilot_hold_free")+n);
+        if(assign)Ruling(side,11);
+        LeadAmount(side,TEXT("预计分得 · ")+made,FString::FromInt(yield),TEXT("U"),ink,43);
+        if(yield>fits)Row298(side,TEXT("其中放不下，港口收购"),TEXT("约 ")+Units60(yield-fits),amber);''',
+             '''        Map plan394;
+        for(const auto& v394:A(relief,"stockEstimates"))if(I(v394->AsObject(),"units")==n)plan394=v394->AsObject();
+        if(assign)Ruling(side,11);
+        Offer394(side,plan394,yield,made);'''),
+            ('if(I(lot,"sold"))Row298(side,TEXT("港口收购 ")+Units60(I(lot,"sold")),TEXT("+")+CR298(I(lot,"paid")),mint);',
+             '''if(I(lot,"sold"))Row298(side,TEXT("满仓代售 ")+Units60(I(lot,"sold")),TEXT("+")+CR298(I(lot,"paid")),mint);'''),
+            ('''            },true,QuaySheet==5,false,false,EBenchControl::Tab)];''',
+             '''            },true,QuaySheet==5,false,false,EBenchControl::Tab)];
+        if(B(M(Board,"depot"),"online")){
+            Tabs->AddSlot().FillWidth(1.f).Padding(0,0,8,0)[
+                BenchButton(TEXT("joint:papers"),TEXT("分货单"),[this](){
+                    DepotOrder290.Reset();WatchReturn.Reset();Paper394=0;QuaySheet=6;Rebuild();
+                },true,QuaySheet==6,false,false,EBenchControl::Tab)];
+        }else if(QuaySheet==6)QuaySheet=5;'''),
+            ('if((QuaySheet==4&&!matched)||(QuaySheet==5&&!world))QuaySheet=0;',
+             'if((QuaySheet==4&&!matched)||(QuaySheet>=5&&!world))QuaySheet=0;'),
+            ('if(QuaySheet!=5||!Has(M(Board,"relief"),"release"))Give284=0;',
+             '''if(QuaySheet!=5||!Has(M(Board,"relief"),"release"))Give284=0;
+    if(QuaySheet==6){Papers394(sheet,side,Board);return;}'''))
+    if gen>=395:
+        # Missing map fields return a valid empty object. Check the original
+        # fields so a fresh statement never invents a zero-valued legacy sale.
+        change('Workbench298.inl',
+            ('if(legacy){\n        Kicker(sheet,TEXT("旧账', 'if(Has(bill,"legacy")){\n        Kicker(sheet,TEXT("旧账'),
+            ('if(plan){\n        Ruling(side,12);', 'if(Has(bill,"estimate")){\n        Ruling(side,12);'),
+            ('FillWidth(1.f).Padding(0,0,8,0)[\n            BenchButton(TEXT("joint:depot")',
+             'FillWidth(.76f).Padding(0,0,4,0)[\n            BenchButton(TEXT("joint:depot")'),
+            ('FillWidth(1.f).Padding(0,0,8,0)[\n                BenchButton(TEXT("joint:papers")',
+             'FillWidth(.97f).Padding(0,0,4,0)[\n                BenchButton(TEXT("joint:papers")'),
+            ('FillWidth(1).Padding(0,0,9,0)[BenchButton(i==4?TEXT("joint:supply")',
+             'FillWidth(i==3?.76f:i==2?.97f:1.2f).Padding(0,0,4,0)[BenchButton(i==4?TEXT("joint:supply")'))
