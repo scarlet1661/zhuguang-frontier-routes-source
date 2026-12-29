@@ -857,3 +857,39 @@ void FWayfarerSession::WorkQuay(double Step){
              '''        const bool AtWork=Bench==EBench::Work&&!OverScene;
         Words->SetColorAndOpacity(TAttribute<FSlateColor>::CreateLambda([this,AtWork](){
             return FSlateColor(Refused107()?FLinearColor(1,.55,.125):AtWork?WFBenchColor::Amber:FLinearColor(.75,.839,.859));'''))
+    if gen>=385:
+        # Readability under backlight, with the shared traffic kit and seated glass only.
+        change('KestrelHelm.cpp',('        Lamp->SpecularScale=0.f;\n        Lamp->RegisterComponent();',
+            '        Lamp->SpecularScale=0.f;\n        '+unit('light385.inl')+'        Lamp->RegisterComponent();'))
+        change('GameRuntime.cpp',
+            ('TWeakObjectPtr<UPointLightComponent> Spill295[2];',
+             'TWeakObjectPtr<UPointLightComponent> Spill295[2],Bow385;'),
+            ('static void Dark(FGlow& G){',unit('fore385.inl')+'static void Dark(FGlow& G){\n    BowReturn385(G,nullptr,0.f);'),
+            ('    const float Signal293=Fresh&&LampsOn?Pulse293(Peer):0.f;',
+             '''    const float Signal293=Fresh&&LampsOn?Pulse293(Peer):0.f;
+    const float Near385=FMath::Clamp(float((260.-Metres)/65.),0.f,1.f);
+    BowReturn385(Kit.Glow,&Body,Fresh&&LampsOn?Near385:0.f);'''))
+        change('Workbench298.inl',
+            ('    auto PortActions374=SNew(SVerticalBox);',
+             '    '+unit('glance385.inl')+'    auto PortActions374=SNew(SVerticalBox);'),
+            ('[BenchButton(TEXT("travel"),UI.TravelCaption+TEXT("   C"),[this](){Depart298();})];',
+             '[SNew(SBorder).BorderImage(&KeyShade385).Padding(0)[BenchButton(TEXT("travel"),UI.TravelCaption+TEXT("   C"),[this](){Depart298();})]];'))
+    if gen>=386:
+        change('KestrelHelm.cpp',
+            ('        '+unit('light385.inl')+'        Lamp->RegisterComponent();',
+             '        Lamp->RegisterComponent();'),
+            ('        auto* Lamp=NewObject<URectLightComponent>(this);\n        AddInstanceComponent(Lamp);',
+             '        '+unit('light386.inl')+'        auto* Lamp=NewObject<URectLightComponent>(this);\n        AddInstanceComponent(Lamp);'))
+    if gen>=387:
+        change('Workbench298.inl',
+            ('        auto Rate385=Dynamic([this]()->FString{\n            const double V=UI.Speed;',
+             '        '+unit('visor387.inl').rstrip()),
+            ('''        auto Cue385=Dynamic([this,Glance385]()->FString{
+            const bool Valid385=UI.DynamicVisible&&UI.Guide.Valid&&UI.Guide.Distance>=.5
+                &&FMath::IsFinite(UI.Guide.RightDegrees)&&FMath::IsFinite(UI.Guide.UpDegrees);
+            const double Angle385=FRotator::NormalizeAxis((Valid385?UI.Guide.RightDegrees:0.)-Glance385().Yaw);
+            const TCHAR* Name385=!Valid385?TEXT("船首"):UI.HasBerthPlot?TEXT("泊位"):TEXT("引导点");''',
+             '''        auto Cue385=Dynamic([Read387,Glance385]()->FString{
+            const auto& Frame387=Read387();
+            const double Angle385=FRotator::NormalizeAxis(Frame387.Right-Glance385().Yaw);
+            const TCHAR* Name385=!Frame387.Valid?TEXT("船首"):Frame387.Berth?TEXT("泊位"):TEXT("引导点");'''))
