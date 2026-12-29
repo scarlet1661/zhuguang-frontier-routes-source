@@ -1430,3 +1430,80 @@ static void ApplyOrder(const Map Reply){'''),
     }
     if(Near){
         // Closing range and braking'''))
+    if gen>=413:
+        # Numeric local edition is independent of a later installer version.
+        import hashlib
+        old413=read('WayfarerBugReports.cpp')
+        if hashlib.sha256(old413.encode()).hexdigest()!='6c2531cb9dd25280dec19a637cee9d617f65f3018442978e653f61d429f1a062':
+            raise ValueError("review base changed for local reports")
+        change('BugReports.cpp',(old413,unit('report413.inl').replace('@BUILD@',str(gen))))
+        execute='void AWayfarerGameRuntime::Execute(const FString& Command)\n{\n    if(!Game)return;'
+        change('GameRuntime.cpp',
+               (execute,'namespace WFField413 { void Record(AWayfarerGameRuntime*,const FString&); }\n'+execute+
+                '\n    if(!Game->ReportOpen)WFField413::Record(this,Command);'),
+               ('CloseBugReport();Game->Message=TEXT("对比图及视角已请求保存：")+ReportDirectory;',
+                'ReportSaved=true;CloseBugReport();Game->Message=TEXT("已请求保存对比图  ")+ReportId;'))
+        oldUI413,=[z for z in read('WayfarerClientHUD.cpp').splitlines()
+                    if z.strip().startswith('if(G.ReportOpen&&!Runtime->ReportCapturePending){if(LastReportId')]
+        key413='        if(EditKeys329(Event))return FReply::Handled();'
+        hdr413='#include "WayfarerGameRuntime.h"'
+        change('ClientHUD.cpp',
+               (hdr413,hdr413+'\n#include "HAL/PlatformProcess.h"\n#include "HAL/FileManager.h"\nnamespace WFField413 { FString Badge(); void Select(const FString&,FIntRect,bool); }'),
+               ('    FString ReportDraft,LastReportId;',unit('report_panel413.inl')),
+               (key413,'''        if(Runtime.IsValid()&&Runtime->Game&&Runtime->Game->ReportOpen){
+            if(Event.GetKey()==EKeys::Escape){if(!Event.IsRepeat())Command(TEXT("report_close"));return FReply::Handled();}
+            return SCompoundWidget::OnPreviewKeyDown(Geometry,Event);
+        }
+'''+key413),
+               (oldUI413,'''        if(G.ReportOpen&&!Runtime->ReportCapturePending){Feedback413();return;}
+        if(!G.ReportOpen&&!LastReportId.IsEmpty())DropFrame413();'''))
+    if gen>=414:
+        # NearbyStation is an interaction target, not necessarily the port.
+        change('BugReports.cpp',
+               ("static FString Sector(const FString& Id){\n    const FString K=Port(Id);\n    return K.IsEmpty()||K==TEXT(\"other\")?FString(TEXT(\"航行中\")):WFView::Station(K);\n}",unit('report_place414.inl').strip()),
+               ('WFField413::Sector(Game->NearbyStation())','(Game->Started?WFField413::Sector(Nav413.Dock):FString(TEXT("开始界面")))'))
+        view414='class SWayfarerClient : public SCompoundWidget'
+        change('ClientHUD.cpp',
+               ('namespace WFField413 { FString Badge();','namespace WFField413 { FString Details(AWayfarerGameRuntime*); FString Badge();'),
+               (view414,unit('report_cut414.inl')+view414),
+               (unit('report_panel413.inl'),unit('report_panel414.inl')))
+        hot414='    if(!Action329.IsValid())return;'
+        include414='#include "WayfarerGameRuntime.h"'
+        change('Character.cpp',
+               (include414,include414+'\nnamespace WFField413{void Record(AWayfarerGameRuntime*,const FString&);}'),
+               (hot414,hot414+'''
+    if(Runtime&&Runtime->Game&&!Runtime->Game->ReportOpen){
+        const TCHAR* Kind414=Action329==EKeys::E?TEXT("interact"):Action329==EKeys::F?TEXT("flashlight"):
+            Action329==EKeys::M?TEXT("guide"):Action329==EKeys::J?TEXT("log"):nullptr;
+        if(Kind414)WFField413::Record(Runtime,Kind414);
+    }'''))
+    if gen>=415:
+        # A failed JSON replace after a successful image crop must not pin
+        # the last selection or let a second save re-crop the cropped file.
+        old415=unit('report413.inl')
+        pic415=old415[old415.index('static FString LastSaved;'):old415.index('\n}\nusing namespace WFData;')+1]
+        begin415=old415.index('    if(!WFField413::SavePicture(')
+        write415=old415[begin415:old415.index('    return ReportSaved;',begin415)]
+        close415='void AWayfarerGameRuntime::CloseBugReport(){'
+        change('BugReports.cpp',
+               ('    for(auto& Op:Ops)Labels.Add(Action(Op));','''    for(int32 J415=0;J415<Ops.Num();){
+        int32 End415=J415+1;
+        while(End415<Ops.Num()&&Ops[End415]==Ops[J415])++End415;
+        FString Caption415=Action(Ops[J415]);
+        if(End415>J415+1)Caption415+=FString::Printf(TEXT(" ×%d"),End415-J415);
+        Labels.Add(Caption415);
+        J415=End415;
+    }'''),
+               (pic415,unit('report_retry415.inl')),
+               (write415,'''    auto Pending415=MakeShared<FJsonObject>();
+    Pending415->Values=ReportData->Values;
+    if(!WFField413::SavePicture(ReportDirectory,ReportId,Pending415)){
+        ReportError=TEXT("图片未保存，请检查磁盘或改用纯文字");return false;
+    }
+    Set(Pending415,"description",Description.TrimStartAndEnd());
+    ReportSaved=Write(ReportDirectory,Pending415);
+    if(ReportSaved){
+        ReportData=Pending415;WFField413::ReleaseCapture(ReportId);ReportError.Empty();
+    }else ReportError=TEXT("报告保存失败，请重试。");
+'''),
+               (close415,close415+'\n    WFField413::ReleaseCapture(ReportId);'))

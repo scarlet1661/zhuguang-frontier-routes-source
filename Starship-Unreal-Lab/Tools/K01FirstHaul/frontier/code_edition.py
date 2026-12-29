@@ -350,12 +350,32 @@ DELTA['crossing411']={**DELTA['crossing410'],
     'WayfarerRuntime/Private/WayfarerWorkbench298.inl':'b1b9e21b0de1bc7d476cae45411e929349499a6437d9bd71fce864e4679b73d9'}
 DELTA['crossing412']={**DELTA['crossing411'],
     'WayfarerRuntime/Private/WayfarerCabinPresentation.cpp':'f8744124a3b4dccb9a3f2d407c25cebaa350633410314d2999160d393cff4a1c'}
+DELTA['crossing413']={**DELTA['crossing412'],
+    'WayfarerRuntime/Private/WayfarerBugReports.cpp':'03ce09b301482f7a6509fef5c4e88ba6c16bc4d56fdebc70487b2ac35f741e99',
+    'WayfarerRuntime/Private/WayfarerGameRuntime.cpp':'be76ea6718f0c56de04fd8ce69c8347f9d9571e3d7cec904bf3fe4e8e00ec465',
+    'WayfarerRuntime/Private/WayfarerClientHUD.cpp':'a422057c8b30154a674900f44270f76b0d02d03a0bca96a7ba03b0dd5f2b24c3'}
+DELTA['crossing414']={**DELTA['crossing413'],
+    'WayfarerRuntime/Private/WayfarerBugReports.cpp':'ae98d60f7a49c4a3216f73c805a808be2b688661df2afa2d65e8ac5165ca721a',
+    'WayfarerRuntime/Private/WayfarerClientHUD.cpp':'e3b5f7b56f1b8bda2cd2e8e3345f3df5011ba22f421b614d6fb4cd5bed15516c',
+    'WayfarerRuntime/Private/WayfarerCharacter.cpp':'5a95ee1a0d945ab6193056fdae6c42392c4382a43c1a46e766d27738ede6149e'}
+DELTA['crossing415']={**DELTA['crossing414'],
+    'WayfarerRuntime/Private/WayfarerBugReports.cpp':'c399a9e63ca904e848259aecf1ff6bf89cbc88a20cd6772fc4254afb9cdb5433'}
 def verify_delta(tag, player, ref, build):
     require(tag in DELTA and build['version']==tag and not build['observer'],'unreviewed player')
     require(build['inputs']==build['playerInputs'] and build['videoSlots']==0,'non-player build')
     for key in ('engine','template','targetEngine','returnLight','zones'):
         require(ref[key]==build[key],key)
     delta=DELTA[tag]
+    # Build id is the only per-edition token in this unit. Check the full
+    # canonical source and exact tag independently. No list of wildcard files.
+    report='WayfarerRuntime/Private/WayfarerBugReports.cpp'
+    if report in delta:
+        data=(player/'selection'/'WayfarerBugReports.cpp').read_bytes()
+        marker=b'return TEXT("'+tag.encode('ascii')+b'");'
+        require(data.count(marker)==1,'report build id')
+        normalized=data if tag in ('crossing413','crossing414') else data.replace(marker,b'return TEXT("crossing415");')
+        require(hashlib.sha256(normalized).hexdigest()==delta[report],'unreviewed report changes')
+        delta={**delta,report:hashlib.sha256(data).hexdigest()}
     require(build['inputs']=={**ref['inputs'],**delta} and set(delta)<=set(ref['inputs']),'unreviewed source delta')
     for k,h in delta.items():
         if k=='WayfarerRuntime/Public/WayfarerEconomy.h' and h=='4a4f8d79deba478b26c9757932e0c28866c9907e7065296d55145b6cc556f179':

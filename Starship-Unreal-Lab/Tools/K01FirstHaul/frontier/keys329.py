@@ -88,6 +88,21 @@ def observer(hud,patch):
     # No game command, profile setter or UI bypass. Accept keyboard events
     # through the fixture's existing Slate and PlayerController path.
     edge='EKeys::Tab,EKeys::Enter,EKeys::One,EKeys::Two,EKeys::Three,EKeys::Four,EKeys::Five,EKeys::SpaceBar};'
+    if 'void Feedback413()' in hud:
+        # This branch runs only in the existing offscreen test observer.
+        # Send F8 through the same input binding as the player. Enter a fixed
+        # dummy note via Slate, never read OS input or clipboard.
+        key='if(Op==TEXT("state"))FirstHaulAck=Op;'
+        hud=patch(hud,key,key+'''
+    if(Op==TEXT("state")&&Arg==TEXT("note413")&&Note413.IsValid()){
+        Note413->SetText(FText::FromString(TEXT("左侧货箱边缘闪烁")));
+    }''')
+        if 'void CommitCut414(' in hud:
+            from pathlib import Path
+            capture=(Path(__file__).resolve().parent/'report_witness414.inl').read_text('utf-8-sig')
+            hud=patch(hud,'    O::State(Packet);',capture+'\n    O::State(Packet);')
+        edge413='EKeys::F8,'+edge
+    else:edge413=edge
     return patch(hud,edge,'''EKeys::B,EKeys::F,EKeys::G,EKeys::I,EKeys::K,EKeys::L,EKeys::N,EKeys::O,EKeys::P,EKeys::Q,EKeys::T,EKeys::U,EKeys::Y,EKeys::Z,
             EKeys::F1,EKeys::F2,EKeys::F3,EKeys::F5,EKeys::F6,EKeys::F7,
-            '''+edge)
+            '''+edge413)
