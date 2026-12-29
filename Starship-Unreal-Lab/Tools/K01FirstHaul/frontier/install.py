@@ -1384,3 +1384,15 @@ static void ApplyOrder(const Map Reply){'''),
     if gen>=406:
         from . import transfer406
         transfer406.install(change,read,unit)
+    if gen>=407:
+        from . import rescue407
+        rescue407.install(change,read,unit)
+    if gen>=408:
+        old='static Map DistrictProjection(const Map& E,const FString& port){'
+        change("Economy.cpp",
+            (old,unit("receiving408.inl")+old),
+            ('    Set(book,"estimate",true);','    if(Has(book,"rescue"))Set(book,"wire",ReceivingWire408(p,book));\n    Set(book,"estimate",true);'),
+            ('auto b=M(E,"district"), wire=M(b,"wire");','auto b=M(E,"district"), wire=ReceivingWire408(E,b);'),
+            ('    auto wire=M(book,"wire");\n    auto note=', '    auto wire=ReceivingWire408(E,book);\n    auto note='),
+            ('    const auto wire=M(book,"wire");\n    const int i=District::index(port,good);',
+             '    const auto wire=ReceivingWire408(E,book);\n    const int i=District::index(port,good);'))
