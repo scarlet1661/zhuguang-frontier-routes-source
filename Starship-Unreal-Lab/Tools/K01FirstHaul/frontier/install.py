@@ -924,3 +924,88 @@ void FWayfarerSession::WorkQuay(double Step){
             X.Slip388=Propulsion388.Slip;
             X.Return388=Propulsion388.ReturnLoad;
             X.Ear388=-.29f*float(FRotationMatrix(Look).GetUnitAxis(EAxis::Y).X);'''))
+    if gen>=389:
+        # A v1 assignment keeps its locked duration. A new receipt records when
+        # a pre-watch paid leg must be brought forward for the current hire.
+        hand='namespace Duty {\nenum Action { Call=1,Tally,SendWire,SendCargo,Recall,Attend,CloseBook,ShowMarket,ShowMine,Hide,Study };'
+        change('Economy.cpp',
+            (hand,unit('service389.inl')+hand),
+            ('''static int duration(const Map& E,int role){
+    const int skill=I(book(E),role==1?"comms":"stow");
+    const int familiarity=I(book(E),"paired");
+    return 5-FMath::Min(2,skill)-int(familiarity>=3);
+}
+''',''),
+            ('static bool post(const Map& E,const Map& c,int op,int old,int credits,Map& rec){',
+             'static bool post(const Map& E,const Map& c,int op,int old,int credits,Map& rec,int Carried389){'),
+            ('Set(b,"need",duration(E,job));','''if(Carried389>=0){
+                if(Carried389<=I(w,"paired"))return false;
+                Set(w,"paired",Carried389);
+            }
+            Set(b,"need",DutySeconds389(E,job,I(w,"paired")));'''),
+            ('''    Add(E,"ledger",rec);return true;
+}
+static bool replay(const Map& E,const Map& entry,int cash){
+    Map r;int id=I(entry,"id");
+    return id>0&&post(E,M(E,"engineer_replay"),I(entry,"op"),id-1,cash,r)&&Equal(V(r).Data,V(entry).Data);
+}''',
+             '''    if(Carried389>=0){
+        if(!handoff)return false;
+        Set(rec,"rules",2);Set(rec,"shared_legs",Carried389);Set(rec,"seconds",I(b,"need"));
+    }
+    Add(E,"ledger",rec);return true;
+}
+static bool replay(const Map& E,const Map& entry,int cash,int Paid389){
+    Map r;int id=I(entry,"id");
+    const int Carried389=I(entry,"rules")==2?Paid389:-1;
+    return id>0&&post(E,M(E,"engineer_replay"),I(entry,"op"),id-1,cash,r,Carried389)&&Equal(V(r).Data,V(entry).Data);
+}'''),
+            ('if(!Duty::post(E,M(D,"engineer"),op,revision,I(D,"credits"),receipt))return false;',
+             '''int Carried389=-1;
+    if(op==Duty::SendWire||op==Duty::SendCargo){
+        const int Paid389=PaidLegs389(E,I(M(D,"engineer"),"employment"));
+        if(Paid389>I(M(E,"watch"),"paired"))Carried389=Paid389;
+    }
+    if(!Duty::post(E,M(D,"engineer"),op,revision,I(D,"credits"),receipt,Carried389))return false;'''),
+            ('    for(int row=First;row<Rows.Num();++row)','''    // The memo may resume half way through this employment. Only count its verified prefix.
+    int Paid389=First?PaidBefore389(Rows,First,I(M(Replay,"engineer_replay"),"employment")):0;
+    for(int row=First;row<Rows.Num();++row)'''),
+            ('!Duty::replay(Replay,Entry,int(Balance))','!Duty::replay(Replay,Entry,int(Balance),Paid389)'),
+            ('''if(Kind==TEXT("crew_paid"))Duty::paid(Replay,departure,S(Entry,"port"));
+            if(Kind==TEXT("crew_hire"))NewHire(Replay);''',
+             '''if(Kind==TEXT("crew_paid")){
+                const auto Port389=S(Entry,"port");
+                Duty::paid(Replay,departure,Port389);
+                if(!departure.IsEmpty()&&!Port389.IsEmpty()&&departure!=Port389)Paid389=FMath::Min(Paid389+1,9999);
+            }
+            if(Kind==TEXT("crew_hire")){Paid389=0;NewHire(Replay);}'''))
+        declare='namespace WFEconomy {WFData::Map DistrictWord('
+        change('ClientHUD.cpp',(declare,'''namespace WFEconomy {
+    int PaidLegs389(const WFData::Map&,int);
+    int DutySeconds389(const WFData::Map&,int,int);
+}
+'''+declare))
+        start389='    }else{\n        auto seconds=[&](const char* k){return 5-FMath::Min(2,I(w,k))-int(paired>=3);};'
+        board389='FString WatchBoard298(const Map& e,int selection) const{'
+        roster389='void DutyRoster298(TSharedRef<SVerticalBox> box){'
+        previous389=read('WayfarerWorkbench298.inl')
+        assert previous389.count(start389)==previous389.count(board389)==1
+        change('Workbench298.inl',
+            (roster389,unit('roster389.inl')+roster389),
+            ('const int task=I(b,"assignment"),paired=I(w,"paired");',
+             'const int task=I(b,"assignment"),paired=WFEconomy::PaidLegs389(e,I(M(d,"engineer"),"employment"));'),
+            (previous389[previous389.index(start389):previous389.index(board389)],unit('offer389.inl').replace('}else{','    }else{',1)))
+    if gen>=390:
+        # Current ship state can have outlived the previous employee.
+        change('Workbench298.inl',
+            ('struct FDone389 {int Task,Seconds,Shift;};',
+             '''struct FDone389 {int Task,Seconds,Shift;bool Here;};
+    const FString Hull390=WFFleet::Active(Econ389);'''),
+            ('FDone389{Job389,Worked389,I(Row389,"shift")}','FDone389{Job389,Worked389,I(Row389,"shift"),Where389==Hull390}'),
+            ('return S(Log389,Field389)==TEXT("pilot")?TEXT("本人"):TEXT("轮机员");',
+             '''if(S(Log389,Field389)==TEXT("pilot"))return TEXT("本人");
+            const bool ThisHire390=Finished389.ContainsByPredicate([Job389](const FDone389& Item390){
+                return Item390.Here&&Item390.Task==Job389;
+            });
+            return ThisHire390?TEXT("现任"):TEXT("前任");'''),
+            ('TEXT("到岗 %d 秒"),Done389.Seconds','TEXT("实做 %d 秒"),Done389.Seconds'))
