@@ -1381,3 +1381,6 @@ static void ApplyOrder(const Map Reply){'''),
             ('            return TEXT("返回舷梯");', '''            const auto Kiosk405=Runtime->InteractionTarget();
             if(Kiosk405==TEXT("surface_service")||Kiosk405==TEXT("station_trade")||Kiosk405==TEXT("station_supply"))return {};
             return TEXT("返回舷梯");'''))
+    if gen>=406:
+        from . import transfer406
+        transfer406.install(change,read,unit)

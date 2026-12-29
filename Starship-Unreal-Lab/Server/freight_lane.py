@@ -210,6 +210,10 @@ class FreightLane:
                     if ((site=="mine_surface" and view is True) or
                             (site=="haven" and view=="haven")):
                         updates["apronView"]=self.quay.depot.apron(pilot,self.quay.advance(),site)
+                        if site == "haven" and body.get("pressView") is True:
+                            hall = updates["apronView"]
+                            if hall["depot"]["online"]:
+                                hall["press"] = self.quay.relief.press(hall["shift"])
         except sqlite3.Error:
             if grouped:
                 raise

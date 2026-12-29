@@ -59,6 +59,7 @@ class Relief:
         self.sql("CREATE INDEX IF NOT EXISTS relief_live ON relief_lot(port,phase,no)")
         self.sql("CREATE INDEX IF NOT EXISTS relief_by_call ON relief_lot(call,pilot,no)")
         self.sql("CREATE INDEX IF NOT EXISTS relief_by_owner ON relief_lot(pilot,no)")
+        self.sql("CREATE INDEX IF NOT EXISTS relief_by_turn ON relief_allocation(turn,lot,kept)")
 
         for port in RECIPES:self.sql("INSERT OR IGNORE INTO relief_line(port,fed) VALUES(?,1)",(port,))
         # An old save can have unassigned losses still on the books after
@@ -411,6 +412,20 @@ class Relief:
             totals[dispatch if dispatch in ("flying","receiving") else "awaiting"]+=remaining
             if pilot==viewer:own=dispatch
         return totals,own
+
+    def press(self, turn):
+        """This shift's settled make-up runs. No lot, order or identity on the apron."""
+        runs, kept = self.sql(
+            "SELECT count(*),coalesce(sum(a.kept),0) FROM relief_allocation a "
+            "JOIN relief_lot l ON l.no=a.lot WHERE a.turn=? AND l.port='haven'",
+            (turn,)).fetchone()
+        if not 0 <= runs <= BENCHES or not 0 <= kept <= YIELD*runs:
+            raise sqlite3.IntegrityError("invalid press production")
+        # Do not infer production from a stock change. A sale, pickup, reservation
+        # or local consumption may happen in the very same shift.
+        stock, inbound, capacity, *_ = self.q.row("haven", RECIPES["haven"][2])
+        return dict(fed=runs*RECIPES["haven"][1], made=runs*YIELD, kept=kept,
+                    full=capacity-stock-inbound < YIELD)
 
     def racks(self,site):
         # Physical counters that a pilot on approach may see. Locked space
