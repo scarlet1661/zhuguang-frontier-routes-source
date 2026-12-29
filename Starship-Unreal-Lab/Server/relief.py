@@ -438,6 +438,25 @@ class Relief:
         return dict(port=site,good=feed,ready=ready,due=due,short=self.short(site),
                     blocked=cap-qty-res<YIELD)
 
+    def _haul(self,pilot):
+        return self.sql("""SELECT l.no,l.call,c.job,c.units,c.origin,c.target,c.phase,c.posted,
+                l.phase,l.units,l.turn,EXISTS(SELECT 1 FROM relief_release x WHERE x.lot=l.no)
+            FROM relief_lot l JOIN quay_cargo c ON c.pilot=l.pilot AND c.job=l.job
+            WHERE l.pilot=? AND l.kind='haul' AND c.target=l.port
+            ORDER BY l.no DESC LIMIT 1""",(pilot,)).fetchone()
+
+    def due_clock(self,pilot):
+        """Read only this pilot's unfilled berth on a shift. Never tick or rebook on login."""
+        from joint_market import STEP
+        bill=self._haul(pilot)
+        if not bill:return {}
+        _,_,job,_,_,port,phase,posted,status,units,start,given=bill
+        if given or status not in ("due","late") or posted>=units or phase=="done":return {}
+        epoch,turn=self.sql("SELECT epoch,turn FROM quay_clock WHERE singleton=1").fetchone()
+        end=epoch+(start+HOLD+1)*STEP
+        left=end-max(int(self.q.clock()),epoch+turn*STEP)
+        return dict(job=job,port=port,seconds=max(0,left) if status=="due" else 0)
+
     def board(self,pilot,port,turn):
         if not self.ready():return {}
         calls=[]
@@ -472,11 +491,7 @@ class Relief:
         if release:data["release"]=release
         # A call can aggregate many shifts. Quote only this pilot's own
         # freight lot, never a personal account, trade stack or public total.
-        bill=self.sql("""SELECT l.no,l.call,c.job,c.units,c.origin,c.target,c.phase,c.posted,
-                l.phase,l.units,l.turn,EXISTS(SELECT 1 FROM relief_release x WHERE x.lot=l.no)
-            FROM relief_lot l JOIN quay_cargo c ON c.pilot=l.pilot AND c.job=l.job
-            WHERE l.pilot=? AND l.kind='haul' AND c.target=l.port
-            ORDER BY l.no DESC LIMIT 1""",(pilot,)).fetchone()
+        bill=self._haul(pilot)
         if bill:
             lot,call,job,units,origin,target,phase,posted,status,pledged,start,given=bill
             if phase!="done":

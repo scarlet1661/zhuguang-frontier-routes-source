@@ -231,6 +231,11 @@ class FreightLane:
                     return 409, {"error":"quay-client-required"}
                 hulls=bool(self.quay and type(body.get("hulls")) is int and body["hulls"]==1)
                 carts=bool(hulls and type(body.get("carts")) is int and body["carts"]==1)
+                due={}
+                if self.quay and self.quay.relief is not None and type(body.get("dueRev")) is int and body["dueRev"]==1:
+                    receipt=self.quay.relief.due_clock(pilot)
+                    due["dueClock"]=receipt if receipt.get("seconds") else {}
+                    if receipt and not receipt["seconds"]:due["dueEnded"]=receipt
                 if self.quay:self.quay.watch.live.pop(pilot,None)
                 prior = self.db.execute("SELECT pose FROM pilots WHERE id=?", (pilot,)).fetchone()
                 session = secrets.token_hex(16)
@@ -244,7 +249,7 @@ class FreightLane:
                     checkpoint.pop("apron",None)
                     if checkpoint.pop("vessel","kestrel_k01")!="kestrel_k01":
                         checkpoint=None
-                return 200, dict(session=session, checkpoint=checkpoint, clearance=self.berths.current(pilot),
+                return 200, dict(session=session, checkpoint=checkpoint, clearance=self.berths.current(pilot), **due,
                                  **({"quay":1} if self.quay else {}), **({"hulls":1} if hulls else {}),
                                  **({"carts":1} if carts else {}),
                                  **({"sector":1} if self.quay and self.quay.depot else {}))

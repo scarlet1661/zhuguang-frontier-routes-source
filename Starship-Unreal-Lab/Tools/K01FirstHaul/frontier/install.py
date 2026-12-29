@@ -1524,3 +1524,8 @@ static void ApplyOrder(const Map Reply){'''),
         seat420.fresh_input422(change)
     if gen>=423:
         seat420.view423(change)
+    if gen>=424:
+        from . import clock114
+        clock114.install(change,read,unit)
+    if gen>=425:
+        clock114.finish425(change)
