@@ -362,6 +362,11 @@ DELTA['crossing415']={**DELTA['crossing414'],
     'WayfarerRuntime/Private/WayfarerBugReports.cpp':'c399a9e63ca904e848259aecf1ff6bf89cbc88a20cd6772fc4254afb9cdb5433'}
 DELTA['crossing417']={**DELTA['crossing415'],
     'WayfarerRuntime/Private/WayfarerEconomy.cpp':'6ade13d51a9afa4fb4f5da338d4bb83a830231a4aedf390622820da33fa0dd75'}
+DELTA['crossing418']={**DELTA['crossing417'],
+    'WayfarerRuntime/Public/WayfarerSession.h':'22c7fef83783cecd7a6965270c37241ac0ace8e91c5c19e89ba1fc3822762c4e',
+    'WayfarerRuntime/Private/WayfarerShipyard463.inl':'21be2f3ee07462962659f01c3de0361f3f89ebf81f756730b1702c4ee911bdc1'}
+DELTA['crossing419']={**DELTA['crossing418'],
+    'WayfarerRuntime/Private/WayfarerShipyard463.inl':'e6e2fd6ab49fdab38ba50e299bfa947fec8b407873d6996673af497c66db6294'}
 def verify_delta(tag, player, ref, build):
     require(tag in DELTA and build['version']==tag and not build['observer'],'unreviewed player')
     require(build['inputs']==build['playerInputs'] and build['videoSlots']==0,'non-player build')
@@ -411,6 +416,20 @@ def verify_delta(tag, player, ref, build):
                 and hashlib.sha256(header).hexdigest()==h
                 and hashlib.sha256(header.replace(member,b'')).hexdigest()==ref['inputs'][k]
                 =='6e745c5d4933d9c109a7d064b2f74d22451dc4c59a01cda79e864523dc7a5059',k)
+            continue
+        if k=='WayfarerRuntime/Public/WayfarerSession.h' and h==DELTA['crossing418'][k]:
+            # Pure method, no data fields or reflected types. Everything else is the approved header.
+            from frontier.pair418 import DECL
+            data=(player/'selection'/Path(k).name).read_bytes()
+            member=DECL.encode('utf-8')
+            require(hashlib.sha256(data).hexdigest()==h and data.count(member)==1
+                    and hashlib.sha256(data.replace(member,b'')).hexdigest()==ref['inputs'][k]
+                    =='1b2ac60f2766502e3dcb2089d82a206c4c63a8f83baf0ba75f47972bc885ed19',k)
+            continue
+        if k=='WayfarerRuntime/Private/WayfarerShipyard463.inl' and h in (DELTA['crossing418'][k],DELTA['crossing419'][k]):
+            require(ref['inputs'][k]=='2e3fe0173f0dd0b41e487d635a90ced133f6709e3d413e4938e6ccd1c6be80db'
+                    and digest(player/'selection'/Path(k).name)==h
+                    and (player/'selection/WayfarerWorkbench298.inl').read_text('utf-8-sig').count('#include "WayfarerShipyard463.inl"')==1,k)
             continue
         if k in HUD305:
             include='#include "'+Path(k).name+'"'

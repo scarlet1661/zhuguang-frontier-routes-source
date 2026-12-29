@@ -1510,3 +1510,8 @@ static void ApplyOrder(const Map Reply){'''),
     if gen>=417:
         from . import yard113
         yard113.install(change,read,unit)
+    if gen>=418:
+        from . import pair418
+        pair418.install(change,read,unit)
+    if gen>=419:
+        pair418.verdict419(change)
