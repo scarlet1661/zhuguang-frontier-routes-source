@@ -1261,3 +1261,13 @@ static void ApplyOrder(const Map Reply){'''),
            Notice==TEXT("重连石脊 · 减速中")||Notice==TEXT("确认降落 · 减速中"))'''))
         change("Interface225.cpp",('||R.ModeId==TEXT("slot_hold"))?FString(TEXT("悬停")):',
               '||R.ModeId==TEXT("slot_hold"))?FString(F.Speed>0.f?TEXT("减速"):TEXT("悬停")):'))
+    if gen>=399:
+        from . import layout109
+        layout109.install(change,read,unit)
+    if gen>=400:
+        # Small status readouts must survive the shipped CJK font subset.
+        change('Workbench298.inl',
+               ('if(UI.Fault)return TEXT("⚠");','if(UI.Fault)return TEXT("故障");'),
+               ('if(C.Waiting)return TEXT("Ⅱ");','if(C.Waiting)return TEXT("受阻");'),
+               ('if(C.FinalReturn())return TEXT("↩");','if(C.FinalReturn())return TEXT("回位");'),
+               ('return C.Busy()?TEXT("◔"):FString();','return C.Busy()?TEXT("装卸中"):FString();'))

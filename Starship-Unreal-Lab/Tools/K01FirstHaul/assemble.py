@@ -250,6 +250,17 @@ def assemble(version,twin,check,*,selection_only=False):
     Publish(At+28,bin(GGameThreadTime)|(bin(GGameThreadWaitTime)<<8)
          |(bin(GRenderThreadTime)<<16)|(bin(GRHIThreadTime)<<24));
 '''+key)
+        if iteration(version)>=399:
+            # Wide UI reviews alone need 2560-pixel swapchain frames. The usual
+            # capture keeps its 1920-wide mapping; no change to a player build.
+            recorder=patch(recorder,'BaseVideo=Start+AFrames*PCM, Size=BaseVideo+VFrames*(Pix+64);',
+                'BaseVideo=Start+AFrames*PCM;\nstatic uint32 FrameBytes=Pix;')
+            recorder=patch(recorder,'    Area=FPlatformMemory::MapNamedSharedMemoryRegion',
+                '    FrameBytes=FParse::Param(FCommandLine::Get(),TEXT("FirstHaulWide"))?2560u*1080u*4u:Pix;\n'
+                '    const uint32 Size=BaseVideo+VFrames*(FrameBytes+64);\n'
+                '    Area=FPlatformMemory::MapNamedSharedMemoryRegion')
+            recorder=patch(recorder,'||W>1920||H>1080','||W>int32(FrameBytes/(1080u*4u))||H>1080')
+            recorder=patch(recorder,'(Seq%VFrames)*(Pix+64)','(Seq%VFrames)*(FrameBytes+64)')
         video_slots=48 if iteration(version)>=122 else 9
         if video_slots!=9:recorder=patch(recorder,'int32 VFrames=9,',f'int32 VFrames={video_slots},')
         hud=patch(hud,'using namespace WFData;\nnamespace\n{',recorder+'\nusing namespace WFData;\nnamespace\n{')

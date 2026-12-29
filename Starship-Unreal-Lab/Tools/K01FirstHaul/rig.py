@@ -86,8 +86,16 @@ def instance(v,look=''):
         try:yield root,hashes
         finally:verify(root,hashes)
 class Cockpit:
-    def __init__(self,v,run,profile,height=720,hz=2,live=False,perf=False,timeout=2100,look=None):
+    def __init__(self,v,run,profile,height=720,hz=2,live=False,perf=False,timeout=2100,look=None,*,width=None):
         self.look=look if look is not None else load(paths(v)[0]/'inputs.json').get('returnLight','')
+        self.width=height*16//9 if width is None else width
+        self.frame_bytes=PIX
+        if width is not None:
+            match=re.fullmatch(r'crossing([0-9]{3,4})',v)
+            if (not match or int(match[1])<399 or type(width) is not int or
+                    type(height) is not int or not 400<=width<=2560 or not 200<=height<=1080):
+                raise ValueError('unsupported capture dimensions')
+            if width>1920:self.frame_bytes=2560*1080*4
         self.target,self.user=new(run,profile)
         self.version=v
         self.height=height
@@ -97,6 +105,7 @@ class Cockpit:
         self.perf=perf
         self.live=live
         self.vcap,cap_bytes=capture_layout(load(paths(v)[0]/'inputs.json'))
+        cap_bytes+=self.vcap*(self.frame_bytes-PIX)
         self.vm=mmap.mmap(-1,cap_bytes,tagname=(u:='{'+str(uuid.uuid4()).upper()+'}'))
         self.uid=u
         put(self.vm,0,0x4B303146);put(self.vm,36,hz);put(self.vm,76,int(perf))
@@ -150,8 +159,9 @@ class Cockpit:
         root,hashes=self.cont.enter_context(instance(self.version,self.look))
         self.startedWith=hashes
         args=[str(root/EXE),'-NoEpicPortal','-UserDir='+str(self.user),'-WayfarerDesktopProfile',
-            '-RenderOffScreen','-windowed','-ForceRes','-ResX='+str(self.height*16//9),'-ResY='+str(self.height),
+            '-RenderOffScreen','-windowed','-ForceRes','-ResX='+str(self.width),'-ResY='+str(self.height),
             '-unattended','-nosplash','-NoCrashDialog','-notraceserver','-FirstHaulTest='+self.uid]
+        if self.frame_bytes!=PIX:args.append('-FirstHaulWide')
         if self.version in ('orbit66','orbit67'):
             if self.dock_profile not in (0,1,2,3):raise ValueError('dock study profile')
             args.append('-DockStudy='+str(self.dock_profile))
@@ -261,9 +271,10 @@ class Cockpit:
                 count=read_u(b,4)
                 if count-vFrames>=self.vcap:self.vskip+=count-vFrames-self.vcap+1;vFrames=count-self.vcap+1
                 for j in range(vFrames+1,count+1):
-                    at=VID+(j%self.vcap)*(PIX+64)
+                    at=VID+(j%self.vcap)*(self.frame_bytes+64)
                     tag,w,h,fmt,stamp=S.unpack_from(b,at)
-                    if tag!=j:raise RuntimeError('video overrun')
+                    if tag!=j or not (400<=w<=self.frame_bytes//4320 and 200<=h<=1080):
+                        raise RuntimeError('video overrun or invalid frame dimensions')
                     state,stored,x,flags,when=struct.unpack_from('<IifId',b,at+24)
                     frame=b[at+64:at+64+4*w*h]
                     if read_u(b,at)!=j:raise RuntimeError('torn frame')
