@@ -61,6 +61,13 @@ class Relief:
         self.sql("CREATE INDEX IF NOT EXISTS relief_by_owner ON relief_lot(pilot,no)")
 
         for port in RECIPES:self.sql("INSERT OR IGNORE INTO relief_line(port,fed) VALUES(?,1)",(port,))
+        # An old save can have unassigned losses still on the books after
+        # someone released them during the last turn. Reopen at that turn,
+        # without advancing the market or touching another captain's cargo.
+        current=self.sql("SELECT turn FROM quay_clock WHERE singleton=1").fetchone()[0]
+        stale=self.sql("SELECT DISTINCT port FROM relief_shift WHERE lot IS NULL AND turn<=?",
+                       (current-WINDOW,)).fetchall()
+        for (site,) in stale:self.expire(site,current)
 
     # -- production clock ---------------------------------------------------
 
@@ -164,6 +171,12 @@ class Relief:
         edge=[cost*(before+i)//pieces for i in range(count+1)]
         return [b-a or None for a,b in zip(edge,edge[1:])]
 
+    def expire(self,port,turn):
+        gone=self.sql("DELETE FROM relief_shift WHERE port=? AND lot IS NULL AND turn<=?",
+                      (port,turn-WINDOW)).rowcount
+        call=self.call(port)
+        if call:self.sql("UPDATE relief_call SET faded=faded+? WHERE no=?",(gone,call))
+
     def settle(self,port,turn):
         """Late promises give up their place, stale losses are gone, then the call opens or closes."""
         _,need,_=RECIPES[port]
@@ -177,10 +190,8 @@ class Relief:
             self.sql("UPDATE relief_shift SET lot=NULL WHERE lot=? AND turn NOT IN "
                      "(SELECT turn FROM relief_shift WHERE lot=? ORDER BY turn LIMIT ?)",
                      (no,no,(landed-used)//need))
-        gone=self.sql("DELETE FROM relief_shift WHERE port=? AND lot IS NULL AND turn<=?",
-                      (port,turn-WINDOW)).rowcount
+        self.expire(port,turn)
         call=self.call(port)
-        if call:self.sql("UPDATE relief_call SET faded=faded+? WHERE no=?",(gone,call))
         total=self.sql("SELECT count(*) FROM relief_shift WHERE port=?",(port,)).fetchone()[0]
         big=total*need>LOADS[port]       # more than one ship can land in a trip
         if not call and big:
@@ -245,6 +256,10 @@ class Relief:
         freed=self.sql("UPDATE relief_shift SET lot=NULL WHERE port=? AND lot=?",(at,lot)).rowcount
         if freed*RECIPES[at][1]!=quote["units"]:
             raise sqlite3.IntegrityError("release count")
+        # Returning a protected loss does not reset when the line stopped.
+        # Retire its aged rows before producing the acknowledgement or letting
+        # another ship book. Keep the original receipt quantity for retries.
+        self.expire(at,turn)
         return dict(returned=quote["units"],site=at,lot=lot,job=quote["job"])
 
     def estimate(self,pilot,port,kind,units):
@@ -333,21 +348,25 @@ class Relief:
         if cost is not None:result["cost"]=cost
         return result
 
+    def late_room(self,site,call,units):
+        # A lapsed promise can still help its original mill run. It never
+        # silently signs this bill up for a later call at the same destination.
+        return min(units,self.short(site)) if self.call(site)==call else 0
+
     def receive(self,pilot,receipt,posted,upto):
         """Units of this landing that stay reserved for the benches instead of the town rack."""
-        row=self.sql("SELECT l.no,l.port,l.units,l.phase FROM relief_lot l JOIN quay_cargo c "
+        row=self.sql("SELECT l.no,l.port,l.units,l.phase,l.call FROM relief_lot l JOIN quay_cargo c "
                      "ON c.pilot=l.pilot AND c.job=l.job WHERE c.pilot=? AND c.receipt=? "
                      "AND l.phase IN ('due','late')",(pilot,receipt)).fetchone()
         if not row:return 0
-        no,port,units,phase=row
+        no,port,units,phase,call=row
         if phase=="late":
-            units=min(units,self.short(port))
+            units=self.late_room(port,call,units)
             if not units:
                 self.sql("UPDATE relief_lot SET phase='missed' WHERE no=?",(no,))
                 return 0
             turn=self.sql("SELECT turn FROM quay_clock").fetchone()[0]
-            self.sql("UPDATE relief_lot SET phase='due',units=?,turn=?,call=? WHERE no=?",
-                     (units,turn,self.call(port),no))
+            self.sql("UPDATE relief_lot SET phase='due',units=?,turn=? WHERE no=?",(units,turn,no))
             self.claim(no,port,units)
         kept=min(upto,units)-min(posted,units)
         self.sql("UPDATE relief_lot SET landed=landed+?,phase=CASE WHEN landed+?=units THEN 'in' ELSE 'due' END "
@@ -427,7 +446,7 @@ class Relief:
                 share["dispatch"]=dispatch
             if share:entry["share"]=share
             calls.append(entry)
-        data=dict(calls=calls)
+        data=dict(calls=calls,holdTurns=HOLD,lossTurns=WINDOW)
         load=self.open_load(pilot)
         if load:
             data["haul"]=load
@@ -438,12 +457,22 @@ class Relief:
         if release:data["release"]=release
         # A call can aggregate many shifts. Quote only this pilot's own
         # freight lot, never a personal account, trade stack or public total.
-        bill=self.sql("""SELECT l.no,l.call,c.job,c.units,c.origin,c.target,c.phase,c.posted
+        bill=self.sql("""SELECT l.no,l.call,c.job,c.units,c.origin,c.target,c.phase,c.posted,
+                l.phase,l.units,l.turn,EXISTS(SELECT 1 FROM relief_release x WHERE x.lot=l.no)
             FROM relief_lot l JOIN quay_cargo c ON c.pilot=l.pilot AND c.job=l.job
             WHERE l.pilot=? AND l.kind='haul' AND c.target=l.port
             ORDER BY l.no DESC LIMIT 1""",(pilot,)).fetchone()
         if bill:
-            lot,call,job,units,origin,target,phase,posted=bill
+            lot,call,job,units,origin,target,phase,posted,status,pledged,start,given=bill
+            if phase!="done":
+                # Use this exact bill, even if a later private stock lot is
+                # now first in the captain's history or a new call is open.
+                state="released" if given else status
+                open_units=self.late_room(target,call,pledged) if state=="late" else 0
+                reserved=max(0,pledged-posted) if state=="due" else 0
+                data["freight"]=dict(job=job,lot=lot,batch=call,port=target,phase=state,
+                        booked=reserved,possible=open_units,remaining=units-posted,
+                        left=max(0,start+HOLD+1-turn) if reserved else 0)
             card=self.q.watch.handover(pilot,job,units,origin,target,phase,posted)
             card.update(lot=lot,batch=call,port=target)
             data["handover"]=card

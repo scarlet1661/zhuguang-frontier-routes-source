@@ -1167,3 +1167,39 @@ static void ApplyOrder(const Map Reply){'''),
              'FillWidth(.97f).Padding(0,0,4,0)[\n                BenchButton(TEXT("joint:papers")'),
             ('FillWidth(1).Padding(0,0,9,0)[BenchButton(i==4?TEXT("joint:supply")',
              'FillWidth(i==3?.76f:i==2?.97f:1.2f).Padding(0,0,4,0)[BenchButton(i==4?TEXT("joint:supply")'))
+    if gen>=396:
+        anchor396="// The pilot's latest load, from promise to what came of it."
+        change('Workbench298.inl',
+            (anchor396,unit("standby396.inl")+anchor396),
+            ('Deadline60(side,TEXT("留位剩余"),I(lot,"left"));','Deadline60(side,Held396(M(WFLane::QuayBoard(),"relief")),I(lot,"left"));'),
+            ('Deadline60(Detail,TEXT("留位剩余"),I(mine287,"left"));','Deadline60(Detail,Held396(relief287),I(mine287,"left"));'),
+            ('if(Has(shift,"job")&&S(shift,"job")==G.Session.ContractId()){',
+             '''if(!Freight396(Detail,relief287)&&Has(shift,"job")&&S(shift,"job")==G.Session.ContractId()){'''),
+            ('if(!Has(last,"port"))return;',
+             'if(Freight396(side,relief)||!Has(last,"port"))return;'),
+            ('Deadline60(panel,TEXT("最早一班剩余"),I(call,"fades"));',
+             '''Deadline60(panel,Has(relief,"lossTurns")?
+            FString::Printf(TEXT("缺料保留 %d 班  ·  最早到期"),I(relief,"lossTurns")):FString(TEXT("最早一班剩余")),I(call,"fades"));'''),
+            ('Row298(side,TEXT("这趟货"),item+TEXT(" ")+Units60(I(haul,"load")));',
+             '''Row298(side,TEXT("这趟货"),item+TEXT(" ")+Units60(I(haul,"load")));
+        if(Has(relief,"holdTurns"))Row298(side,TEXT("本班后留位"),FString::Printf(TEXT("%d 班"),I(relief,"holdTurns")));'''),
+            ('[this,req](){WFLane::QuaySubmit(req);Rebuild();},edit,true);\n    }\n    if(give){',
+             '''[this,req](){
+            const auto live=WFLane::QuayBoard(),open=M(M(live,"relief"),"haul");
+            if(live&&!WFLane::QuayBusy()&&S(live,"port")==S(req,"port")&&S(open,"job")==S(req,"job")&&
+               I(open,"units")==I(req,"units")&&I(open,"batch")==I(req,"batch")&&
+               Runtime->Game->Session.ContractId()==S(req,"job"))WFLane::QuaySubmit(req);
+            Rebuild();
+        },edit,true);
+    }
+    if(give){'''),
+            ('if(Has(mine,"phase")&&here60)Lot60(side,mine,',
+             '''const bool ordinary396=Freight396(side,relief,site);
+    if(!ordinary396&&Has(mine,"phase")&&here60)Lot60(side,mine,'''),
+            ('}else if(here60&&phase==TEXT("released")&&dock==source&&pilot.Session.Stage()==TEXT("loading")){',
+             '}else if((ordinary396||(here60&&phase==TEXT("released")))&&dock==source&&pilot.Session.Stage()==TEXT("loading")){'),
+            ('else if(dock==source)carry(TEXT("shift:order"),good,true);',
+             '''else if(dock==source){
+                if(gap<load)Kicker(side,TEXT("最多补 ")+Units60(gap)+TEXT("，其余照常交货"),amber);
+                carry(TEXT("shift:order"),good,true);
+            }'''))
