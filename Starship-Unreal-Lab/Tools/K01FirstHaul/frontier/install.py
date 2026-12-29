@@ -1515,3 +1515,12 @@ static void ApplyOrder(const Map Reply){'''),
         pair418.install(change,read,unit)
     if gen>=419:
         pair418.verdict419(change)
+    if gen>=420:
+        from . import seat420
+        seat420.install(change,read,unit)
+    if gen>=421:
+        seat420.refine421(change)
+    if gen>=422:
+        seat420.fresh_input422(change)
+    if gen>=423:
+        seat420.view423(change)

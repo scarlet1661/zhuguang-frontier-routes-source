@@ -13,6 +13,133 @@ import lane_order_api
 from lane_berths import Berths
 
 
+class SharedSeat:
+    """Transient crew, serialized by the lane lock. One helm feeds one host simulation.
+
+    Commands are bare axes, never ledger, order, voyage or position replacements.
+    The durable checkpoint for the visitor is always their own moored vessel.
+    """
+    lifetime = 2.25
+    neutral = (0, 0, 0, 0, 0, 0)
+
+    def __init__(self):
+        self.pairs = {}
+
+    @staticmethod
+    def valid(frame):
+        if type(frame) is not dict or not {"ready","ship","eye"} <= frame.keys() <= {
+                "ready","ship","eye","act","ticket","controls","gauge"}:
+            return False
+        if "gauge" in frame:
+            # Five display pairs of physical units and fitted capacity. No manifest or money.
+            g=frame["gauge"]
+            if not (type(g) is list and len(g)==10 and
+                    all(type(n) is int and 0<=n<=128 for n in g) and
+                    all(g[i]<=g[i+1] for i in range(0,10,2))):
+                return False
+        safe=frame.get("controls",list(SharedSeat.neutral))
+        return (type(frame["ready"]) is bool and type(frame["ship"]) is str
+                and bool(re.fullmatch(r"[a-zA-Z0-9._-]{1,64}",frame["ship"]))
+                and FreightLane.vector(frame["eye"],3,1e9)
+                and frame.get("act","") in ("","open","request","accept","give","take","return","leave")
+                and type(frame.get("ticket","")) is str
+                and bool(re.fullmatch(r"(?:[a-f0-9]{24})?",frame.get("ticket","")))
+                and type(safe) is list and len(safe)==6
+                and all(type(k) is int and -1<=k<=1 for k in safe))
+
+    def release(self, pilot):
+        item=self.pairs.get(pilot)
+        if item:
+            for who in (item["captain"],item.get("visitor")):
+                if self.pairs.get(who) is item:self.pairs.pop(who)
+
+    def expire(self, sessions, now):
+        for pilot,item in list(self.pairs.items()):
+            member=sessions.get(pilot)
+            if not member or now-member.get("seatAt",-10.)>self.lifetime or (
+                    item["phase"]=="request" and now-item["at"]>25.):
+                self.release(pilot)
+
+    def aboard(self, pilot):
+        slot=self.pairs.get(pilot)
+        return bool(slot and slot.get("visitor")==pilot and slot["phase"] in ("crew","pilot"))
+
+    @staticmethod
+    def phase(slot, step, now):
+        slot.update(phase=step,ticket=secrets.token_hex(12),at=now,controls=None)
+
+    def pulse(self, sessions, pilot, owner, frame, ready, now):
+        self.expire(sessions,now)
+        pose=owner["pose"] or {}
+        port=pose.get("flight",{}).get("dock","")
+        # An invitation is for the current vessel and this arrival, not the next
+        # login on either account. A changed hull or a missed heartbeat ends it.
+        own=(frame["ship"],pose.get("vessel","kestrel_k01"))
+        slot=self.pairs.get(pilot)
+        available=bool(ready and frame["ready"] and pose and pose.get("frame")=="haven")
+        if slot and (not available or own!=owner.get("seatShip") or
+                     (port!="haven" and (slot["captain"]!=pilot or slot["phase"] in ("open","request")))):
+            self.release(pilot)
+            slot=None
+        owner.update(seatShip=own,seatAt=now,seatEye=frame["eye"][:],seatGauge=frame.get("gauge",[])[:])
+        op,token=frame.get("act",""),frame.get("ticket","")
+        if slot and slot["ticket"]==token:
+            captain=slot["captain"]==pilot
+            state=slot["phase"]
+            if op=="leave":
+                self.release(pilot)
+                slot=None
+            elif op=="accept" and captain and state=="request":
+                self.phase(slot,"crew",now)
+            elif op=="give" and captain and state=="crew":
+                self.phase(slot,"pilot",now)
+            elif state=="pilot" and ((op=="take" and captain) or (op=="return" and not captain)):
+                self.phase(slot,"crew",now)
+            elif not op and state=="pilot" and not captain and "controls" in frame:
+                slot["controls"]=(owner["seq"],now,frame["controls"][:])
+        elif slot is None and available and port=="haven":
+            if op=="open" and token and token==owner.get("seatOffer"):
+                slot={"captain":pilot,"ship":secrets.token_hex(8),"model":own[1]}
+                self.phase(slot,"open",now)
+                self.pairs[pilot]=slot
+            elif op=="request" and token:
+                for host,other in list(self.pairs.items()):
+                    if (host!=pilot and other["phase"]=="open" and other["ticket"]==token
+                            and other["model"]==own[1]):
+                        slot=other
+                        slot["visitor"]=pilot
+                        self.phase(slot,"request",now)
+                        self.pairs[pilot]=slot
+                        break
+        if not slot:
+            offers=[]
+            if available and port=="haven":
+                for pair in self.pairs.values():
+                    if pair["phase"]=="open" and pair["model"]==own[1]:
+                        offers.append(dict(ship=pair["ship"],ticket=pair["ticket"]))
+            if not available or port!="haven":owner.pop("seatOffer",None)
+            elif not owner.get("seatOffer"):owner["seatOffer"]=secrets.token_hex(12)
+            return dict(phase="alone",ticket=owner.get("seatOffer",""),offers=offers[:12])
+        owner.pop("seatOffer",None)
+        # No private identifier, currency, cargo or save fields leave their owner.
+        captain=slot["captain"]==pilot
+        remote=slot["phase"]=="pilot"
+        info=dict(phase=slot["phase"],ticket=slot["ticket"],ship=slot["ship"],
+                  captain=captain,steering=captain!=remote)
+        if not captain and slot["phase"] in ("crew","pilot"):
+            master=sessions[slot["captain"]]
+            live=master["pose"]
+            if master.get("seatGauge"):
+                info["gauge"]=master["seatGauge"][:]
+            info.update(eye=master["seatEye"],q=live["q"],speed=live["speed"],
+                        berth=live["flight"]["dock"],angle=live["flight"]["yaw"])
+        if remote and captain and slot["controls"]:
+            seq,when,axes=slot["controls"]
+            if now-when<.45:
+                info.update(batch=seq,controls=axes)
+        return info
+
+
 class FreightLane:
     radius = 5_000  # system metres
     timeout = 4.0
@@ -20,6 +147,7 @@ class FreightLane:
     def __init__(self, database, *, joint=False, clock=time.time):
         self.lock = threading.Lock()
         self.sessions = {}
+        self.seat = SharedSeat()
         self.receipts = FreightReceipts(database)
         self.db = self.receipts.db
         self.berths = Berths(self.db)
@@ -33,7 +161,7 @@ class FreightLane:
     @staticmethod
     def vector(value, size, limit):
         return (isinstance(value, list) and len(value) == size
-                and all(type(v) in (float, int) and math.isfinite(v) and abs(v) <= limit for v in value))
+                and all(type(v) in (float, int) and abs(v) <= limit and math.isfinite(v) for v in value))
 
     @staticmethod
     def valid_hull(p, enabled):
@@ -107,6 +235,7 @@ class FreightLane:
                 prior = self.db.execute("SELECT pose FROM pilots WHERE id=?", (pilot,)).fetchone()
                 session = secrets.token_hex(16)
                 saved = prior[0] if prior else None
+                self.seat.release(pilot)
                 self.sessions[pilot] = dict(session=session, seq=0, at=time.monotonic(), pose=None, saved=saved, hulls=hulls,
                                             carts=carts,cart=None)
                 checkpoint=json.loads(saved) if saved is not None else None
@@ -126,6 +255,10 @@ class FreightLane:
                 return 410, {"error": "session-expired"}
             if owner["session"] != body.get("session"):
                 return 409, {"error": "session-replaced"}
+            if self.quay and self.seat.pairs:
+                self.seat.expire(self.sessions,time.monotonic())
+                if self.seat.aboard(pilot) and path!="/v1/lane/position":
+                    return 409, {"error":"guest-station-only"}
             if path in self.quay_paths:
                 recent = owner["pose"] if time.monotonic()-owner["at"] <= self.timeout else None
                 return self.quay.request(pilot, recent, self.berths.current(pilot), path, body)
@@ -139,6 +272,11 @@ class FreightLane:
         seq = body.get("seq")
         if type(seq) is not int or seq <= owner["seq"]:
             return 409, {"error": "old-sequence"}
+        if "helmSeat" in body and (grouped or not self.quay or not SharedSeat.valid(body["helmSeat"])):
+            return 400,{"error":"invalid-helm-seat"}
+        if self.seat.aboard(pilot) and ("helmSeat" not in body or
+                any(k in body for k in ("quayOrder","landed","cart"))):
+            return 409,{"error":"guest-station-only"}
         pose = body.get("pose")
         cart=None
         if (isinstance(pose,dict) and "cart" in pose) or ("cart" in body and
@@ -153,6 +291,10 @@ class FreightLane:
             if prior and pose.get("vessel")!=prior.get("vessel") and not (
                     prior["flight"]["dock"]==pose["flight"]["dock"]=="haven"):
                 return 400, {"error":"invalid-changeover"}
+        if self.seat.aboard(pilot) and (not pose or pose["frame"]!="haven"
+                or pose["flight"]["dock"]!="haven" or body.get("havenExit")
+                or pose.get("vessel","kestrel_k01")!=owner["seatShip"][1]):
+            return 409,{"error":"guest-station-only"}
         # Main drive is a transient visual signal, never a saved throttle setting.
         persistent=pose
         if pose and "thrust" in pose:
@@ -185,6 +327,8 @@ class FreightLane:
                         updates['pierStay']=self.exit.stay(
                             [(key,other) for key,other in self.sessions.items() if now-other["at"]<=self.timeout],
                             self.quay.watch.berth if self.quay else lambda key:"berth")
+                if "helmSeat" in body:
+                    seated=not self.quay.watch.active(pilot)
                 if encoded != owner["saved"]:
                     self.db.execute("INSERT OR REPLACE INTO pilots VALUES (?,?)", (pilot, encoded))
                 clearance = self.berths.advance(pilot,pose,(other["pose"] for other in others))
@@ -239,6 +383,11 @@ class FreightLane:
             owner["outward"]=self.exit.outward(owner,pose,phase)
             owner.update(atGate=at_haven,usingGate=phase=="clearing")
         owner.update(seq=seq, at=now, pose=pose, cart=cart)
+        # Paired seats use the existing, ungrouped ordered lane only. Never
+        # expose control changes until position acceptance and commit.
+        if "helmSeat" in body:
+            updates["helmSeat"]=self.seat.pulse(self.sessions,pilot,owner,body["helmSeat"],
+                                               seated, time.monotonic())
         # Berths see all real traffic. Rendering only gets nearby ships in
         # this coordinate frame, never a coincident point in another system.
         candidates=[]
