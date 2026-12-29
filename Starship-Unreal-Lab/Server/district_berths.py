@@ -24,6 +24,10 @@ class DistrictBerths(Berths):
         db.execute("""CREATE TABLE IF NOT EXISTS district_arrivals(
             serial INTEGER PRIMARY KEY, voyage TEXT UNIQUE NOT NULL,
             seen REAL NOT NULL, final INTEGER NOT NULL DEFAULT 0)""")
+        # A recalled approach is history, never another reservation. The pilot
+        # can learn which number they lost even after a restart.
+        db.execute("""CREATE TABLE IF NOT EXISTS district_recalled(
+            voyage TEXT PRIMARY KEY, berth TEXT NOT NULL CHECK(berth IN ('01','02')))""")
         # An unknown legacy reservation is never evidence of a clear approach.
         db.execute("""INSERT OR IGNORE INTO district_arrivals(voyage,seen,final)
             SELECT voyage,?,1 FROM lane_voyages WHERE phase='assigned'""",(self.boot_at,))
@@ -131,6 +135,7 @@ class DistrictBerths(Berths):
         return -1<=x*(1 if sx>0 else -1)<=58 and abs(y-sy)<=2 and abs(z-sz)<=2
 
     def _erase(self,voyage):
+        self.db.execute("DELETE FROM district_recalled WHERE voyage=?",(voyage,))
         self.db.execute("DELETE FROM district_tracks WHERE voyage=?",(voyage,))
         self.db.execute("DELETE FROM district_climb WHERE voyage=?",(voyage,))
 
@@ -183,6 +188,12 @@ class DistrictBerths(Berths):
                 if not v["launchReady"] and len(active)==1 and active[0][1]:
                     v["departingPad"]=active[0][1]
         if not v or v["phase"] not in ("approach","assigned"):return v
+        if v["phase"]=="approach":
+            old=self.db.execute("SELECT berth FROM district_recalled WHERE voyage=?",(v["voyage"],)).fetchone()
+            if old:
+                v["lostPad"]=old[0]
+                v["taken"]=bool(self.db.execute("""SELECT 1 FROM lane_voyages
+                    WHERE phase IN ('assigned','docked') AND berth=?""",old).fetchone())
         row=self.db.execute("SELECT serial,seen,final FROM district_arrivals WHERE voyage=?",
                             (v["voyage"],)).fetchone()
         if v["phase"]=="assigned":
@@ -210,7 +221,11 @@ class DistrictBerths(Berths):
              ON v.voyage=a.voyage WHERE v.phase='assigned' AND a.final=0 AND a.seen<=?
              AND NOT EXISTS(SELECT 1 FROM lane_descent d WHERE d.voyage=a.voyage)""",
              (now-GRACE,)).fetchall()
-        for (voyage,) in rows:self._release(voyage)
+        for (voyage,) in rows:
+            self.db.execute("""INSERT OR REPLACE INTO district_recalled(voyage,berth)
+                SELECT voyage,berth FROM lane_voyages
+                WHERE voyage=? AND berth IN ('01','02')""",(voyage,))
+            self._release(voyage)
 
     def advance(self, pilot, pose, traffic=()):
         v=super().current(pilot)

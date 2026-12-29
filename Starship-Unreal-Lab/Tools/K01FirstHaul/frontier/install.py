@@ -1203,3 +1203,61 @@ static void ApplyOrder(const Map Reply){'''),
                 if(gap<load)Kicker(side,TEXT("最多补 ")+Units60(gap)+TEXT("，其余照常交货"),amber);
                 carry(TEXT("shift:order"),good,true);
             }'''))
+    if gen>=397:
+        change('GameRuntime.cpp',
+            ('    Map Clearance;\n    int32 SentSerial', '''    Map Clearance;
+    // Never call the join or an old clearance a successful recovery.
+    FString LostFlight397,LostPad397;
+    double PositionAck397=-1.;
+    int32 SentSerial'''),
+            ('    if(place==1)return TEXT("石脊候位 · 下一艘");','''    if(Link&&Link->Sector&&FreshQuay()&&S(Link->Clearance,"phase")==TEXT("approach")){
+        const auto Prior=S(Link->Clearance,"lostPad");
+        if(Prior==TEXT("01")||Prior==TEXT("02")){
+            const TCHAR* Why=B(Link->Clearance,"taken")?TEXT("占用"):TEXT("已过期");
+            if(place>1)return FString::Printf(TEXT("石脊候位 · %s %s · 前方 %d 艘"),*Prior,Why,place-1);
+            return FString::Printf(TEXT("石脊候位 · %s %s%s"),*Prior,Why,place==1?TEXT(" · 下一艘"):TEXT(""));
+        }
+    }
+    if(place==1)return TEXT("石脊候位 · 下一艘");'''),
+            ('            Link->Exit.Grant.Empty();Link->Exit.ValidTo=-10.;\n            if(Link->Stopped','''            const auto Pad397=S(Link->Clearance,"berth");
+            if(!Link->Stopped&&Link->SawSession&&(Pad397==TEXT("01")||Pad397==TEXT("02"))){
+                Link->LostFlight397=S(Link->Clearance,"voyage");
+                Link->LostPad397=Pad397;
+                Link->PositionAck397=-1.;
+            }
+            Link->Exit.Grant.Empty();Link->Exit.ValidTo=-10.;
+            if(Link->Stopped'''),
+            ('    const auto Old=Link->Clearance;\n    Link->Clearance=M(Data,"clearance");','''    if(!Link->Session.IsEmpty()&&(I(Data,"seq")!=Link->Sequence||!Type(Data,"peers",EJson::Array)))return;
+    const auto Old=Link->Clearance;
+    Link->Clearance=M(Data,"clearance");'''),
+            ('    if(I(Data,"seq")!=Link->Sequence||!Type(Data,"peers",EJson::Array))return;\n    ReadLamp291(Data);','''    ReadLamp291(Data);'''),
+            ('        const auto Pull=M(Data,"apronView");','''        if(!Link->LostFlight397.IsEmpty()&&Link->PositionAck397<0.)
+            Link->PositionAck397=Link->LastReply;
+        const auto Pull=M(Data,"apronView");'''),
+            ('    auto& G=*R.Game;const double Now=FPlatformTime::Seconds();\n    const auto Scene=WFFlightSpace::Read(G);',
+             '''    auto& G=*R.Game;const double Now=FPlatformTime::Seconds();
+    if(Link->PositionAck397>=0.&&Now-Link->PositionAck397>=.26&&FreshQuay()){
+        const auto Phase=S(Link->Clearance,"phase"),Pad=S(Link->Clearance,"berth");
+        if(Now-Link->PositionAck397<=3.&&Link->LostFlight397==S(Link->Clearance,"voyage")&&
+           (Pad==TEXT("01")||Pad==TEXT("02"))&&!G.Flight.SaveFailed&&!G.Session.ReadOnly&&
+           (Phase==TEXT("docked")||Phase==TEXT("assigned"))){
+            G.Message=FString::Printf(TEXT("已重连 · 石脊 %s %s"),*Pad,Link->LostPad397!=Pad?
+                TEXT("重新分配"):Phase==TEXT("docked")?TEXT("原位停靠"):
+                B(Link->Clearance,"locked")||B(Link->Clearance,"descent")?TEXT("落坪受保护"):TEXT("原位进近"));
+        }
+        Link->LostFlight397.Empty();Link->LostPad397.Empty();Link->PositionAck397=-1.;
+    }
+    const auto Scene=WFFlightSpace::Read(G);'''))
+    if gen>=398:
+        change("Flight.cpp",
+            ('FString(Departing?TEXT("等待石脊重连"):TEXT("重连石脊 · 悬停中"))',
+             'FString(Departing?TEXT("等待石脊重连"):Speed>0.f?TEXT("重连石脊 · 减速中"):TEXT("重连石脊 · 悬停中"))'),
+            ('Notice=SurfacePhase==TEXT("radio_hold")?TEXT("重连石脊 · 悬停中"):TEXT("确认降落 · 悬停中");',
+             '''Notice=SurfacePhase==TEXT("radio_hold")?
+                (Speed>0.f?TEXT("重连石脊 · 减速中"):TEXT("重连石脊 · 悬停中")):
+                (Speed>0.f?TEXT("确认降落 · 减速中"):TEXT("确认降落 · 悬停中"));'''),
+            ('||Notice==TEXT("重连石脊 · 悬停中")||Notice==TEXT("确认降落 · 悬停中"))',
+             '''||Notice==TEXT("重连石脊 · 悬停中")||Notice==TEXT("确认降落 · 悬停中")||
+           Notice==TEXT("重连石脊 · 减速中")||Notice==TEXT("确认降落 · 减速中"))'''))
+        change("Interface225.cpp",('||R.ModeId==TEXT("slot_hold"))?FString(TEXT("悬停")):',
+              '||R.ModeId==TEXT("slot_hold"))?FString(F.Speed>0.f?TEXT("减速"):TEXT("悬停")):'))

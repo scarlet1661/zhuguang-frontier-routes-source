@@ -226,13 +226,32 @@ class DistrictLane(FreightLane):
     def _stay(self,pilot,v,data):
         # Only the sector launcher uses this endpoint. It is absent from the UE
         # gateway, private pair and offline game. A timeout is never a checkout.
-        if data=={"action":"resume"}:
-            if not v or v["phase"]!="stowed":return 200,{"restored":False}
+        def clear(pad):
             now=time.monotonic()
             traffic=(s["pose"] for k,s in self.sessions.items() if k!=pilot and s["pose"]
                      and now-s["at"]<=self.timeout)
+            return pad in self.berths.free_pads(traffic)
+        if data=={"action":"inspect"}:
+            # No heartbeat, lease extension or queue change on the start screen.
+            if not v:return 200,{"state":"none"}
+            phase=v["phase"]
+            if phase=="approach" and v.get("lostPad"):
+                return 200,dict(state="taken" if v["taken"] else "expired",
+                                berth=v["lostPad"],voyage=v["voyage"])
+            if phase not in ("stowed","docked","assigned"):return 200,{"state":"none"}
             pad=v["berth"]
-            if pad not in self.berths.free_pads(traffic):
+            if phase=="stowed":state="ready" if clear(pad) else "busy"
+            elif phase=="docked":state="held"
+            else:state="final" if v.get("locked") or v.get("descent") else "approach"
+            return 200,dict(state=state,berth=pad,voyage=v["voyage"])
+        claim=data.get("action")=="claim" and set(data)=={"action","voyage","berth"}
+        if claim and (not v or v["phase"]!="stowed" or v["voyage"]!=data["voyage"]
+                      or v["berth"]!=data["berth"]):
+            return 409,{"error":"visit-replaced"}
+        if claim or data=={"action":"resume"}:
+            if not v or v["phase"]!="stowed":return 200,{"restored":False}
+            pad=v["berth"]
+            if not clear(pad):
                 return 409,{"error":"pad-busy","berth":pad}
             # Keep the old transform, voyage, ledger, cargo and avatar. Never
             # amend a local save to fit a different pad, even if that pad is free.
