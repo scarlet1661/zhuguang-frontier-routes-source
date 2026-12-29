@@ -1040,3 +1040,48 @@ static bool replay(const Map& E,const Map& entry,int cash,int Paid389){
              'if(b.Support){\n            Kicker(right,FString::Printf(TEXT("余 %d 班 · 停工或满仓顺延"),b.Support));'),
             ('Row298(right,TEXT("矿港产量"),TEXT("+1 U × 4 班"));',
              'Row298(right,TEXT("增收"),TEXT("1 U × 4 班"));\n            Kicker(right,TEXT("停工或满仓顺延"));'))
+    if gen>=392:
+        # Bind a public pair in issue order, only during the existing verified replay.
+        link392='bool Statement363(const WFData::Map& project,ZGHistory363::Archive& archive);\n}'
+        common392=(('namespace ZGHistory363 {',unit('reclaim392.h')+'namespace ZGHistory363 {'),
+            ('struct Archive {','struct Archive {\n    ZGReclaim392::Run Recovery392;\n    TArray<ZGReclaim392::Paper> Papers392;'),
+            (link392,link392+'\n'+unit('reclaim392_msg.inl')))
+        check392='if(I(D,"state_schema")<33||!Fieldwork::replay(Replay,Entry,int(Balance)))return false;'
+        pre392='if(!ZGRegion::advance(x,requested,a))return false;'
+        brief392='    return title;\n}\nFString DistrictNews('
+        change('Economy.cpp',*common392,
+            (check392,check392+'\n            '+unit('reclaim392_bind.inl').strip()),
+            (pre392,'''const bool box392=trail363&&Has(E,"strata")&&I(M(E,"strata"),"support")>0;
+    const int cause392=box392?ZGReclaim392::inlet(x):0;
+    '''+pre392),
+            ('Fieldwork::shift(E,x,a);',unit('reclaim392_log.inl').strip()),
+            (brief392,'''    if(Has(E,"strata")){
+        const auto notes392=Logbook(E);
+        if(notes392.Made||notes392.Support){
+            ZGHistory363::Archive view392;
+            if(Statement363(D,view392)){
+                const FString paper392=ZGReclaim392::notice(view392,notes392);
+                if(!paper392.IsEmpty())title+=TEXT("\\n")+paper392;
+            }
+        }
+    }
+'''+brief392))
+        change('ClientHUD.cpp',*common392)
+        wb392=read('WayfarerWorkbench298.inl')
+        previous392=wb392[wb392.index('if(b.Support||b.Made)LeadAmount('):wb392.index('if(b.Public&&!b.Index){',wb392.index('if(b.Support||b.Made)LeadAmount('))]
+        watch392='if(!radio)WatchKey298(mid,1,task==1?TEXT("接手收报"):TEXT("收报"),true);'
+        station392='const auto now366=Cap366::beforeStep(x362,b).Line[station366];'
+        change('Workbench298.inl',(previous392,unit('reclaim392_ui.inl')+'        '),
+            (watch392,'''if(Has(e,"strata")){
+        const auto notes392=WFEconomy::Logbook(e);
+        if((notes392.Support||notes392.Made)&&WFEconomy::Statement363(d,StatementBook363)){
+            const auto note392=ZGReclaim392::notice(StatementBook363,notes392);
+            if(!note392.IsEmpty())Kicker(mid,note392);
+        }
+    }
+    '''+watch392),
+            (station392,'''if(station366==2){
+                const auto note392=ZGReclaim392::notice(history366,WFEconomy::Logbook(e));
+                if(!note392.IsEmpty())Kicker(Mid,note392);
+            }
+            '''+station392))
