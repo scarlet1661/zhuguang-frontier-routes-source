@@ -1402,3 +1402,31 @@ static void ApplyOrder(const Map Reply){'''),
     if gen>=410:
         from . import traffic_pace410
         traffic_pace410.install(change,read,unit)
+    if gen>=411:
+        from . import brake112
+        brake112.install(change,read,unit)
+        change('Workbench298.inl',('TEXT("提高手飞加速")','TEXT("增强加速与制动")'))
+    if gen>=412:
+        # On approach the heavy ship's braking cue falls BEFORE LocalBerth takes
+        # over. At a steady speed the advice can change with no speed change.
+        change("CabinPresentation.cpp",
+            ('            if(LocalBerth(V))Key+=FString::Printf(',
+             '            if(Flightdeck && V.Approach.Valid)Key+=TEXT("|cue:")+V.Approach.AdviceId;\n            if(LocalBerth(V))Key+=FString::Printf('),
+            ('    if(Near){\n        // Closing range and braking',
+             '''    // The moving flight director has 530 px free to the right of
+    // the mode. Keep both the range and the action until the berth plot
+    // replaces it. The normal Text path resolves the player's brake key.
+    if(Flightdeck && Index==0 && !Local && !Running && !S.Auto && S.DynamicVisible &&
+       S.Approach.Valid && S.Alert.IsEmpty() && !S.EncounterOwnsHelm && !S.Quantum &&
+       S.ModeId!=TEXT("rejoin") && !Hold268 && S.Approach.ForwardSpeed>1.){
+        const bool Act412=S.Approach.BrakeAdvised()&&S.ModeId!=TEXT("braking");
+        const auto Tint412=Act412?Warn:Main;
+        if(Act412){
+            Line(486,13,486,41,Warn,4);
+            Text(504,27,TEXT("X  减速"),34,Warn,188);
+        }
+        Text(991,27,TEXT("制动  ")+WFUI225::Metres(S.Approach.BrakeMetres),34,Tint412,278,true);
+        return;
+    }
+    if(Near){
+        // Closing range and braking'''))
