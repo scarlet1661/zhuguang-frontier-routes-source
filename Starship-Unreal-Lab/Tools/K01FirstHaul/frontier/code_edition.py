@@ -314,6 +314,20 @@ DELTA['crossing401']={**DELTA['crossing400'],
     'WayfarerRuntime/Private/WayfarerCabinPresentation.cpp':'c91de77aa24dee56ebf57f78622d762bdfaf565bda5dc12eaca88650fe4d5f49'}
 DELTA['crossing402']={**DELTA['crossing401'],
     'WayfarerRuntime/Private/WayfarerCabinPresentation.cpp':'c24d254c87201613b712d05d20ab28b6fb2ed434406406e1338c2d22a1a5df31'}
+DELTA['crossing403']={**DELTA['crossing402'],
+    'WayfarerRuntime/Private/WayfarerHangarSigns.cpp':'db01ba378e8a6ea3a6f79536839092eacc74aec1dd96084e635f1c25449f44fc',
+    'WayfarerRuntime/Private/WayfarerWorldStellar.cpp':'84304fa0bbfee089d4b39c51595bc5d8e89fcbb78beaf858431f4650185601e9',
+    'WayfarerRuntime/Private/WayfarerGameRuntime.cpp':'4bde7ea1aff6550a0f809405a436e7ec52c195faef7a2269245fac63ea7350e3',
+    'WayfarerRuntime/Private/WayfarerClientHUD.cpp':'c885adc47eac4cd725d8e1de1e3a27940546f4154455cce872ae47734dba3e78'}
+DELTA['crossing404']={**DELTA['crossing403'],
+    'WayfarerRuntime/Private/WayfarerGameRuntime.cpp':'48e76a4cde0b517d165b86633756aa37da4c7d914cbc6e4c1dae6835ada214dc',
+    'WayfarerRuntime/Private/WayfarerOuterPorts.cpp':'d9a643ccc2e282590f34d3e648f30319b36ce5d4ea817bda79a9c1e86eb40240',
+    'WayfarerRuntime/Private/WayfarerSurfacePort.cpp':'a25e6cb2547a52697f0615b8aea1e3a4acc96d5b8ab9d46be9bf818163fe44e8',
+    'WayfarerRuntime/Private/WayfarerInteraction.cpp':'57b120afb2a6db9c558245e832bbdbdeb28fa7fbe4381c1b092ad41983c8f253'}
+DELTA['crossing405']={**DELTA['crossing404'],
+    'WayfarerRuntime/Private/WayfarerGameRuntime.cpp':'b7ed9e2896dbf6e1676049151d32b1bcf46ed70ed9389f35dbc5f22aea500e22',
+    'WayfarerRuntime/Private/WayfarerStationInterior.cpp':'f2f65937512215d950c1611d1816f93584f8ca0d6b3b991394f58eb5b000410e',
+    'WayfarerRuntime/Private/WayfarerClientHUD.cpp':'96fd77a755f13a2fe03670a25f30ef220fe8568cae559c531e7ed326dbce0f2d'}
 def verify_delta(tag, player, ref, build):
     require(tag in DELTA and build['version']==tag and not build['observer'],'unreviewed player')
     require(build['inputs']==build['playerInputs'] and build['videoSlots']==0,'non-player build')

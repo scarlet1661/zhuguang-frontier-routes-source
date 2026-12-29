@@ -1322,3 +1322,62 @@ static void ApplyOrder(const Map Reply){'''),
             ('LCD401.Motion401.Sample(Measurement401,Delta);',
              '''const auto& Trace402=Game.ApproachHistory.Samples;
                 LCD401.Motion401.At(Measurement401,Trace402.IsEmpty()?-1.:Trace402.Last().Time,Delta);'''))
+    if gen>=403:
+        from . import walk110
+        walk110.install(change,read,unit)
+    if gen>=404:
+        # Close() unbinds the lane before PrepareExit serialises the character.
+        # Keep the validated origin on join and on approved return diversions.
+        change('GameRuntime.cpp',
+            ('Link->Home297=NewBay;', 'Link->Home297=NewBay;Last110=NewBay;'),
+            ('Link->Home297=Pier-1;', 'Link->Home297=Pier-1;Last110=Pier-1;'))
+        before404='        if(Kind==0){'
+        change('OuterPorts.cpp',
+            (before404,unit('apron404.inl')+before404),
+            ('    int Contacts=0;bool Ok=Root&&','''    const bool Remote404=Id==TEXT("belt_mine")||Id==TEXT("silent_relay");
+    int Extra404=0,Art404=0;
+    int Contacts=0;bool Ok=Root&&'''),
+            ('    for(auto P:Parts)if(auto C=Cast<UBoxComponent>(P)){++Contacts;','''    for(auto P:Parts)if(P->ComponentHasTag(TEXT("Apron404"))){
+        if(auto* Step404=Cast<UBoxComponent>(P)){
+            ++Extra404;Ok&=Step404->GetCollisionResponseToChannel(ECC_Pawn)==ECR_Block;
+        }else if(auto* Piece404=Cast<UStaticMeshComponent>(P)){
+            ++Art404;Ok&=Piece404->GetStaticMesh()!=nullptr;
+        }else Ok=false;
+    }
+    Ok&=Extra404==(Remote404?5:0)&&Art404==(Remote404?3:0);
+    for(auto P:Parts)if(auto C=Cast<UBoxComponent>(P)){if(C->ComponentHasTag(TEXT("Apron404")))continue;++Contacts;'''),
+            ('{"contacts",Contacts},{"prototype",true}','{"contacts",Contacts},{"apronContacts",Extra404},{"prototype",true}'))
+        change('SurfacePort.cpp',('    const auto Entry=SurfaceRoots.Find(Id);auto SurfaceRoot=Entry?Entry->Get():nullptr;\n    if(!SurfaceRoot)return false;Point=', '''    const auto Entry=SurfaceRoots.Find(Id);auto SurfaceRoot=Entry?Entry->Get():nullptr;
+    if(Id==TEXT("belt_mine")||Id==TEXT("silent_relay")){
+        if(DockedPort!=Id||(ContextsEnabled&&ActiveContext!=Id))return false;
+        SurfaceRoot=Resolve(TEXT("world/")+Id);
+        if(!SurfaceRoot)return false;
+        const auto& Pose404=SurfaceRoot->GetComponentTransform();
+        Point=Pose404.TransformPosition(FVector(483,1200,-9));
+        Normal=Pose404.TransformVectorNoScale(FVector(-1,0,0));
+        return true;
+    }
+    if(!SurfaceRoot)return false;Point='''))
+        pred404='WFCatalog::IsSurface(Game->Flight.State.Dock)'
+        service404='('+pred404+'||Game->Flight.State.Dock==TEXT("belt_mine")||Game->Flight.State.Dock==TEXT("silent_relay"))'
+        consider404='if('+pred404+')Consider(TEXT("surface_service"));'
+        change('Interaction.cpp',
+            (pred404+'&&Stations->SurfaceServicePoint',service404+'&&Stations->SurfaceServicePoint'),
+            ('        '+consider404,'        if('+service404+')Consider(TEXT("surface_service"));'),
+            ('\n    '+consider404,'\n    if('+service404+')Consider(TEXT("surface_service"));'))
+    if gen>=405:
+        # Stand at the actual freight kiosk. Use the same dock page and
+        # continuous reach check as an indoor counter. No cabin camera or seat.
+        change('GameRuntime.cpp',
+            ('Id==TEXT("station_supply")){Game->StationService=Id;', 'Id==TEXT("station_supply")||Id==TEXT("surface_service")){Game->StationService=Id;'),
+            ('else if(Id==TEXT("surface_service")){Player->SetExternal(true);Game->External=true;}', ''))
+        change('StationInterior.cpp',
+            ('    const bool Industrial=DockedPort==TEXT("industrial_exchange");', '''    if(Id==TEXT("surface_service")){
+        if(DockedPort.IsEmpty()||(ContextsEnabled&&ActiveContext!=DockedPort))return false;
+        return SurfaceServicePoint(DockedPort,Point,Normal);
+    }
+    const bool Industrial=DockedPort==TEXT("industrial_exchange");'''))
+        change('ClientHUD.cpp',
+            ('            return TEXT("返回舷梯");', '''            const auto Kiosk405=Runtime->InteractionTarget();
+            if(Kiosk405==TEXT("surface_service")||Kiosk405==TEXT("station_trade")||Kiosk405==TEXT("station_supply"))return {};
+            return TEXT("返回舷梯");'''))

@@ -552,6 +552,9 @@ def assemble(version,twin,check,*,selection_only=False):
             hud=patch(hud,key,key+'\n'+unit('frontier/stern_pose402.inl'))
             key='if(Op==TEXT("state")&&Arg==TEXT("look302")){'
             hud=patch(hud,key,unit('frontier/stern_read401.inl')+'\n'+key)
+        if version in ('crossing403','crossing404','crossing405'):
+            key='Eye->SetNumberField(TEXT("backGate"),Runtime->Stations->BackGate(GateId));'
+            hud=patch(hud,key,key+'\n'+unit('frontier/walk_watch403.inl'))
         write('WayfarerClientHUD.cpp',hud)
     selected={k:digest(p) for k,p in src.items()}
     assert {k.rsplit('/',1)[1] for k in selected if selected[k]!=playing[k]}==({'WayfarerClientHUD.cpp','WayfarerRuntime.cpp'}|({'WayfarerGameRuntime.cpp'} if version!='original' else set()) if twin else set())
