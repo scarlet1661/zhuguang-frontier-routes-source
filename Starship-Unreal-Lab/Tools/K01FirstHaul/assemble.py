@@ -213,6 +213,10 @@ def assemble(version,twin,check,*,selection_only=False):
             Set(R,"apronY",Floor->GetRelativeLocation().Y*.01);
     }
     return R;''')
+                if version=='crossing410':
+                    probe=unit('frontier/traffic_observe410.inl')
+                    witness=probe+'\n'+patch(witness,'    return R;','    Pass410.readout(R);\n    return R;')
+                    sound=patch(sound,'    WatchTick(G,Now);','    Pass410.sample(Delta);\n    WatchTick(G,Now);')
                 sound=patch(sound,'static void ClearPeers(){',witness+'\nstatic void ClearPeers(){')
             write('WayfarerGameRuntime.cpp',sound)
         hud=read('WayfarerClientHUD.cpp')

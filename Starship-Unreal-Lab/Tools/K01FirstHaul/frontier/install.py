@@ -1399,3 +1399,6 @@ static void ApplyOrder(const Map Reply){'''),
     if gen>=409:
         from . import ridge409
         ridge409.install(change,read,unit)
+    if gen>=410:
+        from . import traffic_pace410
+        traffic_pace410.install(change,read,unit)
