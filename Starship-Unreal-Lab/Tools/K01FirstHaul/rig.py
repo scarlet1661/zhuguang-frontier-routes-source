@@ -161,6 +161,10 @@ class Cockpit:
         args=[str(root/EXE),'-NoEpicPortal','-UserDir='+str(self.user),'-WayfarerDesktopProfile',
             '-RenderOffScreen','-windowed','-ForceRes','-ResX='+str(self.width),'-ResY='+str(self.height),
             '-unattended','-nosplash','-NoCrashDialog','-notraceserver','-FirstHaulTest='+self.uid]
+        if getattr(self,'stern_pose401',False):
+            if self.version not in ('crossing401','crossing402') or self.joint_port is not None:
+                raise ValueError('local T0023 observer only')
+            args.append('-FirstHaulStern401')
         if self.frame_bytes!=PIX:args.append('-FirstHaulWide')
         if self.version in ('orbit66','orbit67'):
             if self.dock_profile not in (0,1,2,3):raise ValueError('dock study profile')

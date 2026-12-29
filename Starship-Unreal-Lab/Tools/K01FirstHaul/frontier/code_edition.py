@@ -310,6 +310,10 @@ DELTA['crossing399']={**DELTA['crossing398'],
     'WayfarerRuntime/Private/WayfarerClientHUD.cpp':'d0ccfd7485d19f54c08b8301ecf993c4f16f84a054730243a078d71fb3d81cc9'}
 DELTA['crossing400']={**DELTA['crossing399'],
     'WayfarerRuntime/Private/WayfarerWorkbench298.inl':'49d48115d8dd765acb5faa3701ec117a6f09ec83be45d49dcc365dc795fa0f07'}
+DELTA['crossing401']={**DELTA['crossing400'],
+    'WayfarerRuntime/Private/WayfarerCabinPresentation.cpp':'c91de77aa24dee56ebf57f78622d762bdfaf565bda5dc12eaca88650fe4d5f49'}
+DELTA['crossing402']={**DELTA['crossing401'],
+    'WayfarerRuntime/Private/WayfarerCabinPresentation.cpp':'c24d254c87201613b712d05d20ab28b6fb2ed434406406e1338c2d22a1a5df31'}
 def verify_delta(tag, player, ref, build):
     require(tag in DELTA and build['version']==tag and not build['observer'],'unreviewed player')
     require(build['inputs']==build['playerInputs'] and build['videoSlots']==0,'non-player build')

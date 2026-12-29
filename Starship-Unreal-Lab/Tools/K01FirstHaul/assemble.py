@@ -522,6 +522,36 @@ def assemble(version,twin,check,*,selection_only=False):
                 marker='if(Op==TEXT("state")&&Arg==TEXT("handover104"))Packet->SetObjectField'
                 hud=patch(hud,marker,'if(Op==TEXT("state")&&Arg==TEXT("handover104"))Packet->SetStringField(TEXT("pilotToast"),FPlatformTime::Seconds()<ToastUntil?ToastText():FString());\n    '+marker)
             write('WayfarerGameRuntime.cpp',sound)
+        if version=='crossing401':
+            # Pose-only checks in the local observation twin; no hook on the player.
+            key='void ObserveHaul(float FrameDelta) {'
+            hud=patch(hud,key,'bool SternDrift401=false;\n'+key)
+            key='    O::Frame(Now,FrameDelta);'
+            hud=patch(hud,key,key+'''
+    if(SternDrift401 && Runtime->Game->Seated && !Runtime->Game->Blocked()){
+        auto& Nav401=Runtime->Game->Flight;
+        Nav401.State.Position.Z=FMath::Min(Nav401.State.Position.Z+1.5f*FrameDelta,
+            FWayfarerFlight::Port(TEXT("haven")).Z-.75f);
+    }''')
+            key='if(Op==TEXT("state"))FirstHaulAck=Op;'
+            hud=patch(hud,key,key+'\n'+unit('frontier/stern_pose401.inl'))
+            key='if(Op==TEXT("state")&&Arg==TEXT("look302")){'
+            hud=patch(hud,key,unit('frontier/stern_read401.inl')+'\n'+key)
+        if version=='crossing402':
+            # Only the observer: feed a quarter of a lateral stick. Dynamics,
+            # collision, approach clock, steering and camera remain production.
+            key='namespace FirstHaulObserver {'
+            hud=patch(hud,key,key+' extern float Strafe402;')
+            sound=patch(sound,key,key+' float Strafe402=0.f;')
+            key='Simulate(Delta,Manual,Input.Y,Input.X,RollKey);'
+            sound=patch(sound,key,'''if(FirstHaulObserver::Strafe402!=0.f && Game->Seated && !Game->Blocked())
+        Input.X=FirstHaulObserver::Strafe402;
+    '''+key)
+            write('WayfarerGameRuntime.cpp',sound)
+            key='if(Op==TEXT("state"))FirstHaulAck=Op;'
+            hud=patch(hud,key,key+'\n'+unit('frontier/stern_pose402.inl'))
+            key='if(Op==TEXT("state")&&Arg==TEXT("look302")){'
+            hud=patch(hud,key,unit('frontier/stern_read401.inl')+'\n'+key)
         write('WayfarerClientHUD.cpp',hud)
     selected={k:digest(p) for k,p in src.items()}
     assert {k.rsplit('/',1)[1] for k in selected if selected[k]!=playing[k]}==({'WayfarerClientHUD.cpp','WayfarerRuntime.cpp'}|({'WayfarerGameRuntime.cpp'} if version!='original' else set()) if twin else set())

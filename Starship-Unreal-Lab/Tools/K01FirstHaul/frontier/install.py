@@ -1271,3 +1271,54 @@ static void ApplyOrder(const Map Reply){'''),
                ('if(C.Waiting)return TEXT("Ⅱ");','if(C.Waiting)return TEXT("受阻");'),
                ('if(C.FinalReturn())return TEXT("↩");','if(C.FinalReturn())return TEXT("回位");'),
                ('return C.Busy()?TEXT("◔"):FString();','return C.Busy()?TEXT("装卸中"):FString();'))
+    if gen>=401:
+        # The LCD is embedded into CabinPresentation at selection time. Leave
+        # its old reference header and other instruments untouched.
+        screen='class SWayfarerInstrument225 : public SLeafWidget {'
+        utils='#include "EngineUtils.h"'
+        start='        if(Flightdeck && Index==2 && !S.Cold && Stern.GetResourceObject()){'
+        end='        if(Flightdeck && (Index==1 || Index==3 || Index==2 && !S.Cold'
+        src401=read('WayfarerCabinPresentation.cpp')
+        before401=src401[src401.index(start):src401.index(end)]
+        change("CabinPresentation.cpp",
+            (screen,unit('gauge401.inl').replace('/* profile */',unit('support401.inl'))+screen),
+            ('    FSlateBrush Stern;',unit('lcd401.inl')+'    FSlateBrush Stern;'),
+            (before401,'        '+unit('paint401.inl')),
+            (utils,utils+'\n'+unit('reader401.inl')),
+            ('S.BerthDelta.Z<0 && S.Guide.Distance<165. &&\n        FMath::Abs(S.Guide.RightDegrees)>107. && FMath::Abs(S.Guide.UpDegrees)<57.;',
+             '''S.BerthDelta.Z<=0 && S.Guide.Distance<165. &&
+        ((FMath::Abs(S.Guide.RightDegrees)>107. && FMath::Abs(S.Guide.UpDegrees)<57.) ||
+         (FMath::Abs(S.BerthDelta.Z)<14. && FMath::Abs(FRotator::NormalizeAxis(S.Heading))<50.));'''),
+            ('''    // A held simulation retains its last valid image. No capture in the
+    // menu, during a save failure or if a different deck has taken over.
+    if(!S.DynamicVisible || Game.Paused || Delta<=0)return;''',
+            '''    if(!S.DynamicVisible || Game.Paused || Delta<=0){SternPhase=0;SternAge=0;return;}'''),
+            ('    if(SternPhase==1 && GFrameCounter>FirstSternFrame){','    '+unit('signal401.inl').rstrip()),
+            ('        SternView->CaptureSceneDeferred();','        FirstSternFrame=GFrameCounter;\n        SternView->CaptureSceneDeferred();'),
+            ('    SampleStern(Game,Projection,Delta);','''    SampleStern(Game,Projection,Delta);
+    const auto Measurement401=SternPhase!=0?WFBacking401::Read(GetWorld(),Game.Flight.Destination):WFBacking401::Gauge{};'''),
+            ('''        const auto Value=HelmModuleCount>0?SWayfarerInstrument225::KestrelReadout(Projection,J):WFUI225::Semantic(Projection,J);Surface.Visible=true;
+        if(Value!=Surface.Text){Surface.Text=Value;TextWrites++;}''',
+            '''        auto Value=HelmModuleCount>0?SWayfarerInstrument225::KestrelReadout(Projection,J):WFUI225::Semantic(Projection,J);Surface.Visible=true;'''),
+            ('            const bool Video=J==2 && Surface.Instrument->Aft(',
+            '''            if(J==2){
+                auto& LCD401=*Surface.Instrument;
+                LCD401.Berth401=Measurement401;
+                LCD401.Motion401.Sample(Measurement401,Delta);
+                LCD401.Camera401=SternPhase;
+                if(SternPhase!=0)Value=LCD401.Detail401();
+            }
+            const bool Video=J==2 && Surface.Instrument->Aft('''),
+            ('''            if(Surface.Instrument->Update(Projection,Value)||Video)W->RequestRedraw();
+        }''',
+            '''            if(Surface.Instrument->Update(Projection,Value)||Video)W->RequestRedraw();
+        }
+        if(Value!=Surface.Text){Surface.Text=Value;TextWrites++;}'''))
+    if gen>=402:
+        change("CabinPresentation.cpp",
+            ('};\n}\nclass SWayfarerInstrument225 : public SLeafWidget {',
+             '};\n'+unit('clock402.inl')+'}\nclass SWayfarerInstrument225 : public SLeafWidget {'),
+            ('WFBacking401::Motion Motion401;','WFBacking401::Navigation402 Motion401;'),
+            ('LCD401.Motion401.Sample(Measurement401,Delta);',
+             '''const auto& Trace402=Game.ApproachHistory.Samples;
+                LCD401.Motion401.At(Measurement401,Trace402.IsEmpty()?-1.:Trace402.Last().Time,Delta);'''))
