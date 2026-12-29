@@ -1009,3 +1009,34 @@ static bool replay(const Map& E,const Map& entry,int cash,int Paid389){
             });
             return ThisHire390?TEXT("现任"):TEXT("前任");'''),
             ('TEXT("到岗 %d 秒"),Done389.Seconds','TEXT("实做 %d 秒"),Done389.Seconds'))
+    if gen>=391:
+        old391=read('WayfarerWorkbench298.inl')
+        offer391=old391[old391.index('// No default sale. A route only sets navigation.'):old391.index('const int bid=FS::price(b,false);')]
+        change('Workbench298.inl',
+            ('void FieldDesk298(TSharedRef<SVerticalBox> mid,TSharedRef<SVerticalBox> right){',
+             unit('quote391.inl')+'void FieldDesk298(TSharedRef<SVerticalBox> mid,TSharedRef<SVerticalBox> right){'),
+            ('if(b.Result)Kicker(mid,TEXT("回收线满仓顺延"));',
+             '''if(b.Result){
+                Row298(mid,TEXT("石脊回收线 · 投资"),CR298(FS::Cost));
+                Kicker(mid,TEXT("增收 1 U × 4 班 · 停工或满仓顺延"));
+            }'''),
+            ('if(Folio==TEXT("offer")){\n            if(b.Result){','if(Folio==TEXT("offer")&&(!n||b.Result)){\n            if(b.Result){'),
+            (offer391,unit('terms391.inl')+'        '),
+            ('const int bid=FS::price(b,false);','const int bid=Public391.Cash;'),
+            ('''        }else if(n&&bid)LeadAmount(mid,TEXT("北辰公开收样"),GroupCR(bid),TEXT("CR"),WFBenchColor::Good,45);
+        else if(n)Kicker(mid,TEXT("缺另一岩体"),WFBenchColor::Amber);
+        FoldKey(mid,TEXT("offer"),TEXT("计价明细"));''',
+             '''            FoldKey(mid,TEXT("offer"),TEXT("计价明细"));
+        }else if(!n){
+            FoldKey(mid,TEXT("offer"),TEXT("计价明细"));
+        }else if(!b.Ready){
+            if(bid){
+                LeadAmount(mid,TEXT("北辰地质组  ·  只交样"),GroupCR(bid),TEXT("CR"),WFBenchColor::Good,37);
+                Kicker(mid,TEXT("无报告 · 不增回收资格"));
+            }else Kicker(mid,Refusal391(Public391.Reason),WFBenchColor::Amber);
+            Row298(mid,TEXT("留在船上"),n==1?TEXT("可补对照样"):lab?TEXT("可读片"):TEXT("读片需分析仪"));
+        }'''),
+            ('if(b.Support){\n            Kicker(right,FString::Printf(TEXT("余 %d 班"),b.Support));',
+             'if(b.Support){\n            Kicker(right,FString::Printf(TEXT("余 %d 班 · 停工或满仓顺延"),b.Support));'),
+            ('Row298(right,TEXT("矿港产量"),TEXT("+1 U × 4 班"));',
+             'Row298(right,TEXT("增收"),TEXT("1 U × 4 班"));\n            Kicker(right,TEXT("停工或满仓顺延"));'))
