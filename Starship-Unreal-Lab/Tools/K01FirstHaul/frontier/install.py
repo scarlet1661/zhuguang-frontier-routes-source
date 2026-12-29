@@ -837,3 +837,9 @@ void FWayfarerSession::WorkQuay(double Step){
     if gen>=374:
         from . import pier374
         pier374.install(change,read,unit)
+    if gen>=376:
+        from . import wants105
+        wants105.install(change,read,unit)
+    if gen>=377:
+        change("GameplayStellar.cpp",('const bool Steady=!Boundary && !Preview.Blocked',
+            '// The district clock mutates the saved map on every simulation tick.\n        // A staged basis would be obsolete before confirmation. Commit those\n        // legs from current state, without starving the five-second guard.\n        const bool Steady=!Has(D,"district_elapsed") && !Boundary && !Preview.Blocked'))
