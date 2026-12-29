@@ -893,3 +893,34 @@ void FWayfarerSession::WorkQuay(double Step){
             const auto& Frame387=Read387();
             const double Angle385=FRotator::NormalizeAxis(Frame387.Right-Glance385().Yaw);
             const TCHAR* Name385=!Frame387.Valid?TEXT("船首"):Frame387.Berth?TEXT("泊位"):TEXT("引导点");'''))
+    if gen>=388:
+        response=unit('passage388.inl')
+        anchor='using namespace WFData;'
+        change('WorldReference.cpp',
+            (anchor,response+anchor),
+            ('const FLinearColor Field(QualityScale*Wave.Coupling,Wave.Distance,Wave.Rate,1.f);',
+             '''const auto Optics388=WFPassage388::Read(S.Transit,true);
+        const FLinearColor Field(QualityScale*Optics388.Pressure,Optics388.Travel,Optics388.Slip,1.f);'''))
+        change('FlightVisuals.cpp',
+            (anchor,response+anchor),
+            ('const auto& Passage=S0.Transit.Passage;','const auto Passage=WFPassage388::Read(S0.Transit,true);'),
+            ('2.f*Gain*Passage.Coupling:0.f;', '2.f*Gain*Passage.Pressure:0.f;'),
+            ('FMath::Clamp(Passage.Distance,0.f,1.f)*128.f','FMath::Clamp(Passage.Travel,0.f,1.f)*128.f'),
+            ('387.f*Passage.Rate','387.f*Passage.Slip'))
+        change('GameRuntime.cpp',
+            ('namespace WFInteriorSound {',response+'namespace WFInteriorSound {'),
+            ('float Brake=0, Load=0, Dawn=0, QPos=0,','''float Stress388=0, Slip388=0, Return388=0, Ear388=0;
+    float Brake=0, Load=0, Dawn=0, QPos=0,'''),
+            ('Voice Phase[24]; Filter F[14];','Voice Phase[28]; Filter F[14];'),
+            ('slip(Cur.QPos,To.QPos,.00031f);','''slip(Cur.QPos,To.QPos,.00031f);
+            slip(Cur.Stress388,To.Stress388,.00083f);slip(Cur.Slip388,To.Slip388,.00060f);
+            slip(Cur.Return388,To.Return388,.00036f);slip(Cur.Ear388,To.Ear388,.00058f);'''),
+            ('const float Engine=(.015f*Fan+',unit('shaft388.inl')+'            const float Engine=(.015f*Fan+'),
+            ('const float OutL=Body+','const float OutL=Body+Drive388*(1.f-Cur.Ear388)+'),
+            ('const float OutR=Body+','const float OutR=Body+Drive388*(1.f+Cur.Ear388)+'),
+            ('X.QPos=Motion.Passage.Distance;','''X.QPos=Motion.Passage.Distance;
+            const auto Propulsion388=WFPassage388::Read(Motion,false);
+            X.Stress388=Propulsion388.Pressure;
+            X.Slip388=Propulsion388.Slip;
+            X.Return388=Propulsion388.ReturnLoad;
+            X.Ear388=-.29f*float(FRotationMatrix(Look).GetUnitAxis(EAxis::Y).X);'''))
