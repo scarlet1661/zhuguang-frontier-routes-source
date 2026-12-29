@@ -1085,3 +1085,43 @@ static bool replay(const Map& E,const Map& entry,int cash,int Paid389){
                 if(!note392.IsEmpty())Kicker(Mid,note392);
             }
             '''+station392))
+    if gen>=393:
+        # T0082: a port reply is authoritative before the local ledger is writable.
+        # Only a confirmed reply can be held. A first failed journal write did not send anything.
+        change('Session.cpp',('''    if(!Valid(Candidate)||!Persist||!Persist(Candidate)){
+        if(ReportRepair)RepairEvents.Failed(Actor,Action,Command,Command.IsEmpty()?TEXT("action_commit"):TEXT("crew_command"));
+        if(Shipping&&Operation==TEXT("deliver")&&WFLane::ConfirmedOrder){
+            WFLane::PendingPayment();
+            return Failure(TEXT("回单待保存 · 自动重试"));
+        }''','''    const bool Valid393=Valid(Candidate);
+    if(!Valid393||!Persist||!Persist(Candidate)){
+        if(Shipping&&WFLane::ConfirmedOrder){
+            if(!Valid393)return Failure(TEXT("港务回单待核对"));
+            WFLane::PendingPayment();
+            return Failure(TEXT("回单待保存 · 自动重试"));
+        }
+        if(ReportRepair)RepairEvents.Failed(Actor,Action,Command,Command.IsEmpty()?TEXT("action_commit"):TEXT("crew_command"));'''))
+        change('GameRuntime.cpp',
+            ('static void ApplyOrder(const Map Reply){','''bool HeldReceipt393(const Map& D){
+    const Map P=M(D,"lane_pending");
+    return Link&&Link->Payment&&P&&S(P,"order")==S(Link->Payment,"order")&&
+        S(P,"operation")==S(Link->Payment,"operation")&&S(P,"route")==S(Link->Payment,"route");
+}
+static void ApplyOrder(const Map Reply){'''),
+            ('''if(Operation==TEXT("deliver")&&S(Pending,"order")==S(Link->Payment,"order")&&
+           S(Pending,"route")==S(Link->Payment,"route")){''',
+             '''if(HeldReceipt393(R.Game->Session.Data())){'''))
+        change('ClientHUD.cpp',
+            ('namespace WFLane{\nint32 ExitTicket287();','namespace WFLane{\nbool HeldReceipt393(const WFData::Map&);\nint32 ExitTicket287();'),
+            ('if(Has(D,"lane_pending"))Key+=TEXT("|pending:")+S(M(D,"lane_pending"),"operation");',
+             'if(Has(D,"lane_pending"))Key+=TEXT("|pending:")+S(M(D,"lane_pending"),"operation")+(WFLane::HeldReceipt393(D)?TEXT(":disk"):TEXT(":port"));'),
+            ('(G.Message==TEXT("正在等候港务回单。")&&Has(G.Session.Data(),"lane_pending"))',
+             '''(G.Message==TEXT("正在等候港务回单。")&&Has(G.Session.Data(),"lane_pending"))||
+                 (G.Message==TEXT("回单待保存 · 自动重试")&&WFLane::HeldReceipt393(G.Session.Data()))'''))
+        change('Workbench298.inl',
+            ('if(Has(D,"lane_pending"))return TEXT("待港务回单");',
+             'if(Has(D,"lane_pending"))return WFLane::HeldReceipt393(D)?TEXT("回单待保存 · 自动重试"):TEXT("待港务回单");'),
+            ('==Action)return TEXT("待港务回执");','==Action)return WFLane::HeldReceipt393(Runtime->Game->Session.Data())?TEXT("回单待保存"):TEXT("待港务回执");'))
+        change('Gameplay.cpp',
+            ('Flight.Notice=TEXT("确认进港航路");return;','Flight.Notice=TEXT("等待石脊分配进港航路");FlightNotice();return;'),
+            ('Flight.Notice=WFLane::HomeHold283();return;','Flight.Notice=WFLane::HomeHold283();FlightNotice();return;'))

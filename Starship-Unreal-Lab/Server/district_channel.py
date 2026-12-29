@@ -8,6 +8,7 @@ import math
 import secrets
 import time
 from lane_berths import PAD
+from district_berths import DistrictBerths
 
 HAVEN="haven"
 WAIT=6
@@ -18,6 +19,9 @@ FILING=60
 # even this hull is clear; reserve the opposing final before its ~125 m turn.
 SEPARATION=75.
 FINAL=160.
+# The client waits 65 m out until the port has filed its arrival. A ship that
+# left as the line broke has to be known again before that.
+OUTSIDE=60.
 
 
 def docked(pose):
@@ -64,6 +68,10 @@ class HavenExit:
         # telemetry. NULL means the file is pinned, including on migration.
         if "expires" not in {r[1] for r in db.execute("PRAGMA table_info(district_home_fix)")}:
             db.execute("ALTER TABLE district_home_fix ADD COLUMN expires REAL")
+        # Let go, and not seen in the berth since. Outlives session, permit and
+        # gate entry, any of which may be gone before the first position arrives.
+        db.execute("CREATE TABLE IF NOT EXISTS district_leave(pilot TEXT PRIMARY KEY,hull TEXT NOT NULL,flight INTEGER NOT NULL)")
+        db.execute("INSERT OR IGNORE INTO district_leave SELECT pilot,hull,flight FROM district_haven WHERE phase='granted'")
 
     def address(self,pilot,enabled,active,timeout):
         """Return only the server's entrance. Once a checkpoint exists the
@@ -491,6 +499,13 @@ class HavenExit:
             if abs(x)<36 and abs(y)<36 and abs(z)<limit:return True
         return False
 
+    def _gone(self,pilot,pose):
+        # An old permit never opens the door again: at the sill it is refused
+        # as before. Well outside, a ship that was let go is simply a fact.
+        return ((not local(pose) or pose["flight"]["pos"][2]<=-OUTSIDE) and
+                self.db.execute("SELECT 1 FROM district_leave WHERE pilot=? AND hull=? AND flight=?",
+                            (pilot,pose.get("vessel","kestrel_k01"),pose["serial"])).fetchone() is not None)
+
     def advance(self,pilot,owner,pose,msg,traffic,updates):
         # The protocol is negotiated at join. A switched session cannot replay
         # its predecessor's approval. An empty request at the gate is withdrawal.
@@ -510,7 +525,13 @@ class HavenExit:
             # a return ticket stored in the same two-way queue.
             if row and row[3] not in ("queued","granted","clearing"):
                 return not owner.get('atGate')
-            if owner.get('atGate'):
+            if owner.get('atGate') and self._gone(pilot,pose):
+                # Nobody saw it leave, so this is where its voyage begins.
+                v=db.execute("SELECT contract,voyage,phase FROM lane_voyages WHERE pilot=? "
+                             "AND phase!='released' ORDER BY rowid DESC LIMIT 1",(pilot,)).fetchone()
+                if v and v[2]=="cleared" and DistrictBerths.matches(v[0],serial):
+                    db.execute("UPDATE lane_voyages SET phase='departed' WHERE voyage=?",(v[1],))
+            elif owner.get('atGate'):
                 grant=msg.get("grant") if type(msg) is dict else None
                 if (not row or row[3]!="granted" or row[1]!=owner["session"] or
                         row[4]!=hull or row[5]!=serial or row[6]!=grant or
@@ -522,12 +543,16 @@ class HavenExit:
                 if owner.get("pierRev") and (abs(pose["flight"]["pos"][0])>=36 or
                         abs(pose["flight"]["pos"][1])>=36):
                     return False
+            if owner.get("atGate"):
+                # The first position and the one-use departure record commit together.
+                db.execute("DELETE FROM district_leave WHERE pilot=?",(pilot,))
             if row and local(pose) and math.dist(pose["flight"]["pos"],(0,0,0))<SEPARATION:
                 db.execute("UPDATE district_haven SET phase='clearing',seen=? WHERE pilot=?",(now,pilot))
                 updates["havenExit"]=dict(phase="clearing",queue=0)
             elif row:
                 db.execute("DELETE FROM district_haven WHERE pilot=?",(pilot,))
             return True
+        db.execute("DELETE FROM district_leave WHERE pilot=?",(pilot,))
         request=msg.get("request") if type(msg) is dict else None
         valid=(type(request) is int and 0<request<=2147483647 and
                math.dist(pose["flight"]["pos"],(0,0,0))<=1 and not pose["visible"])
@@ -559,6 +584,7 @@ class HavenExit:
             else:
                 grant=secrets.token_hex(8)
                 db.execute("UPDATE district_haven SET phase='granted',permit=? WHERE line=?",(grant,number))
+            db.execute("INSERT INTO district_leave VALUES(?,?,?)",(pilot,hull,serial))
             updates["havenExit"]=dict(request=request,phase="granted",queue=0,grant=grant)
         else:
             if row and row[3]=="granted":
