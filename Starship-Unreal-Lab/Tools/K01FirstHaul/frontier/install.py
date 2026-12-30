@@ -1595,3 +1595,6 @@ static void ApplyOrder(const Map Reply){'''),
     if gen>=445:
         from . import survey445
         survey445.install(change,read,unit)
+    if gen>=446:
+        from . import contacts446
+        contacts446.install(change,read,unit)
