@@ -1642,3 +1642,6 @@ static void ApplyOrder(const Map Reply){'''),
     if gen>=469:
         from . import panel_budget469
         panel_budget469.install(change)
+    if gen>=470:
+        from . import outer_ground470
+        outer_ground470.install(change,gen)
