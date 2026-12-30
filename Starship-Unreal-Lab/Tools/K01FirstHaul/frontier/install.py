@@ -1556,3 +1556,6 @@ static void ApplyOrder(const Map Reply){'''),
              'Pilot->Camera->SetAbsolute(true, Pilot->Camera->IsUsingAbsoluteRotation(), Pilot->Camera->IsUsingAbsoluteScale());'),
             ('Guest->Camera->SetUsingAbsoluteLocation(false);',
              'Guest->Camera->SetAbsolute(false, Guest->Camera->IsUsingAbsoluteRotation(), Guest->Camera->IsUsingAbsoluteScale());'))
+    if gen>=434:
+        from . import supply434
+        supply434.install(change,read,unit)

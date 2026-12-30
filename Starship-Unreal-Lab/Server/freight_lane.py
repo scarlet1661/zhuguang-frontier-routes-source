@@ -351,7 +351,7 @@ class FreightLane:
                                 updates["receipt"]=body["landed"]["receipt"]
                                 updates["landed"]=mark
                         if body.get("board") is True:
-                            updates["board"]=self.quay.snapshot(pilot,dock,turn)
+                            updates["board"]=self.quay.snapshot(pilot,dock,turn,body.get("arrivals"))
                 if self.quay and self.quay.depot and pose and "quayOrder" not in body:
                     # The active frame owns the scene. A legacy boolean asks for
                     # the quarry only. No cross-port query or client rack data.
