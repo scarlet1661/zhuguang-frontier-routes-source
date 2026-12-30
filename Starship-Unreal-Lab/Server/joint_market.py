@@ -46,6 +46,7 @@ class Quay:
         self.depot = None  # opt in only on the named, independent shared world
         self.passage = None
         self.relief = None  # make-up shifts, only beside the shared world's depot
+        self.baton = None  # the three stage project that follows the depot
         self.sql = db.execute
         with db:
             self.sql("BEGIN IMMEDIATE")
@@ -118,6 +119,7 @@ class Quay:
                 # personal batch occupying the machine isn't a missed run either.
                 dry.append(port)
         if self.relief is not None and self.relief.shift(turn,dry,running):made=True
+        if self.baton is not None and self.baton.tick(turn):made=True
         self.sql("UPDATE quay_clock SET turn=? WHERE singleton=1",(turn,))
         return made
 
@@ -144,9 +146,11 @@ class Quay:
             self._finish(epoch+turn*STEP)
             if not self._tick(turn) and turn<target and not self.sql("SELECT 1 FROM quay_moving").fetchone():
                 if self.relief is not None:self.relief.skip(turn,target)
+                if self.baton is not None:self.baton.settle(target)
                 turn=target
                 self.sql("UPDATE quay_clock SET turn=? WHERE singleton=1",(turn,))
         self._finish(now)
+        if self.baton is not None:self.baton.finish(now,turn)
         return turn
 
     def dispatch(self,store,owner,path,body,credential,berths,pilot):
@@ -211,6 +215,9 @@ class Quay:
         target,good,total,posted=row
         if target!=account_berth or units<=posted or units>total:return posted
         rack=units-posted-(self.relief.receive(pilot,uid,posted,units) if self.relief is not None else 0)
+        # An order has a place in one of the two at most, so only one of them ever takes anything.
+        if self.baton is not None:
+            rack-=self.baton.receive(pilot,uid,posted,units,self.sql("SELECT turn FROM quay_clock").fetchone()[0])
         before=self.row(target,good)[0]
         self.change(target,good,rack,-rack)
         self.arrivals.record("hold",uid,pilot+"@"+target,target,good,units-posted,units,rack,before)
@@ -333,6 +340,9 @@ class Quay:
         if self.relief is not None:
             board["relief"]=self.relief.board(pilot,port,turn)
             board["localUse"]=self.relief.consumption(port)
+        if self.baton is not None:
+            project=self.baton.board(pilot,port,turn)
+            if project:board["baton"]=project
         branch=self.other_line(pilot,port,other,turn)
         if branch:board["branch"]=branch
         epoch=self.sql("SELECT epoch FROM quay_clock").fetchone()[0]
@@ -455,6 +465,9 @@ class Quay:
         elif req.get("kind") in ("relief_haul","relief_stock","relief_release"):
             if self.relief is None:raise qs.ForbiddenError("no-depot")
             result=self.relief.change(pilot,port,req,turn)
+        elif req.get("kind") in ("baton_drill","baton_haul","baton_mill","baton_release"):
+            if self.baton is None:raise qs.ForbiddenError("no-baton")
+            result=self.baton.change(pilot,port,req,turn)
         elif req.get("kind") in quay_works.ACTIONS:
             result=self.yard.change(self._account(pilot,port),port,req,turn)
         else:

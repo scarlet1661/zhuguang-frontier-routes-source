@@ -1559,3 +1559,17 @@ static void ApplyOrder(const Map Reply){'''),
     if gen>=434:
         from . import supply434
         supply434.install(change,read,unit)
+    if gen>=435:
+        from . import baton118
+        baton118.install(change,read,unit)
+    if gen>=436:
+        # A pair of landed rails can require two different workers.
+        change('Workbench298.inl',
+            ('const int32 n=FMath::Max(2,Make118/2*2),pace=', 'const int32 n=bench==1?1:FMath::Max(2,Make118/2*2),pace='),
+            ('WatchLabel(FString::Printf(TEXT("制件   %d / %d U"),n,bench),23,ink)', 'WatchLabel(bench==1?FString(TEXT("合制   1 U")):FString::Printf(TEXT("制件   %d / %d U"),n,bench),23,ink)'))
+    if gen>=437:
+        # Align the public meter with the amount the mill can actually take.
+        change('Workbench298.inl',
+            ("    Stage118(sheet,work,\"mill\",TEXT(\"制件\"),running,hauled,TEXT(\"等矿料\"));","    // A raw half is visible in the hopper. It must not light a claimable cell.\n    const int32 paired118=hauled-hauled%2;\n    const bool waitPair118=paired118<hauled&&paired118==milled+running;\n    Stage118(sheet,work,\"mill\",TEXT(\"制件\"),running,paired118,waitPair118?TEXT(\"还差 1 U\"):TEXT(\"等矿料\"));"),
+            ("if(bench<FMath::Min(12,stock))Row298(side,TEXT(\"个人份额\")","if(bench<FMath::Min(12,paired118-milled-running))Row298(side,TEXT(\"个人份额\")"),
+            ("}else if(!load)Topic(side,running>0?TEXT(\"工位已认领完\"):TEXT(\"等矿料到港\"),29);","}else if(!load)Topic(side,waitPair118?TEXT(\"再到 1 U 可开工\"):running>0?TEXT(\"工位已认领完\"):TEXT(\"等矿料到港\"),29);"))

@@ -13,6 +13,7 @@ from district import Depot
 from district_berths import DistrictBerths
 from district_channel import HavenExit, docked
 from relief import Relief
+from baton import Baton
 from freight_lane import FreightLane
 from private_room import Host, RoomError, ID, address, invitation, service, PATHS, JOIN, STORAGE
 
@@ -45,6 +46,7 @@ class DistrictLane(FreightLane):
                     raise RoomError("world")
                 self.quay.depot=Depot(self.quay,self)
                 self.quay.relief=Relief(self.quay)
+                self.quay.baton=Baton(self.quay,self)
                 self.exit=HavenExit(self.db,clock)
                 self.berths=DistrictBerths(self.db,clock)
                 self.quay.passage=self.berths

@@ -224,6 +224,7 @@ class Relief:
                      "AND posted=0 ORDER BY rowid DESC LIMIT 1",(pilot,)).fetchone()
         if not row or RECIPES[row[1]][0]!=row[2]:return None
         if self.sql("SELECT 1 FROM relief_lot WHERE pilot=? AND job=?",(pilot,row[0])).fetchone():return None
+        if self.q.baton is not None and self.q.baton.holds(pilot,row[0]):return None
         units=min(row[3],self.short(row[1]))
         return dict(job=row[0],port=row[1],good=row[2],load=row[3],units=units,
                     batch=self.call(row[1])) if units else None
