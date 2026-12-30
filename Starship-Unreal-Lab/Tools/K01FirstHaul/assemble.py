@@ -468,6 +468,9 @@ def assemble(version,twin,check,*,selection_only=False):
         if version=='crossing304':
             from frontier import bench304
             hud=bench304.observer(hud,patch,unit)
+        if version=='crossing431':
+            from frontier import fittings431
+            hud=fittings431.observer(hud,patch,unit)
         if iteration(version)>=323:
             from frontier import fit323
             hud=fit323.observer(hud,patch)

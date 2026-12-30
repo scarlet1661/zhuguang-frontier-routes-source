@@ -1542,3 +1542,6 @@ static void ApplyOrder(const Map Reply){'''),
     if gen>=430:
         from . import sound117
         sound117.install(change,read,unit)
+    if gen>=431:
+        from . import fittings431
+        fittings431.install(change,read,unit)
