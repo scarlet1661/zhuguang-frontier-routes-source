@@ -1536,3 +1536,6 @@ static void ApplyOrder(const Map Reply){'''),
         sight426.align427(change)
     if gen>=428:
         sight426.align428(change,unit)
+    if gen>=429:
+        from . import spot115
+        spot115.install(change,read,unit)
