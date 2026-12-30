@@ -1620,3 +1620,6 @@ static void ApplyOrder(const Map Reply){'''),
     if gen>=461:
         from . import haven_compute461
         haven_compute461.install(change)
+    if gen>=462:
+        from . import assay_replay462
+        assay_replay462.install(change)
