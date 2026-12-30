@@ -1614,3 +1614,6 @@ static void ApplyOrder(const Map Reply){'''),
         from . import berth_menu458
         berth_menu458.install(change,read,unit)
         if gen>=459:berth_menu458.instruments459(change)
+    if gen>=460:
+        from . import notice_row460
+        notice_row460.install(change,read)
