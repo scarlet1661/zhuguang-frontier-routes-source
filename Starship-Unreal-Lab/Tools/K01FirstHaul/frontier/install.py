@@ -1598,3 +1598,6 @@ static void ApplyOrder(const Map Reply){'''),
     if gen>=446:
         from . import contacts446
         contacts446.install(change,read,unit)
+    if gen>=448:
+        from . import landmark122
+        landmark122.install(change,read,unit)
