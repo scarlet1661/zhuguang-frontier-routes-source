@@ -1607,3 +1607,6 @@ static void ApplyOrder(const Map Reply){'''),
     if gen>=451:
         from . import fleet123
         fleet123.install(change,read,unit)
+    if gen>=457:
+        from . import guard452
+        guard452.install(change,read,unit)
