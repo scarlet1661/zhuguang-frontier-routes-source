@@ -477,6 +477,9 @@ def assemble(version,twin,check,*,selection_only=False):
         if version=='crossing342':
             anchor='if(Op==TEXT("state")&&Arg==TEXT("look302")){'
             hud=patch(hud,anchor,unit('frontier/yield_witness342.inl')+'\n'+anchor)
+        if version=='crossing439':
+            anchor='if(Op==TEXT("state")&&Arg==TEXT("look302")){'
+            hud=patch(hud,anchor,unit('frontier/relay_witness439.inl')+'\n'+anchor)
         if version=='crossing350':
             anchor='if(Op==TEXT("state")&&Arg==TEXT("look302")){'
             hud=patch(hud,anchor,unit('frontier/origin_witness350.inl')+'\n'+anchor)

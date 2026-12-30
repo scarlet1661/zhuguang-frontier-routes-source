@@ -1573,3 +1573,9 @@ static void ApplyOrder(const Map Reply){'''),
             ("    Stage118(sheet,work,\"mill\",TEXT(\"制件\"),running,hauled,TEXT(\"等矿料\"));","    // A raw half is visible in the hopper. It must not light a claimable cell.\n    const int32 paired118=hauled-hauled%2;\n    const bool waitPair118=paired118<hauled&&paired118==milled+running;\n    Stage118(sheet,work,\"mill\",TEXT(\"制件\"),running,paired118,waitPair118?TEXT(\"还差 1 U\"):TEXT(\"等矿料\"));"),
             ("if(bench<FMath::Min(12,stock))Row298(side,TEXT(\"个人份额\")","if(bench<FMath::Min(12,paired118-milled-running))Row298(side,TEXT(\"个人份额\")"),
             ("}else if(!load)Topic(side,running>0?TEXT(\"工位已认领完\"):TEXT(\"等矿料到港\"),29);","}else if(!load)Topic(side,waitPair118?TEXT(\"再到 1 U 可开工\"):running>0?TEXT(\"工位已认领完\"):TEXT(\"等矿料到港\"),29);"))
+    if gen>=438:
+        from . import relay438
+        relay438.install(change,read,unit)
+    if gen>=439:
+        from . import watch439
+        watch439.install(change,read,unit)
