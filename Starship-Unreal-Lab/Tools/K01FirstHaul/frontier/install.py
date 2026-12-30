@@ -1610,3 +1610,7 @@ static void ApplyOrder(const Map Reply){'''),
     if gen>=457:
         from . import guard452
         guard452.install(change,read,unit)
+    if gen>=458:
+        from . import berth_menu458
+        berth_menu458.install(change,read,unit)
+        if gen>=459:berth_menu458.instruments459(change)

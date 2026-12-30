@@ -481,6 +481,14 @@ DELTA['crossing457']={**DELTA['crossing451'],
     'WayfarerRuntime/Private/WayfarerFlight.cpp':'94cc17e01fee706f361a09aba0265ad8b49e09ab731555c1e3deafe6e2aeb52b',
     'WayfarerRuntime/Private/WayfarerGameplay.cpp':'f27b88c2005b43626c049a9e834b9950ce6d63fb3e63727b6706cf57bff98e88',
     'WayfarerRuntime/Private/WayfarerGameplayStellar.cpp':'16bfb5c64a67bc8acd63167ae649dc5bc93df1d348d65245b5f6b967988e150c'}
+DELTA['crossing458']={**DELTA['crossing457'],
+    'WayfarerRuntime/Private/WayfarerClientHUD.cpp':'c800da86224494eeae5a39fdd44615660e11e6adc1c8f621c36772c8f48b824c',
+    'WayfarerRuntime/Private/WayfarerGameRuntime.cpp':'ce844a58bdc638f2c71e5fab3553d5892a0632418dafede7fabf23ffe9cd7f53',
+    'WayfarerRuntime/Private/WayfarerGameplay.cpp':'693a877f7ecce036f7aeecc64726ccf7d4907367a29ae31fa03ea0bdfa4a504e',
+    'WayfarerRuntime/Private/WayfarerInterface225.cpp':'ef87011d997efcffb653051c0a023647d65ad470758ddca47308cbb7b4bab29e',
+    'WayfarerRuntime/Public/WayfarerGameplay.h':'7adae269ae8b1a7ee596eccd3e936c721481720373ad3befbf176daa70749bef'}
+DELTA['crossing459']={**DELTA['crossing458'],
+    'WayfarerRuntime/Private/WayfarerInterface225.cpp':'206b1c4f2aa467ba0998547307265f0c43bff3b5288a3549a2366e861c4d4c60'}
 def verify_delta(tag, player, ref, build):
     require(tag in DELTA and build['version']==tag and not build['observer'],'unreviewed player')
     require(build['inputs']==build['playerInputs'] and build['videoSlots']==0,'non-player build')
@@ -553,6 +561,14 @@ def verify_delta(tag, player, ref, build):
                     and digest(player/'selection'/Path(k).name)==h
                     and digest(host)==build['inputs'][key]
                     and host.read_text('utf-8-sig').count('#include "WayfarerCargoLabelPresentation.inl"')==1,k)
+            continue
+        if k=='WayfarerRuntime/Public/WayfarerGameplay.h' and h==DELTA['crossing458'][k]:
+            # Two non-reflected, non-virtual member functions only. No field or asset change.
+            header=(player/'selection'/Path(k).name).read_bytes()
+            methods=b'    bool MenuArrival458() const;\n    FString ArrivalStatus458() const;\n'
+            require(header.count(methods)==1 and hashlib.sha256(header).hexdigest()==h
+                    and hashlib.sha256(header.replace(methods,b'')).hexdigest()==ref['inputs'][k]
+                    =='b0d6b816232501c5772976f66244e9bd706bbe833b5114c40bcc54a504dc20c8',k)
             continue
         if k=='WayfarerRuntime/Public/WayfarerEconomy.h' and h==DELTA['crossing444'][k]:
             # T0049. Only the plain C++ price and notices of ZGAssay. No UHT or cooked data.
