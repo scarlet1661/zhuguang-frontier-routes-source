@@ -18,7 +18,7 @@ from private_room import Host, RoomError, ID, address, invitation, service, PATH
 
 
 class DistrictLane(FreightLane):
-    _pulse_fields=frozenset(("session","seq","pose","work","havenExit","havenReturn","hail","divertPier"))
+    _pulse_fields=frozenset(("session","seq","pose","work","havenExit","havenReturn","hail","divertPier","sightRev"))
 
     def __init__(self, database, *, clock=time.time):
         super().__init__(database, joint=True, clock=clock)

@@ -217,6 +217,8 @@ def assemble(version,twin,check,*,selection_only=False):
                     probe=unit('frontier/traffic_observe410.inl')
                     witness=probe+'\n'+patch(witness,'    return R;','    Pass410.readout(R);\n    return R;')
                     sound=patch(sound,'    WatchTick(G,Now);','    Pass410.sample(Delta);\n    WatchTick(G,Now);')
+                if version in ('crossing427','crossing428'):
+                    witness=patch(witness,'    return R;',unit('frontier/sight_witness427.inl')+'    return R;')
                 sound=patch(sound,'static void ClearPeers(){',witness+'\nstatic void ClearPeers(){')
             write('WayfarerGameRuntime.cpp',sound)
         hud=read('WayfarerClientHUD.cpp')

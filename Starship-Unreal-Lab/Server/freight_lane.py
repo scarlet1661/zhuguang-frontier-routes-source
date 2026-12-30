@@ -422,6 +422,12 @@ class FreightLane:
         peers=[]
         for dist,key,other,remote,hull in candidates:
             peer={**{k: remote[k] for k in ("pos", "q", "frame", "speed")}, "id": key[:20]}
+            # Only the age of this visible pose, measured by one monotonic clock.
+            # Do not use a sender's timestamp or alter the pose, priority or range.
+            if (type(body.get("sightRev")) is int and body["sightRev"]==1
+                    and not pose["flight"]["dock"] and not remote["flight"]["dock"]
+                    and 0. <= now-other["at"] <= .42 and remote["speed"] <= 240.):
+                peer["seenMs426"]=round((now-other["at"])*1000)
             if owner["hulls"]:
                 peer["vessel"]=hull
                 if hull=="kestrel_k01" and type(remote.get("legDown")) is bool:

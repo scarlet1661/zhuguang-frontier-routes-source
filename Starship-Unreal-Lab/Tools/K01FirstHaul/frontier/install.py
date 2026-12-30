@@ -1529,3 +1529,10 @@ static void ApplyOrder(const Map Reply){'''),
         clock114.install(change,read,unit)
     if gen>=425:
         clock114.finish425(change)
+    if gen>=426:
+        from . import sight426
+        sight426.install(change,read,unit)
+    if gen>=427:
+        sight426.align427(change)
+    if gen>=428:
+        sight426.align428(change,unit)
