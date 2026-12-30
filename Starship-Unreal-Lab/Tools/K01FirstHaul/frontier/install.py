@@ -1626,3 +1626,11 @@ static void ApplyOrder(const Map Reply){'''),
     if gen>=463:
         from . import fleet_reboard463
         fleet_reboard463.install(change)
+    if gen>=464:
+        from . import haven_contact464
+        haven_contact464.install(change)
+    if gen>=465:
+        from . import hull_pages465
+        hull_pages465.install(change)
+        if gen>=466:
+            hull_pages465.omit_exterior_lift(change)
