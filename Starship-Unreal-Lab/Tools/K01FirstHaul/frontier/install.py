@@ -1539,3 +1539,6 @@ static void ApplyOrder(const Map Reply){'''),
     if gen>=429:
         from . import spot115
         spot115.install(change,read,unit)
+    if gen>=430:
+        from . import sound117
+        sound117.install(change,read,unit)
