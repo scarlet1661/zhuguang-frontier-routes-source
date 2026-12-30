@@ -1645,3 +1645,6 @@ static void ApplyOrder(const Map Reply){'''),
     if gen>=470:
         from . import outer_ground470
         outer_ground470.install(change,gen)
+    if gen>=473:
+        from . import berth_view128
+        berth_view128.install(change,gen)

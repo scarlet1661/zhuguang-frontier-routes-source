@@ -281,6 +281,9 @@ def assemble(version,twin,check,*,selection_only=False):
             hud=patch(hud,key,key+'\n'+unit('frontier/watch_witness.inl'))
         if iteration(version)>=254:
             proof=unit('frontier/ship_witness.inl')
+            if iteration(version)>=473:
+                from frontier.berth_view128 import witness as berth_clock
+                hud,proof=berth_clock(patch,hud,proof)
             if iteration(version)>=255:
                 line='        Section->SetArrayField(TEXT("bounds"),Rows);'
                 proof=patch(proof,line,unit('frontier/section_witness.inl')+'\n'+line)
