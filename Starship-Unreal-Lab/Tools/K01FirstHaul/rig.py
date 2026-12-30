@@ -134,6 +134,7 @@ class Cockpit:
         self.encoder=None
         self.pid=0
         self.exception=None
+        self.forcedStop=False
         self.checking=True
         self.listener=None
         self.queue=deque()
@@ -151,7 +152,7 @@ class Cockpit:
                 self.stop.wait(.35)
         except BaseException:
             self.exception=traceback.format_exc()
-            self.owned.stop()
+            self.forcedStop=True;self.owned.stop()
     def launch(self):
         if not __debug__ or BLOCK.exists() or not guard.normal_token(guard.kernel.GetCurrentProcess()):raise RuntimeError('Need ordinary background token')
         self.cont.enter_context(acceptance_session())
@@ -188,7 +189,7 @@ class Cockpit:
             # Startup-error Slate is displayed before gameplay instrumentation
             # attaches. Keep its last game buffer, never a desktop capture.
             if 'startupFailure' in self.latest:
-                self.owned.stop()
+                self.forcedStop=True;self.owned.stop()
             if self.fps and self.lastFrame[1]>0 and not self.latest:
                 self.save_frame('boot-failure',self.lastFrame)
             raise
@@ -301,17 +302,31 @@ class Cockpit:
         self.t1=stamp
         if self.live:self.encoder.put_sound(data,channels,rate,stamp)
     def shutdown(self):
+        closing=time.perf_counter()
+        quittal=closing
+        ended=None
+        timed_out=False
         try:
             if self.pid and self.p.poll() is None:
                 if self.latest and not self.exception and 'startupFailure' not in self.latest:
+                    # Let existing readbacks drain without queueing another GPU copy
+                    # on the same frame as teardown. No change to the test duration,
+                    # quit command, exit code checks or timeout.
+                    put(self.vm,36,0)
                     try:self.action('exit')
                     except RuntimeError:
                         if self.p.poll() is None:raise
-                try:self.p.wait(45)
-                except subprocess.TimeoutExpired:self.owned.stop();self.p.wait(10)
+                quittal=time.perf_counter()
+                try:self.p.wait(max(0.,45.-(quittal-closing)))
+                except subprocess.TimeoutExpired:
+                    timed_out=True
+                    if self.p.poll() is None:
+                        self.forcedStop=True;self.owned.stop();self.p.wait(10)
         finally:
             if self.pid:
-                if self.p.poll() is None:self.owned.stop();self.p.wait(15)
+                if self.p.poll() is None:self.forcedStop=True;self.owned.stop();self.p.wait(15)
+                ended=time.perf_counter()
+                timed_out=timed_out or ended-closing>=45.
                 self.stop.set()
                 self.guardian.join(5)
                 if self.listener:self.listener.join(10)
@@ -321,9 +336,14 @@ class Cockpit:
                 store(self.target/'samples.json',self.metrics)
                 if self.stamps:np.save(self.target/'frameclock.npy',np.array(self.stamps))
                 diagnostics=dict(pid=self.pid,normalWindowChecks=self.guardCount,exit=self.p.returncode,
+                    closeSeconds=round(time.perf_counter()-closing,3),closeTimeout=timed_out,forcedStop=self.forcedStop,
+                    signalSeconds=round(quittal-closing,3),gameExitSeconds=round(ended-quittal,3),
+                    observerFinishSeconds=round(time.perf_counter()-ended,3),
+                    observerStage=read_u(self.vm,32),ack=read_u(self.vm,68),requested=self.ask,
                     origin=struct.unpack_from('<d',self.vm,24)[0],videoFrames=read_u(self.vm,4),skipped=self.vskip,videoSlots=self.vcap,
                     lastLayout=[read_u(self.vm,i) for i in range(40,64,4)],mixerFrames=self.pcmFrames,
                     rate=self.rate,channels=self.channels,peak=self.audioPeak,exception=self.exception)
+                self.closeReport=diagnostics
                 store(self.target/'end.json',diagnostics);print(diagnostics,flush=True)
             try:
                 self.cont.close()
@@ -337,4 +357,9 @@ class Cockpit:
             raise
     def __exit__(self,t,e,b):
         self.shutdown()
-        if e is None and (self.exception or self.p.returncode):raise RuntimeError(self.exception or self.p.returncode)
+        if e is not None:return
+        end=self.closeReport
+        if end['closeTimeout']:raise TimeoutError('game did not close naturally in 45 seconds')
+        if end['forcedStop']:raise RuntimeError('forced shutdown')
+        if end['ack']!=end['requested']:raise RuntimeError(('missing command acknowledgement',end['ack'],end['requested']))
+        if self.exception or self.p.returncode:raise RuntimeError(self.exception or self.p.returncode)
