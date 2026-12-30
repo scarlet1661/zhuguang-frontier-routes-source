@@ -527,6 +527,13 @@ DELTA['crossing473']={**DELTA['crossing472'],
 }
 DELTA['crossing474']={**DELTA['crossing473'],
     'WayfarerRuntime/Private/WayfarerClientHUD.cpp':'c54831f37febd8c9caf48ceb7c712e7593534c15c50cf4a9136ace0ae2283dbc'}
+DELTA['crossing475']={**DELTA['crossing474'],
+    'WayfarerRuntime/Private/WayfarerEconomy.cpp':'56b124b36741aab189f700c74359504143a4c9cecd7646d10f3c60a7a60f6a85',
+    'WayfarerRuntime/Private/WayfarerGameplay.cpp':'548301b86ae0241f412e7027af7f4895eb5237362b962fedec690df8e5c2ca52',
+    'WayfarerRuntime/Private/WayfarerSaveStore.cpp':'79dee465f9e06ff5612c9828a568b729553f14c76a5fa1606eb2ac7b2906a5a1',
+    'WayfarerRuntime/Private/WayfarerSession.cpp':'5c8ea93a96487e58210ea60c0fd7320b5ba1e39811b1060662e3b08534f327bf',
+    'WayfarerRuntime/Public/WayfarerSaveStore.h':'acbe2620a245dca346b7abe2b6371463626e8c55c84c31feadbc154366817aa9',
+    'WayfarerRuntime/Public/WayfarerSession.h':'fb845fbb9f3934bb38af998eb58ea7476de29ce26a5eb65ec50ec210b45158b2'}
 def verify_delta(tag, player, ref, build):
     require(tag in DELTA and build['version']==tag and not build['observer'],'unreviewed player')
     require(build['inputs']==build['playerInputs'] and build['videoSlots']==0,'non-player build')
@@ -576,6 +583,32 @@ def verify_delta(tag, player, ref, build):
                 and hashlib.sha256(header).hexdigest()==h
                 and hashlib.sha256(header.replace(member,b'')).hexdigest()==ref['inputs'][k]
                 =='6e745c5d4933d9c109a7d064b2f74d22451dc4c59a01cda79e864523dc7a5059',k)
+            continue
+        # T0107. Ordinary C++ flight staging only. Match the exact new bytes
+        # and reconstruct the accepted source before reusing the cooked assets.
+        if k=='WayfarerRuntime/Public/WayfarerSession.h' and h==DELTA['crossing475'][k]:
+            from frontier.pair418 import DECL
+            data=(player/'selection'/Path(k).name).read_bytes()
+            local=(b'    void StageLocalFlight(const FWayfarerFlightSnapshot& Sample);\n'
+                   b'    bool FinishLocalFlight();\n')
+            clear=b'void DiscardPilot(){LocalFlightPending=false;'
+            pending=b'    bool LocalFlightPending=false;\n'
+            require(hashlib.sha256(data).hexdigest()==h and all(data.count(p)==1 for p in (local,clear,pending)),k)
+            prior=data.replace(local,b'').replace(clear,b'void DiscardPilot(){').replace(pending,b'')
+            require(hashlib.sha256(prior).hexdigest()==DELTA['crossing418'][k],k)
+            member=DECL.encode('utf-8')
+            require(prior.count(member)==1 and hashlib.sha256(prior.replace(member,b'')).hexdigest()==ref['inputs'][k]
+                    =='1b2ac60f2766502e3dcb2089d82a206c4c63a8f83baf0ba75f47972bc885ed19',k)
+            continue
+        if k=='WayfarerRuntime/Public/WayfarerSaveStore.h' and h==DELTA['crossing475'][k]:
+            data=(player/'selection'/Path(k).name).read_bytes()
+            cache=b'    FString VerifiedPrimary,VerifiedRotation; // valid only for this store and this load\n'
+            unpack=b'    static WFData::Map Unpack(const FString& Text);\n'
+            attempt=b'bool Attempt(const WFData::Map& State,const FString& CheckedText);'
+            require(hashlib.sha256(data).hexdigest()==h and all(data.count(p)==1 for p in (cache,unpack,attempt)),k)
+            prior=data.replace(cache,b'').replace(unpack,b'').replace(attempt,b'bool Attempt(const WFData::Map& State);')
+            require(hashlib.sha256(prior).hexdigest()==ref['inputs'][k]
+                    =='a6550250cd806ba7fb16166276e0acc1e68910968760ff342d9574a5b932ea18',k)
             continue
         if k=='WayfarerRuntime/Public/WayfarerSession.h' and h==DELTA['crossing418'][k]:
             # Pure method, no data fields or reflected types. Everything else is the approved header.

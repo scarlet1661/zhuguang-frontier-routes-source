@@ -1648,3 +1648,6 @@ static void ApplyOrder(const Map Reply){'''),
     if gen>=473:
         from . import berth_view128
         berth_view128.install(change,gen)
+    if gen>=475:
+        from . import flight_save129
+        flight_save129.install(change)
