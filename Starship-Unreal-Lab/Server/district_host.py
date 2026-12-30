@@ -1,6 +1,7 @@
 """Persistent invited star system. Independent of any particular pilot or UE process.
 The private pair and offline profiles stay separate. No network on module import.
 """
+from concurrent.futures import ThreadPoolExecutor, wait
 from contextlib import contextmanager
 import hmac
 import math
@@ -20,6 +21,10 @@ from private_room import Host, RoomError, ID, address, invitation, service, PATH
 
 class DistrictLane(FreightLane):
     _pulse_fields=frozenset(("session","seq","pose","work","havenExit","havenReturn","hail","divertPier","sightRev"))
+
+    # Position and its accompanying views share the same transaction.
+    _line_fields=_pulse_fields|{"apronView","pressView","board"}
+    patience=1.1  # client TLS timeout remains 1.45 s
 
     def __init__(self, database, *, clock=time.time):
         super().__init__(database, joint=True, clock=clock)
@@ -53,6 +58,64 @@ class DistrictLane(FreightLane):
         except BaseException:
             self.db.close()
             raise
+        self._writer=ThreadPoolExecutor(max_workers=1,thread_name_prefix="district")
+        self._line_lock=threading.Lock()
+        self._limit=4*DistrictHost.client_slots
+        self._queued=0
+        self._closing=False
+        self._tail=None
+
+    def ask(self,path,data,credential):
+        """One ordered writer. Never report success before FULL commit."""
+        pilot=self.receipts.pilot_id(credential)
+        grouped=(pilot and path=="/v1/lane/position" and isinstance(data,dict)
+                 and {"session","seq","pose"}<=data.keys()<=self._line_fields)
+        with self._line_lock:
+            # A saving reply leaves work pending. Bound the backlog even if
+            # every open connection tries again during a long disk stall.
+            if self._queued>=self._limit or self._closing:
+                return 503,{"error":"quay-busy"}
+            if grouped:
+                ticket=[pilot,data,None]
+                if self._tail is None:
+                    batch=[ticket]
+                    job=self._writer.submit(self._write,batch,None)
+                    self._tail=(batch,job)
+                else:
+                    batch,job=self._tail
+                    batch.append(ticket)
+            else:
+                # An order, login or crew action always separates two batches.
+                # Later positions cannot pass it while the writer is blocked.
+                self._tail=None
+                job=self._writer.submit(self._write,None,(path,data,credential))
+            self._queued+=1
+        # A wait timeout says nothing about the outcome. Do not catch a
+        # TimeoutError raised by the operation itself as an in-progress save.
+        if not wait((job,),timeout=self.patience).done:
+            return 503,{"error":"quay-saving"}
+        result=job.result()
+        return ticket[2] if grouped else result
+
+    def _write(self,batch,call):
+        try:
+            if batch is None:
+                return self.handle(*call)
+            with self.lock:
+                with self._line_lock:
+                    if self._tail is not None and self._tail[0] is batch:
+                        self._tail=None
+                self._checkpoint(batch)
+        finally:
+            with self._line_lock:
+                self._queued-=1 if batch is None else len(batch)
+
+    def close(self):
+        # The last caller may have disconnected with a write still in progress.
+        with self._line_lock:
+            self._closing=True
+        self._writer.shutdown(wait=True)
+        self.db.close()
 
     def _position(self,pilot,owner,body,*,grouped=False):
         # Ephemeral running lights. A wave never changes right of way, the
@@ -111,6 +174,7 @@ class DistrictLane(FreightLane):
         # Replies stay behind the lane lock until FULL commit. _position updates
         # only its own session (replacing contacts), and replaces one live tuple.
         # Berth assignments and cargo handoff writes share the same SQL tx.
+        if self.seat.pairs:self.seat.expire(self.sessions,time.monotonic())
         before={}
         live=self.quay.watch.live
         try:
@@ -313,7 +377,7 @@ class Residents:
 
     def handle(self,path,data,credential):
         if not self.allows(credential):return 403,{"error":"district-pilot"}
-        return self.lane.handle(path,data,self.lane.actor(credential))
+        return self.lane.ask(path,data,self.lane.actor(credential))
 
 
 class DistrictHost(Host):
@@ -330,4 +394,4 @@ def running(database,ip,revision,*,local=False):
         with service(DistrictHost(ip,Residents(lane),key,revision)) as port:
             yield lane,invitation(ip,port,key)
     finally:
-        lane.db.close()
+        lane.close()
