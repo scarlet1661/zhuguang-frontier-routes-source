@@ -1,6 +1,6 @@
 {
-  "exe": "c89ca0c0b27fa47a69513e9f64c76ea931b23cf3200caac4fce8db365508b416",
-  "gameSourceHash": "03d9b0b2d32e73ee7441ee547ac90f30e127a6d056f3f221120e1dd7723339d5",
+  "exe": "afbd7891bf08efce7b864f78ffbc98f5edfba796a456304f2734f594581f226b",
+  "gameSourceHash": "a6963fbed176821fb965fc40af15c8166652465057f7069fe9cb641ce130069c",
   "inputs": {
     "WayfarerRuntime/Private/HelmInstallAudit.inl": "81728d095bffb0bdb7f8a9bba3503803b47bac6bfe9f5ea5913a67fdfbf44e08",
     "WayfarerRuntime/Private/K01Bridge960.h": "d21480b1f07559c971d82cc444af9e1b4e49ba829793fc07bad273128ba27128",
@@ -19,7 +19,7 @@
     "WayfarerRuntime/Private/WayfarerBenchKeys.inl": "a3bb11c4de080ccf47596428d7b6a98cfe92b5590e00482c04f98d71f3567e18",
     "WayfarerRuntime/Private/WayfarerBenchMotion.cpp": "7f740aadec5e3c6589777589be60035049dca4a22926ba6ebc5dcaae8d7fedae",
     "WayfarerRuntime/Private/WayfarerBerthHandoff305.inl": "d30d0c3bbc4c487c799887eb57e199ff85971ca9428422be863c6acf68054eed",
-    "WayfarerRuntime/Private/WayfarerBugReports.cpp": "466f4144a5954b6973df1db188ed4fc481045537a3245e10b0bb4c7db713e463",
+    "WayfarerRuntime/Private/WayfarerBugReports.cpp": "fee7ec7a113f52c311e714653a8eb758018e99b969dd178d778939c161b02abb",
     "WayfarerRuntime/Private/WayfarerBunk782Audit.inl": "0aea1b99b11206631c808de08a0b2683d86b91ea96d43133bac98d4ccb573223",
     "WayfarerRuntime/Private/WayfarerBunkPresentation.cpp": "e8ca3c18c544fbf0e8a256f57d95424eb0fbbcccb54b5e010cdac6133b3f95b1",
     "WayfarerRuntime/Private/WayfarerBusiness.cpp": "f1853d280a7ea5f5d1e02915dcbafc34e4e51a53ed32f9f6da67538d17e71557",
@@ -29,7 +29,7 @@
     "WayfarerRuntime/Private/WayfarerCabin483Audit.inl": "7e0ecaf2c2cbda14a1822553c6e8f12953560d07499f82c20486cfd7539ce700",
     "WayfarerRuntime/Private/WayfarerCabin526Audit.inl": "1989054d289ae6d7365ac9b785bec59eae00ffb3a24dddb1dea0787e57cdadd7",
     "WayfarerRuntime/Private/WayfarerCabinAuditCommandlet.cpp": "b178d953985d2ce5ccfce715160488f593d6d27eda167ef378b034ee933c2ca5",
-    "WayfarerRuntime/Private/WayfarerCabinPresentation.cpp": "f8744124a3b4dccb9a3f2d407c25cebaa350633410314d2999160d393cff4a1c",
+    "WayfarerRuntime/Private/WayfarerCabinPresentation.cpp": "f6392851c849f2f1de6f09bd9cdc8c9103606bf6c193da8e89002fb97b8493e9",
     "WayfarerRuntime/Private/WayfarerCanopy657Audit.inl": "4f294094d107bee8795f0655d77a59c160202beb820234f15f5599bd640985b4",
     "WayfarerRuntime/Private/WayfarerCargo.cpp": "e487f9f66b2a9c5c66576855889b77f8ddfafcb483e3c96af6d98e1d0aff2202",
     "WayfarerRuntime/Private/WayfarerCargoAuditCommandlet.cpp": "8a2b29d911eef95083395012ae2a87aef9c5b7359bcc8b3109fa55269fd02a7f",
@@ -46,7 +46,7 @@
     "WayfarerRuntime/Private/WayfarerCavern613Audit.inl": "906a00e857fee6b02afd36c0431d2c0c5a1553e9dcaadd68a2c48273994265f6",
     "WayfarerRuntime/Private/WayfarerCharacter.cpp": "5a95ee1a0d945ab6193056fdae6c42392c4382a43c1a46e766d27738ede6149e",
     "WayfarerRuntime/Private/WayfarerClientAuditCommandlet.cpp": "a4b74f847ab2ca9226c20b59cf91c25437a74b4ca1d6efd78f1f156e06c2a51b",
-    "WayfarerRuntime/Private/WayfarerClientHUD.cpp": "fc4d00522d7d274cb9b2c37b62a89e868ca25190fd37e223e6056d7f9734c5cd",
+    "WayfarerRuntime/Private/WayfarerClientHUD.cpp": "fa5cb47971a2ca4ac3e6f83dae0f2d40b277b51d9fedd6608b6dd4b03a25f685",
     "WayfarerRuntime/Private/WayfarerClosure519Audit.inl": "59823ba99d0978cea683e345bb7b00932481f4e072078d3138d7cec5aad7a47c",
     "WayfarerRuntime/Private/WayfarerCockpit517Audit.inl": "688cb38693bf67c3d48a4c23f1b14fa2f465e478b25cf0dd7406a6bef13834cb",
     "WayfarerRuntime/Private/WayfarerCockpit600.h": "065bdcf9314a555396bef198aff4542fb961374952f9cc175fa80659cff4b2d2",
@@ -121,7 +121,7 @@
     "WayfarerRuntime/Private/WayfarerFreightSecurity.cpp": "8f3b2268384a0dec6ca98d230a34d827fed8c21e9f2126570198f9f29256e14c",
     "WayfarerRuntime/Private/WayfarerFreightSecurity.h": "b251aca6699bf4b8961423fa5eeb351d8545c400d93a176c443af45f3ccc8438",
     "WayfarerRuntime/Private/WayfarerFreightTheme.h": "8cf0ab2e807a787a0e173008e86856aa92869ed703ab516082bba943742ff282",
-    "WayfarerRuntime/Private/WayfarerGameRuntime.cpp": "8c578730e8fca2bdd4b575747df2bd603c176d818bda263b4641e85a52f8de55",
+    "WayfarerRuntime/Private/WayfarerGameRuntime.cpp": "66057e3e819a1eceb68b086b4b4cb9f88c23f413c669a58ee2bd1eebae6c4651",
     "WayfarerRuntime/Private/WayfarerGameplay.cpp": "b5a67f1c97b1b73b9923222a6d35295cf31c9086f2394bd2c3e6247b7bd5217f",
     "WayfarerRuntime/Private/WayfarerGameplayAuditCommandlet.cpp": "af0854be93831fad8a1a33bc7c3ff279d10dd3d4a653eec5edbdee0bb23cefaa",
     "WayfarerRuntime/Private/WayfarerGameplayEngineer.cpp": "353ffbad9e7a050b3ad6b12bc185d4d65d64b1d13e88fb2fdb482a795048b990",
@@ -160,7 +160,7 @@
     "WayfarerRuntime/Private/WayfarerInterstellar492Audit.inl": "28bb171765da82ba24149e839bf31ade3c8110f6d18a3d4a5b87450af4f60676",
     "WayfarerRuntime/Private/WayfarerJoints522Audit.inl": "ac8de360e4a33791f48538006df1ccbf4b32edb1c31ad4b7f4f48c9b9bda29d2",
     "WayfarerRuntime/Private/WayfarerKestrelDisplayFace.inl": "803239ea8f94d85dbf3c573c83d83359b74e4161eac0f5e02174e41b1d0db333",
-    "WayfarerRuntime/Private/WayfarerKestrelHelm.cpp": "ec6c97b7cfa94de0e4d1057bec57e67a82a2f4e324075f7f051096fe5954b5e3",
+    "WayfarerRuntime/Private/WayfarerKestrelHelm.cpp": "dff715f698eb84fae55b62ba370da36ccb6b43723fc603dd7504ccc29743829d",
     "WayfarerRuntime/Private/WayfarerLedger346Audit.inl": "75882c3ab6c411f71802e5a3c482f614233fc827dbe7d9d8774f1415ab02adb4",
     "WayfarerRuntime/Private/WayfarerLedger354Audit.inl": "6fa827ee69ca63b1a300b9f3d6cead4979b1c61920807a5062622a9ae489b339",
     "WayfarerRuntime/Private/WayfarerLighting.cpp": "19f8ef6e2f4d7f5ff692ffdcc96c155b3780c3daf3e13fef55c9019a6235ca8f",
@@ -377,7 +377,7 @@
     "WayfarerRuntime/Private/WayfarerWorkbay591Audit.inl": "8f98fdbde78de312f0e2f6695634fa62dcd987187e071cf701f30a9c31620212",
     "WayfarerRuntime/Private/WayfarerWorkbay594.h": "797e1c40708968e07a4dae7d12e53b5dc4d74a6138038d4a754e2cfd4fa63571",
     "WayfarerRuntime/Private/WayfarerWorkbay594Audit.inl": "97b03dcccccd3290afdfe1c6b2bbae0b49bdfa1be85e61d5341f6e854fba09fa",
-    "WayfarerRuntime/Private/WayfarerWorkbench298.inl": "722c56bfbf834272bc36193f1a5943040dad93f418564572ae89604765e3df5f",
+    "WayfarerRuntime/Private/WayfarerWorkbench298.inl": "3f16d85a948f26ba25a41c61bd618eb2398351332276bebea6df36caba8a7e5e",
     "WayfarerRuntime/Private/WayfarerWorkbenchColors.h": "9f8007d961638ab40f5f76f81a656bea3784087a2ef5cf0592e2375eba88cc90",
     "WayfarerRuntime/Private/WayfarerWorkbenchMotion.h": "7c7d06fc144a2fc84569eb750a95f6a2db0e458dbff084b20545daa455db6606",
     "WayfarerRuntime/Private/WayfarerWorld.cpp": "7d2341ca03e3253a54725fa1322b308f52982f75d660bc94613332185d11bf95",
@@ -491,5 +491,5 @@
     "WayfarerRuntime/Public/WayfarerYard.h": "922d358d539b27b06348d7b5475aeca17efe9d1e627fa0f608a0ab1bba293d7b",
     "WayfarerRuntime/WayfarerRuntime.Build.cs": "554b32b5d6343474c1534f917f650bbc766f6b4013013b14ce47d23cc2199284"
   },
-  "version": "crossing431"
+  "version": "crossing433"
 }

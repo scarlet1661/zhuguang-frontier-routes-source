@@ -1545,3 +1545,14 @@ static void ApplyOrder(const Map Reply){'''),
     if gen>=431:
         from . import fittings431
         fittings431.install(change,read,unit)
+    if gen>=432:
+        from . import quotes116
+        quotes116.install(change,read,unit)
+    if gen>=433:
+        # Recompute the component transform when switching frames. A flag-only
+        # change leaves the old world eye as an offset on the walking capsule.
+        change('KestrelHelm.cpp',
+            ('Pilot->Camera->SetUsingAbsoluteLocation(true);',
+             'Pilot->Camera->SetAbsolute(true, Pilot->Camera->IsUsingAbsoluteRotation(), Pilot->Camera->IsUsingAbsoluteScale());'),
+            ('Guest->Camera->SetUsingAbsoluteLocation(false);',
+             'Guest->Camera->SetAbsolute(false, Guest->Camera->IsUsingAbsoluteRotation(), Guest->Camera->IsUsingAbsoluteScale());'))
