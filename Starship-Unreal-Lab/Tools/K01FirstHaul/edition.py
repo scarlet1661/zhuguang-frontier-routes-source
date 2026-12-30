@@ -1,7 +1,7 @@
 """Assemble the private first-haul edition with no controller, observer, or player progress."""
 from isolate import *
 from crossing import iteration
-import district, re, subprocess
+import district, re, subprocess, hashlib
 from return_light import KEY,relight
 from zipfile import ZipFile, ZIP_DEFLATED
 
@@ -18,6 +18,7 @@ def destination(v):
     clean_name(v)
     if iteration(v)>=170:
         if not re.fullmatch(r'crossing[0-9]{3,4}',v):raise ValueError(v)
+        if iteration(v)>=215:return LAB/'Builds'/('在边境立足·'+v[8:])
         return LAB/'Builds'/('首趟货运·红隼-'+v[8:])
     if v=='crossing152':return LAB/'Builds'/'首趟货运·远望'
     if v=='crossing157':return LAB/'Builds'/'首趟货运·启航'
@@ -25,7 +26,10 @@ def destination(v):
 
 def matches(v):
     """Only the three telemetry injection sites may differ."""
-    player,probe=[load(OUT/(v+suffix)/'inputs.json') for suffix in ['-play','-fixture']]
+    if iteration(v)>=170:
+        from project59 import proven
+        player,probe=proven(v,False),proven(v,True)
+    else:player,probe=[load(OUT/(v+suffix)/'inputs.json') for suffix in ['-play','-fixture']]
     assert not player['observer'] and probe['observer']
     per_engine=('template','engine','targetEngine') if iteration(v)>=170 else ('district',)
     for k in ('version','gameSourceHash','returnLight','zones','playerInputs',*per_engine):
@@ -46,6 +50,23 @@ def matches(v):
         assert key.encode() not in b and key.encode('utf-16-le') not in b
     assert 'WayfarerDesktopProfile'.encode('utf-16-le') in b
     return player,binary,diff
+
+def freeze_server(v,source,files):
+    """Save only the actual authority sources next to this candidate's build evidence."""
+    from frontier import lan,twin
+    root=OUT/(v+'-play')
+    target=root/'server-source'
+    assert target.resolve()==target and not target.exists()
+    with TemporaryDirectory(dir=root,prefix='server-staging-') as td:
+        proof=Path(td)/target.name
+        proof.mkdir()
+        for name in (*lan.server_sources(iteration(v)>=271),*(s+'.py' for s in twin.SERVER)):
+            src=source/name
+            assert src.resolve()==src and src.is_file()
+            data=src.read_bytes()
+            assert hashlib.sha256(data).hexdigest()==files['Windows/server/'+name],name
+            (proof/name).write_bytes(data)
+        proof.rename(target)
 
 def assemble(v):
     DST=destination(v)
@@ -101,12 +122,22 @@ def assemble(v):
             mounts={k:listing[k] for k in (*ref['mounted'],*client['district'])}
         verify(stage,listing)
         src=HERE/'Departure.cs'
+        from frontier.lan import profile_args
+        profiles=iteration(v)==416
         subprocess.run([str(CSC),'/nologo','/target:winexe','/platform:x64','/optimize+','/codepage:65001',
-            '/r:System.Windows.Forms.dll','/out:'+str(pack/APP),str(src)],creationflags=subprocess.CREATE_NO_WINDOW,check=True)
+            '/r:System.Windows.Forms.dll','/out:'+str(pack/APP),str(src),*profile_args(profiles)],creationflags=subprocess.CREATE_NO_WINDOW,check=True)
         files={'Windows/'+k:h for k,h in listing.items()}
         files[APP]=digest(pack/APP)
+        if iteration(v)>=218:
+            from frontier import twin
+            files.update(twin.assemble(pack,CSC))
+        if iteration(v)>=239:
+            from frontier import lan
+            files.update(lan.assemble(pack,CSC,client['gameSourceHash'],district=iteration(v)>=271,profiles=profiles))
         assert {p.relative_to(pack).as_posix() for p in pack.rglob('*') if p.is_file()}==set(files)
         assert not DST.exists()
+        if iteration(v)>=241:
+            freeze_server(v,LAB/'Server',files)
         pack.rename(DST)
     rec=dict(tag=v,root=str(DST),binary=str(DST/APP),launcherSource=digest(src),files=files,mounts=mounts,
               source=client['gameSourceHash'],observerDiff=diff,bytes=sum((DST/k).stat().st_size for k in files))
@@ -118,6 +149,19 @@ def validate(v,test=''):
     rec=load(OUT/(v+'-play')/'installed.json')
     assert rec['tag']==v and rec['root']==str(DST)
     verify(DST,rec['files'])
+    sources=(OUT/(v+'-play')/'server-source') if iteration(v)>=240 else LAB/'Server'
+    assert sources.resolve()==sources and sources.is_dir()
+    if iteration(v)>=218:
+        from frontier import twin
+        assert rec['files'][twin.LAUNCHER]==digest(DST/twin.LAUNCHER)
+        assert (DST/'Windows/server/local_pilots.py').read_bytes()==twin.shipping_source().encode('utf8')
+        for stem in twin.SERVER:
+            rel='Windows/server/'+stem+'.py'
+            assert rec['files'][rel]==digest(sources/(stem+'.py')),rel
+    if iteration(v)>=239:
+        from frontier import lan
+        if iteration(v)>=271:assert lan.SECTOR_EXE in rec['files']
+        lan.validate(DST,rec['files'],rec['source'],sources)
     if test:
         start=load(OUT/'tests'/clean_name(test)/'start.json')
         stop=load(OUT/'tests'/test/'end.json')

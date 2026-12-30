@@ -91,13 +91,14 @@ def prime(v):
     import author59 as author
     files,spec=discover()
     target,probe=prepare(v,False)
-    rec=load(target/'inputs.json')
+    rec=proven(v,False)
     require(not rec['observer'] and rec['engine']==spec and all(rec[k]==h for k,h in probe.items()),'rebuild shipping with current inputs first')
     exe=HOST/'Binaries/Win64'/Path(EXE).name
     require(rec['exe']==digest(exe)==digest(target/exe.name),'HOST is not the certified player build')
     # 171 is the first 5.9 code and UFS correction. Its editable art is
     # exactly 170. Validate the original recipes and all 8,100 asset hashes.
     art={'crossing171':'crossing170','crossing172':'crossing170'}.get(v,v)
+    if re.fullmatch('crossing[0-9]+',v) and int(v[8:])>=183:art='crossing182'
     jobs,source=author.authoring(art)
     native=load(REL/'native.json')
     require(native['engine']==spec and native['recipes']==author.sig(source),'native source set changed')

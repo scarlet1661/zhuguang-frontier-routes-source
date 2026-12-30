@@ -170,6 +170,10 @@ def merge_settings(text):
     check_settings(text)
     return text
 
+def staged():
+    src=HOST/PLUGIN/'Source'
+    return {p.relative_to(src).as_posix():digest(p)for p in src.rglob('*')if p.is_file()}
+
 def prepare(version,twin):
     from assemble import assemble
     require(re.fullmatch(r'crossing[0-9]{3,4}',version)and iteration(version)>=170,'new candidates only')
@@ -210,7 +214,7 @@ def prepare(version,twin):
     put(HOST/'Config/DefaultGame.ini',settings)
     src=HOST/PLUGIN/'Source'
     for k,path in selected.items():put(src/k,path.read_bytes())
-    actual={p.relative_to(src).as_posix():digest(p)for p in src.rglob('*')if p.is_file()}
+    actual=staged()
     require(actual==info['inputs']and len(actual)==488,'unexpected staged production files')
     info['template']={p.relative_to(HOST).as_posix():digest(p) for p in (PROJECT,HOST/plugin,HOST/'Config/DefaultGame.ini',HOST/'Config/DefaultEngine.ini',*sorted((HOST/'Intermediate/Source').glob('*.cs')))}
     info['template'].update(editor_only)
@@ -222,6 +226,16 @@ def prepare(version,twin):
     persisted=load(REL/(label+'-source.json'))
     require(persisted==json.loads(json.dumps(info,allow_nan=False)),'selection readback changed')
     return OUT/label,persisted
+
+def finished(log,spent=''):
+    """Exit code 0 proves nothing. UBT waits minutes for the engine-wide lock, and when it is
+    stopped from outside (WMI Terminate, a closed job) it leaves 0 and a log that just ends."""
+    text=log.read_text('ascii',errors='ignore')     # paths come in the console code page
+    lines=[l.strip()for l in text.splitlines()if l.strip()]
+    require([l for l in lines if l.startswith('Result:')]==['Result: Succeeded'],
+            f'compiler did not finish{spent}, last line: {lines[-1]if lines else "none"}')
+    return text
+
 def run(step,cmd,cwd=HOST,*,env=None,deadline=3600,logroot=REL):
     ordinary()
     require(re.fullmatch('[a-zA-Z0-9_-]+',step),'bad label')
@@ -234,7 +248,102 @@ def run(step,cmd,cwd=HOST,*,env=None,deadline=3600,logroot=REL):
               env={**os.environ,'DOTNET_CLI_TELEMETRY_OPTOUT':'1','PYTHONDONTWRITEBYTECODE':'1',**(env or {})},
               timeout=deadline,creationflags=subprocess.CREATE_NO_WINDOW)
     if p.returncode:raise RuntimeError(f'{step} exited {p.returncode}, inspect {out}')
-    return dict(exit=p.returncode,seconds=round(time.monotonic()-start,2),output=digest(out))
+    seconds=round(time.monotonic()-start,2)
+    if any(Path(str(c)).name=='UnrealBuildTool.dll'for c in cmd):finished(out,f' (exit 0 after {seconds} s)')
+    return dict(exit=p.returncode,seconds=seconds,output=digest(out))
+
+def public_compile():
+    # Physical PDB roots are only for the author's debugger. Keep the normal
+    # symbols locally and ship source-relative diagnostic file names instead.
+    # UBT sees this response flag, so pre-profile objects are never reused.
+    root=Path.home().as_posix()+'/'
+    require(root==TEMP.parents[2].as_posix()+'/','unrecognised profile')
+    data=b'#pragma once\n#ifdef UE_VFS_PATHS\n#undef UE_VFS_PATHS\n#define UE_VFS_PATHS ""\n#endif\n'
+    name=hashlib.sha256(data).hexdigest()
+    include=HOST/'Intermediate'/('PublicPaths-'+name[:12]+'.h')
+    put(include,data)
+    def arg(s):return ('"'+s+'"') if ' ' in s else s
+    return '-CompilerArguments='+arg('/d1trimfile:'+root)+' '+arg('/FI'+include.as_posix()),name
+
+def check_public_binary(file):
+    import mmap
+    with file.open('rb') as f,mmap.mmap(f.fileno(),0,access=mmap.ACCESS_READ) as buf:
+        # Scan for token stems and PEM key endings (also catches RSA and EC private key blocks).
+        for marker in {str(Path.home()),Path.home().as_posix(),'Starship-Unreal-Lab','github_pat','PRIVATE KEY-----'}:
+            for codec in ('utf8','utf-16le'):
+                require(buf.find(marker.encode(codec))<0,'private metadata still present in build')
+
+def identify(file,version,twin):
+    """Ask the program itself. Only observers carry FirstHaulTest, and since 413 each program its own number."""
+    import mmap
+    with file.open('rb') as f,mmap.mmap(f.fileno(),0,access=mmap.ACCESS_READ) as buf:
+        require((buf.find('FirstHaulTest'.encode('utf-16le'))>=0)==twin,'player and observer program mixed up')
+        require(iteration(version)<413 or buf.find((version+'\0').encode('utf-16le'))>=0,'program of another version')
+
+def checked_log(log,label,exe):
+    rows=[row.strip()for row in finished(log).splitlines()]
+    start=[i for i,row in enumerate(rows) if row.startswith('Log file: ')]
+    linked=[i for i,row in enumerate(rows)
+            if re.fullmatch(r'\[\d+/\d+\] Link \[x64\] '+re.escape(exe)+r'(?:\s+\[.*\])?',row)]
+    require(len(start)==len(linked)==1 and rows[start[0]].replace('\\','/').endswith('/'+label+'/ubt.log')
+            and start[0]<linked[0]<rows.index('Result: Succeeded'),'incomplete or misplaced link record')
+
+def valid_target(path,spec):
+    receipt=load(path)
+    require(isinstance(receipt,dict) and receipt.get('Configuration')=='Shipping' and
+            receipt.get('Platform')=='Win64' and isinstance(receipt.get('Version'),dict),'wrong native binary')
+    for key in ('MajorVersion','MinorVersion','PatchVersion','Changelist'):
+        require(receipt['Version'].get(key)==spec['version'][key],'wrong engine binary: '+key)
+
+def checked_inputs(info,made,version,twin):
+    require(info.get('version')==version and info.get('observer') is twin and made.get('observer') is twin,
+            'wrong version or observer setting')
+    sources,player=info.get('inputs'),info.get('playerInputs')
+    require(isinstance(sources,dict) and isinstance(player,dict) and len(sources)==488 and
+            sources==made.get('inputs') and sources.keys()==player.keys(),'incomplete input manifest')
+    require(all(isinstance(h,str) and re.fullmatch('[0-9a-f]{64}',h)
+                for group in (sources,player) for h in group.values()),'invalid input digest')
+    changed=[Path(k).name for k in player if player[k]!=sources[k]]
+    expected=['WayfarerClientHUD.cpp','WayfarerGameRuntime.cpp','WayfarerRuntime.cpp'] if twin else []
+    require(sorted(changed)==expected,'unexpected observer changes')
+    expected_game=hashlib.sha256(repr(sorted(player.items())).encode()).hexdigest()
+    require(info.get('gameSourceHash')==expected_game and info.get('targetEngine')==TRACK and
+            info.get('template')==made.get('template') and info.get('engine')==made.get('engine'),
+            'program inputs or engine disagree')
+
+def proven(version,twin,certificate=None):
+    """Validate the product, both receipts and UBT output even when no new build was requested."""
+    require(re.fullmatch(r'crossing[0-9]{3,4}',version) and type(twin)is bool,'unexpected build label')
+    label=version+('-fixture' if twin else '-play')
+    target=OUT/label
+    exe=target/Path(EXE).name
+    log=target/'compiler-output.log'
+    for p in (target/'build.json',target/'inputs.json',exe,log):
+        require(p.resolve()==p and p.is_file(),'missing or redirected build file: '+p.name)
+    rec,info=load(target/'build.json'),load(target/'inputs.json')
+    require(isinstance(rec,dict) and isinstance(info,dict),'invalid build record')
+    made,ubt=rec.get('certificate'),rec.get('ubt')
+    require(isinstance(made,dict) and isinstance(ubt,dict) and rec.get('binary')==exe.name and
+            rec.get('configuration')=='Shipping' and ubt.get('exit')==0,'not a completed Shipping build')
+    require(certificate in (None,made) and rec.get('diffProof')==info.get('diffProof'),'made from other inputs')
+    checked_inputs(info,made,version,twin)
+    require(digest(log)==ubt.get('output'),'not the log of this receipt')
+    checked_log(log,label,exe.name)
+    require(exe.stat().st_size>2**24 and digest(exe)==rec.get('sha256')==info.get('exe'),
+            'not the program of this receipt')
+    identify(exe,version,twin)
+    return info
+
+def put_aside(target,why):
+    """Clear the place of a build and keep what lay there. Repeating the same command is all a retry takes."""
+    left=[n for n in ('build.json','inputs.json','compiler-output.log','ubt.log','ubt.json')if (target/n).is_file()]
+    if not left:return
+    # Not mkdtemp: its folders are closed to other accounts, and the failure is there to be read.
+    spot=target/f'aside-{time.strftime("%Y%m%d-%H%M%S")}-{time.time_ns()%10**9:09d}'
+    spot.mkdir()
+    for name in left:os.replace(target/name,spot/name)
+    store(spot/'why.json',dict(reason=f'{type(why).__name__}: {why}'))
+    print(target.name,'not usable:',why,'| kept in',spot.name,flush=True)
 
 def build(version,twin=False,check=False):
     with reserve('build',timeout=600):
@@ -243,30 +352,51 @@ def build(version,twin=False,check=False):
         if check:return
         files,spec=discover()
         certificate={'engine':spec,'template':info['template'],'inputs':info['inputs'],'observer':twin}
+        public=iteration(version)>=300
+        if public:
+            option,fingerprint=public_compile()
+            certificate['relativeDebugPaths']=fingerprint
         dst=target/Path(EXE).name
         actual=HOST/'Binaries/Win64'/dst.name
         rec=target/'build.json'
         label=version+('-fixture' if twin else '-play')
-        if rec.exists() and dst.is_file() and (target/'inputs.json').exists():
-            r=load(rec)
-            if (r.get('certificate')==certificate and actual.is_file() and actual.with_suffix('.target').is_file()
-                    and digest(actual)==digest(dst)==r.get('sha256')==load(target/'inputs.json').get('exe')):
-                print(label,'verified cached',r['sha256']);return
+        try:
+            sha=proven(version,twin,certificate)['exe']
+            valid_target(actual.with_suffix('.target'),spec)
+        except (OSError,KeyError,ValueError)as why:put_aside(target,why)
+        else:
+            # Both twins share this work root. Leave the program there that was asked for.
+            put(actual,dst.read_bytes())
+            require(digest(actual)==sha,'restored program changed')
+            print(label,'verified cached',sha);return
+        # UBT has to link again. Whatever an unfinished run leaves behind, it is not the last program.
+        require(actual.resolve()==actual and not actual.is_symlink(),'unexpected native output')
+        actual.unlink(missing_ok=True)
         args=[files['dotnet'],files['ubt'],APP,'Win64','Shipping',f'-Project={PROJECT}','-WaitMutex',
               '-NoHotReload','-NoUBA','-NoXGE','-NoUBTMakefiles','-MaxParallelActions=10',f'-log={target/"ubt.log"}']
-        log=run('compiler-output',args,logroot=target,deadline=4*3600)
-        require(actual.is_file() and actual.stat().st_size>2**24,'no shipping binary')
-        receipt=load(HOST/'Binaries/Win64'/dst.with_suffix('.target').name)
-        require(receipt.get('Configuration')=='Shipping' and receipt.get('Platform')=='Win64','wrong native binary')
-        for tag in ['MajorVersion','MinorVersion','PatchVersion','Changelist']:
-            require(receipt['Version'][tag]==spec['version'][tag],'wrong engine binary: '+tag)
-        require(not dst.is_symlink()and (not dst.exists()or dst.stat().st_nlink==1),'shared binary')
-        shutil.copyfile(actual,dst)
-        sha=digest(dst)
-        require(digest(actual)==sha and sha!=load(OUT/'H86-private.json')['hashes'][EXE],'failed native copy')
-        info.update(engine=spec,exe=sha)
-        store(rec,dict(binary=dst.name,sha256=sha,certificate=certificate,ubt=log,configuration='Shipping',diffProof=info['diffProof']))
-        store(target/'inputs.json',info)
+        if public:args.append(option)
+        try:
+            log=run('compiler-output',args,logroot=target,deadline=4*3600)
+            require(actual.is_file() and actual.stat().st_size>2**24,'no shipping binary')
+            identify(actual,version,twin)
+            if public:check_public_binary(actual)
+            valid_target(actual.with_suffix('.target'),spec)
+            checked_log(target/'compiler-output.log',label,dst.name)
+            require(digest(target/'compiler-output.log')==log['output'],'compiler log changed')
+            require(staged()==info['inputs'],'sources changed during the compile')
+            require(not dst.is_symlink()and (not dst.exists()or dst.stat().st_nlink==1),'shared binary')
+            shutil.copyfile(actual,dst)
+            sha=digest(dst)
+            require(digest(actual)==sha and sha!=load(OUT/'H86-private.json')['hashes'][EXE],'failed native copy')
+            info.update(engine=spec,exe=sha)
+            checked_inputs(info,certificate,version,twin)
+            store(target/'inputs.json',info)
+            # Commit marker last. Missing build.json always means incomplete.
+            store(rec,dict(binary=dst.name,sha256=sha,certificate=certificate,ubt=log,configuration='Shipping',diffProof=info['diffProof']))
+            proven(version,twin,certificate)
+        except BaseException as why:
+            put_aside(target,why)
+            raise
         print('built',label,sha,flush=True)
 if __name__=='__main__':
     if sys.argv[1:]==['--tools']:print(bootstrap_uat()[1]['version'])

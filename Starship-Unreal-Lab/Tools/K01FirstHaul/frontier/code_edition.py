@@ -8,7 +8,7 @@ import sys,hashlib
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from runtime59 import (EXE, OUT, REL, acceptance_session, materialize, location,
                        inventory, certified, resources, reserve, TemporaryDirectory,
-                       digest, load, store, require)
+                       digest, load, store, require, proven)
 import author59, edition, package_map59
 
 BASE='crossing299'
@@ -619,7 +619,7 @@ def stage(tag):
         ordinary()
         old,ref,root,listing,dep=verify_baseline()
         player=OUT/(tag+'-play')
-        build=load(player/'inputs.json')
+        build=proven(tag,False)
         binary=player/Path(EXE).name
         require(digest(binary)==build['exe'],'binary mismatch')
         changes=verify_delta(tag,player,ref,build)
