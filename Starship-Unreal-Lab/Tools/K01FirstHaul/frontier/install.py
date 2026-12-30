@@ -1592,3 +1592,6 @@ static void ApplyOrder(const Map Reply){'''),
         from . import orders121,assay444
         orders121.install(change,read,unit)
         assay444.install(change,read,unit)
+    if gen>=445:
+        from . import survey445
+        survey445.install(change,read,unit)
