@@ -505,6 +505,14 @@ DELTA['crossing465']={**DELTA['crossing464'],
     'WayfarerRuntime/Private/WayfarerWorkbench298.inl':'c394ed48e30e851dcd1785eaa6991ec95712cd32ce20bbe9b712fd8a6a9c7823'}
 DELTA['crossing466']={**DELTA['crossing465'],
     'WayfarerRuntime/Private/WayfarerClientHUD.cpp':'995f2f03672541664f98a51e6ae7637a49fc8796fdb7355c9bce6fa4e8605d46'}
+DELTA['crossing467']={**DELTA['crossing466'],
+    'WayfarerRuntime/Private/WayfarerGameRuntime.cpp':'1010dff42567d5201ecb7574dbd83480b240042278e6101731bf00b5b2c40342',
+    'WayfarerRuntime/Private/WayfarerHangarSigns.cpp':'fcffcbc4ac625603c6a8375319829cc71911a47470260befd4fcae8861fd100a',
+    'WayfarerRuntime/Private/WayfarerSmoothFlight.cpp':'503b7a3ff2ad1788bb510005a82ae8e513efa7acaf878e32830b855cbfdef65d',
+    'WayfarerRuntime/Public/WayfarerWorld.h':'333d3c8be4bccace5537dca2a2b051bd08c5efbcbe8b5551ef58132def2b32c6',
+    'WayfarerRuntime/Private/WayfarerSurfacePort.cpp':'e07afc6b4a37d3d3e885f67b10321318d45417f8aa8b87ee934332b312c5b2fe'}
+DELTA['crossing468']={**DELTA['crossing467'],
+    'WayfarerRuntime/Private/WayfarerSmoothFlight.cpp':'f44868011aaca3f86e8c175d3b9bc8c4acced28d776ec73409b078617bc9ff2b'}
 def verify_delta(tag, player, ref, build):
     require(tag in DELTA and build['version']==tag and not build['observer'],'unreviewed player')
     require(build['inputs']==build['playerInputs'] and build['videoSlots']==0,'non-player build')
@@ -597,6 +605,15 @@ def verify_delta(tag, player, ref, build):
             section=lambda raw:raw.split(fence)[1].split(b'#endif',1)[0]
             require(header.count(section(header))==1 and hashlib.sha256(header.replace(section(header),section(old))).hexdigest()
                     =='4a4f8d79deba478b26c9757932e0c28866c9907e7065296d55145b6cc556f179',k)
+            continue
+        if k=='WayfarerRuntime/Public/WayfarerWorld.h' and h=='333d3c8be4bccace5537dca2a2b051bd08c5efbcbe8b5551ef58132def2b32c6':
+            # T0099. One defaulted argument on a non-reflected native method. No new state.
+            header=(player/'selection'/Path(k).name).read_bytes()
+            arg=b',bool ExitSoil=false'
+            require(header.count(arg)==1 and b'const FQuat* ToRotation=nullptr'+arg+b') const;' in header
+                    and hashlib.sha256(header).hexdigest()==h
+                    and hashlib.sha256(header.replace(arg,b'')).hexdigest()==ref['inputs'][k]
+                    =='b5aec2b1eea455ccfd939806bd041d4a59c52d23444545d91baf529eb9476b30',k)
             continue
         if k in HUD305:
             include='#include "'+Path(k).name+'"'
