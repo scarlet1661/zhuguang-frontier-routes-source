@@ -1639,3 +1639,6 @@ static void ApplyOrder(const Map Reply){'''),
         return127.install(change,read,unit)
         if gen>=468:
             return127.reuse_envelope(change)
+    if gen>=469:
+        from . import panel_budget469
+        panel_budget469.install(change)
