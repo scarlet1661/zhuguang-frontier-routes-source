@@ -1,0 +1,36 @@
+"""T0034. Reviewed label printing, close inspection and hold ledger from ZG-DESK-120."""
+def install(change, read, unit):
+    change('Cargo.cpp',
+        ('#include "WayfarerCargoLabels.h"\n',
+         '#include "WayfarerCargoLabels.h"\n#include "WayfarerVessel.h"\n'),
+        ('FWayfarerBay FWayfarerCargo::Profile(const TArray<Map>& Cells,int32 Index)\n',
+         '' + unit('crate120_read.inl') + 'FWayfarerBay FWayfarerCargo::Profile(const TArray<Map>& Cells,int32 Index)\n'),
+    )
+    change('CargoLabelPresentation.inl',
+        ('#include "Widgets/Text/STextBlock.h"\n',
+         '#include "Widgets/Text/STextBlock.h"\n#include "Widgets/Layout/SBorder.h"\n#include "Widgets/Layout/SBox.h"\n#include "Brushes/SlateRoundedBoxBrush.h"\n#include "Fonts/FontMeasure.h"\nnamespace WFCrate {FString Owner(const FWayfarerCase&);}\n'),
+        ('        const FString Print=FString::Printf(TEXT("%s:%d:%s"),*Key,Label.Units,*Label.Name);\n',
+         '        const FString Whose=WFCrate::Owner(Case),Print=FString::Printf(TEXT("%s:%d:%s:%s"),*Key,Label.Units,*Whose,*Label.Name);\n'),
+        ('            FSlateFontInfo Title(Font,Side?42:50),Count(Font,Side?32:38);\n            Title.TypefaceFontName=TEXT("Medium");Count.TypefaceFontName=TEXT("Bold");Title.LetterSpacing=18;\n            const auto TextBlock=SNew(SVerticalBox)\n                +SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Font(Title).Text(FText::FromString(Label.Name))\n                    .ColorAndOpacity(FLinearColor(.76,.85,.82,1)).Justification(Side?ETextJustify::Left:ETextJustify::Center)]\n                +SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Font(Count)\n                    .Text(FText::FromString(FString::Printf(TEXT("%d U"),Label.Units)))\n                    .ColorAndOpacity(FLinearColor(.76,.85,.82,1)).Justification(Side?ETextJustify::Left:ETextJustify::Center)];\n',
+         '            const FVector2D Sheet(FMath::RoundToInt(Size.X*16),FMath::RoundToInt(Size.Y*16));\n            const float Bar=Side?54.f:50.f;\n            FSlateFontInfo Title(Font,Side?42:48),Mark(Font,Side?28:26);\n            Title.TypefaceFontName=TEXT("Medium");Mark.TypefaceFontName=TEXT("Bold");Title.LetterSpacing=18;\n            // The long batch names are wider than the plate and lost their last letters.\n            const auto Ruler=FSlateApplication::Get().GetRenderer()->GetFontMeasureService();\n            while(Title.Size>20&&Ruler->Measure(Label.Name,Title).X>Sheet.X)Title.Size-=1;\n            // The owner is a bar over the whole width. A client\'s is full, the pilot\'s own is open: it reads across the hold, and\n            // around a lashing that hides half of it, where no letter can.\n            static const FLinearColor Pale(.76f,.85f,.82f,1.f),Dark(.012f,.018f,.02f,1.f),Tape(.33f,.37f,.36f,1.f),Edge(.47f,.53f,.51f,1.f);\n            static const FSlateRoundedBoxBrush Full(Tape,5.f),Open(FLinearColor::Transparent,5.f,Edge,5.f);\n            const bool Client=Case.Role==TEXT("contract");\n            const auto Word=[&](const FString& Text){return SNew(STextBlock).Font(Mark).Text(FText::FromString(Text)).ColorAndOpacity(Client?Dark:Pale);};\n            const auto TextBlock=SNew(SVerticalBox)\n                +SVerticalBox::Slot().AutoHeight()[SNew(SBox).HeightOverride(Sheet.Y-Bar).VAlign(VAlign_Center)\n                    [SNew(STextBlock).Font(Title).Text(FText::FromString(Label.Name)).ColorAndOpacity(Pale).Justification(Side?ETextJustify::Left:ETextJustify::Center)]]\n                +SVerticalBox::Slot().AutoHeight()[SNew(SBox).HeightOverride(Bar)\n                    [SNew(SBorder).BorderImage(Client?&Full:&Open).Padding(FMargin(14,0)).VAlign(VAlign_Center)[SNew(SHorizontalBox)\n                        +SHorizontalBox::Slot().FillWidth(1.f)[Word(Whose)]\n                        +SHorizontalBox::Slot().AutoWidth()[Word(FString::Printf(TEXT("%d U"),Label.Units))]]]];\n'),
+        ('Press->DrawWidget(TextBlock,FVector2D(FMath::RoundToInt(Size.X*16),FMath::RoundToInt(Size.Y*16)));',
+         'Press->DrawWidget(TextBlock,Sheet);'),
+    )
+    change('ClientHUD.cpp',
+        ('#include "WayfarerCargoPresentation.h"\n',
+         '#include "WayfarerCargoPresentation.h"\n#include "Camera/CameraComponent.h"\nnamespace WFCrate {\nWFData::Map Read(const FWayfarerCargo&,int32,int32,const WFData::Map&);TArray<WFData::Map> Manifest(const FWayfarerCargo&,const WFData::Map&);\nFString Lots(const WFData::Map&);int32 Struck(const FWayfarerCargo&,const FVector&,const FVector&,double&);\n}\n'),
+        ('AdvanceDeparture();RefreshBayImage(Time);\n',
+         'AdvanceDeparture();RefreshBayImage(Time);Look120(Time);\n'),
+        ('\nvoid RefreshBayImage(double Now){\n',
+         '\n' + unit('crate120_face.inl') + '\nvoid RefreshBayImage(double Now){\n'),
+        ('                    [NavEdge(KeyPair,WFBenchColor::ELeaf::Strip,FMargin(16,11))]];\n',
+         '                    [NavEdge(KeyPair,WFBenchColor::ELeaf::Strip,FMargin(16,11))]];\n            Root->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(0,140,0,0)[Glance120()];\n'),
+    )
+    change('Workbench298.inl',
+        ('            if(LiveDesk)Ruling(Right,13.f);\n',
+         '            Manifest120(Right);\n            if(LiveDesk)Ruling(Right,13.f);\n'),
+        ('        const int OwnOre=I(M(M(M(OrderState,"economy"),"hold"),"ore"),"units");\n        if(OwnOre>0&&G.Session.Dock()==TEXT("haven"))\n            Line(Right,FString::Printf(TEXT("自营矿料留船  %d U"),OwnOre),17);\n',
+         '        const int OwnOre=I(M(M(M(OrderState,"economy"),"hold"),"ore"),"units");\n        if(Browse&&OwnOre>0&&G.Session.Dock()==TEXT("haven"))\n            Line(Right,FString::Printf(TEXT("自营矿料留船  %d U"),OwnOre),17);\n'),
+        ('        const int MineralUnits=I(M(M(M(OrderState,"economy"),"hold"),"ore"),"units");\n        if(MineralUnits>0)\n            Row298(Right,TEXT("自营矿料"),FString::Printf(TEXT("%d U"),MineralUnits));\n',
+         ''),
+    )

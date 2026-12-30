@@ -441,6 +441,11 @@ DELTA['crossing438']={**DELTA['crossing437'],
     'WayfarerRuntime/Private/WayfarerWorkbench298.inl':'17cb3557f73b8dffc1ee8b48f14756635502d9a4abb9af2ab92f26fc0c5a6a6e'}
 DELTA['crossing439']={**DELTA['crossing438'],
     'WayfarerRuntime/Private/WayfarerEconomy.cpp':'6823e4f7eb9d101b3e0aa81034f3608c3a0d8dee45cf2370470ee3cddccd30ea'}
+DELTA['crossing441']={**DELTA['crossing439'],
+    'WayfarerRuntime/Private/WayfarerCargo.cpp':'9ed44526b9bf2f3874c2cff98b603bd07d6ffb63d731a1233e3b844899ce260d',
+    'WayfarerRuntime/Private/WayfarerCargoLabelPresentation.inl':'be9fbdca9ba2250462b2281f7470c588244257ab6b268cbfff6ed3b5323b10d2',
+    'WayfarerRuntime/Private/WayfarerClientHUD.cpp':'027692c069f7d6fa435a82c2a0158560886bac432e9559b018745d1b62fba440',
+    'WayfarerRuntime/Private/WayfarerWorkbench298.inl':'cf26623ed0948300d21aa90b2b6f48006dcb653126c07a53d4c9886bffafb760'}
 def verify_delta(tag, player, ref, build):
     require(tag in DELTA and build['version']==tag and not build['observer'],'unreviewed player')
     require(build['inputs']==build['playerInputs'] and build['videoSlots']==0,'non-player build')
@@ -505,10 +510,19 @@ def verify_delta(tag, player, ref, build):
                     and digest(player/'selection'/Path(k).name)==h
                     and (player/'selection/WayfarerWorkbench298.inl').read_text('utf-8-sig').count('#include "WayfarerShipyard463.inl"')==1,k)
             continue
+        if k=='WayfarerRuntime/Private/WayfarerCargoLabelPresentation.inl' and h==DELTA['crossing441'][k]:
+            # T0034. Bind the single printed-label include to the complete reviewed bytes and its direct host.
+            host=player/'selection/WayfarerCargoPresentation.cpp'
+            key='WayfarerRuntime/Private/WayfarerCargoPresentation.cpp'
+            require(ref['inputs'][k]=='86498e467b15ba6fb04dff957266f7372e0f2c906b3d63a1263b20a9b4454280'
+                    and digest(player/'selection'/Path(k).name)==h
+                    and digest(host)==build['inputs'][key]
+                    and host.read_text('utf-8-sig').count('#include "WayfarerCargoLabelPresentation.inl"')==1,k)
+            continue
         if k in HUD305:
             include='#include "'+Path(k).name+'"'
             host=player/'selection/WayfarerClientHUD.cpp'
-            require(h in (HUD305[k],DELTA['crossing306'][k],DELTA['crossing310'][k],DELTA['crossing313'][k],DELTA['crossing314'][k],DELTA['crossing315'][k],DELTA['crossing316'][k],DELTA['crossing330'][k],DELTA['crossing333'][k],DELTA['crossing334'][k],DELTA['crossing343'][k],DELTA['crossing344'][k],DELTA['crossing345'][k],DELTA['crossing346'][k],DELTA['crossing347'][k],DELTA['crossing348'][k],DELTA['crossing349'][k],DELTA['crossing350'][k],DELTA['crossing354'][k],DELTA['crossing355'][k],DELTA['crossing356'][k],DELTA['crossing360'][k],DELTA['crossing361'][k],DELTA['crossing362'][k],DELTA['crossing363'][k],DELTA['crossing364'][k],DELTA['crossing365'][k],DELTA['crossing366'][k],DELTA['crossing367'][k],DELTA['crossing368'][k],DELTA['crossing371'][k],DELTA['crossing372'][k],DELTA['crossing373'][k],DELTA['crossing374'][k],DELTA['crossing376'][k],DELTA['crossing383'][k],DELTA['crossing384'][k],DELTA['crossing385'][k],DELTA['crossing387'][k],DELTA['crossing389'][k],DELTA['crossing390'][k],DELTA['crossing391'][k],DELTA['crossing392'][k],DELTA['crossing393'][k],DELTA['crossing394'][k],DELTA['crossing395'][k],DELTA['crossing396'][k],DELTA['crossing399'][k],DELTA['crossing400'][k],DELTA['crossing411'][k],DELTA['crossing420'][k],DELTA['crossing421'][k],DELTA['crossing422'][k],DELTA['crossing423'][k],DELTA['crossing424'][k],DELTA['crossing425'][k],DELTA['crossing426'][k],DELTA['crossing427'][k],DELTA['crossing428'][k],DELTA['crossing429'][k],DELTA['crossing430'][k],DELTA['crossing431'][k],DELTA['crossing432'][k],DELTA['crossing433'][k],DELTA['crossing434'][k],DELTA['crossing435'][k],DELTA['crossing436'][k],DELTA['crossing437'][k],DELTA['crossing438'][k],DELTA['crossing439'][k]) and host.read_text('utf-8-sig').count(include)==1 and
+            require(h in (HUD305[k],DELTA['crossing306'][k],DELTA['crossing310'][k],DELTA['crossing313'][k],DELTA['crossing314'][k],DELTA['crossing315'][k],DELTA['crossing316'][k],DELTA['crossing330'][k],DELTA['crossing333'][k],DELTA['crossing334'][k],DELTA['crossing343'][k],DELTA['crossing344'][k],DELTA['crossing345'][k],DELTA['crossing346'][k],DELTA['crossing347'][k],DELTA['crossing348'][k],DELTA['crossing349'][k],DELTA['crossing350'][k],DELTA['crossing354'][k],DELTA['crossing355'][k],DELTA['crossing356'][k],DELTA['crossing360'][k],DELTA['crossing361'][k],DELTA['crossing362'][k],DELTA['crossing363'][k],DELTA['crossing364'][k],DELTA['crossing365'][k],DELTA['crossing366'][k],DELTA['crossing367'][k],DELTA['crossing368'][k],DELTA['crossing371'][k],DELTA['crossing372'][k],DELTA['crossing373'][k],DELTA['crossing374'][k],DELTA['crossing376'][k],DELTA['crossing383'][k],DELTA['crossing384'][k],DELTA['crossing385'][k],DELTA['crossing387'][k],DELTA['crossing389'][k],DELTA['crossing390'][k],DELTA['crossing391'][k],DELTA['crossing392'][k],DELTA['crossing393'][k],DELTA['crossing394'][k],DELTA['crossing395'][k],DELTA['crossing396'][k],DELTA['crossing399'][k],DELTA['crossing400'][k],DELTA['crossing411'][k],DELTA['crossing420'][k],DELTA['crossing421'][k],DELTA['crossing422'][k],DELTA['crossing423'][k],DELTA['crossing424'][k],DELTA['crossing425'][k],DELTA['crossing426'][k],DELTA['crossing427'][k],DELTA['crossing428'][k],DELTA['crossing429'][k],DELTA['crossing430'][k],DELTA['crossing431'][k],DELTA['crossing432'][k],DELTA['crossing433'][k],DELTA['crossing434'][k],DELTA['crossing435'][k],DELTA['crossing436'][k],DELTA['crossing437'][k],DELTA['crossing438'][k],DELTA['crossing439'][k],DELTA['crossing441'][k]) and host.read_text('utf-8-sig').count(include)==1 and
                     digest(player/'selection'/Path(k).name)==h and ref['inputs'][k]!=h,k)
             continue
         require(Path(k).parent.as_posix()=='WayfarerRuntime/Private' and k.endswith('.cpp')
